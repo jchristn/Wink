@@ -55,7 +55,7 @@ jobs:
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S 127.0.0.1 -U sa -P Wink_Test_1 -Q 'SELECT 1' -b"
           --health-interval 10s --health-timeout 5s --health-retries 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # The three runners (automated, xUnit, NUnit) open their own connection pools against the same server, which
       # exceeds PostgreSQL's default of 100 connections ("53300: sorry, too many clients already"). Service containers
@@ -71,7 +71,7 @@ jobs:
           docker exec ${{ job.services.postgresql.id }} psql -U postgres -tAc "SHOW max_connections;"
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
 
@@ -116,10 +116,10 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
 
@@ -164,10 +164,10 @@ jobs:
       run:
         working-directory: dashboard
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -194,10 +194,10 @@ jobs:
       run:
         working-directory: src/Wink.Mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -218,7 +218,7 @@ jobs:
     name: Docker images and compose
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Validate compose files
         run: |
