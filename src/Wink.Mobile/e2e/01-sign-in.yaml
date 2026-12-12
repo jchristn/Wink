@@ -1,0 +1,72 @@
+# Signs in, visits every tab, and signs out, against a running Wink server. See README.md for the command.
+appId: ${APP_ID}
+name: 01-sign-in
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: "server-url"
+    timeout: 60000
+- takeScreenshot: sign-in
+- tapOn:
+    id: "server-url"
+- eraseText: 60
+- inputText: ${SERVER_URL}
+- tapOn:
+    id: "sign-in-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "sign-in-password"
+- inputText: "not-the-password"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*not correct.*"
+    timeout: 15000
+- tapOn:
+    id: "sign-in-password"
+- eraseText: 40
+- inputText: ${PASSWORD}
+- pressKey: Enter
+# iOS may offer to save the password.
+- tapOn:
+    text: "Not Now"
+    optional: true
+- extendedWaitUntil:
+    visible: "Recordings.*"
+    timeout: 20000
+- takeScreenshot: cameras
+# Open the first camera when there is one.
+- runFlow:
+    when:
+      visible:
+        id: "camera-card"
+    commands:
+      - tapOn:
+          id: "camera-card"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 12000
+      - takeScreenshot: live
+      # Swipe from the left edge to go back, then make sure the tabs are there.
+      - swipe:
+          start: "1%, 50%"
+          end: "90%, 50%"
+- tapOn: "Events.*"
+- waitForAnimationToEnd
+- takeScreenshot: events
+- tapOn: "Recordings.*"
+- waitForAnimationToEnd
+- takeScreenshot: recordings
+- tapOn: "Settings.*"
+- scrollUntilVisible:
+    element:
+      id: "sign-out"
+- takeScreenshot: settings
+- tapOn:
+    id: "sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "server-url"
+    timeout: 20000

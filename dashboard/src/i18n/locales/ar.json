@@ -1,0 +1,1027 @@
+{
+  "app": {
+    "name": "Wink",
+    "documentTitle": "{{page}} | Wink",
+    "versionLabel": "v{{version}}",
+    "alpha": "ألفا"
+  },
+  "common": {
+    "actions": "الإجراءات",
+    "any": "الكل",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "copied": "تم النسخ",
+    "copy": "نسخ",
+    "copyId": "نسخ المعرّف",
+    "delete": "حذف",
+    "disabled": "معطّل",
+    "dismiss": "تجاهل",
+    "download": "تنزيل JSON",
+    "empty": "لا يوجد ما يُعرض.",
+    "enabled": "مفعّل",
+    "language": "اللغة",
+    "loading": "جارٍ التحميل...",
+    "never": "أبدًا",
+    "no": "لا",
+    "yes": "نعم",
+    "none": "لا شيء",
+    "notAvailable": "غير متاح",
+    "notYet": "ليس بعد",
+    "refresh": "تحديث",
+    "retry": "إعادة المحاولة",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ...",
+    "unknown": "غير معروف",
+    "updatedAt": "آخر تحديث {{time}}",
+    "view": "عرض",
+    "viewJson": "عرض JSON",
+    "working": "جارٍ التنفيذ..."
+  },
+  "nav": {
+    "label": "التنقل الرئيسي",
+    "home": "الرئيسية",
+    "live": "مباشر",
+    "events": "الأحداث",
+    "recordings": "التسجيلات",
+    "cameras": "الكاميرات",
+    "users": "المستخدمون",
+    "credentials": "مفاتيح الوصول",
+    "roles": "الأدوار",
+    "assignments": "الوصول",
+    "sessions": "الجلسات",
+    "tenants": "المستأجرون",
+    "audit": "سجل التدقيق",
+    "requestHistory": "سجل الطلبات",
+    "apiExplorer": "مستكشف API",
+    "settings": "الإعدادات",
+    "server": "معلومات الخادم",
+    "groups": {
+      "security": "الأمان",
+      "people": "الأشخاص",
+      "observability": "المراقبة",
+      "system": "النظام"
+    }
+  },
+  "roles": {
+    "admin": "مسؤول النظام",
+    "tenantAdmin": "مسؤول",
+    "member": "عضو",
+    "summary": "ما يسمح به كل دور. عيّن الأدوار من صفحة الوصول.",
+    "permissions": "الأذونات",
+    "permissionsOf": "أذونات {{name}}",
+    "noPermissions": "لا توجد أذونات لهذا الدور بعد.",
+    "effect": "التأثير",
+    "operation": "العملية",
+    "resource": "ينطبق على",
+    "builtIn": "مدمج",
+    "builtInHelp": "لا يمكن تغيير هذا الدور من هنا. أنشئ دورًا خاصًا بك لاختيار أذونات مختلفة.",
+    "deleteHelp": "كل من لديه هذا الدور سيفقد ما يسمح به."
+  },
+  "status": {
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "available": "متاح",
+    "missing": "مفقود",
+    "checking": "جارٍ الفحص",
+    "unreachable": "يتعذر الوصول"
+  },
+  "topbar": {
+    "toggleNav": "إظهار التنقل أو إخفاؤه",
+    "copyServerUrl": "نسخ عنوان URL للخادم",
+    "health": "سلامة الخادم",
+    "repository": "Wink على GitHub",
+    "lightMode": "التبديل إلى السمة الفاتحة",
+    "darkMode": "التبديل إلى السمة الداكنة",
+    "logout": "تسجيل الخروج",
+    "tenant": "المستأجر"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "tagline": "كاميراتك، تُسجَّل في منزلك.",
+    "serverUrl": "عنوان URL للخادم",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "show": "إظهار كلمة المرور",
+    "hide": "إخفاء كلمة المرور",
+    "tenant": "معرّف المستأجر",
+    "otherTenant": "تسجيل الدخول إلى مستأجر آخر",
+    "remember": "البقاء مسجّلًا الدخول على هذا الجهاز",
+    "connect": "تسجيل الدخول",
+    "connecting": "جارٍ تسجيل الدخول...",
+    "restoring": "جارٍ استعادة جلستك...",
+    "firstRun": "أول مرة؟ يكتب الخادم كلمة المرور الأولى في data/initial-admin.txt.",
+    "errors": {
+      "badUrl": "أدخل عنوان URL مطلقًا يبدأ بـ http أو https.",
+      "required": "أدخل بريدك الإلكتروني وكلمة المرور.",
+      "unreachable": "تعذر الوصول إلى {{url}}. تحقق من أن الخادم قيد التشغيل، وأن عنوان URL والمنفذ صحيحان، وأن المتصفح يستطيع الوصول إليه.",
+      "rejected": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "rateLimited": "محاولات فاشلة كثيرة جدًا من هذا العنوان. انتظر دقيقة ثم حاول مرة أخرى.",
+      "notWink": "ردّ الخادم لكنه لا يبدو Wink. تحقق من عنوان URL.",
+      "unexpected": "أعاد الخادم خطأً غير متوقع.",
+      "restoreUnreachable": "تعذر الوصول إلى {{url}} لاستعادة جلستك.",
+      "sessionExpired": "انتهت جلستك. سجّل الدخول مرة أخرى."
+    },
+    "insecure": "هذا العنوان غير مشفّر. استخدمه على شبكتك الخاصة فقط."
+  },
+  "errors": {
+    "network": "تعذر الوصول إلى الخادم.",
+    "badRequest": "رفض الخادم الطلب لأنه غير صالح.",
+    "unauthorized": "لم تسجّل الدخول.",
+    "forbidden": "ليس لديك إذن للقيام بذلك.",
+    "notFound": "غير موجود.",
+    "conflict": "يتعارض الطلب مع الحالة الحالية.",
+    "unprocessable": "تعذّرت قراءة الكاميرا أو الفيديو الخاص بها.",
+    "tooManyRequests": "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
+    "badGateway": "لم تستجب الكاميرا أو خدمة أخرى.",
+    "timeout": "انتهت مهلة الطلب.",
+    "server": "واجه الخادم خطأً داخليًا (HTTP {{status}}).",
+    "unknown": "حدث خطأ ما (HTTP {{status}}).",
+    "requestId": "معرّف الطلب",
+    "hints": {
+      "network": "تحقق من أن الخادم قيد التشغيل ويمكن الوصول إليه من هذا المتصفح، ثم أعد المحاولة.",
+      "badRequest": "أصلح المشكلات المذكورة أعلاه ثم أرسل مرة أخرى.",
+      "forbidden": "اطلب الوصول من أحد المسؤولين.",
+      "unprocessable": "تحقق من عنوان الكاميرا واسم المستخدم وكلمة المرور.",
+      "tooManyRequests": "انتظر دقيقة ثم حاول مرة أخرى.",
+      "badGateway": "تأكد من أن الكاميرا قيد التشغيل ومتصلة، ثم حاول مرة أخرى.",
+      "timeout": "تحقق من الاتصال بالكاميرا ثم حاول مرة أخرى."
+    }
+  },
+  "pagination": {
+    "label": "ترقيم الصفحات",
+    "showing": "عرض {{from}}-{{to}} من {{total}}",
+    "pageOf": "الصفحة {{page}} من {{pages}}",
+    "first": "الصفحة الأولى",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "last": "الصفحة الأخيرة",
+    "jump": "الانتقال إلى الصفحة",
+    "pageSize": "لكل صفحة"
+  },
+  "table": {
+    "empty": "لا توجد سجلات",
+    "selectColumns": "تحديد الأعمدة",
+    "showAllColumns": "إظهار كل الأعمدة",
+    "sortBy": "الفرز حسب {{column}}",
+    "sortPage": "يُطبَّق الفرز على صفوف هذه الصفحة؛ يُعيد الخادم الأحدث أولًا.",
+    "selectAll": "تحديد كل صفوف هذه الصفحة",
+    "selectRow": "تحديد الصف",
+    "selectedCount_zero": "{{count}} محدد",
+    "selectedCount_one": "{{count}} محدد",
+    "selectedCount_two": "{{count}} محددان",
+    "selectedCount_few": "{{count}} محددة",
+    "selectedCount_many": "{{count}} محددًا",
+    "selectedCount_other": "{{count}} محدد",
+    "clearSelection": "مسح التحديد",
+    "bulkActions": "إجراءات جماعية"
+  },
+  "filters": {
+    "from": "من",
+    "to": "إلى",
+    "apply": "تطبيق",
+    "clear": "مسح عوامل التصفية"
+  },
+  "chart": {
+    "title": "نشاط الطلبات",
+    "range": "النطاق الزمني",
+    "refresh": "تحديث المخطط",
+    "success": "نجاح",
+    "failure": "فشل",
+    "noData": "لا توجد طلبات في هذا النطاق بعد.",
+    "ariaSummary_zero": "مخطط نشاط الطلبات، {{count}} طلب في النطاق",
+    "ariaSummary_one": "مخطط نشاط الطلبات، {{count}} طلب في النطاق",
+    "ariaSummary_two": "مخطط نشاط الطلبات، {{count}} طلبان في النطاق",
+    "ariaSummary_few": "مخطط نشاط الطلبات، {{count}} طلبات في النطاق",
+    "ariaSummary_many": "مخطط نشاط الطلبات، {{count}} طلبًا في النطاق",
+    "ariaSummary_other": "مخطط نشاط الطلبات، {{count}} طلب في النطاق",
+    "ranges": {
+      "hour": "آخر ساعة",
+      "day": "آخر يوم",
+      "week": "آخر أسبوع",
+      "month": "آخر شهر"
+    },
+    "tooltip": {
+      "total": "الإجمالي: {{value}}",
+      "success": "نجاح: {{value}}",
+      "failure": "فشل: {{value}}",
+      "avg": "متوسط المدة: {{value}}"
+    }
+  },
+  "snippets": {
+    "title": "نسخ كتعليمات برمجية",
+    "keyNote": "تقرأ المقتطفات الرمز من متغير البيئة WINK_TOKEN ولا تتضمن رمزك أبدًا.",
+    "languages": {
+      "curl": "cURL",
+      "fetch": "JavaScript",
+      "python": "Python",
+      "csharp": "C#"
+    }
+  },
+  "home": {
+    "title": "الرئيسية",
+    "summary": "كاميراتك وما رصدته.",
+    "kpiLabel": "المؤشرات الرئيسية",
+    "kpi": {
+      "cameras": "الكاميرات المتصلة",
+      "onlineOf": "{{online}} من {{total}}",
+      "events": "الأحداث (آخر يوم)",
+      "unreviewed": "للمراجعة",
+      "recordings": "التسجيلات",
+      "freeSpace": "المساحة الحرة"
+    },
+    "attention": {
+      "title": "يحتاج إلى انتباه",
+      "none": "لا شيء يحتاج إلى انتباه.",
+      "open": "فتح",
+      "unreachable": "الخادم لا يستجيب.",
+      "ffmpegMissing": "ffmpeg غير مثبّت على الخادم، لذا لا يمكن تسجيل أي شيء أو مشاهدته.",
+      "cameraOffline": "{{name}} غير متصلة.",
+      "unreviewed_zero": "لا توجد أحداث لم تُراجَع.",
+      "unreviewed_one": "لم يُراجَع حدث واحد.",
+      "unreviewed_two": "لم يُراجَع حدثان.",
+      "unreviewed_few": "لم تُراجَع {{count}} أحداث.",
+      "unreviewed_many": "لم يُراجَع {{count}} حدثًا.",
+      "unreviewed_other": "لم يُراجَع {{count}} حدث."
+    },
+    "activityTitle": "نشاط الأحداث",
+    "recentEvents": "الأحداث الأخيرة",
+    "viewAllEvents": "عرض كل الأحداث",
+    "noEvents": "لا توجد أحداث بعد."
+  },
+  "externalServices": {
+    "title": "الخدمات الخارجية",
+    "summary": "أدوات المراقبة المضمّنة في حزمة Docker Compose. تستخدم الروابط المضيف الذي اتصلت به.",
+    "credentials": "بيانات الدخول الافتراضية",
+    "noLogin": "بدون تسجيل دخول",
+    "copyUrl": "نسخ عنوان URL",
+    "note": "هذه إعدادات افتراضية للتطوير المحلي. غيّر كلمة مرور Grafana قبل كشف الحزمة، وأبقِ Prometheus وTempo بعيدين عن الواجهات العامة. لن يتم تحميل أي خدمة ليست جزءًا من هذا النشر.",
+    "services": {
+      "grafana": {
+        "name": "Grafana",
+        "purpose": "لوحات معلومات للطلبات والكاميرات والتسجيل"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "purpose": "مخزن المقاييس وواجهة الاستعلام"
+      },
+      "tempo": {
+        "name": "Tempo",
+        "purpose": "مخزن التتبعات (نقطة نهاية الجاهزية)"
+      }
+    }
+  },
+  "requestHistory": {
+    "title": "سجل الطلبات",
+    "summary": "كل طلبات API التي التقطها الخادم، مع الحالة والتوقيت والترويسات والنصوص بعد إخفاء البيانات الحساسة. صفِّ الحركة المحفوظة وافحصها وامسحها.",
+    "kpi": {
+      "inRange": "الطلبات ({{range}})",
+      "failures": "حالات الفشل",
+      "successRate": "معدل النجاح",
+      "avgDuration": "متوسط المدة",
+      "matching": "مطابقة لعوامل التصفية"
+    },
+    "filters": {
+      "method": "الأسلوب",
+      "status": "رمز الحالة",
+      "statusPlaceholder": "500",
+      "path": "المسار يحتوي على",
+      "pathPlaceholder": "/api/v1/cameras",
+      "principal": "المستخدم أو معرّف المفتاح"
+    },
+    "columns": {
+      "time": "الوقت",
+      "method": "الأسلوب",
+      "path": "المسار",
+      "status": "الحالة",
+      "duration": "المدة",
+      "principal": "المستخدم",
+      "sourceIp": "IP المصدر",
+      "id": "الإدخال",
+      "ago": "العمر"
+    },
+    "filterByPath": "التصفية حسب هذا المسار",
+    "deleteMatching": "حذف المطابق",
+    "clearAll": "مسح الكل",
+    "deleteTitle": "حذف الطلب",
+    "deleteMessage": "هل تريد حذف طلب {{method}} {{path}} الملتقط؟",
+    "bulkTitle": "حذف الطلبات الملتقطة",
+    "bulkMessageFiltered_zero": "هل تريد حذف {{count}} طلب مطابق لـ {{filters}}؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageFiltered_one": "هل تريد حذف {{count}} طلب مطابق لـ {{filters}}؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageFiltered_two": "هل تريد حذف الطلبين ({{count}}) المطابقين لـ {{filters}}؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageFiltered_few": "هل تريد حذف كل الطلبات ({{count}}) المطابقة لـ {{filters}}؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageFiltered_many": "هل تريد حذف كل الطلبات ({{count}}) المطابقة لـ {{filters}}؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageFiltered_other": "هل تريد حذف كل الطلبات ({{count}}) المطابقة لـ {{filters}}؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageAll_zero": "لم تُعيَّن عوامل تصفية. هل تريد حذف {{count}} طلب محفوظ؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageAll_one": "لم تُعيَّن عوامل تصفية. هل تريد حذف الطلب المحفوظ ({{count}})؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageAll_two": "لم تُعيَّن عوامل تصفية. هل تريد حذف الطلبين المحفوظين ({{count}})؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageAll_few": "لم تُعيَّن عوامل تصفية. هل تريد حذف كل الطلبات المحفوظة ({{count}})؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageAll_many": "لم تُعيَّن عوامل تصفية. هل تريد حذف كل الطلبات المحفوظة ({{count}})؟ لا يمكن التراجع عن ذلك.",
+    "bulkMessageAll_other": "لم تُعيَّن عوامل تصفية. هل تريد حذف كل الطلبات المحفوظة ({{count}})؟ لا يمكن التراجع عن ذلك.",
+    "filterParts": {
+      "method": "الأسلوب {{value}}",
+      "status": "الحالة {{value}}",
+      "path": "المسار الذي يحتوي على \"{{value}}\"",
+      "principal": "المستخدم {{value}}",
+      "from": "من {{value}}",
+      "to": "قبل {{value}}"
+    },
+    "jsonTitle": "JSON الطلب",
+    "emptyTitle": "لا توجد حركة محفوظة",
+    "emptyMessage": "تظهر الطلبات هنا عندما يعالجها الخادم. إذا ظلت القائمة فارغة، فتحقق من تفعيل RequestHistory.Enable في الإعدادات.",
+    "emptyFiltered": "لا توجد طلبات تطابق عوامل التصفية هذه",
+    "emptyFilteredMessage": "امسح عوامل التصفية أو وسّعها، أو اختر نطاقًا زمنيًا آخر.",
+    "inspector": {
+      "title": "تفاصيل الطلب",
+      "metadata": "البيانات الوصفية",
+      "url": "URL",
+      "requestId": "معرّف الطلب",
+      "created": "وقت الاستلام",
+      "completed": "وقت الاكتمال",
+      "requestHeaders": "ترويسات الطلب",
+      "requestBody": "نص الطلب",
+      "responseHeaders": "ترويسات الاستجابة",
+      "responseBody": "نص الاستجابة",
+      "raw": "JSON الخام",
+      "noHeaders": "لم تُلتقط أي ترويسات.",
+      "noBody": "لم يُلتقط أي نص.",
+      "truncated": "مقتطع (الحجم الأصلي {{size}})"
+    },
+    "toast": {
+      "deleted": "حُذف الطلب.",
+      "bulkDeleted_zero": "حُذف {{count}} طلب.",
+      "bulkDeleted_one": "حُذف {{count}} طلب.",
+      "bulkDeleted_two": "حُذف {{count}} طلبان.",
+      "bulkDeleted_few": "حُذفت {{count}} طلبات.",
+      "bulkDeleted_many": "حُذف {{count}} طلبًا.",
+      "bulkDeleted_other": "حُذف {{count}} طلب.",
+      "loadFailed": "تعذر تحميل الطلب."
+    }
+  },
+  "explorer": {
+    "title": "مستكشف API",
+    "summary": "كل مسار من مستند OpenAPI المباشر للخادم. تستخدم الطلبات جلستك.",
+    "loadingSpec": "جارٍ تحميل /openapi.json...",
+    "specMissing": "مستند OpenAPI غير متاح",
+    "specMissingMessage": "يحتاج المستكشف إلى GET /openapi.json من الخادم. تحقق من إمكانية الوصول إلى الخادم وأنه يقدّم المستند، ثم أعد المحاولة.",
+    "viaProxyTitle": "حُمّل مستند OpenAPI عبر وكيل لوحة التحكم",
+    "viaProxyMessage": "تعذر على المتصفح قراءة /openapi.json من الخادم مباشرة (فشل في الشبكة أو CORS)، لذا حُمّل من أصل لوحة التحكم بدلًا من ذلك. لا تزال الطلبات تذهب مباشرة إلى الخادم الذي سجّلت الدخول إليه.",
+    "search": "البحث في الأسلوب أو المسار أو الملخص",
+    "noMatches": "لا توجد عمليات مطابقة.",
+    "operations": "العمليات",
+    "pickOperation": "اختر عملية من القائمة أعلاه.",
+    "resolvedUrl": "عنوان URL الناتج",
+    "copyUrl": "نسخ عنوان URL",
+    "pathParams": "معاملات المسار",
+    "queryParams": "معاملات الاستعلام",
+    "required": "مطلوب",
+    "headers": "الترويسات",
+    "headerName": "اسم الترويسة",
+    "headerValue": "القيمة",
+    "addHeader": "إضافة ترويسة",
+    "removeHeader": "إزالة الترويسة",
+    "body": "نص الطلب",
+    "format": "تنسيق JSON",
+    "resetTemplate": "إعادة التعيين إلى القالب",
+    "copyBody": "نسخ النص",
+    "invalidJson": "JSON غير صالح: {{message}}",
+    "missingPath": "املأ: {{names}}",
+    "destructive": "تُغيّر هذه العملية البيانات أو تحذفها.",
+    "execute": "تنفيذ",
+    "running": "جارٍ التنفيذ...",
+    "stop": "إيقاف",
+    "response": "الاستجابة",
+    "responseTabs": "أقسام الاستجابة",
+    "noResponse": "نفّذ الطلب لعرض الاستجابة.",
+    "aborted": "أُوقف الطلب.",
+    "emptyBody": "لا تحتوي الاستجابة على نص.",
+    "streaming": "بث متدفق",
+    "tabs": {
+      "body": "النص",
+      "headers": "الترويسات",
+      "code": "التعليمات البرمجية"
+    },
+    "history": "السجل ({{count}})",
+    "historyTitle": "الطلبات الأخيرة",
+    "noHistory": "تُعرض هنا الطلبات التي ترسلها. لا تُخزَّن الرموز أبدًا.",
+    "load": "تحميل",
+    "confirmTitle": "هل تريد تشغيل طلب مُتلِف؟",
+    "confirmMessage": "يُغيّر {{method}} {{path}} البيانات على الخادم أو يحذفها. هل تريد المتابعة؟",
+    "pickerLabel": "اختر عملية API",
+    "operationCount_zero": "{{count}} عملية",
+    "operationCount_one": "{{count}} عملية",
+    "operationCount_two": "{{count}} عمليتان",
+    "operationCount_few": "{{count}} عمليات",
+    "operationCount_many": "{{count}} عمليةً",
+    "operationCount_other": "{{count}} عملية",
+    "binaryTitle": "استجابة ثنائية",
+    "binaryMessage": "{{type}}، {{size}}. نزّلها لفتحها.",
+    "binaryFilename": "response.bin",
+    "downloadBody": "تنزيل",
+    "auth": {
+      "title": "التفويض",
+      "useSession": "استخدام جلستي",
+      "useSessionHelp": "يرسل رمز جلستك، فيُنفَّذ الطلب بصلاحياتك.",
+      "token": "رمز Bearer",
+      "tokenHelp": "يُرسل بصيغة Authorization: Bearer <token>. اتركه فارغًا لإرسال الطلب دون بيانات اعتماد. لا يُحفظ أبدًا."
+    }
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "summary": "حرّر ملف إعدادات الخادم. تُطبَّق الإعدادات الفورية عند الحفظ؛ أما الإعدادات المميزة بإعادة التشغيل فتسري بعد إعادة التشغيل.",
+    "file": "ملف الإعدادات",
+    "notAdminTitle": "إعدادات الخادم لمسؤولي النظام",
+    "notAdminMessage": "لا يزال بإمكانك اختيار اللغة والمظهر هنا.",
+    "preferences": "تفضيلات لوحة التحكم",
+    "preferencesHelp": "تُخزَّن في هذا المتصفح فقط.",
+    "sections": "أقسام الإعدادات",
+    "showRaw": "عرض JSON",
+    "hideRaw": "إخفاء JSON",
+    "rawTitle": "JSON الإعدادات",
+    "rawHelp": "عرض للقراءة فقط للإعدادات المحفوظة كما يُعيدها الخادم، مع إخفاء الأسرار.",
+    "restart": "إعادة تشغيل الخادم",
+    "restartNow": "إعادة التشغيل الآن",
+    "restartTitle": "هل تريد إعادة تشغيل الخادم؟",
+    "restartMessage": "يتوقف الخادم ثم يبدأ من جديد، ويتوقف التسجيل مؤقتًا حتى يعود. يجب أن يعمل ضمن Docker أو مدير خدمات يعيد تشغيله.",
+    "restartUnsaved": "لديك تغييرات غير محفوظة. ستفقدها ما لم تحفظها أولًا.",
+    "restarting": "جارٍ إعادة التشغيل",
+    "restartingMessage": "في انتظار عودة الخادم. التحرير متوقف مؤقتًا.",
+    "restartDone": "عاد الخادم.",
+    "restartTimeout": "لم يعد الخادم",
+    "restartTimeoutMessage": "إذا لم يكن الخادم يعمل عبر بيئة تشغيل حاويات أو مدير خدمات بسياسة إعادة تشغيل، فشغّله مرة أخرى يدويًا.",
+    "restartRequired": "يلزم إعادة التشغيل",
+    "restartRequiredMessage": "لا تسري بعض التغييرات المحفوظة إلا بعد إعادة تشغيل الخادم.",
+    "saveFailed": "رفض الخادم الإعدادات.",
+    "unsaved": "تغييرات غير محفوظة",
+    "noChanges": "لا توجد تغييرات",
+    "discard": "تجاهل التغييرات",
+    "range": "النطاق من {{min}} إلى {{max}}",
+    "unset": "غير مُعيَّن",
+    "envOverride": "مُعيَّن بواسطة متغير البيئة {{name}}. قيمة البيئة لها الأولوية، لذا هذا الحقل للقراءة فقط هنا.",
+    "arrayEmpty": "لم يُهيَّأ أي عنصر.",
+    "newItem": "عنصر جديد",
+    "removeItem": "إزالة",
+    "badges": {
+      "live": "فوري",
+      "liveHelp": "يُطبَّق بمجرد الحفظ.",
+      "restart": "إعادة التشغيل",
+      "restartHelp": "يسري بعد إعادة تشغيل الخادم.",
+      "env": "البيئة: {{name}}",
+      "envHelp": "يتجاوزه {{name}}."
+    },
+    "secret": {
+      "set": "مُعيَّن (ينتهي بـ {{last4}})",
+      "notSet": "غير مُعيَّن",
+      "change": "تغيير",
+      "keep": "الإبقاء على الحالي",
+      "clear": "مسح"
+    },
+    "errors": {
+      "required": "مطلوب.",
+      "number": "أدخل رقمًا.",
+      "duplicateName": "يجب أن تكون الأسماء فريدة.",
+      "summary_zero": "{{count}} حقل يحتاج إلى انتباه.",
+      "summary_one": "{{count}} حقل يحتاج إلى انتباه.",
+      "summary_two": "{{count}} حقلان يحتاجان إلى انتباه.",
+      "summary_few": "{{count}} حقول تحتاج إلى انتباه.",
+      "summary_many": "{{count}} حقلًا يحتاج إلى انتباه.",
+      "summary_other": "{{count}} حقل يحتاج إلى انتباه."
+    },
+    "toast": {
+      "savedLive": "حُفظت الإعدادات وطُبّقت.",
+      "savedRestart": "حُفظت الإعدادات. أعد تشغيل الخادم لتطبيق كل التغييرات.",
+      "restarted": "أُعيد تشغيل الخادم."
+    },
+    "options": {
+      "Sqlite": "SQLite",
+      "Mysql": "MySQL",
+      "Postgresql": "PostgreSQL",
+      "SqlServer": "SQL Server",
+      "grpc": "gRPC",
+      "httpprotobuf": "HTTP (protobuf)",
+      "Ollama": "Ollama",
+      "OpenAi": "OpenAI",
+      "OpenAiCompatible": "متوافق مع OpenAI",
+      "AzureOpenAi": "Azure OpenAI",
+      "Anthropic": "Anthropic",
+      "Gemini": "Gemini"
+    },
+    "severity": {
+      "0": "0 تصحيح",
+      "1": "1 معلومات",
+      "2": "2 تحذير",
+      "3": "3 خطأ",
+      "4": "4 تنبيه",
+      "5": "5 حرج",
+      "6": "6 طوارئ",
+      "7": "7 الأعلى"
+    },
+    "addItem": {
+      "Logging": {
+        "Servers": "إضافة خادم syslog"
+      }
+    },
+    "groups": {
+      "rest": {
+        "title": "خادم REST",
+        "help": "عنوان الاستماع وحد حجم الطلب."
+      },
+      "database": {
+        "title": "قاعدة البيانات",
+        "help": "مكان تخزين الكاميرات والأحداث والمستخدمين وسجل الطلبات."
+      },
+      "requestHistory": {
+        "title": "سجل الطلبات",
+        "help": "التقاط الطلبات ونصوصها لصفحة سجل الطلبات."
+      },
+      "logging": {
+        "title": "التسجيل",
+        "help": "المخرجات إلى وحدة التحكم والملف وsyslog."
+      },
+      "telemetry": {
+        "title": "القياس عن بُعد",
+        "help": "تصدير OpenTelemetry ونقطة نهاية الجمع لـ Prometheus وسجلات Loki."
+      },
+      "media": {
+        "title": "التخزين",
+        "help": "مكان تخزين الفيديو واللقطات، وبرامج ffmpeg التي تعالجها."
+      },
+      "recording": {
+        "title": "التسجيل",
+        "help": "طول الملف ومقدار مساحة القرص التي يمكن أن تستخدمها التسجيلات. عند نفاد المساحة تُحذف أقدم التسجيلات غير المحمية أولًا."
+      },
+      "motion": {
+        "title": "رصد الحركة",
+        "help": "عدد مرات فحص الفيديو بحثًا عن حركة. تُضبط الحساسية لكل كاميرا."
+      },
+      "liveView": {
+        "title": "العرض المباشر",
+        "help": "تعمل البثوث المباشرة فقط أثناء وجود من يشاهدها."
+      },
+      "discovery": {
+        "title": "اكتشاف الكاميرات",
+        "help": "البحث عن كاميرات ONVIF في الشبكة المحلية."
+      },
+      "analysis": {
+        "title": "أوصاف الذكاء الاصطناعي",
+        "help": "يصف لقطات الأحداث باستخدام نموذج رؤية. تُرسل اللقطات إلى نقطة النهاية المختارة هنا."
+      },
+      "security": {
+        "title": "تسجيل الدخول والأمان",
+        "help": "الجلسات وحدود تسجيل الدخول والأسرار."
+      }
+    },
+    "fields": {
+      "Rest": {
+        "Hostname": "اسم المضيف",
+        "Port": "المنفذ",
+        "Ssl": "TLS",
+        "MaxRequestBodyBytes": "الحد الأقصى لنص الطلب"
+      },
+      "Database": {
+        "Type": "النوع",
+        "Filename": "الملف",
+        "Hostname": "اسم المضيف",
+        "Port": "المنفذ",
+        "DatabaseName": "اسم قاعدة البيانات",
+        "Username": "اسم المستخدم",
+        "Password": "كلمة المرور",
+        "TrustServerCertificate": "الوثوق بشهادة الخادم",
+        "CommandTimeoutSeconds": "مهلة الأمر (ثوانٍ)"
+      },
+      "RequestHistory": {
+        "Enable": "التقاط الطلبات",
+        "MaxRequestBodyBytes": "الحد الأقصى لنص الطلب الملتقط",
+        "MaxResponseBodyBytes": "الحد الأقصى لنص الاستجابة الملتقط",
+        "RetentionDays": "الاحتفاظ (أيام)"
+      },
+      "Logging": {
+        "ConsoleLogging": "التسجيل في وحدة التحكم",
+        "EnableColors": "ألوان وحدة التحكم",
+        "LogDirectory": "دليل السجلات",
+        "LogFilename": "اسم ملف السجل",
+        "MinimumSeverity": "الحد الأدنى للخطورة",
+        "Servers": {
+          "_": "خوادم syslog",
+          "Hostname": "اسم المضيف",
+          "Port": "المنفذ"
+        }
+      },
+      "Telemetry": {
+        "Enable": "القياس عن بُعد",
+        "ServiceName": "اسم الخدمة",
+        "OtlpEnable": "تصدير OTLP",
+        "OtlpEndpoint": "نقطة نهاية OTLP",
+        "OtlpProtocol": "بروتوكول OTLP",
+        "PrometheusEnable": "نقطة نهاية Prometheus",
+        "PrometheusHostname": "اسم مضيف Prometheus",
+        "PrometheusPort": "منفذ Prometheus",
+        "PrometheusPath": "مسار Prometheus",
+        "LokiEnable": "تصدير Loki",
+        "LokiEndpoint": "نقطة نهاية Loki",
+        "ExportLogs": "تصدير السجلات",
+        "MetricExportIntervalMs": "فاصل تصدير المقاييس (مللي ثانية)",
+        "TraceSamplingRatio": "نسبة أخذ عينات التتبع"
+      },
+      "Media": {
+        "StorageDirectory": "مجلد التخزين",
+        "FfmpegPath": "مسار ffmpeg",
+        "FfprobePath": "مسار ffprobe",
+        "ProbeTimeoutMs": "مهلة فحص الكاميرا (مللي ثانية)"
+      },
+      "Recording": {
+        "Enable": "التسجيل",
+        "SegmentSeconds": "طول الملف (ثوانٍ)",
+        "MotionPaddingSeconds": "الاحتفاظ قبل الحركة وبعدها (ثوانٍ)",
+        "MaxStorageGigabytes": "أقصى مساحة للاستخدام (جيجابايت، 0 بلا حد)",
+        "MinimumFreeGigabytes": "المساحة المطلوب إبقاؤها حرة (جيجابايت)"
+      },
+      "Motion": {
+        "Enable": "رصد الحركة",
+        "FramesPerSecond": "الإطارات المفحوصة في الثانية",
+        "CooldownSeconds": "مدة الهدوء التي تنهي الحدث (ثوانٍ)"
+      },
+      "LiveView": {
+        "SegmentSeconds": "طول المقطع (ثوانٍ)",
+        "IdleTimeoutSeconds": "الإيقاف عند عدم وجود مشاهدين (ثوانٍ)",
+        "MaxStreams": "أقصى عدد من البثوث في وقت واحد"
+      },
+      "Discovery": {
+        "Enable": "الاكتشاف",
+        "TimeoutMs": "مدة البحث (مللي ثانية)"
+      },
+      "Analysis": {
+        "Enable": "أوصاف الذكاء الاصطناعي",
+        "Provider": "المزوّد",
+        "Endpoint": "عنوان URL لنقطة النهاية",
+        "ApiKey": "مفتاح API",
+        "Model": "النموذج",
+        "Prompt": "التعليمات",
+        "TimeoutMs": "المهلة (مللي ثانية)",
+        "MaxOutputTokens": "أطول إجابة (رموز)"
+      },
+      "Security": {
+        "EncryptionKey": "مفتاح التشفير",
+        "AdminApiKey": "مفتاح API للمسؤول",
+        "SessionLifetimeMinutes": "مدة الجلسة (دقائق)",
+        "MediaLinkLifetimeMinutes": "مدة صلاحية رابط الوسائط (دقائق)",
+        "MaxFailedSignInsPerMinute": "عدد محاولات تسجيل الدخول الفاشلة المسموح بها في الدقيقة",
+        "AuditRetentionDays": "مدة الاحتفاظ بسجل التدقيق (أيام)"
+      }
+    },
+    "readOnly": "يُضبط في ملف الإعدادات على الخادم. لا يمكن تغييره من هنا."
+  },
+  "server": {
+    "title": "معلومات الخادم",
+    "summary": "الإصدار والحالة ومن سجّل الدخول وعناوين URL للخادم.",
+    "health": "السلامة",
+    "status": "الحالة",
+    "version": "إصدار الخادم",
+    "started": "وقت البدء",
+    "uptime": "مدة التشغيل",
+    "database": "قاعدة البيانات",
+    "ffmpeg": "ffmpeg",
+    "ffmpegMissingHelp": "ثبّت ffmpeg وffprobe على الخادم.",
+    "identity": "الهوية",
+    "principal": "المستخدم",
+    "role": "الدور",
+    "dashboardVersion": "إصدار لوحة التحكم",
+    "repository": "المستودع",
+    "copyUrl": "نسخ {{name}}",
+    "urls": {
+      "title": "عناوين URL للخادم",
+      "base": "عنوان URL الأساسي",
+      "health": "السلامة",
+      "openapi": "مستند OpenAPI",
+      "swagger": "Swagger UI",
+      "dashboard": "لوحة التحكم هذه"
+    },
+    "liveStreams": "البثوث المباشرة",
+    "system": "نظام التشغيل",
+    "runtime": "بيئة التشغيل",
+    "features": "الميزات"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "message": "مسار لوحة التحكم هذا غير موجود.",
+    "home": "الانتقال إلى الرئيسية"
+  },
+  "enums": {
+    "health": {
+      "Healthy": "سليمة",
+      "Degraded": "متدهورة"
+    },
+    "eventType": {
+      "Motion": "حركة",
+      "CameraOffline": "الكاميرا غير متصلة",
+      "CameraOnline": "الكاميرا متصلة"
+    },
+    "cameraStatus": {
+      "Unknown": "لم تُفحص",
+      "Online": "متصلة",
+      "Offline": "غير متصلة",
+      "Disabled": "متوقفة"
+    },
+    "recordingMode": {
+      "Off": "متوقف",
+      "Continuous": "طوال الوقت",
+      "Motion": "عند وجود حركة فقط"
+    },
+    "ordering": {
+      "CreatedDescending": "الأحدث أولًا",
+      "CreatedAscending": "الأقدم أولًا",
+      "NameAscending": "الاسم، من أ إلى ي",
+      "NameDescending": "الاسم، من ي إلى أ"
+    },
+    "operation": {
+      "All": "كل شيء",
+      "Create": "إضافة",
+      "Read": "عرض",
+      "Update": "تغيير",
+      "Delete": "حذف",
+      "Write": "إضافة وتغيير وحذف",
+      "Execute": "تشغيل",
+      "Admin": "إدارة"
+    },
+    "permissionType": {
+      "Permit": "سماح",
+      "Deny": "رفض"
+    },
+    "resourceType": {
+      "All": "كل شيء",
+      "Tenant": "مستأجر",
+      "User": "مستخدم",
+      "Credential": "مفتاح وصول",
+      "Session": "جلسة",
+      "Role": "دور",
+      "Assignment": "وصول",
+      "Audit": "سجل التدقيق",
+      "RequestHistory": "سجل الطلبات",
+      "Camera": "كاميرا",
+      "Recording": "تسجيل",
+      "Event": "حدث",
+      "System": "النظام"
+    },
+    "auditEvent": {
+      "LoginSuccess": "تسجيل الدخول",
+      "LoginFailure": "فشل تسجيل الدخول",
+      "Logout": "تسجيل الخروج",
+      "SessionRevoked": "انتهت الجلسة",
+      "AuthorizationDenied": "رُفض الطلب",
+      "IdentityChanged": "تغيّر الوصول",
+      "SettingsChanged": "تغيّرت الإعدادات",
+      "ServerRestart": "أُعيد تشغيل الخادم"
+    },
+    "auditOutcome": {
+      "Success": "نجح",
+      "Failure": "فشل",
+      "Denied": "مرفوض"
+    }
+  },
+  "appearance": {
+    "title": "المظهر",
+    "open": "المظهر: لوحة الألوان والوضع الفاتح أو الداكن",
+    "mode": "الوضع",
+    "palette": "لوحة الألوان",
+    "modes": {
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "النظام"
+    },
+    "help": "يُحفظ في هذا المتصفح. يتبع خيار النظام إعداد الوضع الفاتح أو الداكن في نظام التشغيل لديك.",
+    "palettes": {
+      "slate": "أردوازي",
+      "indigoNight": "ليل نيلي",
+      "fjord": "مضيق",
+      "nocturne": "ليلية",
+      "solstice": "انقلاب شمسي",
+      "cocoa": "كاكاو",
+      "duskRose": "وردة الغسق",
+      "metroNight": "ليل المدينة",
+      "forest": "غابة",
+      "ocean": "محيط",
+      "amber": "كهرماني",
+      "graphite": "جرافيت",
+      "lavender": "خزامى",
+      "mint": "نعناع",
+      "sandstone": "حجر رملي",
+      "terracotta": "طين محروق"
+    }
+  },
+  "account": {
+    "title": "حسابك",
+    "current": "كلمة المرور الحالية",
+    "next": "كلمة المرور الجديدة",
+    "repeat": "كلمة المرور الجديدة مرة أخرى",
+    "change": "تغيير كلمة المرور",
+    "help": "يؤدي تغيير كلمة المرور إلى تسجيل خروجك من كل الأجهزة.",
+    "tooShort": "استخدم 8 أحرف على الأقل.",
+    "mismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+    "changed": "تم تغيير كلمة المرور. سجّل الدخول مرة أخرى."
+  },
+  "eventChart": {
+    "success": "حركة",
+    "failure": "حالة الكاميرا",
+    "noData": "لا توجد أحداث في هذا النطاق.",
+    "ariaSummary_zero": "مخطط الأحداث، لا توجد أحداث ({{count}}) في النطاق",
+    "ariaSummary_one": "مخطط الأحداث، حدث واحد ({{count}}) في النطاق",
+    "ariaSummary_two": "مخطط الأحداث، حدثان ({{count}}) في النطاق",
+    "ariaSummary_few": "مخطط الأحداث، {{count}} أحداث في النطاق",
+    "ariaSummary_many": "مخطط الأحداث، {{count}} حدثًا في النطاق",
+    "ariaSummary_other": "مخطط الأحداث، {{count}} حدث في النطاق",
+    "tooltip": {
+      "success": "حركة: {{value}}",
+      "failure": "حالة الكاميرا: {{value}}"
+    }
+  },
+  "setup": {
+    "title": "إعداد Wink",
+    "camera": {
+      "title": "أضف كاميرا",
+      "help": "ابحث عنها في شبكتك أو أدخل عنوانها."
+    },
+    "online": {
+      "title": "شاهدها مباشرة",
+      "help": "تظهر الكاميرا متصلة خلال دقيقة."
+    },
+    "recording": {
+      "title": "تحقق من تسجيل",
+      "help": "يظهر أول تسجيل بعد بضع دقائق."
+    },
+    "people": {
+      "title": "ادعُ أشخاصًا",
+      "help": "امنح الآخرين تسجيل دخول خاصًا بهم. هذا اختياري."
+    }
+  },
+  "live": {
+    "summary": "ما تراه كاميراتك الآن.",
+    "perPage": "الكاميرات في الصفحة",
+    "none": "لا توجد كاميرات للعرض",
+    "noneHelp": "تظهر هنا الكاميرات التي تم تشغيلها.",
+    "connecting": "جارٍ الاتصال...",
+    "lost": "توقف الفيديو. جارٍ إعادة المحاولة...",
+    "open": "فتح {{name}}",
+    "videoOf": "فيديو مباشر من {{name}}"
+  },
+  "cameras": {
+    "summary": "الكاميرات التي يسجّلها هذا الخادم.",
+    "camera": "الكاميرا",
+    "add": "إضافة كاميرا",
+    "status": "الحالة",
+    "location": "الموقع",
+    "address": "العنوان",
+    "model": "الطراز",
+    "lastSeen": "آخر ظهور",
+    "connection": "الاتصال",
+    "recording": "التسجيل",
+    "found": "تم العثور عليها في شبكتك",
+    "searching": "جارٍ البحث في شبكتك...",
+    "searchAgain": "البحث مرة أخرى",
+    "noneFound": "لم تستجب أي كاميرا. أدخل العنوان أدناه.",
+    "alreadyAdded": "مضافة",
+    "use": "استخدام",
+    "onvifPort": "منفذ ONVIF",
+    "username": "اسم مستخدم الكاميرا",
+    "changePassword": "تغيير كلمة مرور الكاميرا",
+    "passwordAgain": "تغيّر العنوان، لذا أدخل كلمة مرور الكاميرا مرة أخرى.",
+    "mainStream": "عنوان URL للبث الرئيسي",
+    "subStream": "عنوان URL للبث منخفض الدقة",
+    "subStreamHelp": "اختياري. يُستخدم للعرض المباشر ورصد الحركة، ما يوفر وقت المعالج.",
+    "readStreams": "القراءة من الكاميرا",
+    "streamsFound_zero": "لم يتم العثور على بثوث ({{count}}).",
+    "streamsFound_one": "تم العثور على بث واحد ({{count}}).",
+    "streamsFound_two": "تم العثور على بثين ({{count}}).",
+    "streamsFound_few": "تم العثور على {{count}} بثوث.",
+    "streamsFound_many": "تم العثور على {{count}} بثًا.",
+    "streamsFound_other": "تم العثور على {{count}} بث.",
+    "test": "اختبار الفيديو",
+    "testPassed": "الكاميرا تعمل",
+    "testFailed": "لا يوجد فيديو من الكاميرا",
+    "badUrl": "أدخل عنوان URL يبدأ بـ rtsp أو rtsps أو http أو https.",
+    "recordingMode": "التسجيل",
+    "retentionDays": "مدة الاحتفاظ (أيام)",
+    "audio": "تسجيل الصوت",
+    "audioHelp": "تختلف قوانين تسجيل الصوت من مكان إلى آخر. تحقق من قوانين مكانك أولًا.",
+    "motion": "رصد الحركة",
+    "sensitivity": "حساسية الحركة",
+    "describe": "وصف الأحداث بالذكاء الاصطناعي",
+    "describeHelp": "يرسل لقطة من كل حدث إلى النموذج المختار في الإعدادات.",
+    "deleteHelp": "ستُحذف أيضًا تسجيلات هذه الكاميرا وأحداثها."
+  },
+  "recordings": {
+    "summary": "الفيديو المسجّل. التسجيلات المحمية لا تُحذف أبدًا لتوفير المساحة.",
+    "start": "البداية",
+    "length": "المدة",
+    "size": "الحجم",
+    "isProtected": "محمي",
+    "protect": "حماية",
+    "unprotect": "إزالة الحماية",
+    "protected": "التسجيل محمي.",
+    "unprotected": "لم يعد التسجيل محميًا.",
+    "play": "تشغيل التسجيل",
+    "playFailed": "لا يستطيع هذا المتصفح تشغيل التسجيل. نزّله بدلًا من ذلك.",
+    "download": "تنزيل الفيديو",
+    "deleteHelp": "يُحذف الفيديو من الخادم. لا يمكن التراجع عن ذلك."
+  },
+  "events": {
+    "summary": "الحركة، والكاميرات التي انقطع اتصالها أو عادت.",
+    "type": "النوع",
+    "snapshot": "لقطة",
+    "snapshotOf": "لقطة من {{name}}",
+    "time": "الوقت",
+    "description": "الوصف",
+    "message": "التفاصيل",
+    "length": "المدة",
+    "ongoing": "مستمر",
+    "reviewed": "تمت المراجعة",
+    "reviewedBy": "{{name}}، {{time}}",
+    "review": "وضع علامة تمت المراجعة",
+    "unreview": "وضع علامة لم تتم المراجعة",
+    "deleteHelp": "يُحذف الحدث ولقطته. تبقى التسجيلات."
+  },
+  "users": {
+    "summary": "الأشخاص الذين يمكنهم تسجيل الدخول.",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "access": "مستوى الوصول",
+    "newPassword": "كلمة المرور الجديدة",
+    "newPasswordHelp": "اتركها فارغة للإبقاء على كلمة المرور الحالية.",
+    "tenantAdminHelp": "يمكنه فعل كل شيء في هذا المستأجر.",
+    "adminHelp": "يمكنه أيضًا إدارة الخادم وإعداداته وجميع المستأجرين.",
+    "deleteHelp": "يُسجَّل خروج الشخص وتتوقف مفاتيح وصوله عن العمل."
+  },
+  "credentials": {
+    "summary": "مفاتيح للنصوص البرمجية والبرامج الأخرى.",
+    "owner": "تعود إلى",
+    "noRole": "نفس وصول المالك",
+    "roleHelp": "اختر دورًا لمنح المفتاح وصولًا أقل من وصول مالكه.",
+    "expires": "تاريخ الانتهاء",
+    "expiresHelp": "اتركه فارغًا لمفتاح لا تنتهي صلاحيته.",
+    "accessKey": "مفتاح الوصول",
+    "secretKey": "المفتاح السري",
+    "lastUsed": "آخر استخدام",
+    "createdTitle": "تم إنشاء مفتاح الوصول",
+    "secretOnce": "انسخ المفتاح السري الآن. لن يُعرض مرة أخرى.",
+    "deleteHelp": "ستتوقف البرامج التي تستخدم هذا المفتاح عن العمل."
+  },
+  "assignments": {
+    "summary": "من لديه أي دور، لكل شيء أو لكاميرا واحدة.",
+    "who": "من",
+    "role": "الدور",
+    "scope": "النطاق",
+    "everything": "كل شيء",
+    "scopeHelp": "اختر كاميرا لقصر الدور عليها.",
+    "deleteHelp": "يفقد الشخص أو المفتاح ما كان يسمح به هذا الدور."
+  },
+  "sessions": {
+    "summary": "أين سجّل الأشخاص الدخول.",
+    "device": "الجهاز",
+    "current": "هذه الجلسة",
+    "revoke": "تسجيل الخروج",
+    "revokeHelp": "سيحتاج ذلك الجهاز إلى تسجيل الدخول مرة أخرى."
+  },
+  "tenants": {
+    "summary": "منازل أو مواقع منفصلة على هذا الخادم، لكل منها كاميراتها وأشخاصها.",
+    "open": "التبديل إلى هذا المستأجر",
+    "deleteHelp": "ستُحذف أيضًا كاميراته وتسجيلاته وأحداثه وأشخاصه."
+  },
+  "audit": {
+    "summary": "عمليات تسجيل الدخول والطلبات المرفوضة والتغييرات في الوصول أو الإعدادات.",
+    "outcome": "النتيجة",
+    "reason": "السبب"
+  },
+  "form": {
+    "add": "إضافة",
+    "edit": "تعديل",
+    "editTitle": "تعديل {{name}}",
+    "duplicate": "تكرار",
+    "copyOf": "{{name}} (نسخة)",
+    "name": "الاسم",
+    "description": "الوصف",
+    "type": "النوع",
+    "id": "المعرّف",
+    "createdAt": "تاريخ الإنشاء",
+    "search": "بحث",
+    "ordering": "الترتيب",
+    "choose": "اختر...",
+    "required": "هذا الحقل مطلوب.",
+    "created": "تمت الإضافة.",
+    "saved": "تم الحفظ.",
+    "failed": "لم تنجح العملية.",
+    "deleted_zero": "لم يتم شيء ({{count}}).",
+    "deleted_one": "تم.",
+    "deleted_two": "تم: عنصران ({{count}}).",
+    "deleted_few": "تم: {{count}} عناصر.",
+    "deleted_many": "تم: {{count}} عنصرًا.",
+    "deleted_other": "تم: {{count}} عنصر.",
+    "deleteOne": "المحدد: {{name}}.",
+    "deleteMany_zero": "لم يُحدد أي عنصر ({{count}}).",
+    "deleteMany_one": "تم تحديد عنصر واحد ({{count}}).",
+    "deleteMany_two": "تم تحديد عنصرين ({{count}}).",
+    "deleteMany_few": "تم تحديد {{count}} عناصر.",
+    "deleteMany_many": "تم تحديد {{count}} عنصرًا.",
+    "deleteMany_other": "تم تحديد {{count}} عنصر.",
+    "noMatches": "لا توجد نتائج مطابقة",
+    "noMatchesHelp": "غيّر عوامل التصفية أو امسحها."
+  }
+}

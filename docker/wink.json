@@ -1,0 +1,94 @@
+{
+  "Rest": {
+    "Hostname": "*",
+    "Port": 8800,
+    "Ssl": false,
+    "MaxRequestBodyBytes": 1048576
+  },
+  "Database": {
+    "Type": "Sqlite",
+    "Filename": "/app/data/wink.db",
+    "Hostname": null,
+    "Port": 0,
+    "DatabaseName": null,
+    "Username": null,
+    "Password": null,
+    "TrustServerCertificate": true,
+    "CommandTimeoutSeconds": 30
+  },
+  "Security": {
+    "EncryptionKey": null,
+    "AdminApiKey": null,
+    "SessionLifetimeMinutes": 1440,
+    "MediaLinkLifetimeMinutes": 240,
+    "MaxFailedSignInsPerMinute": 10,
+    "AuditRetentionDays": 365
+  },
+  "Media": {
+    "StorageDirectory": "/app/media",
+    "FfmpegPath": "ffmpeg",
+    "FfprobePath": "ffprobe",
+    "ProbeTimeoutMs": 15000
+  },
+  "Recording": {
+    "Enable": true,
+    "SegmentSeconds": 60,
+    "MotionPaddingSeconds": 10,
+    "MaxStorageGigabytes": 0,
+    "MinimumFreeGigabytes": 5
+  },
+  "Motion": {
+    "Enable": true,
+    "FramesPerSecond": 2,
+    "CooldownSeconds": 10
+  },
+  "LiveView": {
+    "SegmentSeconds": 1,
+    "IdleTimeoutSeconds": 30,
+    "MaxStreams": 16
+  },
+  "Discovery": {
+    "Enable": true,
+    "TimeoutMs": 4000
+  },
+  "Analysis": {
+    "Enable": false,
+    "Provider": "Ollama",
+    "Endpoint": "http://host.docker.internal:11434",
+    "ApiKey": null,
+    "Model": "gemma3:4b",
+    "Prompt": "You are watching a home security camera. In one or two short sentences, describe the people, vehicles, animals, and activity in this image. If nothing stands out, say so.",
+    "TimeoutMs": 120000,
+    "MaxOutputTokens": 512
+  },
+  "RequestHistory": {
+    "Enable": true,
+    "MaxRequestBodyBytes": 65536,
+    "MaxResponseBodyBytes": 65536,
+    "RetentionDays": 30
+  },
+  "Logging": {
+    "ConsoleLogging": true,
+    "EnableColors": false,
+    "LogDirectory": "/app/logs/",
+    "LogFilename": "wink.log",
+    "MinimumSeverity": 1,
+    "Servers": []
+  },
+  "Telemetry": {
+    "Enable": true,
+    "ServiceName": "wink-server",
+    "OtlpEnable": true,
+    "OtlpEndpoint": "http://otel-collector:4317",
+    "OtlpProtocol": "grpc",
+    "PrometheusEnable": true,
+    "PrometheusHostname": "wink-server",
+    "PrometheusPort": 9465,
+    "PrometheusPath": "/metrics",
+    "LokiEnable": false,
+    "LokiEndpoint": "http://127.0.0.1:3100",
+    "ExportLogs": true,
+    "MetricExportIntervalMs": 15000,
+    "TraceSamplingRatio": 1
+  }
+}

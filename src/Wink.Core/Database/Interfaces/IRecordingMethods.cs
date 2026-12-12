@@ -1,0 +1,43 @@
+namespace Wink.Core.Database.Interfaces
+{
+    using System;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Wink.Core.Models;
+    using Wink.Core.Requests;
+    using Wink.Core.Responses;
+
+    /// <summary>
+    /// Storage methods for recordings.
+    /// </summary>
+    public interface IRecordingMethods : IEntityMethods<Recording, RecordingQuery>
+    {
+        /// <summary>
+        /// Total size of stored recordings.
+        /// </summary>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Bytes.</returns>
+        Task<long> TotalBytesAsync(CancellationToken token = default);
+
+        /// <summary>
+        /// Segments of a camera that overlap a range, oldest first.
+        /// </summary>
+        /// <param name="cameraId">Camera identifier.</param>
+        /// <param name="fromUtc">Start of the range.</param>
+        /// <param name="toUtc">End of the range.</param>
+        /// <param name="limit">Most segments to return.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Segments.</returns>
+        Task<List<Recording>> ReadRangeAsync(string cameraId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken token = default);
+
+        /// <summary>
+        /// Start of the oldest and end of the newest video of a camera.
+        /// </summary>
+        /// <param name="cameraId">Camera identifier.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Range, or null when the camera has no video.</returns>
+        Task<TimeSpanRange?> ExtentAsync(string cameraId, CancellationToken token = default);
+    }
+}

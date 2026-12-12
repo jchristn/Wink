@@ -1,0 +1,35 @@
+/* Wink brand palette. Exact source values. */
+:root {
+  --wink-forest: #2D6048;
+  --wink-sage: #87AC94;
+  --wink-ink: #1D2722;
+  --wink-chalk: #F4F6F2;
+  --wink-mist: #E2E8E1;
+  --wink-stone: #7D8A80;
+}
+
+/* The default presentation uses a light background. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --wink-surface: var(--wink-chalk);
+  --wink-text: var(--wink-ink);
+  --wink-brand-glyph: var(--wink-forest);
+  --wink-brand-wordmark: var(--wink-ink);
+  --wink-accent: var(--wink-forest);
+  --wink-border: var(--wink-stone);
+  --wink-decoration: var(--wink-stone);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --wink-surface: var(--wink-ink);
+  --wink-text: var(--wink-mist);
+  --wink-brand-glyph: var(--wink-sage);
+  --wink-brand-wordmark: var(--wink-mist);
+  --wink-accent: var(--wink-sage);
+  --wink-border: var(--wink-stone);
+  --wink-decoration: var(--wink-stone);
+}
+
+/* Stone is for supporting graphics and borders, not small body text. */

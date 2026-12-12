@@ -1,0 +1,488 @@
+namespace Wink.Core.Cameras
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.IO;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Wink.Core.Enums;
+    using Wink.Core.Exceptions;
+    using Wink.Core.Models;
+    using Wink.Core.Observability;
+    using Wink.Core.Responses;
+
+    /// <summary>
+    /// Runs one camera: records it, watches it for motion, and tracks whether it is online. Each stream process is
+    /// restarted with increasing delays when it stops or stalls.
+    /// </summary>
+    public class CameraWorker : IDisposable
+    {
+        #region Public-Members
+
+        /// <summary>
+        /// Camera as it was when the worker started.
+        /// </summary>
+        public Camera Camera { get; }
+
+        /// <summary>
+        /// Current connection status.
+        /// </summary>
+        public CameraStatusEnum Status { get; private set; }
+
+        #endregion
+
+        #region Private-Members
+
+        private const string _SegmentNameFormat = "yyyyMMdd'T'HHmmss'Z'";
+        private const int _FramesToStart = 2;
+
+        private static readonly TimeSpan _StallTimeout = TimeSpan.FromSeconds(20);
+        private static readonly TimeSpan _HealthInterval = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan _MaxBackoff = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan _MaxEventLength = TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan _SeenInterval = TimeSpan.FromMinutes(1);
+
+        private readonly ICameraHost _Host;
+        private readonly string _Header;
+        private readonly CancellationTokenSource _Stopping = new CancellationTokenSource();
+        private readonly SemaphoreSlim _StatusLock = new SemaphoreSlim(1, 1);
+        private readonly List<Task> _Loops = new List<Task>();
+        private long _MotionUpSinceTicks = 0;
+        private DateTime _SeenStoredUtc = DateTime.MinValue;
+        private bool _Disposed = false;
+
+        #endregion
+
+        #region Constructors-and-Factories
+
+        /// <summary>
+        /// Instantiate.
+        /// </summary>
+        /// <param name="camera">Camera.</param>
+        /// <param name="host">Shared services.</param>
+        public CameraWorker(Camera camera, ICameraHost host)
+        {
+            Camera = camera ?? throw new ArgumentNullException(nameof(camera));
+            _Host = host ?? throw new ArgumentNullException(nameof(host));
+            Status = camera.Status;
+            _Header = "[Camera " + camera.Name + "] ";
+        }
+
+        #endregion
+
+        #region Public-Methods
+
+        /// <summary>
+        /// Start recording, motion detection, or status checks, depending on the camera.
+        /// </summary>
+        public void Start()
+        {
+            if (_Loops.Count > 0) return;
+            if (String.IsNullOrWhiteSpace(Camera.MainStreamUrl) && String.IsNullOrWhiteSpace(Camera.SubStreamUrl))
+            {
+                _Loops.Add(Task.Run(() => SetStatusAsync(CameraStatusEnum.Unknown, "Add a stream URL to connect this camera.", false)));
+                return;
+            }
+
+            bool record = _Host.Settings.Recording.Enable && Camera.RecordingMode != RecordingModeEnum.Off;
+            bool motion = _Host.Settings.Motion.Enable && (Camera.MotionEnabled || Camera.RecordingMode == RecordingModeEnum.Motion);
+
+            // One loop decides the status, so that two streams of the same camera cannot report opposite states.
+            if (record) _Loops.Add(Task.Run(() => SuperviseAsync("record", true, RecordOnceAsync)));
+            if (motion) _Loops.Add(Task.Run(() => SuperviseAsync("motion", !record, DetectMotionOnceAsync)));
+            if (!record && !motion) _Loops.Add(Task.Run(HealthLoopAsync));
+        }
+
+        /// <summary>
+        /// Stop, finishing the segment in progress.
+        /// </summary>
+        /// <returns>Task.</returns>
+        public async Task StopAsync()
+        {
+            _Stopping.Cancel();
+            try
+            {
+                await Task.WhenAll(_Loops).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        /// <summary>
+        /// Release resources.
+        /// </summary>
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        #endregion
+
+        #region Protected-Methods
+
+        /// <summary>
+        /// Release resources.
+        /// </summary>
+        /// <param name="disposing">True when called from Dispose.</param>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_Disposed) return;
+            if (disposing)
+            {
+                _Stopping.Cancel();
+                _Stopping.Dispose();
+                _StatusLock.Dispose();
+            }
+
+            _Disposed = true;
+        }
+
+        #endregion
+
+        #region Private-Methods
+
+        private async Task SuperviseAsync(string purpose, bool ownsStatus, Func<Action, CancellationToken, Task<string>> runOnce)
+        {
+            CancellationToken token = _Stopping.Token;
+            int failures = 0;
+            while (!token.IsCancellationRequested)
+            {
+                bool cameUp = false;
+                string reason;
+                try
+                {
+                    reason = await runOnce(() =>
+                    {
+                        cameUp = true;
+                        if (ownsStatus) _ = ReportOnlineAsync();
+                    }, token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    reason = StreamUrl.Redact(ex.Message);
+                }
+
+                if (token.IsCancellationRequested) return;
+
+                // A stream that worked gets one quiet retry, because cameras drop connections now and then.
+                failures = cameUp ? 1 : failures + 1;
+                if (ownsStatus && !cameUp) await SetStatusAsync(CameraStatusEnum.Offline, reason, true).ConfigureAwait(false);
+                WinkMetrics.RecordStreamRestart(purpose);
+                _Host.Logging.Warn(_Header + purpose + " stream stopped: " + reason);
+
+                TimeSpan delay = TimeSpan.FromSeconds(Math.Min(_MaxBackoff.TotalSeconds, Math.Pow(2, Math.Min(failures - 1, 6))));
+                try
+                {
+                    await Task.Delay(delay, token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+        }
+
+        private async Task<string> RecordOnceAsync(Action onUp, CancellationToken token)
+        {
+            string directory = _Host.Storage.IncomingDirectory(Camera.Id);
+            Directory.CreateDirectory(directory);
+            await RecoverSegmentsAsync(directory).ConfigureAwait(false);
+
+            List<string> args = StreamUrl.InputArguments(CameraStreams.Main(Camera, _Host.Protector));
+            args.AddRange(new string[] { "-map", "0:v:0", "-c:v", "copy" });
+
+            // Many cameras send G.711 audio, which MP4 cannot hold, so audio is always converted to AAC.
+            if (Camera.AudioEnabled) args.AddRange(new string[] { "-map", "0:a:0?", "-c:a", "aac", "-b:a", "64k" });
+            args.AddRange(new string[]
+            {
+                "-f", "segment", "-segment_time", _Host.Settings.Recording.SegmentSeconds.ToString(CultureInfo.InvariantCulture),
+                "-segment_format", "mp4", "-segment_format_options", "movflags=+frag_keyframe+empty_moov+default_base_moof",
+                "-reset_timestamps", "1", "-strftime", "1", "-segment_list", "pipe:1", "-segment_list_type", "csv",
+                Path.Combine(directory, "%Y%m%dT%H%M%SZ.mp4")
+            });
+
+            using (MediaProcess process = MediaProcess.Start(_Host.Settings.Media.FfmpegPath, args, onUp))
+            using (CancellationTokenRegistration stop = token.Register(() => _ = process.StopAsync()))
+            {
+                Task watchdog = WatchAsync(process, token);
+                string? line;
+                while ((line = await process.OutputText.ReadLineAsync(CancellationToken.None).ConfigureAwait(false)) != null)
+                {
+                    string name = line.Split(',')[0];
+                    if (name.Length > 0) await StoreSegmentAsync(Path.Combine(directory, Path.GetFileName(name))).ConfigureAwait(false);
+                }
+
+                await process.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+                await watchdog.ConfigureAwait(false);
+                return process.LastError;
+            }
+        }
+
+        private async Task<string> DetectMotionOnceAsync(Action onUp, CancellationToken token)
+        {
+            int rate = _Host.Settings.Motion.FramesPerSecond;
+            List<string> args = StreamUrl.InputArguments(CameraStreams.Sub(Camera, _Host.Protector));
+            args.AddRange(new string[]
+            {
+                "-map", "0:v:0", "-vf", "fps=" + rate.ToString(CultureInfo.InvariantCulture) + ",scale=" + MotionDetector.FrameWidth + ":" + MotionDetector.FrameHeight + ":flags=area,format=gray",
+                "-f", "rawvideo", "pipe:1"
+            });
+
+            MotionDetector detector = new MotionDetector(Camera.MotionSensitivity);
+            CameraEvent? current = null;
+            DateTime lastMotion = DateTime.MinValue;
+            int streak = 0;
+            byte[] frame = new byte[MotionDetector.FrameBytes];
+
+            using (MediaProcess process = MediaProcess.Start(_Host.Settings.Media.FfmpegPath, args, onUp))
+            using (CancellationTokenRegistration stop = token.Register(process.Kill))
+            {
+                Task watchdog = WatchAsync(process, token);
+                try
+                {
+                    while (await ReadFrameAsync(process.Output, frame).ConfigureAwait(false))
+                    {
+                        DateTime now = DateTime.UtcNow;
+                        Interlocked.CompareExchange(ref _MotionUpSinceTicks, now.Ticks, 0);
+                        double score = detector.Score(frame);
+                        bool moving = score >= detector.Threshold;
+                        streak = moving ? streak + 1 : 0;
+
+                        if (current == null)
+                        {
+                            if (streak < _FramesToStart) continue;
+                            current = new CameraEvent
+                            {
+                                CameraId = Camera.Id,
+                                EventType = CameraEventTypeEnum.Motion,
+                                StartUtc = now,
+                                Score = Math.Round(score, 4),
+                                Message = "Motion on " + Camera.Name
+                            };
+                            lastMotion = now;
+                            await _Host.Database.Events.CreateAsync(current, CancellationToken.None).ConfigureAwait(false);
+                            WinkMetrics.RecordEvent(current.EventType.ToString());
+                            _Host.Logging.Info(_Header + "motion started");
+                            _Host.OnMotionStarted(Camera, current);
+                            continue;
+                        }
+
+                        if (moving)
+                        {
+                            lastMotion = now;
+                            current.Score = Math.Max(current.Score, Math.Round(score, 4));
+                        }
+
+                        bool quiet = now - lastMotion >= TimeSpan.FromSeconds(_Host.Settings.Motion.CooldownSeconds);
+                        if (quiet || now - current.StartUtc >= _MaxEventLength)
+                        {
+                            await _Host.Database.Events.SetEndAsync(current.Id, lastMotion, current.Score, CancellationToken.None).ConfigureAwait(false);
+                            current = null;
+                            streak = 0;
+                        }
+                    }
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _MotionUpSinceTicks, 0);
+                    if (current != null) await _Host.Database.Events.SetEndAsync(current.Id, lastMotion, current.Score, CancellationToken.None).ConfigureAwait(false);
+                }
+
+                await process.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+                await watchdog.ConfigureAwait(false);
+                return process.LastError;
+            }
+        }
+
+        private static async Task<bool> ReadFrameAsync(Stream stream, byte[] frame)
+        {
+            int read = await stream.ReadAtLeastAsync(frame, frame.Length, false, CancellationToken.None).ConfigureAwait(false);
+            return read == frame.Length;
+        }
+
+        private static async Task WatchAsync(MediaProcess process, CancellationToken token)
+        {
+            DateTime started = DateTime.UtcNow;
+            while (!process.HasExited)
+            {
+                try
+                {
+                    await Task.Delay(1000, token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (DateTime.UtcNow - (process.LastProgressUtc ?? started) > _StallTimeout) process.Kill();
+            }
+        }
+
+        private async Task HealthLoopAsync()
+        {
+            CancellationToken token = _Stopping.Token;
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    StreamTestResult result = await _Host.Inspector.TestAsync(CameraStreams.Sub(Camera, _Host.Protector), token).ConfigureAwait(false);
+                    if (result.Success) await ReportOnlineAsync().ConfigureAwait(false);
+                    else await SetStatusAsync(CameraStatusEnum.Offline, result.Message, true).ConfigureAwait(false);
+                    await Task.Delay(_HealthInterval, token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    _Host.Logging.Warn(_Header + "status check failed: " + StreamUrl.Redact(ex.Message));
+                    await Task.Delay(_HealthInterval, CancellationToken.None).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private async Task RecoverSegmentsAsync(string directory)
+        {
+            foreach (string file in Directory.GetFiles(directory, "*.mp4").OrderBy(f => f, StringComparer.Ordinal))
+            {
+                await StoreSegmentAsync(file).ConfigureAwait(false);
+            }
+        }
+
+        private async Task StoreSegmentAsync(string file)
+        {
+            try
+            {
+                if (!File.Exists(file)) return;
+
+                DateTime start;
+                if (!DateTime.TryParseExact(Path.GetFileNameWithoutExtension(file), _SegmentNameFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out start))
+                    start = File.GetCreationTimeUtc(file);
+
+                Recording recording = new Recording { CameraId = Camera.Id, StartUtc = start };
+                recording.FilePath = MediaStorage.RecordingPath(Camera.Id, recording.Id, start);
+                string target = _Host.Storage.Resolve(recording.FilePath);
+                recording.DurationMs = await _Host.Inspector.FinishSegmentAsync(file, target, CancellationToken.None).ConfigureAwait(false);
+                if (recording.DurationMs < 1)
+                {
+                    _Host.Logging.Warn(_Header + "discarded a segment without video that started at " + start.ToString("u", CultureInfo.InvariantCulture));
+                    if (File.Exists(target)) File.Delete(target);
+                    File.Delete(file);
+                    return;
+                }
+
+                recording.EndUtc = start.AddMilliseconds(recording.DurationMs);
+                recording.SizeBytes = new FileInfo(target).Length;
+                recording.HasMotion = await _Host.Database.Events.HasMotionAsync(Camera.Id, recording.StartUtc, recording.EndUtc, CancellationToken.None).ConfigureAwait(false);
+                await _Host.Database.Recordings.CreateAsync(recording, CancellationToken.None).ConfigureAwait(false);
+                File.Delete(file);
+                WinkMetrics.RecordRecording(recording.SizeBytes);
+
+                if (Camera.RecordingMode == RecordingModeEnum.Motion && !recording.HasMotion && MotionWasWatching(start))
+                    _ = DiscardWithoutMotionAsync(recording);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Data.Common.DbException || ex is MediaProcessingException)
+            {
+                // The raw file stays in place and is picked up the next time recording starts.
+                _Host.Logging.Error(_Header + "could not store a segment: " + ex.Message);
+            }
+        }
+
+        private bool MotionWasWatching(DateTime sinceUtc)
+        {
+            long up = Interlocked.Read(ref _MotionUpSinceTicks);
+            return up != 0 && up <= sinceUtc.Ticks;
+        }
+
+        private async Task DiscardWithoutMotionAsync(Recording recording)
+        {
+            // Motion that starts soon after a segment ends still needs it as lead-in, so wait before deciding.
+            // When motion detection was not running, or Wink stops during the wait, the segment is kept.
+            int padding = _Host.Settings.Recording.MotionPaddingSeconds;
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(padding + 2), _Stopping.Token).ConfigureAwait(false);
+                if (!MotionWasWatching(recording.StartUtc)) return;
+                if (await _Host.Database.Events.HasMotionAsync(Camera.Id, recording.StartUtc.AddSeconds(-padding), recording.EndUtc.AddSeconds(padding), _Stopping.Token).ConfigureAwait(false)) return;
+
+                Recording? latest = await _Host.Database.Recordings.ReadAsync(recording.Id, _Stopping.Token).ConfigureAwait(false);
+                if (latest == null || latest.IsProtected) return;
+                _Host.Storage.DeleteFile(latest.FilePath);
+                await _Host.Database.Recordings.DeleteAsync(latest.Id, CancellationToken.None).ConfigureAwait(false);
+                WinkMetrics.RecordPruned("no_motion", 1);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                _Host.Logging.Warn(_Header + "could not discard a segment without motion: " + ex.Message);
+            }
+        }
+
+        private async Task ReportOnlineAsync()
+        {
+            if (Status == CameraStatusEnum.Online && DateTime.UtcNow - _SeenStoredUtc < _SeenInterval) return;
+            await SetStatusAsync(CameraStatusEnum.Online, null, true).ConfigureAwait(false);
+        }
+
+        private async Task SetStatusAsync(CameraStatusEnum status, string? message, bool raiseEvents)
+        {
+            try
+            {
+                await _StatusLock.WaitAsync(_Stopping.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is OperationCanceledException || ex is ObjectDisposedException)
+            {
+                return;
+            }
+
+            try
+            {
+                DateTime now = DateTime.UtcNow;
+                if (status == CameraStatusEnum.Online && Status == status && now - _SeenStoredUtc < _SeenInterval) return;
+
+                CameraStatusEnum previous = Status;
+                string? detail = message != null && message.Length > 500 ? message.Substring(0, 500) : message;
+                Status = status;
+                await _Host.Database.Cameras.SetStatusAsync(Camera.Id, status, detail, status == CameraStatusEnum.Online ? now : null, CancellationToken.None).ConfigureAwait(false);
+                if (status == CameraStatusEnum.Online) _SeenStoredUtc = now;
+
+                bool lost = status == CameraStatusEnum.Offline && previous == CameraStatusEnum.Online;
+                bool back = status == CameraStatusEnum.Online && previous == CameraStatusEnum.Offline;
+                if (!raiseEvents || (!lost && !back)) return;
+
+                CameraEvent record = new CameraEvent
+                {
+                    CameraId = Camera.Id,
+                    EventType = lost ? CameraEventTypeEnum.CameraOffline : CameraEventTypeEnum.CameraOnline,
+                    StartUtc = now,
+                    EndUtc = now,
+                    Message = Camera.Name + (lost ? " went offline" : " is back online")
+                };
+                await _Host.Database.Events.CreateAsync(record, CancellationToken.None).ConfigureAwait(false);
+                WinkMetrics.RecordEvent(record.EventType.ToString());
+                _Host.Logging.Info(_Header + (lost ? "offline: " + detail : "online"));
+            }
+            catch (Exception ex)
+            {
+                _Host.Logging.Warn(_Header + "could not store the camera status: " + ex.Message);
+            }
+            finally
+            {
+                _StatusLock.Release();
+            }
+        }
+
+        #endregion
+    }
+}

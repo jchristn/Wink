@@ -1,0 +1,967 @@
+{
+  "app": {
+    "name": "Wink",
+    "documentTitle": "{{page}} | Wink",
+    "versionLabel": "v{{version}}",
+    "alpha": "アルファ版"
+  },
+  "common": {
+    "actions": "操作",
+    "any": "すべて",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "confirm": "確認",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "copyId": "ID をコピー",
+    "delete": "削除",
+    "disabled": "無効",
+    "dismiss": "閉じる",
+    "download": "JSON をダウンロード",
+    "empty": "表示する項目はありません。",
+    "enabled": "有効",
+    "language": "言語",
+    "loading": "読み込み中...",
+    "never": "なし",
+    "no": "いいえ",
+    "yes": "はい",
+    "none": "なし",
+    "notAvailable": "該当なし",
+    "notYet": "未実行",
+    "refresh": "更新",
+    "retry": "再試行",
+    "save": "保存",
+    "saving": "保存中...",
+    "unknown": "不明",
+    "updatedAt": "{{time}} に更新",
+    "view": "表示",
+    "viewJson": "JSON を表示",
+    "working": "処理中..."
+  },
+  "nav": {
+    "label": "メインナビゲーション",
+    "home": "ホーム",
+    "live": "ライブ",
+    "events": "イベント",
+    "recordings": "録画",
+    "cameras": "カメラ",
+    "users": "ユーザー",
+    "credentials": "アクセスキー",
+    "roles": "ロール",
+    "assignments": "アクセス権",
+    "sessions": "セッション",
+    "tenants": "テナント",
+    "audit": "監査ログ",
+    "requestHistory": "リクエスト履歴",
+    "apiExplorer": "API エクスプローラー",
+    "settings": "設定",
+    "server": "サーバー情報",
+    "groups": {
+      "security": "セキュリティ",
+      "people": "メンバー",
+      "observability": "オブザーバビリティ",
+      "system": "システム"
+    }
+  },
+  "roles": {
+    "admin": "システム管理者",
+    "tenantAdmin": "管理者",
+    "member": "メンバー",
+    "summary": "各ロールで許可される内容です。ロールはアクセスページで割り当てます。",
+    "permissions": "権限",
+    "permissionsOf": "{{name}} の権限",
+    "noPermissions": "このロールにはまだ権限がありません。",
+    "effect": "効果",
+    "operation": "操作",
+    "resource": "適用対象",
+    "builtIn": "組み込み",
+    "builtInHelp": "このロールはここでは変更できません。別の権限を選ぶには、独自のロールを作成してください。",
+    "deleteHelp": "このロールを持つ全員が、許可されていた内容を失います。"
+  },
+  "status": {
+    "active": "有効",
+    "inactive": "無効",
+    "available": "利用可能",
+    "missing": "見つかりません",
+    "checking": "確認中",
+    "unreachable": "到達不能"
+  },
+  "topbar": {
+    "toggleNav": "ナビゲーションの切り替え",
+    "copyServerUrl": "サーバー URL をコピー",
+    "health": "サーバーの状態",
+    "repository": "GitHub の Wink",
+    "lightMode": "ライトテーマに切り替え",
+    "darkMode": "ダークテーマに切り替え",
+    "logout": "サインアウト",
+    "tenant": "テナント"
+  },
+  "login": {
+    "title": "サインイン",
+    "tagline": "カメラの映像を、自宅で録画します。",
+    "serverUrl": "サーバー URL",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "show": "パスワードを表示",
+    "hide": "パスワードを非表示",
+    "tenant": "テナント ID",
+    "otherTenant": "別のテナントにサインイン",
+    "remember": "このデバイスでサインインしたままにする",
+    "connect": "サインイン",
+    "connecting": "サインイン中...",
+    "restoring": "セッションを復元しています...",
+    "firstRun": "初めてですか？サーバーが最初のパスワードを data/initial-admin.txt に書き込みます。",
+    "errors": {
+      "badUrl": "http または https の絶対 URL を入力してください。",
+      "required": "メールアドレスとパスワードを入力してください。",
+      "unreachable": "{{url}} に接続できませんでした。サーバーが起動していること、URL とポートが正しいこと、ブラウザーから到達できることを確認してください。",
+      "rejected": "メールアドレスまたはパスワードが正しくありません。",
+      "rateLimited": "このアドレスからの失敗した試行が多すぎます。1 分待ってから再試行してください。",
+      "notWink": "サーバーから応答がありましたが、Wink ではないようです。URL を確認してください。",
+      "unexpected": "サーバーが予期しないエラーを返しました。",
+      "restoreUnreachable": "セッションを復元するために {{url}} に接続できませんでした。",
+      "sessionExpired": "セッションが終了しました。もう一度サインインしてください。"
+    },
+    "insecure": "このアドレスは暗号化されていません。自分のネットワーク内でのみ使用してください。"
+  },
+  "errors": {
+    "network": "サーバーに接続できませんでした。",
+    "badRequest": "サーバーがリクエストを無効として拒否しました。",
+    "unauthorized": "サインインしていません。",
+    "forbidden": "この操作を行う権限がありません。",
+    "notFound": "見つかりません。",
+    "conflict": "リクエストが現在の状態と競合しています。",
+    "unprocessable": "カメラまたはその映像を読み取れませんでした。",
+    "tooManyRequests": "リクエストが多すぎます。しばらく待ってからもう一度お試しください。",
+    "badGateway": "カメラまたは他のサービスから応答がありません。",
+    "timeout": "リクエストがタイムアウトしました。",
+    "server": "サーバーで内部エラーが発生しました (HTTP {{status}})。",
+    "unknown": "問題が発生しました (HTTP {{status}})。",
+    "requestId": "リクエスト ID",
+    "hints": {
+      "network": "サーバーが起動していて、このブラウザーから到達できることを確認してから再試行してください。",
+      "badRequest": "上記の問題を修正して、再度送信してください。",
+      "forbidden": "管理者にアクセス権を依頼してください。",
+      "unprocessable": "カメラのアドレス、ユーザー名、パスワードを確認してください。",
+      "tooManyRequests": "1 分ほど待ってから、もう一度お試しください。",
+      "badGateway": "カメラの電源が入りネットワークに接続されているか確認して、もう一度お試しください。",
+      "timeout": "カメラとの接続を確認して、もう一度お試しください。"
+    }
+  },
+  "pagination": {
+    "label": "ページ送り",
+    "showing": "{{total}} 件中 {{from}}-{{to}} 件を表示",
+    "pageOf": "{{page}} / {{pages}} ページ",
+    "first": "最初のページ",
+    "previous": "前のページ",
+    "next": "次のページ",
+    "last": "最後のページ",
+    "jump": "ページへ移動",
+    "pageSize": "表示件数"
+  },
+  "table": {
+    "empty": "レコードがありません",
+    "selectColumns": "列を選択",
+    "showAllColumns": "すべての列を表示",
+    "sortBy": "{{column}} で並べ替え",
+    "sortPage": "並べ替えはこのページの行にのみ適用されます。サーバーは新しい順に返します。",
+    "selectAll": "このページのすべての行を選択",
+    "selectRow": "行を選択",
+    "selectedCount_other": "{{count}} 件選択中",
+    "clearSelection": "選択を解除",
+    "bulkActions": "一括操作"
+  },
+  "filters": {
+    "from": "開始",
+    "to": "終了",
+    "apply": "適用",
+    "clear": "フィルターをクリア"
+  },
+  "chart": {
+    "title": "リクエストアクティビティ",
+    "range": "期間",
+    "refresh": "グラフを更新",
+    "success": "成功",
+    "failure": "失敗",
+    "noData": "この期間のリクエストはまだありません。",
+    "ariaSummary_other": "リクエストアクティビティのグラフ、期間内のリクエスト {{count}} 件",
+    "ranges": {
+      "hour": "過去 1 時間",
+      "day": "過去 1 日",
+      "week": "過去 1 週間",
+      "month": "過去 1 か月"
+    },
+    "tooltip": {
+      "total": "合計: {{value}}",
+      "success": "成功: {{value}}",
+      "failure": "失敗: {{value}}",
+      "avg": "平均所要時間: {{value}}"
+    }
+  },
+  "snippets": {
+    "title": "コードとしてコピー",
+    "keyNote": "スニペットは環境変数 WINK_TOKEN からトークンを読み取り、あなたのトークンは含まれません。",
+    "languages": {
+      "curl": "cURL",
+      "fetch": "JavaScript",
+      "python": "Python",
+      "csharp": "C#"
+    }
+  },
+  "home": {
+    "title": "ホーム",
+    "summary": "カメラと、そこに映ったもの。",
+    "kpiLabel": "主要指標",
+    "kpi": {
+      "cameras": "オンラインのカメラ",
+      "onlineOf": "{{total}} 台中 {{online}} 台",
+      "events": "イベント（過去 1 日）",
+      "unreviewed": "未確認",
+      "recordings": "録画",
+      "freeSpace": "空き容量"
+    },
+    "attention": {
+      "title": "要対応",
+      "none": "対応が必要な項目はありません。",
+      "open": "開く",
+      "unreachable": "サーバーが応答していません。",
+      "ffmpegMissing": "サーバーに ffmpeg がインストールされていないため、録画も視聴もできません。",
+      "cameraOffline": "{{name}} はオフラインです。",
+      "unreviewed_other": "{{count}} 件のイベントが未確認です。"
+    },
+    "activityTitle": "イベントの動き",
+    "recentEvents": "最近のイベント",
+    "viewAllEvents": "すべてのイベントを表示",
+    "noEvents": "イベントはまだありません。"
+  },
+  "externalServices": {
+    "title": "外部サービス",
+    "summary": "Docker Compose スタックに同梱されているオブザーバビリティツールです。リンクには接続先のホストが使用されます。",
+    "credentials": "既定のログイン情報",
+    "noLogin": "ログイン不要",
+    "copyUrl": "URL をコピー",
+    "note": "これらはローカル開発用の既定値です。スタックを公開する前に Grafana のパスワードを変更し、Prometheus と Tempo はパブリックなインターフェースに公開しないでください。このデプロイに含まれていないサービスは読み込まれません。",
+    "services": {
+      "grafana": {
+        "name": "Grafana",
+        "purpose": "リクエスト、カメラ、録画のダッシュボード"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "purpose": "メトリクスストアとクエリ UI"
+      },
+      "tempo": {
+        "name": "Tempo",
+        "purpose": "トレースストア (readiness エンドポイント)"
+      }
+    }
+  },
+  "requestHistory": {
+    "title": "リクエスト履歴",
+    "summary": "サーバーが記録したすべての API リクエストを、ステータス、所要時間、秘匿化されたヘッダーと本文とともに表示します。保持されたトラフィックの絞り込み、確認、消去ができます。",
+    "kpi": {
+      "inRange": "リクエスト ({{range}})",
+      "failures": "失敗",
+      "successRate": "成功率",
+      "avgDuration": "平均所要時間",
+      "matching": "フィルターに一致"
+    },
+    "filters": {
+      "method": "メソッド",
+      "status": "ステータスコード",
+      "statusPlaceholder": "500",
+      "path": "パスに含む",
+      "pathPlaceholder": "/api/v1/cameras",
+      "principal": "ユーザーまたはキー ID"
+    },
+    "columns": {
+      "time": "時刻",
+      "method": "メソッド",
+      "path": "パス",
+      "status": "ステータス",
+      "duration": "所要時間",
+      "principal": "ユーザー",
+      "sourceIp": "送信元 IP",
+      "id": "エントリ",
+      "ago": "経過時間"
+    },
+    "filterByPath": "このパスで絞り込む",
+    "deleteMatching": "一致するものを削除",
+    "clearAll": "すべて消去",
+    "deleteTitle": "リクエストを削除",
+    "deleteMessage": "記録された {{method}} {{path}} リクエストを削除しますか?",
+    "bulkTitle": "記録されたリクエストを削除",
+    "bulkMessageFiltered_other": "{{filters}} に一致する {{count}} 件のリクエストをすべて削除しますか? この操作は元に戻せません。",
+    "bulkMessageAll_other": "フィルターが設定されていません。保持されている {{count}} 件のリクエストをすべて削除しますか? この操作は元に戻せません。",
+    "filterParts": {
+      "method": "メソッド {{value}}",
+      "status": "ステータス {{value}}",
+      "path": "パスに \"{{value}}\" を含む",
+      "principal": "ユーザー {{value}}",
+      "from": "{{value}} 以降",
+      "to": "{{value}} より前"
+    },
+    "jsonTitle": "リクエスト JSON",
+    "emptyTitle": "保持されたトラフィックはありません",
+    "emptyMessage": "サーバーがリクエストを処理すると、ここに表示されます。空のままの場合は、設定で RequestHistory.Enable がオンになっていることを確認してください。",
+    "emptyFiltered": "これらのフィルターに一致するリクエストはありません",
+    "emptyFilteredMessage": "フィルターをクリアまたは緩めるか、別の期間を選択してください。",
+    "inspector": {
+      "title": "リクエストの詳細",
+      "metadata": "メタデータ",
+      "url": "URL",
+      "requestId": "リクエスト ID",
+      "created": "受信日時",
+      "completed": "完了日時",
+      "requestHeaders": "リクエストヘッダー",
+      "requestBody": "リクエスト本文",
+      "responseHeaders": "レスポンスヘッダー",
+      "responseBody": "レスポンス本文",
+      "raw": "Raw JSON",
+      "noHeaders": "ヘッダーは記録されていません。",
+      "noBody": "本文は記録されていません。",
+      "truncated": "切り詰め済み (元のサイズ {{size}})"
+    },
+    "toast": {
+      "deleted": "リクエストを削除しました。",
+      "bulkDeleted_other": "{{count}} 件のリクエストを削除しました。",
+      "loadFailed": "リクエストを読み込めませんでした。"
+    }
+  },
+  "explorer": {
+    "title": "API エクスプローラー",
+    "summary": "サーバーのライブ OpenAPI ドキュメントにあるすべてのルートです。リクエストはあなたのセッションで実行されます。",
+    "loadingSpec": "/openapi.json を読み込んでいます...",
+    "specMissing": "OpenAPI ドキュメントを利用できません",
+    "specMissingMessage": "エクスプローラーにはサーバーの GET /openapi.json が必要です。サーバーに到達でき、ドキュメントが提供されていることを確認してから再試行してください。",
+    "viaProxyTitle": "OpenAPI ドキュメントをダッシュボードのプロキシ経由で読み込みました",
+    "viaProxyMessage": "ブラウザーがサーバーから直接 /openapi.json を読み取れなかったため (ネットワークまたは CORS の失敗)、ダッシュボードのオリジンから読み込みました。リクエストは引き続きサインインしたサーバーに直接送信されます。",
+    "search": "メソッド、パス、概要で検索",
+    "noMatches": "一致する操作はありません。",
+    "operations": "操作",
+    "pickOperation": "上の一覧から操作を選択してください。",
+    "resolvedUrl": "解決済み URL",
+    "copyUrl": "URL をコピー",
+    "pathParams": "パスパラメーター",
+    "queryParams": "クエリパラメーター",
+    "required": "必須",
+    "headers": "ヘッダー",
+    "headerName": "ヘッダー名",
+    "headerValue": "値",
+    "addHeader": "ヘッダーを追加",
+    "removeHeader": "ヘッダーを削除",
+    "body": "リクエスト本文",
+    "format": "JSON を整形",
+    "resetTemplate": "テンプレートに戻す",
+    "copyBody": "本文をコピー",
+    "invalidJson": "無効な JSON: {{message}}",
+    "missingPath": "入力してください: {{names}}",
+    "destructive": "この操作はデータを変更または削除します。",
+    "execute": "実行",
+    "running": "実行中...",
+    "stop": "停止",
+    "response": "レスポンス",
+    "responseTabs": "レスポンスのセクション",
+    "noResponse": "リクエストを実行するとレスポンスが表示されます。",
+    "aborted": "リクエストを停止しました。",
+    "emptyBody": "レスポンスに本文はありません。",
+    "streaming": "ストリーミング",
+    "tabs": {
+      "body": "本文",
+      "headers": "ヘッダー",
+      "code": "コード"
+    },
+    "history": "履歴 ({{count}})",
+    "historyTitle": "最近のリクエスト",
+    "noHistory": "送信したリクエストがここに表示されます。トークンは保存されません。",
+    "load": "読み込む",
+    "confirmTitle": "破壊的なリクエストを実行しますか?",
+    "confirmMessage": "{{method}} {{path}} はサーバー上のデータを変更または削除します。続行しますか?",
+    "pickerLabel": "API 操作を選択",
+    "operationCount_other": "{{count}} 件の操作",
+    "binaryTitle": "バイナリレスポンス",
+    "binaryMessage": "{{type}}、{{size}}。開くにはダウンロードしてください。",
+    "binaryFilename": "response.bin",
+    "downloadBody": "ダウンロード",
+    "auth": {
+      "title": "認可",
+      "useSession": "自分のセッションを使用",
+      "useSessionHelp": "セッショントークンを送信するため、リクエストはあなたの権限で実行されます。",
+      "token": "Bearer トークン",
+      "tokenHelp": "Authorization: Bearer <token> として送信されます。空のままにすると資格情報なしで送信します。保存されることはありません。"
+    }
+  },
+  "settings": {
+    "title": "設定",
+    "summary": "サーバーの設定ファイルを編集します。「ライブ」の設定は保存時に適用され、「再起動」と表示された設定は再起動後に有効になります。",
+    "file": "設定ファイル",
+    "notAdminTitle": "サーバー設定はシステム管理者専用です",
+    "notAdminMessage": "言語と外観はここで引き続き選択できます。",
+    "preferences": "ダッシュボードの環境設定",
+    "preferencesHelp": "このブラウザーにのみ保存されます。",
+    "sections": "設定のセクション",
+    "showRaw": "JSON を表示",
+    "hideRaw": "JSON を隠す",
+    "rawTitle": "設定 JSON",
+    "rawHelp": "サーバーが返す保存済み設定の読み取り専用ビューです。シークレットはマスクされています。",
+    "restart": "サーバーを再起動",
+    "restartNow": "今すぐ再起動",
+    "restartTitle": "サーバーを再起動しますか?",
+    "restartMessage": "サーバーは停止してから再起動し、復帰するまで録画は一時停止します。Docker など、再起動してくれるサービスマネージャーの下で実行されている必要があります。",
+    "restartUnsaved": "保存されていない変更があります。先に保存しないと失われます。",
+    "restarting": "再起動中",
+    "restartingMessage": "サーバーの復帰を待っています。編集は一時停止しています。",
+    "restartDone": "サーバーが復帰しました。",
+    "restartTimeout": "サーバーが復帰していません",
+    "restartTimeoutMessage": "サーバーが再起動ポリシーを持つコンテナランタイムやサービスマネージャーで実行されていない場合は、手動で再度起動してください。",
+    "restartRequired": "再起動が必要です",
+    "restartRequiredMessage": "保存された変更の一部は、サーバーの再起動後に有効になります。",
+    "saveFailed": "サーバーが設定を拒否しました。",
+    "unsaved": "未保存の変更",
+    "noChanges": "変更なし",
+    "discard": "変更を破棄",
+    "range": "範囲 {{min}} から {{max}}",
+    "unset": "未設定",
+    "envOverride": "環境変数 {{name}} で設定されています。環境変数の値が優先されるため、ここでは読み取り専用です。",
+    "arrayEmpty": "設定されていません。",
+    "newItem": "新しい項目",
+    "removeItem": "削除",
+    "badges": {
+      "live": "ライブ",
+      "liveHelp": "保存するとすぐに適用されます。",
+      "restart": "再起動",
+      "restartHelp": "サーバーの再起動後に有効になります。",
+      "env": "環境変数: {{name}}",
+      "envHelp": "{{name}} で上書きされています。"
+    },
+    "secret": {
+      "set": "設定済み (末尾 {{last4}})",
+      "notSet": "未設定",
+      "change": "変更",
+      "keep": "現在の値を維持",
+      "clear": "クリア"
+    },
+    "errors": {
+      "required": "必須です。",
+      "number": "数値を入力してください。",
+      "duplicateName": "名前は一意にしてください。",
+      "summary_other": "{{count}} 個のフィールドに対応が必要です。"
+    },
+    "toast": {
+      "savedLive": "設定を保存して適用しました。",
+      "savedRestart": "設定を保存しました。すべての変更を適用するにはサーバーを再起動してください。",
+      "restarted": "サーバーが再起動しました。"
+    },
+    "options": {
+      "Sqlite": "SQLite",
+      "Mysql": "MySQL",
+      "Postgresql": "PostgreSQL",
+      "SqlServer": "SQL Server",
+      "grpc": "gRPC",
+      "httpprotobuf": "HTTP (protobuf)",
+      "Ollama": "Ollama",
+      "OpenAi": "OpenAI",
+      "OpenAiCompatible": "OpenAI 互換",
+      "AzureOpenAi": "Azure OpenAI",
+      "Anthropic": "Anthropic",
+      "Gemini": "Gemini"
+    },
+    "severity": {
+      "0": "0 デバッグ",
+      "1": "1 情報",
+      "2": "2 警告",
+      "3": "3 エラー",
+      "4": "4 アラート",
+      "5": "5 重大",
+      "6": "6 緊急",
+      "7": "7 最高"
+    },
+    "addItem": {
+      "Logging": {
+        "Servers": "syslog サーバーを追加"
+      }
+    },
+    "groups": {
+      "rest": {
+        "title": "REST サーバー",
+        "help": "待ち受けアドレスとリクエストサイズの上限。"
+      },
+      "database": {
+        "title": "データベース",
+        "help": "カメラ、イベント、ユーザー、リクエスト履歴の保存先です。"
+      },
+      "requestHistory": {
+        "title": "リクエスト履歴",
+        "help": "リクエスト履歴ページ用のリクエストと本文の記録。"
+      },
+      "logging": {
+        "title": "ログ",
+        "help": "コンソール、ファイル、syslog への出力。"
+      },
+      "telemetry": {
+        "title": "テレメトリ",
+        "help": "OpenTelemetry のエクスポート、Prometheus のスクレイプエンドポイント、Loki のログ。"
+      },
+      "media": {
+        "title": "ストレージ",
+        "help": "映像とスナップショットの保存先と、それらを処理する ffmpeg プログラムです。"
+      },
+      "recording": {
+        "title": "録画",
+        "help": "ファイルの長さと、録画が使えるディスク容量です。容量が足りなくなると、保護されていない古い録画から削除されます。"
+      },
+      "motion": {
+        "title": "モーション検知",
+        "help": "映像の動きを確認する頻度です。感度はカメラごとに設定します。"
+      },
+      "liveView": {
+        "title": "ライブビュー",
+        "help": "ライブ配信は、誰かが見ている間だけ動作します。"
+      },
+      "discovery": {
+        "title": "カメラの検出",
+        "help": "ローカルネットワーク上の ONVIF カメラを探します。"
+      },
+      "analysis": {
+        "title": "AI による説明",
+        "help": "ビジョンモデルでイベントのスナップショットを説明します。スナップショットは、ここで選んだエンドポイントに送信されます。"
+      },
+      "security": {
+        "title": "サインインとセキュリティ",
+        "help": "セッション、サインインの制限、シークレットです。"
+      }
+    },
+    "fields": {
+      "Rest": {
+        "Hostname": "ホスト名",
+        "Port": "ポート",
+        "Ssl": "TLS",
+        "MaxRequestBodyBytes": "リクエスト本文の最大サイズ"
+      },
+      "Database": {
+        "Type": "種類",
+        "Filename": "ファイル",
+        "Hostname": "ホスト名",
+        "Port": "ポート",
+        "DatabaseName": "データベース名",
+        "Username": "ユーザー名",
+        "Password": "パスワード",
+        "TrustServerCertificate": "サーバー証明書を信頼する",
+        "CommandTimeoutSeconds": "コマンドのタイムアウト (秒)"
+      },
+      "RequestHistory": {
+        "Enable": "リクエストを記録",
+        "MaxRequestBodyBytes": "記録するリクエスト本文の最大サイズ",
+        "MaxResponseBodyBytes": "記録するレスポンス本文の最大サイズ",
+        "RetentionDays": "保持期間 (日)"
+      },
+      "Logging": {
+        "ConsoleLogging": "コンソールログ",
+        "EnableColors": "コンソールの色付け",
+        "LogDirectory": "ログディレクトリ",
+        "LogFilename": "ログファイル名",
+        "MinimumSeverity": "最小重大度",
+        "Servers": {
+          "_": "syslog サーバー",
+          "Hostname": "ホスト名",
+          "Port": "ポート"
+        }
+      },
+      "Telemetry": {
+        "Enable": "テレメトリ",
+        "ServiceName": "サービス名",
+        "OtlpEnable": "OTLP エクスポート",
+        "OtlpEndpoint": "OTLP エンドポイント",
+        "OtlpProtocol": "OTLP プロトコル",
+        "PrometheusEnable": "Prometheus エンドポイント",
+        "PrometheusHostname": "Prometheus のホスト名",
+        "PrometheusPort": "Prometheus のポート",
+        "PrometheusPath": "Prometheus のパス",
+        "LokiEnable": "Loki エクスポート",
+        "LokiEndpoint": "Loki エンドポイント",
+        "ExportLogs": "ログをエクスポート",
+        "MetricExportIntervalMs": "メトリクスのエクスポート間隔 (ms)",
+        "TraceSamplingRatio": "トレースのサンプリング率"
+      },
+      "Media": {
+        "StorageDirectory": "保存先ディレクトリ",
+        "FfmpegPath": "ffmpeg のパス",
+        "FfprobePath": "ffprobe のパス",
+        "ProbeTimeoutMs": "カメラ確認のタイムアウト (ms)"
+      },
+      "Recording": {
+        "Enable": "録画",
+        "SegmentSeconds": "ファイルの長さ（秒）",
+        "MotionPaddingSeconds": "動きの前後に残す長さ（秒）",
+        "MaxStorageGigabytes": "最大使用容量（GB、0 で無制限）",
+        "MinimumFreeGigabytes": "空けておく容量 (GB)"
+      },
+      "Motion": {
+        "Enable": "モーション検知",
+        "FramesPerSecond": "1 秒あたりに確認するフレーム数",
+        "CooldownSeconds": "イベントを終了させる静止時間（秒）"
+      },
+      "LiveView": {
+        "SegmentSeconds": "セグメントの長さ（秒）",
+        "IdleTimeoutSeconds": "視聴者がいなくなってから停止（秒）",
+        "MaxStreams": "同時配信の最大数"
+      },
+      "Discovery": {
+        "Enable": "検出",
+        "TimeoutMs": "検索時間 (ms)"
+      },
+      "Analysis": {
+        "Enable": "AI による説明",
+        "Provider": "プロバイダー",
+        "Endpoint": "エンドポイント URL",
+        "ApiKey": "API キー",
+        "Model": "モデル",
+        "Prompt": "指示",
+        "TimeoutMs": "タイムアウト (ms)",
+        "MaxOutputTokens": "回答の最大長（トークン）"
+      },
+      "Security": {
+        "EncryptionKey": "暗号化キー",
+        "AdminApiKey": "管理者 API キー",
+        "SessionLifetimeMinutes": "セッションの有効時間（分）",
+        "MediaLinkLifetimeMinutes": "メディアリンクの有効時間（分）",
+        "MaxFailedSignInsPerMinute": "1 分あたりに許可するサインイン失敗回数",
+        "AuditRetentionDays": "監査ログの保持日数"
+      }
+    },
+    "readOnly": "サーバーの設定ファイルで指定されています。ここでは変更できません。"
+  },
+  "server": {
+    "title": "サーバー情報",
+    "summary": "バージョン、状態、サインイン中のユーザー、サーバー URL。",
+    "health": "状態",
+    "status": "ステータス",
+    "version": "サーバーのバージョン",
+    "started": "起動日時",
+    "uptime": "稼働時間",
+    "database": "データベース",
+    "ffmpeg": "ffmpeg",
+    "ffmpegMissingHelp": "サーバーに ffmpeg と ffprobe をインストールしてください。",
+    "identity": "ID 情報",
+    "principal": "ユーザー",
+    "role": "ロール",
+    "dashboardVersion": "ダッシュボードのバージョン",
+    "repository": "リポジトリ",
+    "copyUrl": "{{name}} をコピー",
+    "urls": {
+      "title": "サーバー URL",
+      "base": "ベース URL",
+      "health": "ヘルス",
+      "openapi": "OpenAPI ドキュメント",
+      "swagger": "Swagger UI",
+      "dashboard": "このダッシュボード"
+    },
+    "liveStreams": "ライブ配信",
+    "system": "オペレーティングシステム",
+    "runtime": "ランタイム",
+    "features": "機能"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "message": "このダッシュボードのルートは存在しません。",
+    "home": "ホームへ移動"
+  },
+  "enums": {
+    "health": {
+      "Healthy": "正常",
+      "Degraded": "低下"
+    },
+    "eventType": {
+      "Motion": "動き",
+      "CameraOffline": "カメラがオフライン",
+      "CameraOnline": "カメラがオンライン"
+    },
+    "cameraStatus": {
+      "Unknown": "未確認",
+      "Online": "オンライン",
+      "Offline": "オフライン",
+      "Disabled": "オフ"
+    },
+    "recordingMode": {
+      "Off": "オフ",
+      "Continuous": "常時",
+      "Motion": "動きがあるときのみ"
+    },
+    "ordering": {
+      "CreatedDescending": "新しい順",
+      "CreatedAscending": "古い順",
+      "NameAscending": "名前（A から Z）",
+      "NameDescending": "名前（Z から A）"
+    },
+    "operation": {
+      "All": "すべて",
+      "Create": "追加",
+      "Read": "表示",
+      "Update": "変更",
+      "Delete": "削除",
+      "Write": "追加、変更、削除",
+      "Execute": "実行",
+      "Admin": "管理"
+    },
+    "permissionType": {
+      "Permit": "許可",
+      "Deny": "拒否"
+    },
+    "resourceType": {
+      "All": "すべて",
+      "Tenant": "テナント",
+      "User": "ユーザー",
+      "Credential": "アクセスキー",
+      "Session": "セッション",
+      "Role": "ロール",
+      "Assignment": "アクセス権",
+      "Audit": "監査ログ",
+      "RequestHistory": "リクエスト履歴",
+      "Camera": "カメラ",
+      "Recording": "録画",
+      "Event": "イベント",
+      "System": "システム"
+    },
+    "auditEvent": {
+      "LoginSuccess": "サインイン",
+      "LoginFailure": "サインイン失敗",
+      "Logout": "サインアウト",
+      "SessionRevoked": "セッション終了",
+      "AuthorizationDenied": "リクエスト拒否",
+      "IdentityChanged": "アクセス権の変更",
+      "SettingsChanged": "設定の変更",
+      "ServerRestart": "サーバーの再起動"
+    },
+    "auditOutcome": {
+      "Success": "成功",
+      "Failure": "失敗",
+      "Denied": "拒否"
+    }
+  },
+  "appearance": {
+    "title": "外観",
+    "open": "外観: パレットとライト/ダークモード",
+    "mode": "モード",
+    "palette": "パレット",
+    "modes": {
+      "light": "ライト",
+      "dark": "ダーク",
+      "system": "システム"
+    },
+    "help": "このブラウザーに保存されます。「システム」はオペレーティングシステムのライト/ダーク設定に従います。",
+    "palettes": {
+      "slate": "スレート",
+      "indigoNight": "インディゴナイト",
+      "fjord": "フィヨルド",
+      "nocturne": "ノクターン",
+      "solstice": "ソルスティス",
+      "cocoa": "ココア",
+      "duskRose": "ダスクローズ",
+      "metroNight": "メトロナイト",
+      "forest": "フォレスト",
+      "ocean": "オーシャン",
+      "amber": "アンバー",
+      "graphite": "グラファイト",
+      "lavender": "ラベンダー",
+      "mint": "ミント",
+      "sandstone": "サンドストーン",
+      "terracotta": "テラコッタ"
+    }
+  },
+  "account": {
+    "title": "アカウント",
+    "current": "現在のパスワード",
+    "next": "新しいパスワード",
+    "repeat": "新しいパスワード（確認）",
+    "change": "パスワードを変更",
+    "help": "パスワードを変更すると、すべてのデバイスでサインアウトされます。",
+    "tooShort": "8 文字以上にしてください。",
+    "mismatch": "新しいパスワードが一致しません。",
+    "changed": "パスワードを変更しました。もう一度サインインしてください。"
+  },
+  "eventChart": {
+    "success": "動き",
+    "failure": "カメラの状態",
+    "noData": "この期間にイベントはありません。",
+    "ariaSummary_other": "イベントチャート、期間内に {{count}} 件のイベント",
+    "tooltip": {
+      "success": "動き: {{value}}",
+      "failure": "カメラの状態: {{value}}"
+    }
+  },
+  "setup": {
+    "title": "Wink のセットアップ",
+    "camera": {
+      "title": "カメラを追加",
+      "help": "ネットワークから探すか、アドレスを入力します。"
+    },
+    "online": {
+      "title": "ライブで見る",
+      "help": "カメラは 1 分以内にオンラインと表示されます。"
+    },
+    "recording": {
+      "title": "録画を確認",
+      "help": "最初の録画は数分後に表示されます。"
+    },
+    "people": {
+      "title": "メンバーを招待",
+      "help": "ほかの人に専用のサインインを用意します。この手順は任意です。"
+    }
+  },
+  "live": {
+    "summary": "カメラに今映っているもの。",
+    "perPage": "1 ページあたりのカメラ数",
+    "none": "表示するカメラがありません",
+    "noneHelp": "オンにしたカメラがここに表示されます。",
+    "connecting": "接続中...",
+    "lost": "映像が止まりました。再試行しています...",
+    "open": "{{name}} を開く",
+    "videoOf": "{{name}} のライブ映像"
+  },
+  "cameras": {
+    "summary": "このサーバーが録画しているカメラ。",
+    "camera": "カメラ",
+    "add": "カメラを追加",
+    "status": "状態",
+    "location": "場所",
+    "address": "アドレス",
+    "model": "モデル",
+    "lastSeen": "最終確認",
+    "connection": "接続",
+    "recording": "録画",
+    "found": "ネットワーク上で見つかったカメラ",
+    "searching": "ネットワークを検索しています...",
+    "searchAgain": "再検索",
+    "noneFound": "応答したカメラはありません。下にアドレスを入力してください。",
+    "alreadyAdded": "追加済み",
+    "use": "使用",
+    "onvifPort": "ONVIF ポート",
+    "username": "カメラのユーザー名",
+    "changePassword": "カメラのパスワードを変更",
+    "passwordAgain": "アドレスが変更されたため、カメラのパスワードをもう一度入力してください。",
+    "mainStream": "メインストリーム URL",
+    "subStream": "低解像度ストリーム URL",
+    "subStreamHelp": "任意。ライブビューとモーション検知に使われ、プロセッサの負荷を抑えられます。",
+    "readStreams": "カメラから読み取る",
+    "streamsFound_other": "{{count}} 件のストリームが見つかりました。",
+    "test": "映像をテスト",
+    "testPassed": "カメラは正常に動作しています",
+    "testFailed": "カメラから映像が届きません",
+    "badUrl": "rtsp、rtsps、http、https のいずれかの URL を入力してください。",
+    "recordingMode": "録画",
+    "retentionDays": "保持日数",
+    "audio": "音声を録音",
+    "audioHelp": "録音に関する法律は地域によって異なります。事前に確認してください。",
+    "motion": "動きを検知",
+    "sensitivity": "動きの感度",
+    "describe": "AI でイベントを説明",
+    "describeHelp": "各イベントのスナップショットを、設定で選んだモデルに送信します。",
+    "deleteHelp": "このカメラの録画とイベントも削除されます。"
+  },
+  "recordings": {
+    "summary": "録画された映像です。保護された録画は、容量確保のために削除されることはありません。",
+    "start": "開始",
+    "length": "長さ",
+    "size": "サイズ",
+    "isProtected": "保護済み",
+    "protect": "保護",
+    "unprotect": "保護を解除",
+    "protected": "録画を保護しました。",
+    "unprotected": "録画の保護を解除しました。",
+    "play": "録画を再生",
+    "playFailed": "このブラウザーでは録画を再生できません。代わりにダウンロードしてください。",
+    "download": "映像をダウンロード",
+    "deleteHelp": "映像はサーバーから削除されます。元に戻せません。"
+  },
+  "events": {
+    "summary": "動きと、オフラインになった、または復帰したカメラ。",
+    "type": "種類",
+    "snapshot": "スナップショット",
+    "snapshotOf": "{{name}} のスナップショット",
+    "time": "時刻",
+    "description": "説明",
+    "message": "詳細",
+    "length": "継続時間",
+    "ongoing": "進行中",
+    "reviewed": "確認済み",
+    "reviewedBy": "{{name}}、{{time}}",
+    "review": "確認済みにする",
+    "unreview": "未確認に戻す",
+    "deleteHelp": "イベントとそのスナップショットは削除されます。録画は残ります。"
+  },
+  "users": {
+    "summary": "サインインできるユーザー。",
+    "firstName": "名",
+    "lastName": "姓",
+    "access": "アクセスレベル",
+    "newPassword": "新しいパスワード",
+    "newPasswordHelp": "空欄のままにすると現在のパスワードを維持します。",
+    "tenantAdminHelp": "このテナントのすべての操作ができます。",
+    "adminHelp": "サーバー、その設定、すべてのテナントの管理もできます。",
+    "deleteHelp": "このユーザーはサインアウトされ、アクセスキーは使えなくなります。"
+  },
+  "credentials": {
+    "summary": "スクリプトやその他のソフトウェア用のキー。",
+    "owner": "所有者",
+    "noRole": "所有者と同じアクセス権",
+    "roleHelp": "キーに所有者より少ないアクセス権を与えるには、ロールを選択します。",
+    "expires": "有効期限",
+    "expiresHelp": "空欄のままにすると、キーは期限切れになりません。",
+    "accessKey": "アクセスキー",
+    "secretKey": "シークレットキー",
+    "lastUsed": "最終使用",
+    "createdTitle": "アクセスキーを作成しました",
+    "secretOnce": "シークレットキーは今すぐコピーしてください。再表示はされません。",
+    "deleteHelp": "このキーを使っているソフトウェアは動作しなくなります。"
+  },
+  "assignments": {
+    "summary": "誰がどのロールを持っているか。すべて対象、または 1 台のカメラのみ対象。",
+    "who": "対象者",
+    "role": "ロール",
+    "scope": "範囲",
+    "everything": "すべて",
+    "scopeHelp": "ロールを 1 台のカメラに限定するには、カメラを選択します。",
+    "deleteHelp": "このユーザーまたはキーは、このロールで許可されていた内容を失います。"
+  },
+  "sessions": {
+    "summary": "ユーザーがサインインしている場所。",
+    "device": "デバイス",
+    "current": "このセッション",
+    "revoke": "サインアウト",
+    "revokeHelp": "そのデバイスは再度サインインが必要になります。"
+  },
+  "tenants": {
+    "summary": "このサーバー上の独立した家や拠点です。それぞれ専用のカメラとユーザーを持ちます。",
+    "open": "このテナントに切り替え",
+    "deleteHelp": "このテナントのカメラ、録画、イベント、ユーザーも削除されます。"
+  },
+  "audit": {
+    "summary": "サインイン、拒否されたリクエスト、アクセス権や設定の変更。",
+    "outcome": "結果",
+    "reason": "理由"
+  },
+  "form": {
+    "add": "追加",
+    "edit": "編集",
+    "editTitle": "{{name}} を編集",
+    "duplicate": "複製",
+    "copyOf": "{{name}}（コピー）",
+    "name": "名前",
+    "description": "説明",
+    "type": "種類",
+    "id": "ID",
+    "createdAt": "作成日時",
+    "search": "検索",
+    "ordering": "並び順",
+    "choose": "選択...",
+    "required": "この項目は必須です。",
+    "created": "追加しました。",
+    "saved": "保存しました。",
+    "failed": "うまくいきませんでした。",
+    "deleted_other": "完了しました: {{count}} 件。",
+    "deleteOne": "選択中: {{name}}。",
+    "deleteMany_other": "{{count}} 件を選択中。",
+    "noMatches": "一致するものはありません",
+    "noMatchesHelp": "フィルターを変更するか、解除してください。"
+  }
+}

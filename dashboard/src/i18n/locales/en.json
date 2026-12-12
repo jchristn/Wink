@@ -1,0 +1,979 @@
+{
+  "app": {
+    "name": "Wink",
+    "documentTitle": "{{page}} | Wink",
+    "versionLabel": "v{{version}}",
+    "alpha": "ALPHA"
+  },
+  "common": {
+    "actions": "Actions",
+    "any": "Any",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "copied": "Copied",
+    "copy": "Copy",
+    "copyId": "Copy ID",
+    "delete": "Delete",
+    "disabled": "Disabled",
+    "dismiss": "Dismiss",
+    "download": "Download JSON",
+    "empty": "Nothing to show.",
+    "enabled": "Enabled",
+    "language": "Language",
+    "loading": "Loading...",
+    "never": "Never",
+    "no": "No",
+    "yes": "Yes",
+    "none": "None",
+    "notAvailable": "n/a",
+    "notYet": "Not yet",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "save": "Save",
+    "saving": "Saving...",
+    "unknown": "Unknown",
+    "updatedAt": "Updated {{time}}",
+    "view": "View",
+    "viewJson": "View JSON",
+    "working": "Working..."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "live": "Live",
+    "events": "Events",
+    "recordings": "Recordings",
+    "cameras": "Cameras",
+    "users": "Users",
+    "credentials": "Access keys",
+    "roles": "Roles",
+    "assignments": "Access",
+    "sessions": "Sessions",
+    "tenants": "Tenants",
+    "audit": "Audit log",
+    "requestHistory": "Request History",
+    "apiExplorer": "API Explorer",
+    "settings": "Settings",
+    "server": "Server Info",
+    "groups": {
+      "security": "Security",
+      "people": "People",
+      "observability": "Observability",
+      "system": "System"
+    }
+  },
+  "roles": {
+    "admin": "System administrator",
+    "tenantAdmin": "Administrator",
+    "member": "Member",
+    "summary": "What each role allows. Assign roles on the Access page.",
+    "permissions": "Permissions",
+    "permissionsOf": "Permissions of {{name}}",
+    "noPermissions": "This role has no permissions yet.",
+    "effect": "Effect",
+    "operation": "Operation",
+    "resource": "Applies to",
+    "builtIn": "Built in",
+    "builtInHelp": "This role cannot be changed here. Make your own role to choose different permissions.",
+    "deleteHelp": "Everyone who holds this role loses what it allows."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "available": "Available",
+    "missing": "Missing",
+    "checking": "Checking",
+    "unreachable": "Unreachable"
+  },
+  "topbar": {
+    "toggleNav": "Toggle navigation",
+    "copyServerUrl": "Copy server URL",
+    "health": "Server health",
+    "repository": "Wink on GitHub",
+    "lightMode": "Switch to light theme",
+    "darkMode": "Switch to dark theme",
+    "logout": "Sign out",
+    "tenant": "Tenant"
+  },
+  "login": {
+    "title": "Sign in",
+    "tagline": "Your cameras, recorded at home.",
+    "serverUrl": "Server URL",
+    "email": "Email",
+    "password": "Password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "tenant": "Tenant ID",
+    "otherTenant": "Sign in to another tenant",
+    "remember": "Stay signed in on this device",
+    "connect": "Sign in",
+    "connecting": "Signing in...",
+    "restoring": "Restoring your session...",
+    "firstRun": "First time? The server writes the first password to data/initial-admin.txt.",
+    "errors": {
+      "badUrl": "Enter an absolute http or https URL.",
+      "required": "Enter your email and password.",
+      "unreachable": "Could not reach {{url}}. Check that the server is running, the URL and port are right, and that the browser can reach it.",
+      "rejected": "The email or password is not correct.",
+      "rateLimited": "Too many failed attempts from this address. Wait a minute and try again.",
+      "notWink": "The server answered but does not look like Wink. Check the URL.",
+      "unexpected": "The server returned an unexpected error.",
+      "restoreUnreachable": "Could not reach {{url}} to restore your session.",
+      "sessionExpired": "Your session has ended. Sign in again."
+    },
+    "insecure": "This address is not encrypted. Use it only on your own network."
+  },
+  "errors": {
+    "network": "The server could not be reached.",
+    "badRequest": "The server rejected the request as invalid.",
+    "unauthorized": "You are not signed in.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "Not found.",
+    "conflict": "The request conflicts with the current state.",
+    "unprocessable": "The camera or its video could not be read.",
+    "tooManyRequests": "Too many requests. Wait a moment and try again.",
+    "badGateway": "The camera or another service did not answer.",
+    "timeout": "The request timed out.",
+    "server": "The server hit an internal error (HTTP {{status}}).",
+    "unknown": "Something went wrong (HTTP {{status}}).",
+    "requestId": "Request ID",
+    "hints": {
+      "network": "Check that the server is running and reachable from this browser, then retry.",
+      "badRequest": "Fix the problems listed above and submit again.",
+      "forbidden": "Ask an administrator for access.",
+      "unprocessable": "Check the camera address, username, and password.",
+      "tooManyRequests": "Wait a minute, then try again.",
+      "badGateway": "Check that the camera is on and connected, then try again.",
+      "timeout": "Check the connection to the camera, then try again."
+    }
+  },
+  "pagination": {
+    "label": "Pagination",
+    "showing": "Showing {{from}}-{{to}} of {{total}}",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page",
+    "jump": "Go to page",
+    "pageSize": "Per page"
+  },
+  "table": {
+    "empty": "No records",
+    "selectColumns": "Select Columns",
+    "showAllColumns": "Show all columns",
+    "sortBy": "Sort by {{column}}",
+    "sortPage": "Sorting applies to the rows on this page; the server returns newest first.",
+    "selectAll": "Select all rows on this page",
+    "selectRow": "Select row",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "clearSelection": "Clear selection",
+    "bulkActions": "Bulk actions"
+  },
+  "filters": {
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "clear": "Clear filters"
+  },
+  "chart": {
+    "title": "Request activity",
+    "range": "Time range",
+    "refresh": "Refresh chart",
+    "success": "Success",
+    "failure": "Failure",
+    "noData": "No requests in this range yet.",
+    "ariaSummary_one": "Request activity chart, {{count}} request in range",
+    "ariaSummary_other": "Request activity chart, {{count}} requests in range",
+    "ranges": {
+      "hour": "Last Hour",
+      "day": "Last Day",
+      "week": "Last Week",
+      "month": "Last Month"
+    },
+    "tooltip": {
+      "total": "Total: {{value}}",
+      "success": "Success: {{value}}",
+      "failure": "Failed: {{value}}",
+      "avg": "Average duration: {{value}}"
+    }
+  },
+  "snippets": {
+    "title": "Copy as code",
+    "keyNote": "Snippets read the token from the WINK_TOKEN environment variable and never include yours.",
+    "languages": {
+      "curl": "cURL",
+      "fetch": "JavaScript",
+      "python": "Python",
+      "csharp": "C#"
+    }
+  },
+  "home": {
+    "title": "Home",
+    "summary": "Your cameras and what they saw.",
+    "kpiLabel": "Key indicators",
+    "kpi": {
+      "cameras": "Cameras online",
+      "onlineOf": "{{online}} of {{total}}",
+      "events": "Events (Last Day)",
+      "unreviewed": "To review",
+      "recordings": "Recordings",
+      "freeSpace": "Free space"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "none": "Nothing needs attention.",
+      "open": "Open",
+      "unreachable": "The server is not responding.",
+      "ffmpegMissing": "ffmpeg is not installed on the server, so nothing can be recorded or watched.",
+      "cameraOffline": "{{name}} is offline.",
+      "unreviewed_one": "{{count}} event has not been reviewed.",
+      "unreviewed_other": "{{count}} events have not been reviewed."
+    },
+    "activityTitle": "Event activity",
+    "recentEvents": "Recent events",
+    "viewAllEvents": "View all events",
+    "noEvents": "No events yet."
+  },
+  "externalServices": {
+    "title": "External services",
+    "summary": "Observability tools bundled with the Docker Compose stack. Links use the host you connected to.",
+    "credentials": "Default login",
+    "noLogin": "No login",
+    "copyUrl": "Copy URL",
+    "note": "These are local development defaults. Change the Grafana password before exposing the stack, and keep Prometheus and Tempo off public interfaces. A service that is not part of this deployment will not load.",
+    "services": {
+      "grafana": {
+        "name": "Grafana",
+        "purpose": "Dashboards for requests, cameras, and recording"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "purpose": "Metrics store and query UI"
+      },
+      "tempo": {
+        "name": "Tempo",
+        "purpose": "Trace store (readiness endpoint)"
+      }
+    }
+  },
+  "requestHistory": {
+    "title": "Request History",
+    "summary": "Every API request the server captured, with status, timing, and redacted headers and bodies. Filter, inspect, and clear retained traffic.",
+    "kpi": {
+      "inRange": "Requests ({{range}})",
+      "failures": "Failures",
+      "successRate": "Success rate",
+      "avgDuration": "Average duration",
+      "matching": "Matching filters"
+    },
+    "filters": {
+      "method": "Method",
+      "status": "Status code",
+      "statusPlaceholder": "500",
+      "path": "Path contains",
+      "pathPlaceholder": "/api/v1/cameras",
+      "principal": "User or key ID"
+    },
+    "columns": {
+      "time": "Time",
+      "method": "Method",
+      "path": "Path",
+      "status": "Status",
+      "duration": "Duration",
+      "principal": "User",
+      "sourceIp": "Source IP",
+      "id": "Entry",
+      "ago": "Age"
+    },
+    "filterByPath": "Filter by this path",
+    "deleteMatching": "Delete matching",
+    "clearAll": "Clear all",
+    "deleteTitle": "Delete request",
+    "deleteMessage": "Delete the captured {{method}} {{path}} request?",
+    "bulkTitle": "Delete captured requests",
+    "bulkMessageFiltered_one": "Delete {{count}} request matching {{filters}}? This cannot be undone.",
+    "bulkMessageFiltered_other": "Delete all {{count}} requests matching {{filters}}? This cannot be undone.",
+    "bulkMessageAll_one": "No filters are set. Delete the {{count}} retained request? This cannot be undone.",
+    "bulkMessageAll_other": "No filters are set. Delete all {{count}} retained requests? This cannot be undone.",
+    "filterParts": {
+      "method": "method {{value}}",
+      "status": "status {{value}}",
+      "path": "path containing \"{{value}}\"",
+      "principal": "user {{value}}",
+      "from": "from {{value}}",
+      "to": "before {{value}}"
+    },
+    "jsonTitle": "Request JSON",
+    "emptyTitle": "No retained traffic",
+    "emptyMessage": "Requests appear here as the server handles them. If this stays empty, check that RequestHistory.Enable is on in Settings.",
+    "emptyFiltered": "No requests match these filters",
+    "emptyFilteredMessage": "Clear or widen the filters, or pick a different time range.",
+    "inspector": {
+      "title": "Request details",
+      "metadata": "Metadata",
+      "url": "URL",
+      "requestId": "Request ID",
+      "created": "Received",
+      "completed": "Completed",
+      "requestHeaders": "Request headers",
+      "requestBody": "Request body",
+      "responseHeaders": "Response headers",
+      "responseBody": "Response body",
+      "raw": "Raw JSON",
+      "noHeaders": "No headers captured.",
+      "noBody": "No body captured.",
+      "truncated": "Truncated (original {{size}})"
+    },
+    "toast": {
+      "deleted": "Request deleted.",
+      "bulkDeleted_one": "Deleted {{count}} request.",
+      "bulkDeleted_other": "Deleted {{count}} requests.",
+      "loadFailed": "Could not load the request."
+    }
+  },
+  "explorer": {
+    "title": "API Explorer",
+    "summary": "Every route from the server's live OpenAPI document. Requests use your session.",
+    "loadingSpec": "Loading /openapi.json...",
+    "specMissing": "The OpenAPI document is unavailable",
+    "specMissingMessage": "The explorer needs GET /openapi.json from the server. Check that the server is reachable and serves the document, then retry.",
+    "viaProxyTitle": "OpenAPI document loaded through the dashboard proxy",
+    "viaProxyMessage": "The browser could not read /openapi.json from the server directly (a network or CORS failure), so it was loaded from the dashboard origin instead. Requests still go straight to the server you signed in to.",
+    "search": "Search method, path, or summary",
+    "noMatches": "No operations match.",
+    "operations": "Operations",
+    "pickOperation": "Choose an operation from the list above.",
+    "resolvedUrl": "Resolved URL",
+    "copyUrl": "Copy URL",
+    "pathParams": "Path parameters",
+    "queryParams": "Query parameters",
+    "required": "Required",
+    "headers": "Headers",
+    "headerName": "Header name",
+    "headerValue": "Value",
+    "addHeader": "Add header",
+    "removeHeader": "Remove header",
+    "body": "Request body",
+    "format": "Format JSON",
+    "resetTemplate": "Reset to template",
+    "copyBody": "Copy body",
+    "invalidJson": "Invalid JSON: {{message}}",
+    "missingPath": "Fill in: {{names}}",
+    "destructive": "This operation changes or deletes data.",
+    "execute": "Execute",
+    "running": "Running...",
+    "stop": "Stop",
+    "response": "Response",
+    "responseTabs": "Response sections",
+    "noResponse": "Execute the request to see the response.",
+    "aborted": "The request was stopped.",
+    "emptyBody": "The response has no body.",
+    "streaming": "Streaming",
+    "tabs": {
+      "body": "Body",
+      "headers": "Headers",
+      "code": "Code"
+    },
+    "history": "History ({{count}})",
+    "historyTitle": "Recent requests",
+    "noHistory": "Requests you send are listed here. Tokens are never stored.",
+    "load": "Load",
+    "confirmTitle": "Run a destructive request?",
+    "confirmMessage": "{{method}} {{path}} changes or deletes data on the server. Continue?",
+    "pickerLabel": "Choose an API operation",
+    "operationCount_one": "{{count}} operation",
+    "operationCount_other": "{{count}} operations",
+    "binaryTitle": "Binary response",
+    "binaryMessage": "{{type}}, {{size}}. Download it to open.",
+    "binaryFilename": "response.bin",
+    "downloadBody": "Download",
+    "auth": {
+      "title": "Authorization",
+      "useSession": "Use my session",
+      "useSessionHelp": "Sends your session token, so the request runs with your rights.",
+      "token": "Bearer token",
+      "tokenHelp": "Sent as Authorization: Bearer <token>. Leave it empty to send the request without credentials. It is never saved."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "summary": "Edit the server settings file. Live settings apply on save; settings marked Restart take effect after a restart.",
+    "file": "Settings file",
+    "notAdminTitle": "Server settings are for system administrators",
+    "notAdminMessage": "You can still choose the language and appearance here.",
+    "preferences": "Dashboard preferences",
+    "preferencesHelp": "Stored in this browser only.",
+    "sections": "Settings sections",
+    "showRaw": "View JSON",
+    "hideRaw": "Hide JSON",
+    "rawTitle": "Settings JSON",
+    "rawHelp": "Read-only view of the saved settings as the server returns them, with secrets masked.",
+    "restart": "Restart server",
+    "restartNow": "Restart now",
+    "restartTitle": "Restart the server?",
+    "restartMessage": "The server stops and starts again, and recording pauses until it is back. It must run under Docker or a service manager that restarts it.",
+    "restartUnsaved": "You have unsaved changes. They will be lost unless you save first.",
+    "restarting": "Restarting",
+    "restartingMessage": "Waiting for the server to come back. Editing is paused.",
+    "restartDone": "The server is back.",
+    "restartTimeout": "The server has not come back",
+    "restartTimeoutMessage": "If the server is not run by a container runtime or service manager with a restart policy, start it again by hand.",
+    "restartRequired": "Restart required",
+    "restartRequiredMessage": "Some saved changes only take effect after the server restarts.",
+    "saveFailed": "The server rejected the settings.",
+    "unsaved": "Unsaved changes",
+    "noChanges": "No changes",
+    "discard": "Discard changes",
+    "range": "Range {{min}} to {{max}}",
+    "unset": "Not set",
+    "envOverride": "Set by the environment variable {{name}}. The environment value wins, so this field is read-only here.",
+    "arrayEmpty": "None configured.",
+    "newItem": "New item",
+    "removeItem": "Remove",
+    "badges": {
+      "live": "Live",
+      "liveHelp": "Applies as soon as you save.",
+      "restart": "Restart",
+      "restartHelp": "Takes effect after the server restarts.",
+      "env": "Env: {{name}}",
+      "envHelp": "Overridden by {{name}}."
+    },
+    "secret": {
+      "set": "Set (ends {{last4}})",
+      "notSet": "Not set",
+      "change": "Change",
+      "keep": "Keep current",
+      "clear": "Clear"
+    },
+    "errors": {
+      "required": "Required.",
+      "number": "Enter a number.",
+      "duplicateName": "Names must be unique.",
+      "summary_one": "{{count}} field needs attention.",
+      "summary_other": "{{count}} fields need attention."
+    },
+    "toast": {
+      "savedLive": "Settings saved and applied.",
+      "savedRestart": "Settings saved. Restart the server to apply every change.",
+      "restarted": "The server restarted."
+    },
+    "options": {
+      "Sqlite": "SQLite",
+      "Mysql": "MySQL",
+      "Postgresql": "PostgreSQL",
+      "SqlServer": "SQL Server",
+      "grpc": "gRPC",
+      "httpprotobuf": "HTTP (protobuf)",
+      "Ollama": "Ollama",
+      "OpenAi": "OpenAI",
+      "OpenAiCompatible": "OpenAI-compatible",
+      "AzureOpenAi": "Azure OpenAI",
+      "Anthropic": "Anthropic",
+      "Gemini": "Gemini"
+    },
+    "severity": {
+      "0": "0 Debug",
+      "1": "1 Info",
+      "2": "2 Warn",
+      "3": "3 Error",
+      "4": "4 Alert",
+      "5": "5 Critical",
+      "6": "6 Emergency",
+      "7": "7 Highest"
+    },
+    "addItem": {
+      "Logging": {
+        "Servers": "Add syslog server"
+      }
+    },
+    "groups": {
+      "rest": {
+        "title": "REST server",
+        "help": "Listener address and request size limit."
+      },
+      "database": {
+        "title": "Database",
+        "help": "Where cameras, events, users, and request history are stored."
+      },
+      "requestHistory": {
+        "title": "Request history",
+        "help": "Capture of requests and bodies for the Request History page."
+      },
+      "logging": {
+        "title": "Logging",
+        "help": "Console, file, and syslog output."
+      },
+      "telemetry": {
+        "title": "Telemetry",
+        "help": "OpenTelemetry export, Prometheus scrape endpoint, and Loki logs."
+      },
+      "media": {
+        "title": "Storage",
+        "help": "Where video and snapshots are stored, and the ffmpeg programs that process them."
+      },
+      "recording": {
+        "title": "Recording",
+        "help": "File length and how much disk space recordings may use. When space runs out, the oldest unprotected recordings are deleted first."
+      },
+      "motion": {
+        "title": "Motion detection",
+        "help": "How often video is checked for motion. Sensitivity is set for each camera."
+      },
+      "liveView": {
+        "title": "Live view",
+        "help": "Live streams run only while someone is watching."
+      },
+      "discovery": {
+        "title": "Camera discovery",
+        "help": "Finding ONVIF cameras on the local network."
+      },
+      "analysis": {
+        "title": "AI descriptions",
+        "help": "Describes event snapshots with a vision model. Snapshots are sent to the endpoint chosen here."
+      },
+      "security": {
+        "title": "Sign-in and security",
+        "help": "Sessions, sign-in limits, and secrets."
+      }
+    },
+    "fields": {
+      "Rest": {
+        "Hostname": "Hostname",
+        "Port": "Port",
+        "Ssl": "TLS",
+        "MaxRequestBodyBytes": "Max request body"
+      },
+      "Database": {
+        "Type": "Type",
+        "Filename": "File",
+        "Hostname": "Hostname",
+        "Port": "Port",
+        "DatabaseName": "Database name",
+        "Username": "Username",
+        "Password": "Password",
+        "TrustServerCertificate": "Trust server certificate",
+        "CommandTimeoutSeconds": "Command timeout (seconds)"
+      },
+      "RequestHistory": {
+        "Enable": "Capture requests",
+        "MaxRequestBodyBytes": "Max request body captured",
+        "MaxResponseBodyBytes": "Max response body captured",
+        "RetentionDays": "Retention (days)"
+      },
+      "Logging": {
+        "ConsoleLogging": "Console logging",
+        "EnableColors": "Console colors",
+        "LogDirectory": "Log directory",
+        "LogFilename": "Log file name",
+        "MinimumSeverity": "Minimum severity",
+        "Servers": {
+          "_": "Syslog servers",
+          "Hostname": "Hostname",
+          "Port": "Port"
+        }
+      },
+      "Telemetry": {
+        "Enable": "Telemetry",
+        "ServiceName": "Service name",
+        "OtlpEnable": "OTLP export",
+        "OtlpEndpoint": "OTLP endpoint",
+        "OtlpProtocol": "OTLP protocol",
+        "PrometheusEnable": "Prometheus endpoint",
+        "PrometheusHostname": "Prometheus hostname",
+        "PrometheusPort": "Prometheus port",
+        "PrometheusPath": "Prometheus path",
+        "LokiEnable": "Loki export",
+        "LokiEndpoint": "Loki endpoint",
+        "ExportLogs": "Export logs",
+        "MetricExportIntervalMs": "Metric export interval (ms)",
+        "TraceSamplingRatio": "Trace sampling ratio"
+      },
+      "Media": {
+        "StorageDirectory": "Storage directory",
+        "FfmpegPath": "ffmpeg path",
+        "FfprobePath": "ffprobe path",
+        "ProbeTimeoutMs": "Camera check timeout (ms)"
+      },
+      "Recording": {
+        "Enable": "Recording",
+        "SegmentSeconds": "File length (seconds)",
+        "MotionPaddingSeconds": "Keep before and after motion (seconds)",
+        "MaxStorageGigabytes": "Most space to use (GB, 0 for no limit)",
+        "MinimumFreeGigabytes": "Space to keep free (GB)"
+      },
+      "Motion": {
+        "Enable": "Motion detection",
+        "FramesPerSecond": "Frames checked per second",
+        "CooldownSeconds": "Quiet time that ends an event (seconds)"
+      },
+      "LiveView": {
+        "SegmentSeconds": "Segment length (seconds)",
+        "IdleTimeoutSeconds": "Stop after no viewers (seconds)",
+        "MaxStreams": "Most streams at once"
+      },
+      "Discovery": {
+        "Enable": "Discovery",
+        "TimeoutMs": "Search time (ms)"
+      },
+      "Analysis": {
+        "Enable": "AI descriptions",
+        "Provider": "Provider",
+        "Endpoint": "Endpoint URL",
+        "ApiKey": "API key",
+        "Model": "Model",
+        "Prompt": "Instructions",
+        "TimeoutMs": "Timeout (ms)",
+        "MaxOutputTokens": "Longest answer (tokens)"
+      },
+      "Security": {
+        "EncryptionKey": "Encryption key",
+        "AdminApiKey": "Admin API key",
+        "SessionLifetimeMinutes": "Session length (minutes)",
+        "MediaLinkLifetimeMinutes": "Media link lifetime (minutes)",
+        "MaxFailedSignInsPerMinute": "Failed sign-ins allowed per minute",
+        "AuditRetentionDays": "Keep the audit log (days)"
+      }
+    },
+    "readOnly": "Set in the settings file on the server. It cannot be changed here."
+  },
+  "server": {
+    "title": "Server Info",
+    "summary": "Version, health, who is signed in, and server URLs.",
+    "health": "Health",
+    "status": "Status",
+    "version": "Server version",
+    "started": "Started",
+    "uptime": "Uptime",
+    "database": "Database",
+    "ffmpeg": "ffmpeg",
+    "ffmpegMissingHelp": "Install ffmpeg and ffprobe on the server.",
+    "identity": "Identity",
+    "principal": "User",
+    "role": "Role",
+    "dashboardVersion": "Dashboard version",
+    "repository": "Repository",
+    "copyUrl": "Copy {{name}}",
+    "urls": {
+      "title": "Server URLs",
+      "base": "Base URL",
+      "health": "Health",
+      "openapi": "OpenAPI document",
+      "swagger": "Swagger UI",
+      "dashboard": "This dashboard"
+    },
+    "liveStreams": "Live streams",
+    "system": "Operating system",
+    "runtime": "Runtime",
+    "features": "Features"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "This dashboard route does not exist.",
+    "home": "Go to Home"
+  },
+  "enums": {
+    "health": {
+      "Healthy": "Healthy",
+      "Degraded": "Degraded"
+    },
+    "eventType": {
+      "Motion": "Motion",
+      "CameraOffline": "Camera offline",
+      "CameraOnline": "Camera online"
+    },
+    "cameraStatus": {
+      "Unknown": "Not checked",
+      "Online": "Online",
+      "Offline": "Offline",
+      "Disabled": "Off"
+    },
+    "recordingMode": {
+      "Off": "Off",
+      "Continuous": "All the time",
+      "Motion": "Only with motion"
+    },
+    "ordering": {
+      "CreatedDescending": "Newest first",
+      "CreatedAscending": "Oldest first",
+      "NameAscending": "Name, A to Z",
+      "NameDescending": "Name, Z to A"
+    },
+    "operation": {
+      "All": "Everything",
+      "Create": "Add",
+      "Read": "View",
+      "Update": "Change",
+      "Delete": "Delete",
+      "Write": "Add, change, and delete",
+      "Execute": "Run",
+      "Admin": "Manage"
+    },
+    "permissionType": {
+      "Permit": "Allow",
+      "Deny": "Refuse"
+    },
+    "resourceType": {
+      "All": "Everything",
+      "Tenant": "Tenant",
+      "User": "User",
+      "Credential": "Access key",
+      "Session": "Session",
+      "Role": "Role",
+      "Assignment": "Access",
+      "Audit": "Audit log",
+      "RequestHistory": "Request history",
+      "Camera": "Camera",
+      "Recording": "Recording",
+      "Event": "Event",
+      "System": "System"
+    },
+    "auditEvent": {
+      "LoginSuccess": "Sign-in",
+      "LoginFailure": "Failed sign-in",
+      "Logout": "Sign-out",
+      "SessionRevoked": "Session ended",
+      "AuthorizationDenied": "Request refused",
+      "IdentityChanged": "Access changed",
+      "SettingsChanged": "Settings changed",
+      "ServerRestart": "Server restarted"
+    },
+    "auditOutcome": {
+      "Success": "Succeeded",
+      "Failure": "Failed",
+      "Denied": "Refused"
+    }
+  },
+  "appearance": {
+    "title": "Appearance",
+    "open": "Appearance: palette and light or dark mode",
+    "mode": "Mode",
+    "palette": "Palette",
+    "modes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "help": "Saved in this browser. System follows your operating system's light or dark setting.",
+    "palettes": {
+      "slate": "Slate",
+      "indigoNight": "Indigo Night",
+      "fjord": "Fjord",
+      "nocturne": "Nocturne",
+      "solstice": "Solstice",
+      "cocoa": "Cocoa",
+      "duskRose": "Dusk Rose",
+      "metroNight": "Metro Night",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "amber": "Amber",
+      "graphite": "Graphite",
+      "lavender": "Lavender",
+      "mint": "Mint",
+      "sandstone": "Sandstone",
+      "terracotta": "Terracotta"
+    }
+  },
+  "account": {
+    "title": "Your account",
+    "current": "Current password",
+    "next": "New password",
+    "repeat": "New password again",
+    "change": "Change password",
+    "help": "Changing your password signs you out on every device.",
+    "tooShort": "Use at least 8 characters.",
+    "mismatch": "The new passwords do not match.",
+    "changed": "Your password was changed. Sign in again."
+  },
+  "eventChart": {
+    "success": "Motion",
+    "failure": "Camera status",
+    "noData": "No events in this range.",
+    "ariaSummary_one": "Event chart, {{count}} event in range",
+    "ariaSummary_other": "Event chart, {{count}} events in range",
+    "tooltip": {
+      "success": "Motion: {{value}}",
+      "failure": "Camera status: {{value}}"
+    }
+  },
+  "setup": {
+    "title": "Set up Wink",
+    "camera": {
+      "title": "Add a camera",
+      "help": "Find it on your network or enter its address."
+    },
+    "online": {
+      "title": "Watch it live",
+      "help": "The camera shows as online within a minute."
+    },
+    "recording": {
+      "title": "Check a recording",
+      "help": "The first recording appears after a few minutes."
+    },
+    "people": {
+      "title": "Invite people",
+      "help": "Give others their own sign-in. This is optional."
+    }
+  },
+  "live": {
+    "summary": "What your cameras see now.",
+    "perPage": "Cameras per page",
+    "none": "No cameras to show",
+    "noneHelp": "Cameras that are turned on appear here.",
+    "connecting": "Connecting...",
+    "lost": "The video stopped. Trying again...",
+    "open": "Open {{name}}",
+    "videoOf": "Live video from {{name}}"
+  },
+  "cameras": {
+    "summary": "Cameras this server records.",
+    "camera": "Camera",
+    "add": "Add camera",
+    "status": "Status",
+    "location": "Location",
+    "address": "Address",
+    "model": "Model",
+    "lastSeen": "Last seen",
+    "connection": "Connection",
+    "recording": "Recording",
+    "found": "Found on your network",
+    "searching": "Searching your network...",
+    "searchAgain": "Search again",
+    "noneFound": "No cameras answered. Enter the address below.",
+    "alreadyAdded": "Added",
+    "use": "Use",
+    "onvifPort": "ONVIF port",
+    "username": "Camera username",
+    "changePassword": "Change the camera password",
+    "passwordAgain": "The address changed, so enter the camera password again.",
+    "mainStream": "Main stream URL",
+    "subStream": "Low-resolution stream URL",
+    "subStreamHelp": "Optional. Used for live view and motion detection, which saves processor time.",
+    "readStreams": "Read from camera",
+    "streamsFound_one": "Found {{count}} stream.",
+    "streamsFound_other": "Found {{count}} streams.",
+    "test": "Test video",
+    "testPassed": "The camera works",
+    "testFailed": "No video from the camera",
+    "badUrl": "Enter an rtsp, rtsps, http, or https URL.",
+    "recordingMode": "Record",
+    "retentionDays": "Keep for (days)",
+    "audio": "Record sound",
+    "audioHelp": "Laws on recording sound differ by place. Check yours first.",
+    "motion": "Detect motion",
+    "sensitivity": "Motion sensitivity",
+    "describe": "Describe events with AI",
+    "describeHelp": "Sends a snapshot of each event to the model chosen in Settings.",
+    "deleteHelp": "The recordings and events of this camera are deleted too."
+  },
+  "recordings": {
+    "summary": "Recorded video. Protected recordings are never deleted to save space.",
+    "start": "Start",
+    "length": "Length",
+    "size": "Size",
+    "isProtected": "Protected",
+    "protect": "Protect",
+    "unprotect": "Remove protection",
+    "protected": "The recording is protected.",
+    "unprotected": "The recording is no longer protected.",
+    "play": "Play recording",
+    "playFailed": "This browser cannot play the recording. Download it instead.",
+    "download": "Download video",
+    "deleteHelp": "The video is deleted from the server. This cannot be undone."
+  },
+  "events": {
+    "summary": "Motion, and cameras that went offline or came back.",
+    "type": "Type",
+    "snapshot": "Snapshot",
+    "snapshotOf": "Snapshot from {{name}}",
+    "time": "Time",
+    "description": "Description",
+    "message": "Details",
+    "length": "Duration",
+    "ongoing": "Ongoing",
+    "reviewed": "Reviewed",
+    "reviewedBy": "{{name}}, {{time}}",
+    "review": "Mark as reviewed",
+    "unreview": "Mark as not reviewed",
+    "deleteHelp": "The event and its snapshot are deleted. Recordings stay."
+  },
+  "users": {
+    "summary": "People who can sign in.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "access": "Access level",
+    "newPassword": "New password",
+    "newPasswordHelp": "Leave empty to keep the current password.",
+    "tenantAdminHelp": "Can do everything in this tenant.",
+    "adminHelp": "Can also manage the server, its settings, and every tenant.",
+    "deleteHelp": "The person is signed out and their access keys stop working."
+  },
+  "credentials": {
+    "summary": "Keys for scripts and other software.",
+    "owner": "Belongs to",
+    "noRole": "Same access as the owner",
+    "roleHelp": "Choose a role to give the key less access than its owner.",
+    "expires": "Expires",
+    "expiresHelp": "Leave empty for a key that does not expire.",
+    "accessKey": "Access key",
+    "secretKey": "Secret key",
+    "lastUsed": "Last used",
+    "createdTitle": "Access key created",
+    "secretOnce": "Copy the secret key now. It is not shown again.",
+    "deleteHelp": "Software that uses this key stops working."
+  },
+  "assignments": {
+    "summary": "Who has which role, for everything or for one camera.",
+    "who": "Who",
+    "role": "Role",
+    "scope": "Scope",
+    "everything": "Everything",
+    "scopeHelp": "Choose a camera to limit the role to it.",
+    "deleteHelp": "The person or key loses what this role allowed."
+  },
+  "sessions": {
+    "summary": "Where people are signed in.",
+    "device": "Device",
+    "current": "This session",
+    "revoke": "Sign out",
+    "revokeHelp": "That device has to sign in again."
+  },
+  "tenants": {
+    "summary": "Separate homes or sites on this server, each with its own cameras and people.",
+    "open": "Switch to this tenant",
+    "deleteHelp": "Its cameras, recordings, events, and people are deleted too."
+  },
+  "audit": {
+    "summary": "Sign-ins, refused requests, and changes to access or settings.",
+    "outcome": "Outcome",
+    "reason": "Reason"
+  },
+  "form": {
+    "add": "Add",
+    "edit": "Edit",
+    "editTitle": "Edit {{name}}",
+    "duplicate": "Duplicate",
+    "copyOf": "{{name}} (copy)",
+    "name": "Name",
+    "description": "Description",
+    "type": "Type",
+    "id": "ID",
+    "createdAt": "Created",
+    "search": "Search",
+    "ordering": "Order",
+    "choose": "Choose...",
+    "required": "This field is required.",
+    "created": "Added.",
+    "saved": "Saved.",
+    "failed": "That did not work.",
+    "deleted_one": "Done.",
+    "deleted_other": "Done: {{count}} items.",
+    "deleteOne": "Selected: {{name}}.",
+    "deleteMany_one": "{{count}} item selected.",
+    "deleteMany_other": "{{count}} items selected.",
+    "noMatches": "Nothing matches",
+    "noMatchesHelp": "Change or clear the filters."
+  }
+}

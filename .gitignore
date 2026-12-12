@@ -15,7 +15,14 @@ artifacts/
 *.db-shm
 *.db-wal
 *.log
+# wink.json holds the encryption key for camera passwords.
+/wink.json
+/src/Wink.Server/wink.json
 /data/
+/media/
+/src/Wink.Server/data/
+/src/Wink.Server/media/
+/src/Wink.Server/logs/
 /logs/
 /recordings/
 

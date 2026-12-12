@@ -1,0 +1,190 @@
+namespace Test.Shared
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Touchstone.Core;
+    using Wink.Core.Cameras;
+    using Wink.Core.Enums;
+    using Wink.Core.Models;
+    using Wink.Core.Requests;
+    using Wink.Core.Responses;
+    using Wink.Core.Settings;
+
+    /// <summary>
+    /// Real ffmpeg against a generated camera: recording, motion, live view, links, and offline detection.
+    /// </summary>
+    public static class CameraSuite
+    {
+        private const string _Id = "Camera";
+
+        /// <summary>
+        /// Build the suite.
+        /// </summary>
+        /// <returns>Suite.</returns>
+        public static TestSuiteDescriptor Create()
+        {
+            return new TestSuiteDescriptor(_Id, "Cameras end to end", new TestCaseDescriptor[]
+            {
+                new TestCaseDescriptor(_Id, "Test", "A stream test reports the picture size, and hides the password in errors", TestAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "RecordAndWatch", "A moving camera is recorded, raises a described event, and plays back with byte ranges", RecordAndWatchAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "MotionOnly", "In motion mode a still picture is discarded once motion detection is watching", MotionOnlyAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", LiveViewAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "GoesOffline", "A camera that stops answering is marked offline with an event, and deleting it removes its files", GoesOfflineAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason)
+            });
+        }
+
+        private static async Task TestAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                StreamTestResult good = await f.JsonAsync<StreamTestResult>(HttpMethod.Post, "/api/v1/cameras/test", admin, new StreamTestRequest { Url = source.BaseUrl + "/secure.ts", Username = "viewer", Password = "p@ss/word" }, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(good.Success && good.Width == 640 && good.Height == 360 && good.VideoCodec == "h264", "good stream: " + good.Message);
+                StreamTestResult bad = await f.JsonAsync<StreamTestResult>(HttpMethod.Post, "/api/v1/cameras/test", admin, new StreamTestRequest { Url = source.BaseUrl + "/secure.ts", Username = "viewer", Password = "wrong-secret" }, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(!bad.Success && !String.IsNullOrEmpty(bad.Message) && !bad.Message.Contains("wrong-secret"), "wrong password: " + bad.Message);
+            }
+        }
+
+        private static async Task RecordAndWatchAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Continuous, ct).ConfigureAwait(false);
+                EnumerationResult<Recording> recordings = await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 2, ct).ConfigureAwait(false);
+                Recording recording = recordings.Objects.Last();
+                Check.True(recording.SizeBytes > 1000 && recording.DurationMs > 2000 && recording.DurationMs < 10000, "recording of " + recording.DurationMs + " ms");
+                EnumerationResult<CameraEvent> events = await UntilAsync<CameraEvent>(f, admin, "/api/v1/events?eventType=Motion&cameraId=" + camera.Id, 1, ct).ConfigureAwait(false);
+                Check.Equal(CameraStatusEnum.Online, (await f.JsonAsync<Camera>(HttpMethod.Get, "/api/v1/cameras/" + camera.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false)).Status, "status");
+
+                MediaLink link = await f.JsonAsync<MediaLink>(HttpMethod.Post, "/api/v1/recordings/" + recording.Id + "/link", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                byte[] whole = await f.Http.GetByteArrayAsync(link.Url, ct).ConfigureAwait(false);
+                Check.Equal(recording.SizeBytes, (long)whole.Length, "whole file");
+                using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, link.Url))
+                {
+                    request.Headers.Range = new RangeHeaderValue(100, 199);
+                    using (HttpResponseMessage response = await f.Http.SendAsync(request, ct).ConfigureAwait(false))
+                    {
+                        Check.Equal(HttpStatusCode.PartialContent, response.StatusCode, "range status");
+                        Check.True((await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false)).SequenceEqual(whole.Skip(100).Take(100)), "range bytes");
+                    }
+                }
+
+                CameraEvent motion = events.Objects[0];
+                for (int i = 0; i < 100 && (motion.Summary == null || motion.SnapshotUrl == null); i++)
+                {
+                    await Task.Delay(100, ct).ConfigureAwait(false);
+                    motion = await f.JsonAsync<CameraEvent>(HttpMethod.Get, "/api/v1/events/" + motion.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                }
+
+                Check.Equal(StubDescriber.Sentence, motion.Summary, "description");
+                byte[] jpeg = await f.Http.GetByteArrayAsync(motion.SnapshotUrl, ct).ConfigureAwait(false);
+                Check.True(jpeg.Length > 500 && jpeg[0] == 0xFF && jpeg[1] == 0xD8, "snapshot");
+
+                await f.ExpectAsync(HttpMethod.Put, "/api/v1/recordings/" + recording.Id + "/protected", admin, new ProtectRequest(), HttpStatusCode.OK, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Delete, "/api/v1/recordings/" + recording.Id, admin, null, HttpStatusCode.Conflict, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Delete, "/v1.0/token", admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
+                await Task.Delay(10500, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+            }
+        }
+
+        private static async Task MotionOnlyAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera still = await AddAsync(f, admin, source.BaseUrl + "/still.ts", RecordingModeEnum.Motion, ct).ConfigureAwait(false);
+                Camera moving = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Motion, ct).ConfigureAwait(false);
+                EnumerationResult<Recording> recordings = await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + moving.Id, 4, ct).ConfigureAwait(false);
+                Check.True(recordings.Objects.TrueForAll(r => r.HasMotion), "marked as motion");
+                EnumerationResult<Recording> none = new EnumerationResult<Recording> { TotalRecords = 99 };
+                // The first segment can start before motion detection does, and is then kept. A new segment waits two seconds before it goes.
+                for (int i = 0; i < 40 && none.TotalRecords > 1; i++)
+                {
+                    await Task.Delay(100, ct).ConfigureAwait(false);
+                    none = await f.JsonAsync<EnumerationResult<Recording>>(HttpMethod.Get, "/api/v1/recordings?cameraId=" + still.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                }
+
+                EnumerationResult<CameraEvent> quiet = await f.JsonAsync<EnumerationResult<CameraEvent>>(HttpMethod.Get, "/api/v1/events?eventType=Motion&cameraId=" + still.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(none.TotalRecords <= 1 && quiet.TotalRecords == 0, "still camera has " + none.TotalRecords + " recordings and " + quiet.TotalRecords + " events");
+            }
+        }
+
+        private static async Task LiveViewAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Off, ct).ConfigureAwait(false);
+                MediaLink link = await f.JsonAsync<MediaLink>(HttpMethod.Post, "/api/v1/cameras/" + camera.Id + "/live", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                string playlist = await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(playlist.StartsWith("#EXTM3U", StringComparison.Ordinal), "playlist");
+                string segment = playlist.Split('\n').First(l => l.Length > 0 && l[0] != '#').Trim();
+                string folder = link.Url.Substring(0, link.Url.LastIndexOf('/') + 1);
+                Check.True((await f.Http.GetByteArrayAsync(folder + segment, ct).ConfigureAwait(false)).Length > 1000, "segment");
+                await f.ExpectAsync(HttpMethod.Get, folder + "..%2F..%2Fwink.db", null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, link.Url.Replace("/live/index.m3u8", "/recording.mp4"), null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+                using (HttpResponseMessage picture = await f.SendAsync(HttpMethod.Get, "/api/v1/cameras/" + camera.Id + "/snapshot", admin, null, ct).ConfigureAwait(false)) Check.Equal("image/jpeg", picture.Content.Headers.ContentType?.MediaType, "snapshot");
+            }
+        }
+
+        private static async Task GoesOfflineAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Continuous, ct).ConfigureAwait(false);
+                EnumerationResult<Recording> recordings = await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 1, ct).ConfigureAwait(false);
+                source.Dispose();
+                await UntilAsync<CameraEvent>(f, admin, "/api/v1/events?eventType=CameraOffline&cameraId=" + camera.Id, 1, ct).ConfigureAwait(false);
+                Check.Equal(CameraStatusEnum.Offline, (await f.JsonAsync<Camera>(HttpMethod.Get, "/api/v1/cameras/" + camera.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false)).Status, "status");
+                MediaStorage storage = f.Server.Context.Cameras.Storage;
+                string file = storage.Resolve((await f.Server.Context.Database.Recordings.ReadAsync(recordings.Objects[0].Id, ct).ConfigureAwait(false))!.FilePath!);
+                Check.True(System.IO.File.Exists(file), "file before");
+                await f.ExpectAsync(HttpMethod.Delete, "/api/v1/cameras/" + camera.Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
+                Check.True(!System.IO.File.Exists(file), "file after");
+            }
+        }
+
+        private static void Fast(WinkSettings settings)
+        {
+            settings.Recording.SegmentSeconds = 5;
+            settings.Recording.MotionPaddingSeconds = 0;
+            settings.Motion.CooldownSeconds = 2;
+            settings.LiveView.SegmentSeconds = 1;
+            settings.Analysis.Enable = true;
+        }
+
+        private static Task<Camera> AddAsync(ServerFixture f, string admin, string url, RecordingModeEnum mode, CancellationToken ct)
+        {
+            return f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera { Name = "Test " + mode, MainStreamUrl = url, RecordingMode = mode, AnalysisEnabled = true }, HttpStatusCode.Created, ct);
+        }
+
+        private static async Task<EnumerationResult<T>> UntilAsync<T>(ServerFixture f, string token, string path, int count, CancellationToken ct) where T : class
+        {
+            DateTime deadline = DateTime.UtcNow.AddSeconds(45);
+            EnumerationResult<T> result;
+            do
+            {
+                await Task.Delay(250, ct).ConfigureAwait(false);
+                result = await f.JsonAsync<EnumerationResult<T>>(HttpMethod.Get, path, token, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+            }
+            while (result.Objects.Count < count && DateTime.UtcNow < deadline);
+
+            Check.True(result.Objects.Count >= count, path + " returned " + result.Objects.Count + " of " + count + " within 45 seconds");
+            return result;
+        }
+    }
+}

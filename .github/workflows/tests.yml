@@ -1,0 +1,248 @@
+name: Tests
+
+# Every push to every branch and every pull request runs every test project:
+# Test.Automated, Test.Xunit3, and Test.Nunit on Linux, Windows, and macOS (server database providers on Linux
+# through service containers), the dashboard, the mobile app, and the Docker images.
+
+on:
+  push:
+  pull_request:
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  linux:
+    # GitHub Actions service containers only run on Linux, so this job covers SQLite plus MySQL, PostgreSQL,
+    # and SQL Server. The database suites read the WINK_TEST_* variables below (src/Test.Shared/DatabaseTargets.cs).
+    name: Full suite (ubuntu-latest)
+    runs-on: ubuntu-latest
+    env:
+      WINK_TEST_DATABASES: Mysql,Postgresql,SqlServer
+      WINK_TEST_DB_HOST: 127.0.0.1
+      WINK_TEST_DB_PASSWORD: Wink_Test_1
+      WINK_TEST_MYSQL_PORT: "3306"
+      WINK_TEST_POSTGRESQL_PORT: "5432"
+      WINK_TEST_SQLSERVER_PORT: "1433"
+    services:
+      mysql:
+        image: mysql:8.4.6
+        env:
+          MYSQL_ROOT_PASSWORD: Wink_Test_1
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pWink_Test_1"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+      postgresql:
+        image: postgres:17.6
+        env:
+          POSTGRES_PASSWORD: Wink_Test_1
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-CU21-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Wink_Test_1
+        ports:
+          - 127.0.0.1:1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S 127.0.0.1 -U sa -P Wink_Test_1 -Q 'SELECT 1' -b"
+          --health-interval 10s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The three runners (automated, xUnit, NUnit) open their own connection pools against the same server, which
+      # exceeds PostgreSQL's default of 100 connections ("53300: sorry, too many clients already"). Service containers
+      # take no server flags, so raise the limit with ALTER SYSTEM and restart the container before any test runs.
+      - name: Raise the PostgreSQL connection limit
+        run: |
+          docker exec ${{ job.services.postgresql.id }} psql -U postgres -c "ALTER SYSTEM SET max_connections = 500;"
+          docker restart ${{ job.services.postgresql.id }}
+          for _ in $(seq 1 30); do
+            if docker exec ${{ job.services.postgresql.id }} pg_isready -h 127.0.0.1 -U postgres > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec ${{ job.services.postgresql.id }} psql -U postgres -tAc "SHOW max_connections;"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -version | head -n 1
+
+      - name: Restore
+        run: dotnet restore src/Wink.sln
+
+      - name: Build
+        run: dotnet build src/Wink.sln -c Release --no-restore
+
+      - name: Run console tests
+        run: dotnet run --project src/Test.Automated -c Release --no-build -- --results results-automated.json
+
+      - name: Run xUnit v3 tests
+        run: dotnet test src/Test.Xunit3 -c Release --no-build
+
+      - name: Run NUnit tests
+        run: dotnet test src/Test.Nunit -c Release --no-build
+
+      - name: Check Grafana dashboard mirror
+        # assets/grafana is the source of truth; docker/grafana/dashboards must match it exactly.
+        run: diff -r assets/grafana docker/grafana/dashboards
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-ubuntu-latest
+          path: results-*.json
+
+  desktop:
+    # Full suite on SQLite.
+    name: Full suite (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install ffmpeg -y --no-progress
+          ffmpeg -hide_banner -version
+
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install ffmpeg
+          ffmpeg -hide_banner -version | head -n 1
+
+      - name: Restore
+        run: dotnet restore src/Wink.sln
+
+      - name: Build
+        run: dotnet build src/Wink.sln -c Release --no-restore
+
+      - name: Run console tests
+        run: dotnet run --project src/Test.Automated -c Release --no-build -- --results results-automated.json
+
+      - name: Run xUnit v3 tests
+        run: dotnet test src/Test.Xunit3 -c Release --no-build
+
+      - name: Run NUnit tests
+        run: dotnet test src/Test.Nunit -c Release --no-build
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: results-*.json
+
+  dashboard:
+    name: Dashboard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint && npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        # CI=true is set by GitHub Actions, so watch-mode test runners execute once and exit.
+        run: npm test
+
+  mobile:
+    # Store builds and submissions are made by a maintainer (src/Wink.Mobile/README.md).
+    name: Mobile app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Wink.Mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Wink.Mobile/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck, lint, and test
+        run: npm run typecheck && npm run lint && npm run test:ci
+
+      - name: Bundle for iOS and Android
+        run: npm run export
+
+  docker:
+    # Builds the server image, starts it, and waits for the container healthcheck. Nothing is pushed.
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose -f docker/compose.yaml config -q
+
+      - name: Build server image
+        run: docker build -f src/Wink.Server/Dockerfile -t wink-server:ci .
+
+      - name: Build dashboard image
+        run: docker build -t wink-dashboard:ci dashboard
+
+      - name: Run and wait for healthy
+        run: |
+          docker run -d --name wink-ci --hostname wink-server -p 127.0.0.1:8800:8800 wink-server:ci
+          for _ in $(seq 1 60); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' wink-ci)"
+            if [ "$status" = "healthy" ]; then
+              curl -fsS http://127.0.0.1:8800/v1.0/api/health
+              docker exec wink-ci curl -fsS -o /dev/null http://wink-server:9465/metrics
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs wink-ci
+          exit 1
+
+      - name: Container log
+        if: always()
+        run: docker logs wink-ci || true

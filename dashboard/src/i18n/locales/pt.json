@@ -1,0 +1,984 @@
+{
+  "app": {
+    "name": "Wink",
+    "documentTitle": "{{page}} | Wink",
+    "versionLabel": "v{{version}}",
+    "alpha": "ALFA"
+  },
+  "common": {
+    "actions": "Ações",
+    "any": "Qualquer",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "copyId": "Copiar ID",
+    "delete": "Excluir",
+    "disabled": "Desativado",
+    "dismiss": "Dispensar",
+    "download": "Baixar JSON",
+    "empty": "Nada para exibir.",
+    "enabled": "Ativado",
+    "language": "Idioma",
+    "loading": "Carregando...",
+    "never": "Nunca",
+    "no": "Não",
+    "yes": "Sim",
+    "none": "Nenhum",
+    "notAvailable": "n/d",
+    "notYet": "Ainda não",
+    "refresh": "Atualizar",
+    "retry": "Tentar novamente",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "unknown": "Desconhecido",
+    "updatedAt": "Atualizado {{time}}",
+    "view": "Ver",
+    "viewJson": "Ver JSON",
+    "working": "Processando..."
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "home": "Início",
+    "live": "Ao vivo",
+    "events": "Eventos",
+    "recordings": "Gravações",
+    "cameras": "Câmeras",
+    "users": "Usuários",
+    "credentials": "Chaves de acesso",
+    "roles": "Funções",
+    "assignments": "Acesso",
+    "sessions": "Sessões",
+    "tenants": "Locais",
+    "audit": "Registro de auditoria",
+    "requestHistory": "Histórico de requisições",
+    "apiExplorer": "API Explorer",
+    "settings": "Configurações",
+    "server": "Informações do servidor",
+    "groups": {
+      "security": "Segurança",
+      "people": "Pessoas",
+      "observability": "Observabilidade",
+      "system": "Sistema"
+    }
+  },
+  "roles": {
+    "admin": "Administrador do sistema",
+    "tenantAdmin": "Administrador",
+    "member": "Membro",
+    "summary": "O que cada função permite. Atribua funções na página Acesso.",
+    "permissions": "Permissões",
+    "permissionsOf": "Permissões de {{name}}",
+    "noPermissions": "Esta função ainda não tem permissões.",
+    "effect": "Efeito",
+    "operation": "Operação",
+    "resource": "Aplica-se a",
+    "builtIn": "Integrada",
+    "builtInHelp": "Esta função não pode ser alterada aqui. Crie sua própria função para escolher outras permissões.",
+    "deleteHelp": "Todos que têm esta função perdem o que ela permite."
+  },
+  "status": {
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "available": "Disponível",
+    "missing": "Ausente",
+    "checking": "Verificando",
+    "unreachable": "Inacessível"
+  },
+  "topbar": {
+    "toggleNav": "Alternar navegação",
+    "copyServerUrl": "Copiar URL do servidor",
+    "health": "Integridade do servidor",
+    "repository": "Wink no GitHub",
+    "lightMode": "Mudar para o tema claro",
+    "darkMode": "Mudar para o tema escuro",
+    "logout": "Sair",
+    "tenant": "Local"
+  },
+  "login": {
+    "title": "Entrar",
+    "tagline": "Suas câmeras, gravadas em casa.",
+    "serverUrl": "URL do servidor",
+    "email": "E-mail",
+    "password": "Senha",
+    "show": "Mostrar senha",
+    "hide": "Ocultar senha",
+    "tenant": "ID do local",
+    "otherTenant": "Entrar em outro local",
+    "remember": "Manter conectado neste dispositivo",
+    "connect": "Entrar",
+    "connecting": "Entrando...",
+    "restoring": "Restaurando sua sessão...",
+    "firstRun": "Primeira vez? O servidor grava a primeira senha em data/initial-admin.txt.",
+    "errors": {
+      "badUrl": "Informe uma URL http ou https absoluta.",
+      "required": "Digite seu e-mail e sua senha.",
+      "unreachable": "Não foi possível acessar {{url}}. Verifique se o servidor está em execução, se a URL e a porta estão corretas e se o navegador consegue acessá-lo.",
+      "rejected": "O e-mail ou a senha não está correto.",
+      "rateLimited": "Muitas tentativas com falha a partir deste endereço. Aguarde um minuto e tente novamente.",
+      "notWink": "O servidor respondeu, mas não parece ser o Wink. Verifique a URL.",
+      "unexpected": "O servidor retornou um erro inesperado.",
+      "restoreUnreachable": "Não foi possível acessar {{url}} para restaurar sua sessão.",
+      "sessionExpired": "Sua sessão terminou. Entre novamente."
+    },
+    "insecure": "Este endereço não é criptografado. Use-o apenas na sua própria rede."
+  },
+  "errors": {
+    "network": "Não foi possível acessar o servidor.",
+    "badRequest": "O servidor rejeitou a requisição como inválida.",
+    "unauthorized": "Você não está conectado.",
+    "forbidden": "Você não tem permissão para fazer isso.",
+    "notFound": "Não encontrado.",
+    "conflict": "A requisição entra em conflito com o estado atual.",
+    "unprocessable": "Não foi possível ler a câmera ou o vídeo dela.",
+    "tooManyRequests": "Requisições demais. Aguarde um momento e tente novamente.",
+    "badGateway": "A câmera ou outro serviço não respondeu.",
+    "timeout": "A requisição excedeu o tempo limite.",
+    "server": "O servidor encontrou um erro interno (HTTP {{status}}).",
+    "unknown": "Algo deu errado (HTTP {{status}}).",
+    "requestId": "ID da requisição",
+    "hints": {
+      "network": "Verifique se o servidor está em execução e acessível a partir deste navegador e tente novamente.",
+      "badRequest": "Corrija os problemas listados acima e envie novamente.",
+      "forbidden": "Peça acesso a um administrador.",
+      "unprocessable": "Verifique o endereço, o usuário e a senha da câmera.",
+      "tooManyRequests": "Aguarde um minuto e tente novamente.",
+      "badGateway": "Verifique se a câmera está ligada e conectada e tente novamente.",
+      "timeout": "Verifique a conexão com a câmera e tente novamente."
+    }
+  },
+  "pagination": {
+    "label": "Paginação",
+    "showing": "Exibindo {{from}}-{{to}} de {{total}}",
+    "pageOf": "Página {{page}} de {{pages}}",
+    "first": "Primeira página",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "last": "Última página",
+    "jump": "Ir para a página",
+    "pageSize": "Por página"
+  },
+  "table": {
+    "empty": "Nenhum registro",
+    "selectColumns": "Selecionar colunas",
+    "showAllColumns": "Mostrar todas as colunas",
+    "sortBy": "Ordenar por {{column}}",
+    "sortPage": "A ordenação se aplica às linhas desta página; o servidor retorna as mais recentes primeiro.",
+    "selectAll": "Selecionar todas as linhas desta página",
+    "selectRow": "Selecionar linha",
+    "selectedCount_one": "{{count}} selecionado",
+    "selectedCount_other": "{{count}} selecionados",
+    "clearSelection": "Limpar seleção",
+    "bulkActions": "Ações em massa"
+  },
+  "filters": {
+    "from": "De",
+    "to": "Até",
+    "apply": "Aplicar",
+    "clear": "Limpar filtros"
+  },
+  "chart": {
+    "title": "Atividade de requisições",
+    "range": "Intervalo de tempo",
+    "refresh": "Atualizar gráfico",
+    "success": "Sucesso",
+    "failure": "Falha",
+    "noData": "Ainda não há requisições neste intervalo.",
+    "ariaSummary_one": "Gráfico de atividade de requisições, {{count}} requisição no intervalo",
+    "ariaSummary_other": "Gráfico de atividade de requisições, {{count}} requisições no intervalo",
+    "ranges": {
+      "hour": "Última hora",
+      "day": "Último dia",
+      "week": "Última semana",
+      "month": "Último mês"
+    },
+    "tooltip": {
+      "total": "Total: {{value}}",
+      "success": "Sucesso: {{value}}",
+      "failure": "Com falha: {{value}}",
+      "avg": "Duração média: {{value}}"
+    }
+  },
+  "snippets": {
+    "title": "Copiar como código",
+    "keyNote": "Os trechos leem o token da variável de ambiente WINK_TOKEN e nunca incluem o seu.",
+    "languages": {
+      "curl": "cURL",
+      "fetch": "JavaScript",
+      "python": "Python",
+      "csharp": "C#"
+    }
+  },
+  "home": {
+    "title": "Início",
+    "summary": "Suas câmeras e o que elas viram.",
+    "kpiLabel": "Indicadores principais",
+    "kpi": {
+      "cameras": "Câmeras online",
+      "onlineOf": "{{online}} de {{total}}",
+      "events": "Eventos (último dia)",
+      "unreviewed": "Para revisar",
+      "recordings": "Gravações",
+      "freeSpace": "Espaço livre"
+    },
+    "attention": {
+      "title": "Requer atenção",
+      "none": "Nada requer atenção.",
+      "open": "Abrir",
+      "unreachable": "O servidor não está respondendo.",
+      "ffmpegMissing": "O ffmpeg não está instalado no servidor, então nada pode ser gravado ou assistido.",
+      "cameraOffline": "{{name}} está offline.",
+      "unreviewed_one": "{{count}} evento não foi revisado.",
+      "unreviewed_other": "{{count}} eventos não foram revisados.",
+      "unreviewed_many": "{{count}} eventos não foram revisados."
+    },
+    "activityTitle": "Atividade de eventos",
+    "recentEvents": "Eventos recentes",
+    "viewAllEvents": "Ver todos os eventos",
+    "noEvents": "Ainda não há eventos."
+  },
+  "externalServices": {
+    "title": "Serviços externos",
+    "summary": "Ferramentas de observabilidade incluídas na stack do Docker Compose. Os links usam o host ao qual você se conectou.",
+    "credentials": "Login padrão",
+    "noLogin": "Sem login",
+    "copyUrl": "Copiar URL",
+    "note": "Estes são padrões de desenvolvimento local. Altere a senha do Grafana antes de expor a stack e mantenha o Prometheus e o Tempo fora de interfaces públicas. Um serviço que não faz parte desta implantação não será carregado.",
+    "services": {
+      "grafana": {
+        "name": "Grafana",
+        "purpose": "Painéis de requisições, câmeras e gravação"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "purpose": "Armazenamento de métricas e interface de consulta"
+      },
+      "tempo": {
+        "name": "Tempo",
+        "purpose": "Armazenamento de traces (endpoint de prontidão)"
+      }
+    }
+  },
+  "requestHistory": {
+    "title": "Histórico de requisições",
+    "summary": "Todas as requisições de API capturadas pelo servidor, com status, tempos e cabeçalhos e corpos com dados sensíveis ocultados. Filtre, inspecione e limpe o tráfego retido.",
+    "kpi": {
+      "inRange": "Requisições ({{range}})",
+      "failures": "Falhas",
+      "successRate": "Taxa de sucesso",
+      "avgDuration": "Duração média",
+      "matching": "Correspondentes aos filtros"
+    },
+    "filters": {
+      "method": "Método",
+      "status": "Código de status",
+      "statusPlaceholder": "500",
+      "path": "Caminho contém",
+      "pathPlaceholder": "/api/v1/cameras",
+      "principal": "Usuário ou ID da chave"
+    },
+    "columns": {
+      "time": "Horário",
+      "method": "Método",
+      "path": "Caminho",
+      "status": "Status",
+      "duration": "Duração",
+      "principal": "Usuário",
+      "sourceIp": "IP de origem",
+      "id": "Entrada",
+      "ago": "Idade"
+    },
+    "filterByPath": "Filtrar por este caminho",
+    "deleteMatching": "Excluir correspondentes",
+    "clearAll": "Limpar tudo",
+    "deleteTitle": "Excluir requisição",
+    "deleteMessage": "Excluir a requisição capturada {{method}} {{path}}?",
+    "bulkTitle": "Excluir requisições capturadas",
+    "bulkMessageFiltered_one": "Excluir {{count}} requisição correspondente a {{filters}}? Esta ação não pode ser desfeita.",
+    "bulkMessageFiltered_other": "Excluir todas as {{count}} requisições correspondentes a {{filters}}? Esta ação não pode ser desfeita.",
+    "bulkMessageAll_one": "Nenhum filtro está definido. Excluir a {{count}} requisição retida? Esta ação não pode ser desfeita.",
+    "bulkMessageAll_other": "Nenhum filtro está definido. Excluir todas as {{count}} requisições retidas? Esta ação não pode ser desfeita.",
+    "filterParts": {
+      "method": "método {{value}}",
+      "status": "status {{value}}",
+      "path": "caminho contendo \"{{value}}\"",
+      "principal": "usuário {{value}}",
+      "from": "a partir de {{value}}",
+      "to": "antes de {{value}}"
+    },
+    "jsonTitle": "JSON da requisição",
+    "emptyTitle": "Nenhum tráfego retido",
+    "emptyMessage": "As requisições aparecem aqui à medida que o servidor as processa. Se continuar vazio, verifique se RequestHistory.Enable está ativado em Configurações.",
+    "emptyFiltered": "Nenhuma requisição corresponde a estes filtros",
+    "emptyFilteredMessage": "Limpe ou amplie os filtros, ou escolha outro intervalo de tempo.",
+    "inspector": {
+      "title": "Detalhes da requisição",
+      "metadata": "Metadados",
+      "url": "URL",
+      "requestId": "ID da requisição",
+      "created": "Recebida",
+      "completed": "Concluída",
+      "requestHeaders": "Cabeçalhos da requisição",
+      "requestBody": "Corpo da requisição",
+      "responseHeaders": "Cabeçalhos da resposta",
+      "responseBody": "Corpo da resposta",
+      "raw": "JSON bruto",
+      "noHeaders": "Nenhum cabeçalho capturado.",
+      "noBody": "Nenhum corpo capturado.",
+      "truncated": "Truncado (original {{size}})"
+    },
+    "toast": {
+      "deleted": "Requisição excluída.",
+      "bulkDeleted_one": "{{count}} requisição excluída.",
+      "bulkDeleted_other": "{{count}} requisições excluídas.",
+      "loadFailed": "Não foi possível carregar a requisição."
+    }
+  },
+  "explorer": {
+    "title": "API Explorer",
+    "summary": "Todas as rotas do documento OpenAPI ao vivo do servidor. As requisições usam sua sessão.",
+    "loadingSpec": "Carregando /openapi.json...",
+    "specMissing": "O documento OpenAPI não está disponível",
+    "specMissingMessage": "O explorer precisa de GET /openapi.json no servidor. Verifique se o servidor está acessível e fornece o documento e tente novamente.",
+    "viaProxyTitle": "Documento OpenAPI carregado pelo proxy do dashboard",
+    "viaProxyMessage": "O navegador não conseguiu ler /openapi.json diretamente do servidor (falha de rede ou de CORS), por isso ele foi carregado a partir da origem do dashboard. As requisições continuam indo direto para o servidor no qual você entrou.",
+    "search": "Pesquisar método, caminho ou resumo",
+    "noMatches": "Nenhuma operação corresponde.",
+    "operations": "Operações",
+    "pickOperation": "Escolha uma operação na lista acima.",
+    "resolvedUrl": "URL resolvida",
+    "copyUrl": "Copiar URL",
+    "pathParams": "Parâmetros de caminho",
+    "queryParams": "Parâmetros de consulta",
+    "required": "Obrigatório",
+    "headers": "Cabeçalhos",
+    "headerName": "Nome do cabeçalho",
+    "headerValue": "Valor",
+    "addHeader": "Adicionar cabeçalho",
+    "removeHeader": "Remover cabeçalho",
+    "body": "Corpo da requisição",
+    "format": "Formatar JSON",
+    "resetTemplate": "Restaurar modelo",
+    "copyBody": "Copiar corpo",
+    "invalidJson": "JSON inválido: {{message}}",
+    "missingPath": "Preencha: {{names}}",
+    "destructive": "Esta operação altera ou exclui dados.",
+    "execute": "Executar",
+    "running": "Executando...",
+    "stop": "Parar",
+    "response": "Resposta",
+    "responseTabs": "Seções da resposta",
+    "noResponse": "Execute a requisição para ver a resposta.",
+    "aborted": "A requisição foi interrompida.",
+    "emptyBody": "A resposta não tem corpo.",
+    "streaming": "Streaming",
+    "tabs": {
+      "body": "Corpo",
+      "headers": "Cabeçalhos",
+      "code": "Código"
+    },
+    "history": "Histórico ({{count}})",
+    "historyTitle": "Requisições recentes",
+    "noHistory": "As requisições que você enviar aparecem aqui. Os tokens nunca são armazenados.",
+    "load": "Carregar",
+    "confirmTitle": "Executar uma requisição destrutiva?",
+    "confirmMessage": "{{method}} {{path}} altera ou exclui dados no servidor. Continuar?",
+    "pickerLabel": "Escolha uma operação da API",
+    "operationCount_one": "{{count}} operação",
+    "operationCount_other": "{{count}} operações",
+    "binaryTitle": "Resposta binária",
+    "binaryMessage": "{{type}}, {{size}}. Baixe para abrir.",
+    "binaryFilename": "response.bin",
+    "downloadBody": "Baixar",
+    "auth": {
+      "title": "Autorização",
+      "useSession": "Usar minha sessão",
+      "useSessionHelp": "Envia o token da sua sessão, então a requisição é executada com as suas permissões.",
+      "token": "Token Bearer",
+      "tokenHelp": "Enviado como Authorization: Bearer <token>. Deixe vazio para enviar a requisição sem credenciais. Nunca é salvo."
+    }
+  },
+  "settings": {
+    "title": "Configurações",
+    "summary": "Edite o arquivo de configurações do servidor. As configurações ao vivo são aplicadas ao salvar; as marcadas com Reiniciar entram em vigor após uma reinicialização.",
+    "file": "Arquivo de configurações",
+    "notAdminTitle": "As configurações do servidor são para administradores do sistema",
+    "notAdminMessage": "Você ainda pode escolher o idioma e a aparência aqui.",
+    "preferences": "Preferências do dashboard",
+    "preferencesHelp": "Armazenadas apenas neste navegador.",
+    "sections": "Seções de configurações",
+    "showRaw": "Ver JSON",
+    "hideRaw": "Ocultar JSON",
+    "rawTitle": "JSON das configurações",
+    "rawHelp": "Visualização somente leitura das configurações salvas, como o servidor as retorna, com segredos mascarados.",
+    "restart": "Reiniciar servidor",
+    "restartNow": "Reiniciar agora",
+    "restartTitle": "Reiniciar o servidor?",
+    "restartMessage": "O servidor para e inicia novamente, e a gravação fica pausada até ele voltar. Ele deve rodar no Docker ou em um gerenciador de serviços que o reinicie.",
+    "restartUnsaved": "Você tem alterações não salvas. Elas serão perdidas se você não salvar primeiro.",
+    "restarting": "Reiniciando",
+    "restartingMessage": "Aguardando o servidor voltar. A edição está pausada.",
+    "restartDone": "O servidor voltou.",
+    "restartTimeout": "O servidor não voltou",
+    "restartTimeoutMessage": "Se o servidor não for executado por um runtime de contêiner ou gerenciador de serviços com política de reinicialização, inicie-o novamente manualmente.",
+    "restartRequired": "Reinicialização necessária",
+    "restartRequiredMessage": "Algumas alterações salvas só entram em vigor após a reinicialização do servidor.",
+    "saveFailed": "O servidor rejeitou as configurações.",
+    "unsaved": "Alterações não salvas",
+    "noChanges": "Nenhuma alteração",
+    "discard": "Descartar alterações",
+    "range": "Intervalo de {{min}} a {{max}}",
+    "unset": "Não definido",
+    "envOverride": "Definido pela variável de ambiente {{name}}. O valor do ambiente prevalece, por isso este campo é somente leitura aqui.",
+    "arrayEmpty": "Nenhum configurado.",
+    "newItem": "Novo item",
+    "removeItem": "Remover",
+    "badges": {
+      "live": "Ao vivo",
+      "liveHelp": "Aplicado assim que você salva.",
+      "restart": "Reiniciar",
+      "restartHelp": "Entra em vigor após a reinicialização do servidor.",
+      "env": "Env: {{name}}",
+      "envHelp": "Substituído por {{name}}."
+    },
+    "secret": {
+      "set": "Definido (termina em {{last4}})",
+      "notSet": "Não definido",
+      "change": "Alterar",
+      "keep": "Manter atual",
+      "clear": "Limpar"
+    },
+    "errors": {
+      "required": "Obrigatório.",
+      "number": "Informe um número.",
+      "duplicateName": "Os nomes devem ser únicos.",
+      "summary_one": "{{count}} campo requer atenção.",
+      "summary_other": "{{count}} campos requerem atenção."
+    },
+    "toast": {
+      "savedLive": "Configurações salvas e aplicadas.",
+      "savedRestart": "Configurações salvas. Reinicie o servidor para aplicar todas as alterações.",
+      "restarted": "O servidor foi reiniciado."
+    },
+    "options": {
+      "Sqlite": "SQLite",
+      "Mysql": "MySQL",
+      "Postgresql": "PostgreSQL",
+      "SqlServer": "SQL Server",
+      "grpc": "gRPC",
+      "httpprotobuf": "HTTP (protobuf)",
+      "Ollama": "Ollama",
+      "OpenAi": "OpenAI",
+      "OpenAiCompatible": "Compatível com OpenAI",
+      "AzureOpenAi": "Azure OpenAI",
+      "Anthropic": "Anthropic",
+      "Gemini": "Gemini"
+    },
+    "severity": {
+      "0": "0 Debug",
+      "1": "1 Info",
+      "2": "2 Aviso",
+      "3": "3 Erro",
+      "4": "4 Alerta",
+      "5": "5 Crítico",
+      "6": "6 Emergência",
+      "7": "7 Máximo"
+    },
+    "addItem": {
+      "Logging": {
+        "Servers": "Adicionar servidor syslog"
+      }
+    },
+    "groups": {
+      "rest": {
+        "title": "Servidor REST",
+        "help": "Endereço de escuta e limite de tamanho das requisições."
+      },
+      "database": {
+        "title": "Banco de dados",
+        "help": "Onde ficam armazenados câmeras, eventos, usuários e o histórico de requisições."
+      },
+      "requestHistory": {
+        "title": "Histórico de requisições",
+        "help": "Captura de requisições e corpos para a página Histórico de requisições."
+      },
+      "logging": {
+        "title": "Logs",
+        "help": "Saída para console, arquivo e syslog."
+      },
+      "telemetry": {
+        "title": "Telemetria",
+        "help": "Exportação OpenTelemetry, endpoint de coleta do Prometheus e logs do Loki."
+      },
+      "media": {
+        "title": "Armazenamento",
+        "help": "Onde ficam armazenados vídeos e capturas, e os programas ffmpeg que os processam."
+      },
+      "recording": {
+        "title": "Gravação",
+        "help": "Duração dos arquivos e quanto espaço em disco as gravações podem usar. Quando o espaço acaba, as gravações mais antigas sem proteção são excluídas primeiro."
+      },
+      "motion": {
+        "title": "Detecção de movimento",
+        "help": "Com que frequência o vídeo é verificado em busca de movimento. A sensibilidade é definida em cada câmera."
+      },
+      "liveView": {
+        "title": "Visualização ao vivo",
+        "help": "As transmissões ao vivo só funcionam enquanto alguém está assistindo."
+      },
+      "discovery": {
+        "title": "Descoberta de câmeras",
+        "help": "Busca de câmeras ONVIF na rede local."
+      },
+      "analysis": {
+        "title": "Descrições por IA",
+        "help": "Descreve as capturas dos eventos com um modelo de visão. As capturas são enviadas ao endpoint escolhido aqui."
+      },
+      "security": {
+        "title": "Login e segurança",
+        "help": "Sessões, limites de login e segredos."
+      }
+    },
+    "fields": {
+      "Rest": {
+        "Hostname": "Nome do host",
+        "Port": "Porta",
+        "Ssl": "TLS",
+        "MaxRequestBodyBytes": "Corpo máximo da requisição"
+      },
+      "Database": {
+        "Type": "Tipo",
+        "Filename": "Arquivo",
+        "Hostname": "Nome do host",
+        "Port": "Porta",
+        "DatabaseName": "Nome do banco de dados",
+        "Username": "Nome de usuário",
+        "Password": "Senha",
+        "TrustServerCertificate": "Confiar no certificado do servidor",
+        "CommandTimeoutSeconds": "Tempo limite de comando (segundos)"
+      },
+      "RequestHistory": {
+        "Enable": "Capturar requisições",
+        "MaxRequestBodyBytes": "Corpo máximo de requisição capturado",
+        "MaxResponseBodyBytes": "Corpo máximo de resposta capturado",
+        "RetentionDays": "Retenção (dias)"
+      },
+      "Logging": {
+        "ConsoleLogging": "Logs no console",
+        "EnableColors": "Cores no console",
+        "LogDirectory": "Diretório de logs",
+        "LogFilename": "Nome do arquivo de log",
+        "MinimumSeverity": "Severidade mínima",
+        "Servers": {
+          "_": "Servidores syslog",
+          "Hostname": "Nome do host",
+          "Port": "Porta"
+        }
+      },
+      "Telemetry": {
+        "Enable": "Telemetria",
+        "ServiceName": "Nome do serviço",
+        "OtlpEnable": "Exportação OTLP",
+        "OtlpEndpoint": "Endpoint OTLP",
+        "OtlpProtocol": "Protocolo OTLP",
+        "PrometheusEnable": "Endpoint do Prometheus",
+        "PrometheusHostname": "Nome do host do Prometheus",
+        "PrometheusPort": "Porta do Prometheus",
+        "PrometheusPath": "Caminho do Prometheus",
+        "LokiEnable": "Exportação para o Loki",
+        "LokiEndpoint": "Endpoint do Loki",
+        "ExportLogs": "Exportar logs",
+        "MetricExportIntervalMs": "Intervalo de exportação de métricas (ms)",
+        "TraceSamplingRatio": "Taxa de amostragem de traces"
+      },
+      "Media": {
+        "StorageDirectory": "Diretório de armazenamento",
+        "FfmpegPath": "Caminho do ffmpeg",
+        "FfprobePath": "Caminho do ffprobe",
+        "ProbeTimeoutMs": "Tempo limite da verificação da câmera (ms)"
+      },
+      "Recording": {
+        "Enable": "Gravação",
+        "SegmentSeconds": "Duração do arquivo (segundos)",
+        "MotionPaddingSeconds": "Manter antes e depois do movimento (segundos)",
+        "MaxStorageGigabytes": "Máximo de espaço a usar (GB, 0 para sem limite)",
+        "MinimumFreeGigabytes": "Espaço a manter livre (GB)"
+      },
+      "Motion": {
+        "Enable": "Detecção de movimento",
+        "FramesPerSecond": "Quadros verificados por segundo",
+        "CooldownSeconds": "Tempo de calma que encerra um evento (segundos)"
+      },
+      "LiveView": {
+        "SegmentSeconds": "Duração do segmento (segundos)",
+        "IdleTimeoutSeconds": "Parar sem espectadores (segundos)",
+        "MaxStreams": "Máximo de transmissões ao mesmo tempo"
+      },
+      "Discovery": {
+        "Enable": "Descoberta",
+        "TimeoutMs": "Tempo de busca (ms)"
+      },
+      "Analysis": {
+        "Enable": "Descrições por IA",
+        "Provider": "Provedor",
+        "Endpoint": "URL do endpoint",
+        "ApiKey": "Chave de API",
+        "Model": "Modelo",
+        "Prompt": "Instruções",
+        "TimeoutMs": "Tempo limite (ms)",
+        "MaxOutputTokens": "Resposta mais longa (tokens)"
+      },
+      "Security": {
+        "EncryptionKey": "Chave de criptografia",
+        "AdminApiKey": "Chave de API de administrador",
+        "SessionLifetimeMinutes": "Duração da sessão (minutos)",
+        "MediaLinkLifetimeMinutes": "Validade do link de mídia (minutos)",
+        "MaxFailedSignInsPerMinute": "Logins com falha permitidos por minuto",
+        "AuditRetentionDays": "Manter o registro de auditoria (dias)"
+      }
+    },
+    "readOnly": "Definido no arquivo de configurações do servidor. Não pode ser alterado aqui."
+  },
+  "server": {
+    "title": "Informações do servidor",
+    "summary": "Versão, integridade, quem está conectado e URLs do servidor.",
+    "health": "Integridade",
+    "status": "Status",
+    "version": "Versão do servidor",
+    "started": "Iniciado",
+    "uptime": "Tempo de atividade",
+    "database": "Banco de dados",
+    "ffmpeg": "ffmpeg",
+    "ffmpegMissingHelp": "Instale o ffmpeg e o ffprobe no servidor.",
+    "identity": "Identidade",
+    "principal": "Usuário",
+    "role": "Função",
+    "dashboardVersion": "Versão do dashboard",
+    "repository": "Repositório",
+    "copyUrl": "Copiar {{name}}",
+    "urls": {
+      "title": "URLs do servidor",
+      "base": "URL base",
+      "health": "Integridade",
+      "openapi": "Documento OpenAPI",
+      "swagger": "Swagger UI",
+      "dashboard": "Este dashboard"
+    },
+    "liveStreams": "Transmissões ao vivo",
+    "system": "Sistema operacional",
+    "runtime": "Ambiente de execução",
+    "features": "Recursos"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "message": "Esta rota do dashboard não existe.",
+    "home": "Ir para o Início"
+  },
+  "enums": {
+    "health": {
+      "Healthy": "Íntegro",
+      "Degraded": "Degradado"
+    },
+    "eventType": {
+      "Motion": "Movimento",
+      "CameraOffline": "Câmera offline",
+      "CameraOnline": "Câmera online"
+    },
+    "cameraStatus": {
+      "Unknown": "Não verificada",
+      "Online": "Online",
+      "Offline": "Offline",
+      "Disabled": "Desligada"
+    },
+    "recordingMode": {
+      "Off": "Desligado",
+      "Continuous": "O tempo todo",
+      "Motion": "Só com movimento"
+    },
+    "ordering": {
+      "CreatedDescending": "Mais recentes primeiro",
+      "CreatedAscending": "Mais antigos primeiro",
+      "NameAscending": "Nome, de A a Z",
+      "NameDescending": "Nome, de Z a A"
+    },
+    "operation": {
+      "All": "Tudo",
+      "Create": "Adicionar",
+      "Read": "Ver",
+      "Update": "Alterar",
+      "Delete": "Excluir",
+      "Write": "Adicionar, alterar e excluir",
+      "Execute": "Executar",
+      "Admin": "Gerenciar"
+    },
+    "permissionType": {
+      "Permit": "Permitir",
+      "Deny": "Negar"
+    },
+    "resourceType": {
+      "All": "Tudo",
+      "Tenant": "Local",
+      "User": "Usuário",
+      "Credential": "Chave de acesso",
+      "Session": "Sessão",
+      "Role": "Função",
+      "Assignment": "Acesso",
+      "Audit": "Registro de auditoria",
+      "RequestHistory": "Histórico de requisições",
+      "Camera": "Câmera",
+      "Recording": "Gravação",
+      "Event": "Evento",
+      "System": "Sistema"
+    },
+    "auditEvent": {
+      "LoginSuccess": "Login",
+      "LoginFailure": "Falha de login",
+      "Logout": "Saída",
+      "SessionRevoked": "Sessão encerrada",
+      "AuthorizationDenied": "Requisição negada",
+      "IdentityChanged": "Acesso alterado",
+      "SettingsChanged": "Configurações alteradas",
+      "ServerRestart": "Servidor reiniciado"
+    },
+    "auditOutcome": {
+      "Success": "Concluído",
+      "Failure": "Falhou",
+      "Denied": "Negado"
+    }
+  },
+  "appearance": {
+    "title": "Aparência",
+    "open": "Aparência: paleta e modo claro ou escuro",
+    "mode": "Modo",
+    "palette": "Paleta",
+    "modes": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema"
+    },
+    "help": "Salvo neste navegador. Sistema segue a configuração de modo claro ou escuro do seu sistema operacional.",
+    "palettes": {
+      "slate": "Ardósia",
+      "indigoNight": "Noite Índigo",
+      "fjord": "Fiorde",
+      "nocturne": "Noturno",
+      "solstice": "Solstício",
+      "cocoa": "Cacau",
+      "duskRose": "Rosa do Crepúsculo",
+      "metroNight": "Noite Urbana",
+      "forest": "Floresta",
+      "ocean": "Oceano",
+      "amber": "Âmbar",
+      "graphite": "Grafite",
+      "lavender": "Lavanda",
+      "mint": "Menta",
+      "sandstone": "Arenito",
+      "terracotta": "Terracota"
+    }
+  },
+  "account": {
+    "title": "Sua conta",
+    "current": "Senha atual",
+    "next": "Nova senha",
+    "repeat": "Nova senha novamente",
+    "change": "Alterar senha",
+    "help": "Alterar sua senha desconecta você de todos os dispositivos.",
+    "tooShort": "Use pelo menos 8 caracteres.",
+    "mismatch": "As novas senhas não são iguais.",
+    "changed": "Sua senha foi alterada. Entre novamente."
+  },
+  "eventChart": {
+    "success": "Movimento",
+    "failure": "Status da câmera",
+    "noData": "Nenhum evento neste intervalo.",
+    "ariaSummary_one": "Gráfico de eventos, {{count}} evento no intervalo",
+    "ariaSummary_other": "Gráfico de eventos, {{count}} eventos no intervalo",
+    "ariaSummary_many": "Gráfico de eventos, {{count}} eventos no intervalo",
+    "tooltip": {
+      "success": "Movimento: {{value}}",
+      "failure": "Status da câmera: {{value}}"
+    }
+  },
+  "setup": {
+    "title": "Configurar o Wink",
+    "camera": {
+      "title": "Adicionar uma câmera",
+      "help": "Encontre-a na sua rede ou digite o endereço dela."
+    },
+    "online": {
+      "title": "Assistir ao vivo",
+      "help": "A câmera aparece online em até um minuto."
+    },
+    "recording": {
+      "title": "Verificar uma gravação",
+      "help": "A primeira gravação aparece depois de alguns minutos."
+    },
+    "people": {
+      "title": "Convidar pessoas",
+      "help": "Dê a outras pessoas o próprio login. É opcional."
+    }
+  },
+  "live": {
+    "summary": "O que suas câmeras estão vendo agora.",
+    "perPage": "Câmeras por página",
+    "none": "Nenhuma câmera para mostrar",
+    "noneHelp": "As câmeras que estão ligadas aparecem aqui.",
+    "connecting": "Conectando...",
+    "lost": "O vídeo parou. Tentando novamente...",
+    "open": "Abrir {{name}}",
+    "videoOf": "Vídeo ao vivo de {{name}}"
+  },
+  "cameras": {
+    "summary": "Câmeras que este servidor grava.",
+    "camera": "Câmera",
+    "add": "Adicionar câmera",
+    "status": "Status",
+    "location": "Localização",
+    "address": "Endereço",
+    "model": "Modelo",
+    "lastSeen": "Visto por último",
+    "connection": "Conexão",
+    "recording": "Gravação",
+    "found": "Encontradas na sua rede",
+    "searching": "Procurando na sua rede...",
+    "searchAgain": "Procurar novamente",
+    "noneFound": "Nenhuma câmera respondeu. Digite o endereço abaixo.",
+    "alreadyAdded": "Adicionada",
+    "use": "Usar",
+    "onvifPort": "Porta ONVIF",
+    "username": "Usuário da câmera",
+    "changePassword": "Alterar a senha da câmera",
+    "passwordAgain": "O endereço mudou, então digite a senha da câmera novamente.",
+    "mainStream": "URL da transmissão principal",
+    "subStream": "URL da transmissão de baixa resolução",
+    "subStreamHelp": "Opcional. Usada na visualização ao vivo e na detecção de movimento, o que economiza tempo de processador.",
+    "readStreams": "Ler da câmera",
+    "streamsFound_one": "{{count}} transmissão encontrada.",
+    "streamsFound_other": "{{count}} transmissões encontradas.",
+    "streamsFound_many": "{{count}} transmissões encontradas.",
+    "test": "Testar vídeo",
+    "testPassed": "A câmera funciona",
+    "testFailed": "Sem vídeo da câmera",
+    "badUrl": "Digite uma URL rtsp, rtsps, http ou https.",
+    "recordingMode": "Gravar",
+    "retentionDays": "Manter por (dias)",
+    "audio": "Gravar som",
+    "audioHelp": "As leis sobre gravação de som variam conforme o local. Verifique as da sua região primeiro.",
+    "motion": "Detectar movimento",
+    "sensitivity": "Sensibilidade ao movimento",
+    "describe": "Descrever eventos com IA",
+    "describeHelp": "Envia uma captura de cada evento ao modelo escolhido em Configurações.",
+    "deleteHelp": "As gravações e os eventos desta câmera também são excluídos."
+  },
+  "recordings": {
+    "summary": "Vídeo gravado. As gravações protegidas nunca são excluídas para economizar espaço.",
+    "start": "Início",
+    "length": "Duração",
+    "size": "Tamanho",
+    "isProtected": "Protegida",
+    "protect": "Proteger",
+    "unprotect": "Remover proteção",
+    "protected": "A gravação está protegida.",
+    "unprotected": "A gravação não está mais protegida.",
+    "play": "Reproduzir gravação",
+    "playFailed": "Este navegador não consegue reproduzir a gravação. Baixe-a em vez disso.",
+    "download": "Baixar vídeo",
+    "deleteHelp": "O vídeo é excluído do servidor. Isso não pode ser desfeito."
+  },
+  "events": {
+    "summary": "Movimento e câmeras que ficaram offline ou voltaram.",
+    "type": "Tipo",
+    "snapshot": "Captura",
+    "snapshotOf": "Captura de {{name}}",
+    "time": "Hora",
+    "description": "Descrição",
+    "message": "Detalhes",
+    "length": "Duração",
+    "ongoing": "Em andamento",
+    "reviewed": "Revisado",
+    "reviewedBy": "{{name}}, {{time}}",
+    "review": "Marcar como revisado",
+    "unreview": "Marcar como não revisado",
+    "deleteHelp": "O evento e a captura dele são excluídos. As gravações permanecem."
+  },
+  "users": {
+    "summary": "Pessoas que podem entrar.",
+    "firstName": "Nome",
+    "lastName": "Sobrenome",
+    "access": "Nível de acesso",
+    "newPassword": "Nova senha",
+    "newPasswordHelp": "Deixe em branco para manter a senha atual.",
+    "tenantAdminHelp": "Pode fazer tudo neste local.",
+    "adminHelp": "Também pode gerenciar o servidor, suas configurações e todos os locais.",
+    "deleteHelp": "A pessoa é desconectada e suas chaves de acesso deixam de funcionar."
+  },
+  "credentials": {
+    "summary": "Chaves para scripts e outros softwares.",
+    "owner": "Pertence a",
+    "noRole": "Mesmo acesso do proprietário",
+    "roleHelp": "Escolha uma função para dar à chave menos acesso que o proprietário dela.",
+    "expires": "Expira",
+    "expiresHelp": "Deixe em branco para uma chave que não expira.",
+    "accessKey": "Chave de acesso",
+    "secretKey": "Chave secreta",
+    "lastUsed": "Último uso",
+    "createdTitle": "Chave de acesso criada",
+    "secretOnce": "Copie a chave secreta agora. Ela não será mostrada novamente.",
+    "deleteHelp": "Os softwares que usam esta chave deixam de funcionar."
+  },
+  "assignments": {
+    "summary": "Quem tem qual função, para tudo ou para uma câmera.",
+    "who": "Quem",
+    "role": "Função",
+    "scope": "Escopo",
+    "everything": "Tudo",
+    "scopeHelp": "Escolha uma câmera para limitar a função a ela.",
+    "deleteHelp": "A pessoa ou a chave perde o que esta função permitia."
+  },
+  "sessions": {
+    "summary": "Onde as pessoas estão conectadas.",
+    "device": "Dispositivo",
+    "current": "Esta sessão",
+    "revoke": "Desconectar",
+    "revokeHelp": "Esse dispositivo precisará entrar novamente."
+  },
+  "tenants": {
+    "summary": "Casas ou locais separados neste servidor, cada um com suas próprias câmeras e pessoas.",
+    "open": "Mudar para este local",
+    "deleteHelp": "As câmeras, gravações, eventos e pessoas dele também são excluídos."
+  },
+  "audit": {
+    "summary": "Logins, requisições negadas e mudanças de acesso ou configurações.",
+    "outcome": "Resultado",
+    "reason": "Motivo"
+  },
+  "form": {
+    "add": "Adicionar",
+    "edit": "Editar",
+    "editTitle": "Editar {{name}}",
+    "duplicate": "Duplicar",
+    "copyOf": "{{name}} (cópia)",
+    "name": "Nome",
+    "description": "Descrição",
+    "type": "Tipo",
+    "id": "ID",
+    "createdAt": "Criado",
+    "search": "Pesquisar",
+    "ordering": "Ordem",
+    "choose": "Escolher...",
+    "required": "Este campo é obrigatório.",
+    "created": "Adicionado.",
+    "saved": "Salvo.",
+    "failed": "Não funcionou.",
+    "deleted_one": "Pronto.",
+    "deleted_other": "Pronto: {{count}} itens.",
+    "deleted_many": "Pronto: {{count}} itens.",
+    "deleteOne": "Selecionado: {{name}}.",
+    "deleteMany_one": "{{count}} item selecionado.",
+    "deleteMany_other": "{{count}} itens selecionados.",
+    "deleteMany_many": "{{count}} itens selecionados.",
+    "noMatches": "Nada corresponde",
+    "noMatchesHelp": "Altere ou limpe os filtros."
+  }
+}

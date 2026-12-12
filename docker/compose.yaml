@@ -1,0 +1,181 @@
+# Wink stack: server, dashboard, and observability (OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana).
+#
+#   docker compose up -d --build                         # build the images from this checkout and start everything
+#   docker compose up -d --build wink-dashboard          # server and dashboard only
+#   docker compose exec wink-server cat data/initial-admin.txt    # the first administrator's password
+#
+# Host ports: server 8800, dashboard 8801, Grafana 3800, Prometheus 9800, Tempo 3810, OTLP 4817 (gRPC) and 4818 (HTTP).
+# The observability ports are bound to this machine only, because those services have no sign-in of their own.
+#
+# Camera discovery uses multicast, which does not cross Docker's bridge network. In Docker, add cameras by address.
+# Everything else works the same.
+
+name: wink
+
+services:
+
+  wink-server:
+    container_name: wink-server
+    # The Prometheus endpoint answers only requests addressed to this hostname.
+    hostname: wink-server
+    image: 'jchristn77/wink-server:v0.1.0'
+    ports:
+      - "8800:8800"
+    environment:
+      # Read only on the first start, when there is no administrator yet. Without a password, one is generated.
+      WINK_ADMIN_EMAIL: "${WINK_ADMIN_EMAIL:-admin@wink.local}"
+      WINK_ADMIN_PASSWORD: "${WINK_ADMIN_PASSWORD:-}"
+    volumes:
+      - data:/app/data
+      - media:/app/media
+      - logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8800/v1.0/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 20s
+    # Gives ffmpeg time to finish the recordings in progress.
+    stop_grace_period: 30s
+    # Restart Server on the Settings page ends the process; Docker starts it again.
+    restart: unless-stopped
+
+  wink-dashboard:
+    container_name: wink-dashboard
+    image: 'jchristn77/wink-dashboard:v0.1.0'
+    ports:
+      - "8801:8801"
+    environment:
+      WINK_SERVER_URL: "http://wink-server:8800"
+    depends_on:
+      wink-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8801/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 10s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Observability
+  #
+  # The server pushes traces and logs over OTLP to the collector, which forwards traces to Tempo and logs to
+  # Loki. Prometheus scrapes the server's in-process /metrics endpoint directly.
+  # ------------------------------------------------------------------
+  otel-collector:
+    container_name: wink-otel-collector
+    image: otel/opentelemetry-collector-contrib:0.135.0
+    command: ["--config=/etc/otel-collector.yaml"]
+    ports:
+      - "127.0.0.1:4817:4317"
+      - "127.0.0.1:4818:4318"
+    volumes:
+      - ./otel-collector.yaml:/etc/otel-collector.yaml:ro
+    depends_on:
+      tempo:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    container_name: wink-prometheus
+    image: prom/prometheus:v3.5.4
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yaml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "127.0.0.1:9800:9090"
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus:/prometheus
+    healthcheck:
+      # The prometheus image ships wget, not curl.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/healthy"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 20s
+    restart: unless-stopped
+
+  tempo:
+    container_name: wink-tempo
+    # Pinned: later tags reject the standard ingester and compactor configuration sections.
+    image: grafana/tempo:2.6.1
+    command: ["-config.file=/etc/tempo.yaml"]
+    ports:
+      - "127.0.0.1:3810:3200"
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml:ro
+      - tempo:/var/tempo
+    healthcheck:
+      # The tempo image ships wget, not curl. /ready returns 503 until ready, then 200.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 40s
+    restart: unless-stopped
+
+  loki:
+    container_name: wink-loki
+    image: grafana/loki:3.5.5
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    # Not published on the host; Grafana and the collector reach it on the compose network.
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro
+      - loki:/loki
+    healthcheck:
+      # The loki image ships busybox wget, not curl.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 40s
+    restart: unless-stopped
+
+  grafana:
+    container_name: wink-grafana
+    image: grafana/grafana-oss:13.0.2
+    ports:
+      - "127.0.0.1:3800:3000"
+    environment:
+      # Local development defaults. Override GRAFANA_ADMIN_PASSWORD (for example in an untracked .env file)
+      # for any shared or hosted deployment; never commit a real password here.
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/wink/wink-overview.json
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards/wink:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  data:
+  media:
+  logs:
+  prometheus:
+  tempo:
+  loki:
+  grafana:

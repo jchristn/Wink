@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1180" viewBox="0 0 1440 1180" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1440" height="1180" fill="#F4F6F2"/>
+<text x="72" y="100" fill="#1D2722" font-size="56" font-weight="700">Wink</text>
+<text x="74" y="145" fill="#2D6048" font-size="25" font-weight="500">Brand palette</text>
+<text x="74" y="184" fill="#1D2722" font-size="18">Muted greens, grounded neutrals, and clear light / dark pairings.</text>
+<text x="1368" y="101" fill="#2D6048" font-size="16" text-anchor="end" letter-spacing="2">COLOR SYSTEM</text>
+<rect x="72" y="222" width="416" height="268" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.16"/>
+<rect x="73" y="223" width="414" height="150" rx="15" fill="#2D6048"/>
+<rect x="73" y="349" width="414" height="24" fill="#2D6048"/>
+<text x="96" y="412" fill="#1D2722" font-size="26" font-weight="700">Forest</text>
+<text x="96" y="445" fill="#2D6048" font-family="DejaVu Sans Mono, monospace" font-size="21">#2D6048</text>
+<text x="96" y="472" fill="#1D2722" font-size="16">Primary glyph on light</text>
+<rect x="512" y="222" width="416" height="268" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.16"/>
+<rect x="513" y="223" width="414" height="150" rx="15" fill="#87AC94"/>
+<rect x="513" y="349" width="414" height="24" fill="#87AC94"/>
+<text x="536" y="412" fill="#1D2722" font-size="26" font-weight="700">Sage</text>
+<text x="536" y="445" fill="#2D6048" font-family="DejaVu Sans Mono, monospace" font-size="21">#87AC94</text>
+<text x="536" y="472" fill="#1D2722" font-size="16">Glyph on dark</text>
+<rect x="952" y="222" width="416" height="268" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.16"/>
+<rect x="953" y="223" width="414" height="150" rx="15" fill="#1D2722"/>
+<rect x="953" y="349" width="414" height="24" fill="#1D2722"/>
+<text x="976" y="412" fill="#1D2722" font-size="26" font-weight="700">Ink</text>
+<text x="976" y="445" fill="#2D6048" font-family="DejaVu Sans Mono, monospace" font-size="21">#1D2722</text>
+<text x="976" y="472" fill="#1D2722" font-size="16">Dark wordmark and dark surface</text>
+<rect x="72" y="514" width="416" height="268" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.16"/>
+<rect x="73" y="515" width="414" height="150" rx="15" fill="#F4F6F2"/>
+<rect x="73" y="641" width="414" height="24" fill="#F4F6F2"/>
+<text x="96" y="704" fill="#1D2722" font-size="26" font-weight="700">Chalk</text>
+<text x="96" y="737" fill="#2D6048" font-family="DejaVu Sans Mono, monospace" font-size="21">#F4F6F2</text>
+<text x="96" y="764" fill="#1D2722" font-size="16">Light surface</text>
+<rect x="512" y="514" width="416" height="268" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.16"/>
+<rect x="513" y="515" width="414" height="150" rx="15" fill="#E2E8E1"/>
+<rect x="513" y="641" width="414" height="24" fill="#E2E8E1"/>
+<text x="536" y="704" fill="#1D2722" font-size="26" font-weight="700">Mist</text>
+<text x="536" y="737" fill="#2D6048" font-family="DejaVu Sans Mono, monospace" font-size="21">#E2E8E1</text>
+<text x="536" y="764" fill="#1D2722" font-size="16">Light wordmark</text>
+<rect x="952" y="514" width="416" height="268" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.16"/>
+<rect x="953" y="515" width="414" height="150" rx="15" fill="#7D8A80"/>
+<rect x="953" y="641" width="414" height="24" fill="#7D8A80"/>
+<text x="976" y="704" fill="#1D2722" font-size="26" font-weight="700">Stone</text>
+<text x="976" y="737" fill="#2D6048" font-family="DejaVu Sans Mono, monospace" font-size="21">#7D8A80</text>
+<text x="976" y="764" fill="#1D2722" font-size="16">Supporting neutral</text>
+<text x="72" y="850" fill="#1D2722" font-size="30" font-weight="700">Logo pairings</text>
+<rect x="72" y="879" width="636" height="220" rx="16" fill="#F4F6F2" stroke="#1D2722" stroke-opacity="0.2"/>
+<text x="104" y="922" fill="#2D6048" font-size="16" font-weight="700" letter-spacing="1.5">ON A LIGHT BACKGROUND</text>
+<rect x="104" y="950" width="24" height="24" rx="4" fill="#2D6048"/>
+<text x="144" y="969" fill="#2D6048" font-size="21" font-weight="600">Forest glyph</text>
+<text x="676" y="969" fill="#1D2722" font-size="19" text-anchor="end">#2D6048</text>
+<rect x="104" y="993" width="24" height="24" rx="4" fill="#1D2722"/>
+<text x="144" y="1012" fill="#1D2722" font-size="21" font-weight="600">Ink wordmark</text>
+<text x="676" y="1012" fill="#1D2722" font-size="19" text-anchor="end">#1D2722</text>
+<text x="104" y="1064" fill="#1D2722" font-size="18">Background: Chalk  #F4F6F2</text>
+<rect x="732" y="879" width="636" height="220" rx="16" fill="#1D2722"/>
+<text x="764" y="922" fill="#E2E8E1" font-size="16" font-weight="700" letter-spacing="1.5">ON A DARK BACKGROUND</text>
+<rect x="764" y="950" width="24" height="24" rx="4" fill="#87AC94"/>
+<text x="804" y="969" fill="#87AC94" font-size="21" font-weight="600">Sage glyph</text>
+<text x="1336" y="969" fill="#E2E8E1" font-size="19" text-anchor="end">#87AC94</text>
+<rect x="764" y="993" width="24" height="24" rx="4" fill="#E2E8E1"/>
+<text x="804" y="1012" fill="#E2E8E1" font-size="21" font-weight="600">Mist wordmark</text>
+<text x="1336" y="1012" fill="#E2E8E1" font-size="19" text-anchor="end">#E2E8E1</text>
+<text x="764" y="1064" fill="#E2E8E1" font-size="18">Background: Ink  #1D2722</text>
+<text x="72" y="1148" fill="#1D2722" font-size="16">Flat color. Consistent artwork. Use the supplied transparent logo variants.</text>
+</svg>

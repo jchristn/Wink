@@ -1,0 +1,3707 @@
+{
+  "info": {
+    "name": "Wink",
+    "description": "Set base_url, email, and password, then run Sign-in > Sign in. It stores the token for the other requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8800"
+    },
+    {
+      "key": "email",
+      "value": "admin@wink.local"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "description": "Health, server information, and overview numbers.",
+      "item": [
+        {
+          "name": "Check that the server answers",
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "description": "Returns 200 without a body.",
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Server page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "A small page with links to the API documentation.",
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Server health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "For container health checks. Needs no sign-in.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "health"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Server information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Versions and which features are on.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/server-info",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "server-info"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Overview numbers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Numbers for the home page, limited to the cameras you may see.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/overview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "overview"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sign-in",
+      "description": "Session tokens.",
+      "item": [
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Send details in the body, or in the headers x-email, x-password, and x-tenant-guid, or x-access-key and x-secret-key.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "token"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Email\": \"{{email}}\",\n  \"Password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().Token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check the token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns 204 when the token works.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "token"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Ends the current session.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "token"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns the caller, its tenant, and its permissions.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/token/details",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "token",
+                "details"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace the token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Returns a new session and ends the current one.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/token/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "token",
+                "refresh"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().Token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change your password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Ends every session of the user, including the current one.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/token/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "token",
+                "password"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"CurrentPassword\": \"{{password}}\",\n  \"NewPassword\": \"a-new-long-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cameras",
+      "description": "Cameras, discovery, live view, and snapshots.",
+      "item": [
+        {
+          "name": "Find cameras",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Searches the networks the server is on with ONVIF discovery. Returns at most 256 cameras.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/discover",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "discover"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read a camera over ONVIF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns the manufacturer, model, and stream URLs.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/probe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "probe"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"CameraId\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open a stream",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns the codec and picture size, or why the stream could not be opened.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "test"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"CameraId\": null,\n  \"Url\": \"rtsp://192.168.1.20:554/stream1\",\n  \"Username\": \"viewer\",\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List cameras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter by Status.",
+                  "disabled": true
+                },
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a camera",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Recording starts at once when the camera is active.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"RetentionDays\": 14,\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List cameras with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a camera",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a camera",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Replaces the editable fields and restarts the camera. Leave Password null to keep it.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"RetentionDays\": 14,\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a camera",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the camera with its recordings, events, and snapshots.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Take a picture",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns a JPEG taken now.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/snapshot",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "snapshot"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Watch live",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Starts the stream if needed and returns a temporary HLS link. Set quality to high for the full-quality stream. The stream stops when nobody watches.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "live"
+              ],
+              "query": [
+                {
+                  "key": "quality",
+                  "value": "",
+                  "description": "low (default) or high.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Recordings",
+      "description": "Recorded video.",
+      "item": [
+        {
+          "name": "List recordings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings"
+              ],
+              "query": [
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "hasMotion",
+                  "value": "",
+                  "description": "Filter by HasMotion.",
+                  "disabled": true
+                },
+                {
+                  "key": "isProtected",
+                  "value": "",
+                  "description": "Filter by IsProtected.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Filter by FromUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "Filter by ToUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List recordings with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a recording",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a recording",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the recording and its file. A protected recording must be unprotected first.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Protect a recording",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "A protected recording is never removed automatically.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings/:id/protected",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings",
+                ":id",
+                "protected"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"IsProtected\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a link to a recording",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Returns a temporary link to the MP4 file. Add ?download=true to the link to save the file.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings/:id/link",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings",
+                ":id",
+                "link"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "description": "Motion and connection events.",
+      "item": [
+        {
+          "name": "Count events over time",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns every bucket in the range, including empty ones. Defaults to the last 24 hours. At most 1000 buckets.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "eventType",
+                  "value": "",
+                  "description": "Filter by EventType.",
+                  "disabled": true
+                },
+                {
+                  "key": "acknowledged",
+                  "value": "",
+                  "description": "Filter by Acknowledged.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Filter by FromUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "Filter by ToUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                },
+                {
+                  "key": "bucketMinutes",
+                  "value": "",
+                  "description": "Bucket width in minutes, 1 to 10080. Default 60.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "eventType",
+                  "value": "",
+                  "description": "Filter by EventType.",
+                  "disabled": true
+                },
+                {
+                  "key": "acknowledged",
+                  "value": "",
+                  "description": "Filter by Acknowledged.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Filter by FromUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "Filter by ToUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List events with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the event and its snapshot. Recordings are kept.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark an event as reviewed",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Set Acknowledged to false to undo.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events/:id/acknowledged",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                ":id",
+                "acknowledged"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Acknowledged\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "description": "Temporary links to video and pictures.",
+      "item": [
+        {
+          "name": "Open a snapshot link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The link comes from SnapshotUrl on an event.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/media/:ticket/snapshot.jpg",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                ":ticket",
+                "snapshot.jpg"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticket",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open a recording link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The link comes from POST /api/v1/recordings/{id}/link. Supports byte ranges.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/media/:ticket/recording.mp4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                ":ticket",
+                "recording.mp4"
+              ],
+              "query": [
+                {
+                  "key": "download",
+                  "value": "",
+                  "description": "True to save the file instead of playing it.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ticket",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open a live link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The link comes from POST /api/v1/cameras/{id}/live.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/media/:ticket/live/:file",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                ":ticket",
+                "live",
+                ":file"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticket",
+                  "value": ""
+                },
+                {
+                  "key": "file",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Identity",
+      "description": "Tenants, users, credentials, and sessions.",
+      "item": [
+        {
+          "name": "List tenants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tenants"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns the new record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tenants"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenants with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tenants",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Password is required and is never returned.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Email\": \"sam@example.com\",\n  \"FirstName\": \"Sam\",\n  \"LastName\": \"Doe\",\n  \"IsAdmin\": false,\n  \"IsTenantAdmin\": false,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List users with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List credentials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/credentials",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "credentials"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Filter by UserId.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a credential",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "The secret key is returned only once.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/credentials",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "credentials"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"UserId\": null,\n  \"Name\": \"Front door\",\n  \"ExpiresUtc\": null,\n  \"RoleId\": \"rol_builtin_viewer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List credentials with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/credentials/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "credentials",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Filter by UserId.",
+                  "disabled": true
+                },
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List sessions with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/sessions/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a tenant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tenants",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a tenant",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Replaces the editable fields.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tenants",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a tenant",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the tenant with its users, cameras, recordings, and events.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tenants",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Leave Password null to keep it. A new password, or turning the user off, ends its sessions.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Email\": \"{{email}}\",\n  \"FirstName\": \"Sam\",\n  \"LastName\": \"Doe\",\n  \"IsAdmin\": true,\n  \"IsTenantAdmin\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the user with its credentials, sessions, and assignments.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a credential",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/credentials/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "credentials",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a credential",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Changes the name, expiry, and active flag.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/credentials/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "credentials",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"UserId\": null,\n  \"Name\": \"Front door\",\n  \"ExpiresUtc\": null,\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a credential",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the credential with its sessions and assignments.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/credentials/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "credentials",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/sessions/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a session",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Revokes the session. The record is kept for a week after it expires.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/sessions/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Access",
+      "description": "Roles, permissions, and assignments.",
+      "item": [
+        {
+          "name": "List roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles"
+              ],
+              "query": [
+                {
+                  "key": "isBuiltIn",
+                  "value": "",
+                  "description": "Filter by IsBuiltIn.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "A new role has no permissions until you add some.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Description\": null,\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List roles with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List permissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions"
+              ],
+              "query": [
+                {
+                  "key": "roleId",
+                  "value": "",
+                  "description": "Filter by RoleId.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Adds a rule to a role. You can add only rules that you may grant yourself.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"RoleId\": \"rol_builtin_viewer\",\n  \"ResourceType\": \"All\",\n  \"Operation\": \"All\",\n  \"PermissionType\": \"Permit\",\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List permissions with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List assignments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/assignments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments"
+              ],
+              "query": [
+                {
+                  "key": "principalId",
+                  "value": "",
+                  "description": "Filter by PrincipalId.",
+                  "disabled": true
+                },
+                {
+                  "key": "roleId",
+                  "value": "",
+                  "description": "Filter by RoleId.",
+                  "disabled": true
+                },
+                {
+                  "key": "resourceId",
+                  "value": "",
+                  "description": "Filter by ResourceId.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a role assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Gives a role to a user or credential, for the tenant or for one camera.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/assignments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"PrincipalType\": \"User\",\n  \"PrincipalId\": null,\n  \"RoleId\": \"rol_builtin_viewer\",\n  \"Scope\": \"Tenant\",\n  \"ResourceId\": null,\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List assignments with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/assignments/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a role",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a role",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Replaces the editable fields.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Description\": null,\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a role",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the role with its permissions and assignments.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a permission",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a permission",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Removes the rule from its role.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a role assignment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/assignments/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a role assignment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Takes the role away.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/assignments/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "description": "Security events.",
+      "item": [
+        {
+          "name": "List audit records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit"
+              ],
+              "query": [
+                {
+                  "key": "eventType",
+                  "value": "",
+                  "description": "Filter by EventType.",
+                  "disabled": true
+                },
+                {
+                  "key": "outcome",
+                  "value": "",
+                  "description": "Filter by Outcome.",
+                  "disabled": true
+                },
+                {
+                  "key": "principalId",
+                  "value": "",
+                  "description": "Filter by PrincipalId.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List audit records with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an audit record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "description": "Server settings and restart.",
+      "item": [
+        {
+          "name": "Get settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Secrets are masked. Fields says which values need a restart, are secret, are read-only, or come from the environment.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "settings"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Send the whole object. Send masked secrets back unchanged to keep them. Cameras restart when recording or motion settings change. Paste the Settings object from GET /v1.0/settings into the body.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "settings"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Restart the server",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "The process exits after it answers. Docker or the service manager starts it again.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/restart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "restart"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Request History",
+      "description": "Captured requests.",
+      "item": [
+        {
+          "name": "Count requests over time",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns every bucket in the range, including empty ones. Defaults to the last 24 hours. At most 1000 buckets.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/request-history/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "request-history",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "principalId",
+                  "value": "",
+                  "description": "Filter by PrincipalId.",
+                  "disabled": true
+                },
+                {
+                  "key": "method",
+                  "value": "",
+                  "description": "Filter by Method.",
+                  "disabled": true
+                },
+                {
+                  "key": "statusCode",
+                  "value": "",
+                  "description": "Filter by StatusCode.",
+                  "disabled": true
+                },
+                {
+                  "key": "isSuccess",
+                  "value": "",
+                  "description": "Filter by IsSuccess.",
+                  "disabled": true
+                },
+                {
+                  "key": "pathContains",
+                  "value": "",
+                  "description": "Filter by PathContains.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Filter by FromUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "Filter by ToUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                },
+                {
+                  "key": "bucketMinutes",
+                  "value": "",
+                  "description": "Bucket width in minutes, 1 to 10080. Default 60.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List captured requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/request-history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "request-history"
+              ],
+              "query": [
+                {
+                  "key": "principalId",
+                  "value": "",
+                  "description": "Filter by PrincipalId.",
+                  "disabled": true
+                },
+                {
+                  "key": "method",
+                  "value": "",
+                  "description": "Filter by Method.",
+                  "disabled": true
+                },
+                {
+                  "key": "statusCode",
+                  "value": "",
+                  "description": "Filter by StatusCode.",
+                  "disabled": true
+                },
+                {
+                  "key": "isSuccess",
+                  "value": "",
+                  "description": "Filter by IsSuccess.",
+                  "disabled": true
+                },
+                {
+                  "key": "pathContains",
+                  "value": "",
+                  "description": "Filter by PathContains.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Filter by FromUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "Filter by ToUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete captured requests",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes every request that matches the filters, or all of them without filters.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/request-history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "request-history"
+              ],
+              "query": [
+                {
+                  "key": "principalId",
+                  "value": "",
+                  "description": "Filter by PrincipalId.",
+                  "disabled": true
+                },
+                {
+                  "key": "method",
+                  "value": "",
+                  "description": "Filter by Method.",
+                  "disabled": true
+                },
+                {
+                  "key": "statusCode",
+                  "value": "",
+                  "description": "Filter by StatusCode.",
+                  "disabled": true
+                },
+                {
+                  "key": "isSuccess",
+                  "value": "",
+                  "description": "Filter by IsSuccess.",
+                  "disabled": true
+                },
+                {
+                  "key": "pathContains",
+                  "value": "",
+                  "description": "Filter by PathContains.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Filter by FromUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "Filter by ToUtc.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List captured requests with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/request-history/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "request-history",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/request-history/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "request-history",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a request",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes one captured request.",
+            "url": {
+              "raw": "{{base_url}}/v1.0/api/request-history/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1.0",
+                "api",
+                "request-history",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
