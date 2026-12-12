@@ -218,7 +218,12 @@ namespace Test.Shared
                 Check.True((await f.Http.GetByteArrayAsync(folder + segment, ct).ConfigureAwait(false)).Length > 1000, "segment");
                 await f.ExpectAsync(HttpMethod.Get, folder + "..%2F..%2Fwink.db", null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Get, link.Url.Replace("/live/index.m3u8", "/recording.mp4"), null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
-                using (HttpResponseMessage picture = await f.SendAsync(HttpMethod.Get, "/api/v1/cameras/" + camera.Id + "/snapshot", admin, null, ct).ConfigureAwait(false)) Check.Equal("image/jpeg", picture.Content.Headers.ContentType?.MediaType, "snapshot");
+                using (HttpResponseMessage picture = await f.SendAsync(HttpMethod.Get, "/api/v1/cameras/" + camera.Id + "/snapshot", admin, null, ct).ConfigureAwait(false))
+                {
+                    string type = picture.Content.Headers.ContentType?.MediaType ?? "";
+                    string detail = type == "image/jpeg" ? "" : (int)picture.StatusCode + " " + await picture.Content.ReadAsStringAsync(ct).ConfigureAwait(false) + "\n" + f.LogTail();
+                    Check.True(type == "image/jpeg", "snapshot was '" + type + "': " + detail);
+                }
             }
         }
 
@@ -266,7 +271,7 @@ namespace Test.Shared
             }
             while (result.Objects.Count < count && DateTime.UtcNow < deadline);
 
-            Check.True(result.Objects.Count >= count, path + " returned " + result.Objects.Count + " of " + count + " within 45 seconds");
+            if (result.Objects.Count < count) Check.True(false, path + " returned " + result.Objects.Count + " of " + count + " within 45 seconds\n" + f.LogTail());
             return result;
         }
     }

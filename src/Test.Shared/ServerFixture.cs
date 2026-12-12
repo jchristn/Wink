@@ -48,6 +48,11 @@ namespace Test.Shared
         /// </summary>
         public HttpClient Http { get; }
 
+        /// <summary>
+        /// The server's log file, so that a failed test can show what the server saw.
+        /// </summary>
+        public string LogFile { get; }
+
         #endregion
 
         #region Private-Members
@@ -59,10 +64,11 @@ namespace Test.Shared
 
         #region Constructors-and-Factories
 
-        private ServerFixture(WinkServer server, SettingsManager settings)
+        private ServerFixture(WinkServer server, SettingsManager settings, string logFile)
         {
             Server = server;
             Settings = settings;
+            LogFile = logFile;
             Http = new HttpClient { BaseAddress = new Uri(server.BaseUrl), Timeout = TimeSpan.FromMinutes(2) };
         }
 
@@ -102,12 +108,12 @@ namespace Test.Shared
 
             string file = Path.Combine(TestEnvironment.Root, "settings-" + Guid.NewGuid().ToString("N") + ".json");
             SettingsManager manager = new SettingsManager(settings, file);
-            LoggingModule logging = new LoggingModule();
-            logging.Settings.EnableConsole = false;
+            string logFile = Path.Combine(TestEnvironment.Root, "server-" + Guid.NewGuid().ToString("N") + ".log");
+            LoggingModule logging = new LoggingModule(logFile, FileLoggingMode.SingleLogFile, false);
 
             WinkServer server = new WinkServer(manager, logging, describer, defaultSignIn ? name => null : ReadVariable, discovery);
             await server.StartAsync(token).ConfigureAwait(false);
-            return new ServerFixture(server, manager);
+            return new ServerFixture(server, manager, logFile);
         }
 
         #endregion
@@ -205,6 +211,28 @@ namespace Test.Shared
         public Task<string> AdminAsync(CancellationToken token)
         {
             return SignInAsync(AdminEmail, AdminPassword, token);
+        }
+
+        /// <summary>
+        /// The last lines of the server's log, for the message of a failed check.
+        /// </summary>
+        /// <param name="count">Most lines to return.</param>
+        /// <returns>Lines, one per line, or a note when there is no log.</returns>
+        public string LogTail(int count = 20)
+        {
+            try
+            {
+                using (FileStream stream = new FileStream(LogFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (StreamReader reader = new StreamReader(stream))
+                {
+                    string[] lines = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                    return String.Join("\n", lines, Math.Max(0, lines.Length - count), Math.Min(count, lines.Length));
+                }
+            }
+            catch (IOException ex)
+            {
+                return "(no server log: " + ex.Message + ")";
+            }
         }
 
         /// <summary>
