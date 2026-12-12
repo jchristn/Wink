@@ -82,7 +82,6 @@
   "login": {
     "title": "Log masuk",
     "tagline": "Kamera anda, dirakam di rumah.",
-    "serverUrl": "URL pelayan",
     "email": "E-mel",
     "password": "Kata laluan",
     "show": "Tunjukkan kata laluan",
@@ -93,7 +92,6 @@
     "restoring": "Memulihkan sesi anda...",
     "firstRun": "Kali pertama? Log masuk dengan admin@wink dan kata laluan \"password\", kemudian pilih kata laluan anda sendiri.",
     "errors": {
-      "badUrl": "Masukkan URL http atau https mutlak.",
       "required": "Masukkan e-mel dan kata laluan anda.",
       "unreachable": "Tidak dapat mencapai {{url}}. Pastikan pelayan sedang berjalan, URL dan port betul, dan pelayar dapat mencapainya.",
       "rejected": "E-mel atau kata laluan tidak betul.",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "Tidak dapat mencapai {{url}} untuk memulihkan sesi anda.",
       "sessionExpired": "Sesi anda telah tamat. Log masuk semula."
     },
-    "insecure": "Alamat ini tidak disulitkan. Gunakannya hanya pada rangkaian anda sendiri.",
-    "connectsTo": "Pelayan: {{url}}",
-    "changeServer": "Tukar"
+    "insecure": "Alamat ini tidak disulitkan. Gunakannya hanya pada rangkaian anda sendiri."
   },
   "errors": {
     "network": "Pelayan tidak dapat dicapai.",

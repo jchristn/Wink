@@ -1,0 +1,29 @@
+# Optional: HTTPS for access from the internet. Caddy gets a free certificate for your domain name and renews it.
+#
+# Put this in .env, so that every command and script in this folder uses it (on Windows, separate the files with ; ):
+#
+#   WINK_DOMAIN=wink.example.com
+#   COMPOSE_FILE=compose.yaml:compose.https.yaml
+#
+# Then run: docker compose up -d
+#
+# The domain must lead to your home, and the router must forward ports 80 and 443 to this computer. Change the default
+# password first. See "Reach Wink from the internet" in the README. Do not combine with compose.host.yaml.
+
+services:
+
+  wink-https:
+    container_name: wink-https
+    image: caddy:2.10-alpine
+    command: ["caddy", "reverse-proxy", "--from", "${WINK_DOMAIN:?Set WINK_DOMAIN in .env}", "--to", "wink-dashboard:8801"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Certificates. Keep this folder, because the certificate authority limits how often it gives out new ones.
+      - ./https:/data
+    depends_on:
+      wink-dashboard:
+        condition: service_healthy
+    restart: unless-stopped

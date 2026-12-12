@@ -82,7 +82,6 @@
   "login": {
     "title": "Iniciar sesión",
     "tagline": "Sus cámaras, grabadas en casa.",
-    "serverUrl": "URL del servidor",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "show": "Mostrar contraseña",
@@ -93,7 +92,6 @@
     "restoring": "Restaurando su sesión...",
     "firstRun": "¿Primera vez? Inicie sesión con admin@wink y la contraseña \"password\", y luego elija la suya.",
     "errors": {
-      "badUrl": "Introduzca una URL http o https absoluta.",
       "required": "Introduzca su correo electrónico y contraseña.",
       "unreachable": "No se pudo conectar con {{url}}. Compruebe que el servidor está en ejecución, que la URL y el puerto son correctos y que el navegador puede acceder a él.",
       "rejected": "El correo electrónico o la contraseña no son correctos.",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "No se pudo conectar con {{url}} para restaurar su sesión.",
       "sessionExpired": "Su sesión ha terminado. Inicie sesión de nuevo."
     },
-    "insecure": "Esta dirección no está cifrada. Úsela solo en su propia red.",
-    "connectsTo": "Servidor: {{url}}",
-    "changeServer": "Cambiar"
+    "insecure": "Esta dirección no está cifrada. Úsela solo en su propia red."
   },
   "errors": {
     "network": "No se pudo conectar con el servidor.",

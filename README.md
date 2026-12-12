@@ -61,8 +61,7 @@ enter networks yourself in the dashboard, in `wink.json` (`Discovery.Subnets`), 
 - the cameras are on another network or VLAN than your computer. The router must let the Wink computer reach them.
 - your network is larger than 256 addresses. One entry can be as large as a /20.
 
-Wink searches only private addresses. After a restart it knows only the networks you entered, and learns the others again when
-someone who is signed in opens the dashboard at the network address. Cameras that are already set up keep recording.
+Wink searches only private addresses. It remembers the networks it learned in `docker/data/networks.json`, also after a restart.
 
 Cameras also announce themselves by multicast, but Docker does not pass that on, which is why Wink tries the addresses. On
 a Linux computer you can give Wink the host's network, so that it hears the announcements and knows the networks by itself.
@@ -163,15 +162,142 @@ the Wink image, so testing such a connection reports that the program was not fo
 ## Mobile app
 
 The iPhone, iPad, and Android app is in [`src/Wink.Mobile`](src/Wink.Mobile). It is not in the app stores yet. See its
-[README](src/Wink.Mobile/README.md) to build it. On the sign-in screen, enter the network address of your computer, such as
-`http://192.168.1.10:8800`.
+[README](src/Wink.Mobile/README.md) to build it. On the sign-in screen, enter the address of the dashboard, such as
+`http://192.168.1.10:8801`.
+
+## Reach Wink from the internet
+
+Everything goes through the dashboard: pages, the API, live video, and downloads. Only the dashboard needs to be reachable.
+The server's own port, 8800, is open only on the computer that runs Wink. Never forward it.
+
+### First, choose how
+
+| | Good for | Open ports |
+|---|---|---|
+| **VPN** (recommended) | You and your family, on devices where you can install an app | None, or one for the VPN |
+| **HTTPS with port forwarding** | Any browser, without an app | 80 and 443 |
+
+Anyone on the internet can try to sign in to an address that is open to the internet, and everyone who signs in can see all
+cameras and delete video. With a VPN, strangers do not even reach the sign-in page. If you can use one, do.
+
+Whichever you choose, **change the default password first**. Use a long one that you use nowhere else.
+
+### With a VPN
+
+Many home routers have a VPN server built in (WireGuard or OpenVPN). Turn it on, add your phone or laptop, and open Wink at the
+same address as at home, such as `http://192.168.1.10:8801`. [Tailscale](https://tailscale.com/download) does the same without
+changes to the router: install it on the Wink computer and on your phone, and open `http://` followed by the Tailscale
+address of the Wink computer and `:8801`. A VPN encrypts the traffic, so HTTPS is not needed.
+
+### With HTTPS and port forwarding
+
+Do not forward port 8801 itself. It is plain HTTP, so your password and video could be read on the way. Use
+[`docker/compose.https.yaml`](docker/compose.https.yaml) instead, which adds [Caddy](https://caddyserver.com), a web server that
+gets a free certificate and renews it.
+
+1. **Keep the address of the Wink computer the same.** In the router, reserve its address (often called DHCP reservation or
+   static lease), such as 192.168.1.10.
+
+2. **Get a name.** Use a domain you own, or a free one from a dynamic DNS service. Point it at the public address of your home,
+   which `curl -4 https://ifconfig.me` prints. Most home connections change address now and then, so set up dynamic DNS in the
+   router or with the program of the DNS service.
+
+3. **Forward two ports in the router.** The page is usually called Port forwarding, NAT, or Virtual server:
+
+   | Outside port | Protocol | To | Inside port |
+   |---|---|---|---|
+   | 80 | TCP | 192.168.1.10 | 80 |
+   | 443 | TCP | 192.168.1.10 | 443 |
+   | 443 | UDP (optional, for HTTP/3) | 192.168.1.10 | 443 |
+
+   Port 80 is used to get the certificate, and sends browsers on to HTTPS.
+
+4. **Open the same ports in the firewall of the Wink computer**, see below.
+
+5. **Turn on HTTPS.** Add this to `docker/.env`, with your own name. On Windows, separate the two files with `;` instead of `:`.
+
+   ```bash
+   WINK_DOMAIN=wink.example.com
+   COMPOSE_FILE=compose.yaml:compose.https.yaml
+   ```
+
+   ```bash
+   cd docker
+   docker compose up -d
+   docker compose logs -f wink-https     # "certificate obtained successfully" means that it works
+   ```
+
+6. **Try it** with Wi-Fi turned off on your phone: `https://wink.example.com`. At home, `http://192.168.1.10:8801` keeps working.
+
+Keep the folder `docker/https`. It holds the certificate.
+
+### Firewall on the Wink computer
+
+**Linux, the normal setup.** Docker opens the ports of its containers itself, in front of `ufw` and `firewalld`. So ports 80, 443,
+and 8801 are open without a rule, and **a `ufw deny` rule does not close them**. At home that is usually fine, because the
+router blocks what you do not forward. To let only your own network reach 8801, for example on a computer with a public
+address, add a rule to the chain that Docker keeps for this:
+
+```bash
+sudo iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport 8801 --ctdir ORIGINAL ! -s 192.168.1.0/24 -j DROP
+```
+
+The rule is gone after a restart unless you save it, for example with the package `iptables-persistent`.
+
+**Linux, with `compose.host.yaml`.** Here the firewall of the host does apply:
+
+```bash
+# ufw (Ubuntu, Debian)
+sudo ufw allow from 192.168.1.0/24 to any port 8801 proto tcp
+
+# firewalld (Fedora, RHEL)
+sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.1.0/24 port port=8801 protocol=tcp accept'
+sudo firewall-cmd --reload
+```
+
+Leave 8800 closed. `compose.https.yaml` does not work together with `compose.host.yaml`: run a web server for HTTPS on the host
+and send it to `http://127.0.0.1:8801`.
+
+**Windows.** In PowerShell, as administrator:
+
+```powershell
+New-NetFirewallRule -DisplayName "Wink" -Direction Inbound -Protocol TCP -LocalPort 80,443,8801 -Action Allow
+```
+
+**macOS.** When the firewall is on, allow incoming connections for Docker in System Settings, Network, Firewall.
+
+### If it does not work
+
+- **Works at home, not from outside:** compare the WAN address in the router with `curl -4 https://ifconfig.me`. If they differ,
+  your provider shares one address between customers (CGNAT), and port forwarding cannot work. Ask for a public address, or use
+  Tailscale.
+- **No certificate:** the name must lead to your home and port 80 must be reachable. Some providers block port 80.
+- **Works outside, not at home:** some routers do not lead you back to your own public address. Use the home address at home.
+- **Cameras are no longer found:** a public name does not tell Wink which network to search. Open Wink once at its home address,
+  or set `WINK_DISCOVERY_SUBNETS`.
+
+Docker Desktop (Windows and macOS) hides where visitors come from. The audit log then shows Docker's own address, and the limit on
+failed sign-ins counts everyone together, so a stranger who keeps guessing can also keep you out for a minute at a time. For
+access from the internet without a VPN, a Linux computer is the better choice.
+
+### Your own web server
+
+With nginx, Traefik, or another proxy that you already have, send the name to `http://192.168.1.10:8801`. Pass the `Host` header
+on, set `X-Forwarded-For`, turn off response buffering, and allow connections of an hour, for long videos. Add the address from
+which the proxy reaches the dashboard to `WINK_TRUSTED_PROXIES` in `docker/.env`, after `wink-dashboard`, so that the limit on
+failed sign-ins counts per visitor:
+
+```bash
+WINK_TRUSTED_PROXIES=wink-dashboard,192.168.1.5
+```
 
 ## Security
 
 - Change the default password before you do anything else. Until then, anyone on your network can sign in and watch.
 - Everyone who can sign in can do everything: see all cameras, delete video, and change settings.
-- Wink uses plain HTTP. Anyone who can read your network traffic can read passwords. To use Wink from outside your home,
-  connect through a VPN or put it behind a reverse proxy with HTTPS. Do not forward ports 8800 or 8801 on your router.
+- Without `compose.https.yaml`, Wink uses plain HTTP. Anyone who can read your network traffic can read passwords. Do not
+  forward ports 8800 or 8801 on your router. See [Reach Wink from the internet](#reach-wink-from-the-internet).
+- A link to a video or picture works without a sign-in until it expires (4 hours by default). Do not share it.
 - Camera passwords and AI keys are encrypted in the database. The key is in `wink.json`. Back up `docker/data` as a whole, with
   Wink stopped: without the key, you must enter every password again.
 - While a camera records, its password is visible in the process list of the computer that runs Docker.

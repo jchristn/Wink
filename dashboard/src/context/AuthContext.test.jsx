@@ -24,7 +24,7 @@ const open = async () => {
   await waitFor(() => expect(result.current.isLoading).toBe(false));
   return result;
 };
-const signIn = { url: 'http://s:8800/', email: 'sam@example.com', password: 'a-long-password' };
+const signIn = { email: 'sam@example.com', password: 'a-long-password' };
 
 it('keeps the token for the tab, or for good with "Stay signed in", and never the password', async () => {
   const auth = await open();
@@ -53,10 +53,18 @@ it('restores a session, and forgets it when the server rejects it', async () => 
   expect(auth.current.restoreError).toBe('login.errors.sessionExpired');
 });
 
+it('sends everything to its own address, also when an older version saved the server', async () => {
+  localStorage.setItem('wink.serverUrl', JSON.stringify('http://10.0.0.5:8800'));
+  const auth = await open();
+  await act(() => auth.current.login({ ...signIn, remember: false }));
+  expect(fetch.mock.calls.every(([url]) => url.startsWith(window.location.origin + '/'))).toBe(true);
+  expect(auth.current.apiClient.mediaUrl({ Url: '/api/v1/media/x/clip.mp4' })).toBe(window.location.origin + '/api/v1/media/x/clip.mp4');
+});
+
 it('ends the session on the server at sign-out', async () => {
   const auth = await open();
   await act(() => auth.current.login({ ...signIn, remember: true }));
   await act(() => auth.current.logout());
-  expect(fetch.mock.calls.some(([url, init]) => url === 'http://s:8800/v1.0/token' && init.method === 'DELETE')).toBe(true);
+  expect(fetch.mock.calls.some(([url, init]) => url === window.location.origin + '/v1.0/token' && init.method === 'DELETE')).toBe(true);
   expect(localStorage.getItem(STORAGE_KEYS.token)).toBeNull();
 });

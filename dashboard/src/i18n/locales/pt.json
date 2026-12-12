@@ -82,7 +82,6 @@
   "login": {
     "title": "Entrar",
     "tagline": "Suas câmeras, gravadas em casa.",
-    "serverUrl": "URL do servidor",
     "email": "E-mail",
     "password": "Senha",
     "show": "Mostrar senha",
@@ -93,7 +92,6 @@
     "restoring": "Restaurando sua sessão...",
     "firstRun": "Primeira vez? Entre com admin@wink e a senha \"password\" e depois escolha a sua.",
     "errors": {
-      "badUrl": "Informe uma URL http ou https absoluta.",
       "required": "Digite seu e-mail e sua senha.",
       "unreachable": "Não foi possível acessar {{url}}. Verifique se o servidor está em execução, se a URL e a porta estão corretas e se o navegador consegue acessá-lo.",
       "rejected": "O e-mail ou a senha não está correto.",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "Não foi possível acessar {{url}} para restaurar sua sessão.",
       "sessionExpired": "Sua sessão terminou. Entre novamente."
     },
-    "insecure": "Este endereço não é criptografado. Use-o apenas na sua própria rede.",
-    "connectsTo": "Servidor: {{url}}",
-    "changeServer": "Alterar"
+    "insecure": "Este endereço não é criptografado. Use-o apenas na sua própria rede."
   },
   "errors": {
     "network": "Não foi possível acessar o servidor.",

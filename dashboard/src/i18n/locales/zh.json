@@ -82,7 +82,6 @@
   "login": {
     "title": "登录",
     "tagline": "您的摄像头，录制在家中。",
-    "serverUrl": "服务器 URL",
     "email": "电子邮件",
     "password": "密码",
     "show": "显示密码",
@@ -93,7 +92,6 @@
     "restoring": "正在恢复会话...",
     "firstRun": "首次使用？使用 admin@wink 和密码 \"password\" 登录，然后设置您自己的密码。",
     "errors": {
-      "badUrl": "请输入完整的 http 或 https URL。",
       "required": "请输入电子邮件和密码。",
       "unreachable": "无法访问 {{url}}。请确认服务器正在运行、URL 和端口正确，并且浏览器可以访问它。",
       "rejected": "电子邮件或密码不正确。",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "无法访问 {{url}}，会话恢复失败。",
       "sessionExpired": "会话已结束。请重新登录。"
     },
-    "insecure": "此地址未加密。请仅在您自己的网络中使用。",
-    "connectsTo": "服务器：{{url}}",
-    "changeServer": "更改"
+    "insecure": "此地址未加密。请仅在您自己的网络中使用。"
   },
   "errors": {
     "network": "无法访问服务器。",

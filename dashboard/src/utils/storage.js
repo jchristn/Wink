@@ -56,7 +56,6 @@ export function removeToken() {
 }
 
 export const STORAGE_KEYS = {
-  serverUrl: 'wink.serverUrl',
   token: 'wink.session',
   appearance: 'wink.appearance',
   sidebarCollapsed: 'wink.sidebarCollapsed',

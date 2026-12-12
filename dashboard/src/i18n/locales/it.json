@@ -82,7 +82,6 @@
   "login": {
     "title": "Accedi",
     "tagline": "Le tue telecamere, registrate a casa.",
-    "serverUrl": "URL del server",
     "email": "Email",
     "password": "Password",
     "show": "Mostra password",
@@ -93,7 +92,6 @@
     "restoring": "Ripristino della sessione...",
     "firstRun": "Prima volta? Accedi con admin@wink e la password \"password\", poi scegli la tua.",
     "errors": {
-      "badUrl": "Inserisci un URL http o https assoluto.",
       "required": "Inserisci email e password.",
       "unreachable": "Impossibile raggiungere {{url}}. Verifica che il server sia in esecuzione, che URL e porta siano corretti e che il browser possa raggiungerlo.",
       "rejected": "L'email o la password non è corretta.",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "Impossibile raggiungere {{url}} per ripristinare la sessione.",
       "sessionExpired": "La sessione è terminata. Accedi di nuovo."
     },
-    "insecure": "Questo indirizzo non è cifrato. Usalo solo nella tua rete.",
-    "connectsTo": "Server: {{url}}",
-    "changeServer": "Cambia"
+    "insecure": "Questo indirizzo non è cifrato. Usalo solo nella tua rete."
   },
   "errors": {
     "network": "Impossibile raggiungere il server.",

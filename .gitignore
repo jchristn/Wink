@@ -26,6 +26,7 @@ artifacts/
 /logs/
 /recordings/
 /docker/data/
+/docker/https/
 /docker/logs/
 /docker/media/
 

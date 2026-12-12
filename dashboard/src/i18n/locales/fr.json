@@ -82,7 +82,6 @@
   "login": {
     "title": "Se connecter",
     "tagline": "Vos caméras, enregistrées chez vous.",
-    "serverUrl": "URL du serveur",
     "email": "E-mail",
     "password": "Mot de passe",
     "show": "Afficher le mot de passe",
@@ -93,7 +92,6 @@
     "restoring": "Restauration de votre session...",
     "firstRun": "Première fois ? Connectez-vous avec admin@wink et le mot de passe \"password\", puis choisissez le vôtre.",
     "errors": {
-      "badUrl": "Saisissez une URL http ou https absolue.",
       "required": "Saisissez votre e-mail et votre mot de passe.",
       "unreachable": "Impossible de joindre {{url}}. Vérifiez que le serveur est démarré, que l'URL et le port sont corrects et que le navigateur peut y accéder.",
       "rejected": "L'e-mail ou le mot de passe est incorrect.",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "Impossible de joindre {{url}} pour restaurer votre session.",
       "sessionExpired": "Votre session est terminée. Reconnectez-vous."
     },
-    "insecure": "Cette adresse n’est pas chiffrée. Utilisez-la uniquement sur votre propre réseau.",
-    "connectsTo": "Serveur : {{url}}",
-    "changeServer": "Modifier"
+    "insecure": "Cette adresse n’est pas chiffrée. Utilisez-la uniquement sur votre propre réseau."
   },
   "errors": {
     "network": "Impossible de joindre le serveur.",

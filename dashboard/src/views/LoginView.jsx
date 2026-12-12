@@ -6,8 +6,7 @@ import LanguageSelector from '../components/LanguageSelector';
 import Icon from '../components/Icon';
 import Brand from '../components/Brand';
 import ProjectLinks from '../components/ProjectLinks';
-import { isInsecureUrl, isServerUrl } from '../shared/client';
-import { defaultServerUrl } from '../utils/serverUrl';
+import { isInsecureUrl } from '../shared/client';
 
 function loginErrorKey(err) {
   if (err.network) return 'login.errors.unreachable';
@@ -20,12 +19,10 @@ function loginErrorKey(err) {
 /** Sign in to a Wink server. */
 function LoginView() {
   const { t } = useTranslation();
-  const { login, serverUrl: savedUrl, restoreError, hasSavedSession, restore } = useAuth();
+  const { login, serverUrl, restoreError, hasSavedSession, restore } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const ids = useId();
-  const [form, setForm] = useState({ url: savedUrl || defaultServerUrl(), email: '', password: '', remember: false });
-  // The address is nearly always right already, so it stays out of the way until something is wrong with it.
-  const [showUrl, setShowUrl] = useState(false);
+  const [form, setForm] = useState({ email: '', password: '', remember: false });
   const [show, setShow] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -37,10 +34,6 @@ function LoginView() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!isServerUrl(form.url)) {
-      setShowUrl(true);
-      return setError({ key: 'login.errors.badUrl' });
-    }
     if (!form.email.trim() || !form.password) return setError({ key: 'login.errors.required' });
     setBusy(true);
     setError(null);
@@ -48,7 +41,6 @@ function LoginView() {
       await login(form);
     } catch (err) {
       setError({ key: loginErrorKey(err) });
-      if (err.network || err.status === 404) setShowUrl(true);
       setBusy(false);
     }
     return undefined;
@@ -73,7 +65,7 @@ function LoginView() {
         {restoreError ? (
           <div className="banner banner-warning" role="alert">
             <Icon name="alert" />
-            <div className="banner-body">{t(restoreError, { url: savedUrl })}</div>
+            <div className="banner-body">{t(restoreError, { url: serverUrl })}</div>
             {hasSavedSession ? (
               <div className="banner-actions">
                 <button type="button" className="button button-secondary button-sm" onClick={restore}>
@@ -105,25 +97,10 @@ function LoginView() {
             <input type="checkbox" checked={form.remember} onChange={(e) => set({ remember: e.target.checked })} disabled={busy} />
             <span>{t('login.remember')}</span>
           </label>
-          {showUrl ? (
-            <div className="form-field">
-              <label htmlFor={ids + 'url'} className="field-label">
-                {t('login.serverUrl')}
-              </label>
-              <input id={ids + 'url'} type="url" className="mono" value={form.url} onChange={(e) => set({ url: e.target.value })} placeholder={defaultServerUrl()} disabled={busy} autoComplete="url" />
-              {isInsecureUrl(form.url) ? <p className="help-text text-warning">{t('login.insecure')}</p> : null}
-            </div>
-          ) : (
-            <p className="login-server">
-              <span>{t('login.connectsTo', { url: form.url })}</span>
-              <button type="button" className="button button-link button-sm" onClick={() => setShowUrl(true)}>
-                {t('login.changeServer')}
-              </button>
-            </p>
-          )}
+          {isInsecureUrl(serverUrl) ? <p className="help-text">{t('login.insecure')}</p> : null}
           {error ? (
             <div className="inline-error" role="alert">
-              {t(error.key, { url: form.url })}
+              {t(error.key, { url: serverUrl })}
             </div>
           ) : null}
           <button type="submit" className="button button-primary button-block" disabled={busy}>

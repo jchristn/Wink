@@ -203,7 +203,7 @@ namespace Wink.Server.Services
             entry.CreatedUtc = context.Timestamp.Start;
             entry.CompletedUtc = context.Timestamp.End ?? DateTime.UtcNow;
             entry.DurationMs = Math.Round(context.Timestamp.TotalMs ?? (entry.CompletedUtc.Value - entry.CreatedUtc).TotalMilliseconds, 3);
-            entry.SourceIp = context.Request.Source.IpAddress;
+            entry.SourceIp = (context.Metadata as RequestContext)?.SourceIp ?? context.Request.Source.IpAddress;
             entry.RequestContentType = context.Request.ContentType;
             entry.ResponseContentType = context.Response.ContentType;
 

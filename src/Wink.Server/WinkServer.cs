@@ -77,6 +77,7 @@ namespace Wink.Server
         private readonly IImageDescriber? _Describer;
         private readonly DiscoveryOptions? _DiscoveryOptions;
         private readonly Func<string, string?> _Environment;
+        private readonly ClientAddressResolver _ClientAddresses;
         private DatabaseDriverBase? _Database = null;
         private ServerContext? _Context = null;
         private RequestHistoryCaptureService? _Capture = null;
@@ -104,6 +105,7 @@ namespace Wink.Server
             _Describer = describer;
             _DiscoveryOptions = discovery;
             _Environment = environment ?? Environment.GetEnvironmentVariable;
+            _ClientAddresses = new ClientAddressResolver(_Environment(ClientAddressResolver.TrustedProxiesVariable));
         }
 
         #endregion
@@ -295,21 +297,21 @@ namespace Wink.Server
             return path.Equals("/openapi.json", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase);
         }
 
-        private Task PreRoutingAsync(HttpContextBase context)
+        private async Task PreRoutingAsync(HttpContextBase context)
         {
             string? requestId = context.Request.Headers["x-request-id"];
             if (String.IsNullOrWhiteSpace(requestId) || requestId.Length > 64) requestId = IdGenerator.Generate("rqi_");
 
             string path = context.Request.Url.RawWithoutQuery ?? String.Empty;
+            string? sourceIp = await _ClientAddresses.ResolveAsync(context.Request.Source.IpAddress, context.Request.Headers["X-Forwarded-For"], context.Token).ConfigureAwait(false);
             context.Metadata = new RequestContext
             {
-                RequestId = requestId, SourceIp = context.Request.Source.IpAddress, Method = context.Request.Method.ToString(), Path = path
+                RequestId = requestId, SourceIp = sourceIp, Method = context.Request.Method.ToString(), Path = path
             };
             context.Response.Headers["x-request-id"] = requestId;
 
             // Watson adds its own CORS headers to the documentation pages, and browsers reject duplicates.
             if (!IsDocumentation(path)) AddCors(context);
-            return Task.CompletedTask;
         }
 
         private async Task PreflightAsync(HttpContextBase context)

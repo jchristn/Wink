@@ -82,7 +82,6 @@
   "login": {
     "title": "Sign in",
     "tagline": "Your cameras, recorded at home.",
-    "serverUrl": "Server URL",
     "email": "Email",
     "password": "Password",
     "show": "Show password",
@@ -93,7 +92,6 @@
     "restoring": "Restoring your session...",
     "firstRun": "First time? Sign in with admin@wink and the password \"password\", then choose your own.",
     "errors": {
-      "badUrl": "Enter an absolute http or https URL.",
       "required": "Enter your email and password.",
       "unreachable": "Could not reach {{url}}. Check that the server is running, the URL and port are right, and that the browser can reach it.",
       "rejected": "The email or password is not correct.",
@@ -103,9 +101,7 @@
       "restoreUnreachable": "Could not reach {{url}} to restore your session.",
       "sessionExpired": "Your session has ended. Sign in again."
     },
-    "insecure": "This address is not encrypted. Use it only on your own network.",
-    "connectsTo": "Server: {{url}}",
-    "changeServer": "Change"
+    "insecure": "This address is not encrypted. Use it only on your own network."
   },
   "errors": {
     "network": "The server could not be reached.",

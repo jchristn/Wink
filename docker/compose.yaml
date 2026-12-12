@@ -13,7 +13,7 @@
 #
 # Options go in a file named .env in this folder. See .env.example.
 #
-# Host ports: server 8800, dashboard 8801. Monitoring, on this computer only: Grafana 3800, Prometheus 9800, Tempo 3810,
+# Host ports: dashboard 8801, and server 8800 on this computer only. Monitoring, on this computer only: Grafana 3800, Prometheus 9800, Tempo 3810,
 # OTLP 4817 (gRPC) and 4818 (HTTP).
 
 name: wink
@@ -26,7 +26,8 @@ services:
     hostname: wink-server
     image: 'jchristn77/wink-server:v0.1.0'
     ports:
-      - "8800:8800"
+      # For scripts on this computer. Everything else, also video and downloads, goes through the dashboard on 8801.
+      - "127.0.0.1:8800:8800"
     environment:
       # The server runs as this user, and this user owns data, media, and logs on a Linux host.
       PUID: "${PUID:-1000}"
@@ -37,6 +38,8 @@ services:
       # Networks to search for cameras, such as 192.168.1.0/24,192.168.20.0/24. Normally not needed: Wink learns your
       # network when you open the dashboard at this computer's network address.
       WINK_DISCOVERY_SUBNETS: "${WINK_DISCOVERY_SUBNETS:-}"
+      # Web servers in front of Wink whose X-Forwarded-For is believed, so sign-in limits and the audit log see the visitor.
+      WINK_TRUSTED_PROXIES: "${WINK_TRUSTED_PROXIES:-wink-dashboard,wink-https}"
     volumes:
       - ./data:/app/data
       - ./logs:/app/logs

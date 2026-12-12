@@ -225,6 +225,7 @@ jobs:
           docker compose -f docker/compose.yaml config -q
           docker compose -f docker/compose.yaml --profile telemetry config -q
           docker compose -f docker/compose.yaml -f docker/compose.host.yaml --profile telemetry config -q
+          WINK_DOMAIN=wink.example.com docker compose -f docker/compose.yaml -f docker/compose.https.yaml config -q
 
       - name: Check scripts
         run: shellcheck docker/*.sh docker/factory/*.sh src/Wink.Server/docker-entrypoint.sh build-*.sh

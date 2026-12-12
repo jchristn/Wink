@@ -11,6 +11,7 @@ namespace Test.Shared
     using Wink.Core.Responses;
     using Wink.Core.Security;
     using Wink.Server.Classes;
+    using Wink.Server.Services;
 
     /// <summary>
     /// Unit tests for encryption, hashing, permissions, URLs, ranges, motion scoring, and ONVIF parsing.
@@ -29,6 +30,7 @@ namespace Test.Shared
             {
                 new TestCaseDescriptor(_Id, "Protector", "Encrypted values round trip, and reject tampering, other purposes, and other keys", ProtectorAsync),
                 new TestCaseDescriptor(_Id, "Hasher", "Passwords verify and are salted", HasherAsync),
+                new TestCaseDescriptor(_Id, "ClientAddress", "The visitor's address is taken only from trusted proxies", ClientAddressAsync),
                 new TestCaseDescriptor(_Id, "Messages", "Free space is read from df, and ffmpeg errors are explained without passwords", MessagesAsync),
                 new TestCaseDescriptor(_Id, "StreamUrls", "Credentials are added, removed, and redacted, and unsafe schemes are refused", StreamUrlsAsync),
                 new TestCaseDescriptor(_Id, "Ranges", "Byte ranges follow the HTTP rules", RangesAsync),
@@ -61,6 +63,16 @@ namespace Test.Shared
             Check.True(hash != SecretHasher.HashPassword("a long password"), "salted");
             Check.True(!SecretHasher.FixedTimeEquals(null, null) && !SecretHasher.FixedTimeEquals("a", null), "missing values never match");
             return Task.CompletedTask;
+        }
+
+        private static async Task ClientAddressAsync(CancellationToken ct)
+        {
+            ClientAddressResolver resolver = new ClientAddressResolver("10.0.0.2, 10.0.0.3, missing.invalid");
+            Check.Equal("203.0.113.9", await resolver.ResolveAsync("::ffff:10.0.0.2", "1.1.1.1, 203.0.113.9", ct).ConfigureAwait(false), "a forged entry is ignored");
+            Check.Equal("203.0.113.9", await resolver.ResolveAsync("10.0.0.2", "1.1.1.1, 203.0.113.9, 10.0.0.3", ct).ConfigureAwait(false), "two proxies");
+            Check.Equal("192.168.1.5", await resolver.ResolveAsync("192.168.1.5", "1.1.1.1", ct).ConfigureAwait(false), "not a proxy");
+            Check.Equal("10.0.0.2", await resolver.ResolveAsync("10.0.0.2", "nonsense", ct).ConfigureAwait(false), "unreadable");
+            Check.Equal("10.0.0.2", await new ClientAddressResolver(null).ResolveAsync("10.0.0.2", "1.1.1.1", ct).ConfigureAwait(false), "no trusted proxies");
         }
 
         private static Task MessagesAsync(CancellationToken ct)

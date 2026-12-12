@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, WinkClient, normalizeBaseUrl } from '../shared/client';
-import { defaultServerUrl } from '../utils/serverUrl';
-import { STORAGE_KEYS, readStorage, readToken, removeToken, writeStorage, writeToken } from '../utils/storage';
+import { ApiError, WinkClient } from '../shared/client';
+import { dashboardUrl } from '../utils/dashboardUrl';
+import { STORAGE_KEYS, readStorage, readToken, removeToken, writeToken } from '../utils/storage';
 import i18n from '../i18n';
 
 const AuthContext = createContext(null);
@@ -12,13 +12,14 @@ const REFRESH_CHECK_MS = 60000;
 
 /**
  * Session handling:
- * - The server URL is always remembered in localStorage.
+ * - Every call, video, and download goes to the address the dashboard was opened on. Its web server passes them on, so the
+ *   server's own port can stay closed.
  * - The password is never kept. The session token is kept for this tab, or in localStorage with "Stay signed in", and is
  *   removed on sign-out and when the server rejects it.
  * - The token is renewed while the dashboard is open.
  */
 export function AuthProvider({ children }) {
-  const [serverUrl, setServerUrl] = useState(() => readStorage(STORAGE_KEYS.serverUrl, null) || defaultServerUrl());
+  const [serverUrl] = useState(() => dashboardUrl());
   const [token, setToken] = useState(null);
   const [principal, setPrincipal] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,7 +50,6 @@ export function AuthProvider({ children }) {
   );
 
   const restore = useCallback(async () => {
-    const savedUrl = readStorage(STORAGE_KEYS.serverUrl, null) || defaultServerUrl();
     const savedToken = readToken();
     if (!savedToken) {
       setIsLoading(false);
@@ -58,8 +58,7 @@ export function AuthProvider({ children }) {
     setIsLoading(true);
     setRestoreError(null);
     try {
-      const who = await new WinkClient(savedUrl, savedToken).whoAmI();
-      setServerUrl(savedUrl);
+      const who = await new WinkClient(serverUrl, savedToken).whoAmI();
       setToken(savedToken);
       setPrincipal(who);
     } catch (err) {
@@ -68,25 +67,22 @@ export function AuthProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, [forget]);
+  }, [forget, serverUrl]);
 
   useEffect(() => {
     restore();
   }, [restore]);
 
-  const login = useCallback(async ({ url, email, password, remember }) => {
-    const normalized = normalizeBaseUrl(url);
-    const session = await new WinkClient(normalized).signIn({ email, password });
-    const who = await new WinkClient(normalized, session.Token).whoAmI();
-    writeStorage(STORAGE_KEYS.serverUrl, normalized);
+  const login = useCallback(async ({ email, password, remember }) => {
+    const session = await new WinkClient(serverUrl).signIn({ email, password });
+    const who = await new WinkClient(serverUrl, session.Token).whoAmI();
     writeToken(session.Token, remember);
     remembered.current = !!remember;
     setHasSavedSession(true);
     setRestoreError(null);
-    setServerUrl(normalized);
     setToken(session.Token);
     setPrincipal(who);
-  }, []);
+  }, [serverUrl]);
 
   const logout = useCallback(async () => {
     const client = apiClient;
