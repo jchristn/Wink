@@ -1,0 +1,43 @@
+# .NET
+bin/
+obj/
+out/
+artifacts/
+*.user
+*.suo
+.vs/
+*.DotSettings.user
+*.nupkg
+*.snupkg
+
+# Runtime data (databases, logs, recordings)
+*.db
+*.db-shm
+*.db-wal
+*.log
+/data/
+/logs/
+/recordings/
+
+# Node, web, and mobile
+node_modules/
+dist/
+coverage/
+.expo/
+
+# Secrets and local-only configuration
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.md
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# OS and tooling
+.DS_Store
+.claude/worktrees/
+.claude/settings.local.json
