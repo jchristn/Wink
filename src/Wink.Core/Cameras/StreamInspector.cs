@@ -127,10 +127,44 @@ namespace Wink.Core.Cameras
             FfmpegRunner runner = Runner(120000);
             try
             {
-                await runner.RunFfmpegCheckedAsync("finish", new string[]
-                {
-                    "-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i", source, "-map", "0", "-c", "copy", "-movflags", "+faststart", "-f", "mp4", target
-                }, token).ConfigureAwait(false);
+                List<string> args = new List<string> { "-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i", source, "-map", "0", "-c", "copy" };
+                args.AddRange(await TagArgumentsAsync(runner, source, token).ConfigureAwait(false));
+
+                // Fragments that start with key frames, and an index of them at the front, let a player start anywhere.
+                args.AddRange(new string[] { "-movflags", "+frag_keyframe+empty_moov+default_base_moof+global_sidx", "-f", "mp4", target });
+                await runner.RunFfmpegCheckedAsync("finish", args, token).ConfigureAwait(false);
+
+                RecordingIndex? index = await RecordingIndex.ReadAsync(target, token).ConfigureAwait(false);
+                return index == null ? 0 : (long)(index.DurationSeconds * 1000);
+            }
+            catch (MediaProcessingException)
+            {
+                if (File.Exists(target)) File.Delete(target);
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// Join recordings into one MP4 file without converting them.
+        /// </summary>
+        /// <param name="list">Lines of an ffconcat script.</param>
+        /// <param name="target">File to write.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Length in milliseconds.</returns>
+        /// <exception cref="MediaProcessingException">Thrown when the recordings cannot be joined.</exception>
+        public async Task<long> JoinAsync(IReadOnlyList<string> list, string target, CancellationToken token = default)
+        {
+            if (list == null) throw new ArgumentNullException(nameof(list));
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
+            string script = target + ".txt";
+            FfmpegRunner runner = Runner(3600000);
+            try
+            {
+                await File.WriteAllLinesAsync(script, list, token).ConfigureAwait(false);
+                List<string> args = new List<string> { "-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", script, "-map", "0", "-c", "copy" };
+                args.AddRange(await TagArgumentsAsync(runner, script, token, "-f", "concat", "-safe", "0").ConfigureAwait(false));
+                args.AddRange(new string[] { "-movflags", "+faststart", "-f", "mp4", target });
+                await runner.RunFfmpegCheckedAsync("join", args, token).ConfigureAwait(false);
 
                 FfmpegResult result = await runner.RunFfprobeCheckedAsync("duration", new string[]
                 {
@@ -141,10 +175,9 @@ namespace Wink.Core.Cameras
                 string? duration = WinkSerializer.Deserialize<FfprobeOutput>(result.StandardOutput)?.Format?.Duration;
                 return Double.TryParse(duration, NumberStyles.Float, CultureInfo.InvariantCulture, out seconds) ? (long)(seconds * 1000) : 0;
             }
-            catch (MediaProcessingException)
+            finally
             {
-                if (File.Exists(target)) File.Delete(target);
-                return 0;
+                if (File.Exists(script)) File.Delete(script);
             }
         }
 
@@ -156,6 +189,18 @@ namespace Wink.Core.Cameras
         {
             MediaSettings media = _Settings().Media;
             return new FfmpegRunner(media.FfmpegPath, media.FfprobePath, timeoutMs ?? media.ProbeTimeoutMs);
+        }
+
+        private static async Task<string[]> TagArgumentsAsync(FfmpegRunner runner, string source, CancellationToken token, params string[] input)
+        {
+            List<string> args = new List<string> { "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "json" };
+            args.AddRange(input);
+            args.Add(source);
+            FfmpegResult result = await runner.RunFfprobeCheckedAsync("codec", args, token).ConfigureAwait(false);
+            bool hevc = (WinkSerializer.Deserialize<FfprobeOutput>(result.StandardOutput)?.Streams.FirstOrDefault()?.CodecName) == "hevc";
+
+            // Apple devices and Safari play H.265 only with this tag.
+            return hevc ? new string[] { "-tag:v", "hvc1" } : Array.Empty<string>();
         }
 
         private static double ParseRate(string? rate)

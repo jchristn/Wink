@@ -65,7 +65,7 @@ namespace Wink.Server.Services
         private const string SettingsPath = "/v1.0/settings";
 
         // Bodies on these paths hold passwords, secret keys, or tokens.
-        private static readonly string[] _SecretPaths = new string[] { SettingsPath, "/v1.0/token", "/api/v1/users", "/api/v1/credentials", "/api/v1/cameras" };
+        private static readonly string[] _SecretPaths = new string[] { SettingsPath, "/v1.0/token", "/api/v1/users", "/api/v1/credentials", "/api/v1/cameras", "/api/v1/ai/connections" };
 
         private readonly DatabaseDriverBase _Database;
         private readonly Func<WinkSettings> _Settings;

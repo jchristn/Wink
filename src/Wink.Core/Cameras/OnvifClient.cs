@@ -10,6 +10,7 @@ namespace Wink.Core.Cameras
     using System.Security;
     using System.Security.Cryptography;
     using System.Text;
+    using System.Text.RegularExpressions;
     using System.Threading;
     using System.Threading.Tasks;
     using System.Xml;
@@ -26,8 +27,10 @@ namespace Wink.Core.Cameras
 
         private const string _DeviceNamespace = "http://www.onvif.org/ver10/device/wsdl";
         private const string _MediaNamespace = "http://www.onvif.org/ver10/media/wsdl";
+        private const string _ClockRequest = "<GetSystemDateAndTime xmlns=\"" + _DeviceNamespace + "\"/>";
         private const long _MaxResponseBytes = 1048576;
         private const int _MaxProfiles = 32;
+        private const string _Refused = "The camera refused the user name or password.";
 
         private readonly string _Hostname;
         private readonly int _Port;
@@ -74,7 +77,7 @@ namespace Wink.Core.Cameras
             Uri device = new Uri("http://" + _Hostname + ":" + _Port + "/onvif/device_service");
             if (!String.IsNullOrEmpty(_Username)) credentials.Add(new Uri("http://" + _Hostname + ":" + _Port), "Digest", new NetworkCredential(_Username, _Password));
 
-            using (SocketsHttpHandler handler = new SocketsHttpHandler { AllowAutoRedirect = false, Credentials = credentials, ConnectTimeout = TimeSpan.FromMilliseconds(_TimeoutMs) })
+            using (SocketsHttpHandler handler = new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, Credentials = credentials, ConnectTimeout = TimeSpan.FromMilliseconds(_TimeoutMs) })
             using (HttpClient http = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(_TimeoutMs), MaxResponseContentBufferSize = _MaxResponseBytes })
             {
                 TimeSpan clockOffset = await ClockOffsetAsync(http, device, token).ConfigureAwait(false);
@@ -100,6 +103,61 @@ namespace Wink.Core.Cameras
                 result.Profiles = result.Profiles.OrderByDescending(p => (long)p.Width * p.Height).ToList();
                 return result;
             }
+        }
+
+        /// <summary>
+        /// Whether ONVIF answers on a port. Asks for the camera clock, which needs no sign-in, and never sends credentials.
+        /// </summary>
+        /// <param name="address">Address.</param>
+        /// <param name="port">Port.</param>
+        /// <param name="connectTimeoutMs">Milliseconds to wait for the connection.</param>
+        /// <param name="answerTimeoutMs">Milliseconds to wait for the answer.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>True when the device speaks ONVIF. Never throws for a device that does not answer.</returns>
+        public static async Task<bool> AnswersAsync(IPAddress address, int port, int connectTimeoutMs, int answerTimeoutMs, CancellationToken token = default)
+        {
+            if (address == null) throw new ArgumentNullException(nameof(address));
+            if (await TcpProbe.AskAsync(address, port, null, connectTimeoutMs, answerTimeoutMs, token).ConfigureAwait(false) == null) return false;
+
+            Uri device = new Uri("http://" + address + ":" + port.ToString(CultureInfo.InvariantCulture) + "/onvif/device_service");
+            using (SocketsHttpHandler handler = new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, ConnectTimeout = TimeSpan.FromMilliseconds(connectTimeoutMs) })
+            using (HttpClient http = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(answerTimeoutMs), MaxResponseContentBufferSize = _MaxResponseBytes })
+            using (StringContent content = new StringContent(Envelope(String.Empty, _ClockRequest), Encoding.UTF8, "application/soap+xml"))
+            {
+                try
+                {
+                    using (HttpResponseMessage response = await http.PostAsync(device, content, token).ConfigureAwait(false))
+                    {
+                        string text = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+
+                        // A fault also counts: some cameras ask for a sign-in even here.
+                        XElement root = Parse(text, response.StatusCode);
+                        return root.Name.LocalName == "Envelope" && (response.IsSuccessStatusCode || text.Contains("onvif.org", StringComparison.OrdinalIgnoreCase));
+                    }
+                }
+                catch (Exception ex) when (ex is HttpRequestException || ex is WinkException || (ex is OperationCanceledException && !token.IsCancellationRequested))
+                {
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Find the port where a device serves ONVIF.
+        /// </summary>
+        /// <param name="address">Address.</param>
+        /// <param name="ports">Ports to try, best guess first.</param>
+        /// <param name="connectTimeoutMs">Milliseconds to wait for each connection.</param>
+        /// <param name="answerTimeoutMs">Milliseconds to wait for each answer.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>First port in the given order that answers, or null.</returns>
+        public static async Task<int?> FindPortAsync(IPAddress address, IEnumerable<int> ports, int connectTimeoutMs, int answerTimeoutMs, CancellationToken token = default)
+        {
+            if (ports == null) throw new ArgumentNullException(nameof(ports));
+            int[] candidates = ports.Distinct().ToArray();
+            bool[] answers = await Task.WhenAll(candidates.Select(p => AnswersAsync(address, p, connectTimeoutMs, answerTimeoutMs, token))).ConfigureAwait(false);
+            int index = Array.IndexOf(answers, true);
+            return index < 0 ? null : candidates[index];
         }
 
         #endregion
@@ -132,8 +190,18 @@ namespace Wink.Core.Cameras
                 Codec = Text(encoder, "Encoding"),
                 Width = width,
                 Height = height,
-                Url = StreamUrl.WithoutCredentials(parsed)
+                Url = WithHost(StreamUrl.WithoutCredentials(parsed))
             };
+        }
+
+        private string WithHost(string url)
+        {
+            // Same here: a camera may name its stream with an old address or 0.0.0.0. Keep the port and the path.
+            int start = url.IndexOf("://", StringComparison.Ordinal) + 3;
+            int end = url.IndexOfAny(new char[] { '/', '?', '#' }, start);
+            string authority = end < 0 ? url.Substring(start) : url.Substring(start, end - start);
+            Match port = Regex.Match(authority, ":[0-9]{1,5}$");
+            return url.Substring(0, start) + _Hostname + port.Value + (end < 0 ? String.Empty : url.Substring(end));
         }
 
         private Uri MediaService(XElement capabilities, Uri device)
@@ -150,7 +218,17 @@ namespace Wink.Core.Cameras
         private static async Task<TimeSpan> ClockOffsetAsync(HttpClient http, Uri device, CancellationToken token)
         {
             // Cameras reject a login that is stamped with a time far from their own clock. Reading the clock needs no login.
-            XElement answer = await SendAsync(http, device, "<GetSystemDateAndTime xmlns=\"" + _DeviceNamespace + "\"/>", String.Empty, token).ConfigureAwait(false);
+            XElement answer;
+            try
+            {
+                answer = await SendAsync(http, device, _ClockRequest, String.Empty, token).ConfigureAwait(false);
+            }
+            catch (WinkException ex) when (ex.InnerException == null)
+            {
+                // The camera answered, but wants a sign-in even for its clock. The next call carries one.
+                return TimeSpan.Zero;
+            }
+
             XElement? utc = answer.Descendants().FirstOrDefault(e => e.Name.LocalName == "UTCDateTime");
             if (utc == null) return TimeSpan.Zero;
 
@@ -194,21 +272,21 @@ namespace Wink.Core.Cameras
 
         private static async Task<XElement> SendAsync(HttpClient http, Uri service, string body, string header, CancellationToken token)
         {
-            string envelope = "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://www.w3.org/2003/05/soap-envelope\">" + header + "<s:Body>" + body + "</s:Body></s:Envelope>";
+            string envelope = Envelope(header, body);
             try
             {
                 using (StringContent content = new StringContent(envelope, Encoding.UTF8, "application/soap+xml"))
                 using (HttpResponseMessage response = await http.PostAsync(service, content, token).ConfigureAwait(false))
                 {
                     string text = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-                    if (response.StatusCode == HttpStatusCode.Unauthorized) throw new WinkException("The camera refused the user name or password.");
+                    if (response.StatusCode == HttpStatusCode.Unauthorized) throw new WinkException(_Refused);
 
                     XElement root = Parse(text, response.StatusCode);
                     XElement? fault = root.Descendants().FirstOrDefault(e => e.Name.LocalName == "Fault");
                     if (fault == null) return root;
 
                     string detail = fault.Value.Trim();
-                    if (detail.Contains("NotAuthorized", StringComparison.OrdinalIgnoreCase) || detail.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)) throw new WinkException("The camera refused the user name or password.");
+                    if (detail.Contains("NotAuthorized", StringComparison.OrdinalIgnoreCase) || detail.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)) throw new WinkException(_Refused);
                     throw new WinkException("The camera returned an error: " + (detail.Length > 200 ? detail.Substring(0, 200) : detail));
                 }
             }
@@ -220,6 +298,11 @@ namespace Wink.Core.Cameras
             {
                 throw new WinkException("The camera did not answer at " + service.Host + ":" + service.Port + " in time.", ex);
             }
+        }
+
+        private static string Envelope(string header, string body)
+        {
+            return "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://www.w3.org/2003/05/soap-envelope\">" + header + "<s:Body>" + body + "</s:Body></s:Envelope>";
         }
 
         private static XElement Parse(string text, HttpStatusCode status)

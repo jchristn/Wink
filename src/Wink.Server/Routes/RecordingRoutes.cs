@@ -9,6 +9,7 @@ namespace Wink.Server.Routes
     using Wink.Core.Responses;
     using Wink.Server.Classes;
     using WatsonWebserver.Core;
+    using WatsonWebserver.Core.OpenApi;
 
     /// <summary>
     /// Recording routes.
@@ -46,41 +47,21 @@ namespace Wink.Server.Routes
         public override void Register(RouteRegistrar routes)
         {
             RegisterRead(routes, RequestTypeEnum.Authenticated);
-            routes.Add(HttpMethod.PUT, BasePath + "/{id}/protected", RequestTypeEnum.Authenticated, ProtectAsync,
-                Describe("protectRecording", "Protect a recording", "A protected recording is never removed automatically.", typeof(ProtectRequest), 200, typeof(Recording)));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/link", RequestTypeEnum.Authenticated, LinkAsync,
                 RouteRegistrar.Meta("linkRecording", "Get a link to a recording", Tag, "Returns a temporary link to the MP4 file. Add ?download=true to the link to save the file.")
                     .WithResponse(200, RouteRegistrar.Json("Link.", typeof(MediaLink))));
-            routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync, DescribeDelete("Deletes the recording and its file. A protected recording must be unprotected first."));
-        }
-
-        #endregion
-
-        #region Protected-Methods
-
-        /// <inheritdoc />
-        protected override void Restrict(RequestContext context, RecordingQuery query)
-        {
-            query.AllowedCameraIds = context.AllowedCameraIds;
-        }
-
-        /// <inheritdoc />
-        protected override bool IsVisible(RequestContext context, Recording record)
-        {
-            return context.AllowsCamera(record.CameraId);
+            routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync, DescribeDelete("Deletes the recording and its file. Saved clips are kept."));
+            routes.Add(HttpMethod.DELETE, BasePath, RequestTypeEnum.Authenticated, DeleteRangeAsync,
+                RouteRegistrar.Meta("deleteRecordings", "Delete recorded video", Tag, "Deletes every segment that overlaps the range, usually one minute each, so a little more than the range can go. Give a camera, a start, or an end. Events and saved clips are kept.")
+                    .WithParameter(OpenApiParameterMetadata.Query("cameraId", "Only this camera.", false, OpenApiSchemaMetadata.String()))
+                    .WithParameter(OpenApiParameterMetadata.Query("fromUtc", "Start of the range.", false, OpenApiSchemaMetadata.String("date-time")))
+                    .WithParameter(OpenApiParameterMetadata.Query("toUtc", "End of the range.", false, OpenApiSchemaMetadata.String("date-time")))
+                    .WithResponse(200, RouteRegistrar.Json("Number of segments deleted.", typeof(DeleteResult))));
         }
 
         #endregion
 
         #region Private-Methods
-
-        private async Task ProtectAsync(HttpContextBase context)
-        {
-            Recording recording = await FindAsync(context).ConfigureAwait(false);
-            recording.IsProtected = RouteHelpers.Body<ProtectRequest>(context).IsProtected;
-            await Server.Database.Recordings.SetProtectedAsync(recording.Id, recording.IsProtected, context.Token).ConfigureAwait(false);
-            await RouteHelpers.JsonAsync(context, 200, recording).ConfigureAwait(false);
-        }
 
         private async Task LinkAsync(HttpContextBase context)
         {
@@ -88,10 +69,19 @@ namespace Wink.Server.Routes
             await RouteHelpers.JsonAsync(context, 200, Server.Tickets.Create(RouteHelpers.Context(context), MediaTicketKindEnum.Recording, recording.CameraId, recording.Id, "/recording.mp4", "video/mp4")).ConfigureAwait(false);
         }
 
+        private async Task DeleteRangeAsync(HttpContextBase context)
+        {
+            RecordingQuery query = QueryBinder.Bind<RecordingQuery>(context);
+            if (String.IsNullOrWhiteSpace(query.CameraId) && query.FromUtc == null && query.ToUtc == null) throw new ArgumentException("Give cameraId, fromUtc, or toUtc, so that not all video is deleted by mistake.");
+            if (query.FromUtc != null && query.ToUtc != null && query.ToUtc <= query.FromUtc) throw new ArgumentException("toUtc must be later than fromUtc.");
+            int deleted = await Server.Retention.DeleteAsync(query, context.Token).ConfigureAwait(false);
+            Server.Logging.Info("[Recordings] " + RouteHelpers.Context(context).PrincipalName + " deleted " + deleted + " recording(s)");
+            await RouteHelpers.JsonAsync(context, 200, new DeleteResult { DeletedCount = deleted }).ConfigureAwait(false);
+        }
+
         private async Task DeleteAsync(HttpContextBase context)
         {
             Recording recording = await FindAsync(context).ConfigureAwait(false);
-            if (recording.IsProtected) throw ApiException.Conflict("This recording is protected. Remove the protection first.");
             Server.Cameras.Storage.DeleteFile(recording.FilePath);
             await Store.DeleteAsync(recording.Id, context.Token).ConfigureAwait(false);
             await RouteHelpers.NoContentAsync(context).ConfigureAwait(false);

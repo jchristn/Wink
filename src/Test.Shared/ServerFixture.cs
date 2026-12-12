@@ -24,11 +24,6 @@ namespace Test.Shared
         #region Public-Members
 
         /// <summary>
-        /// System administrator key.
-        /// </summary>
-        public const string AdminKey = "test-admin-key-1234";
-
-        /// <summary>
         /// First administrator's email address.
         /// </summary>
         public const string AdminEmail = "owner@example.com";
@@ -96,12 +91,13 @@ namespace Test.Shared
         /// <param name="configure">Optional settings customization.</param>
         /// <param name="describer">Describes pictures, or null for the default.</param>
         /// <param name="token">Cancellation token.</param>
+        /// <param name="defaultSignIn">True to keep the default first user.</param>
+        /// <param name="discovery">Ports and limits for camera discovery, or null for the usual ones.</param>
         /// <returns>Fixture; dispose it when done.</returns>
-        public static async Task<ServerFixture> StartAsync(Action<WinkSettings>? configure, IImageDescriber? describer, CancellationToken token)
+        public static async Task<ServerFixture> StartAsync(Action<WinkSettings>? configure, IImageDescriber? describer, CancellationToken token, bool defaultSignIn = false, DiscoveryOptions? discovery = null)
         {
             WinkSettings settings = TestEnvironment.CreateSettings();
             settings.Rest.Port = FreePort();
-            settings.Security.AdminApiKey = AdminKey;
             configure?.Invoke(settings);
 
             string file = Path.Combine(TestEnvironment.Root, "settings-" + Guid.NewGuid().ToString("N") + ".json");
@@ -109,7 +105,7 @@ namespace Test.Shared
             LoggingModule logging = new LoggingModule();
             logging.Settings.EnableConsole = false;
 
-            WinkServer server = new WinkServer(manager, logging, describer, ReadVariable);
+            WinkServer server = new WinkServer(manager, logging, describer, defaultSignIn ? name => null : ReadVariable, discovery);
             await server.StartAsync(token).ConfigureAwait(false);
             return new ServerFixture(server, manager);
         }
@@ -241,8 +237,7 @@ namespace Test.Shared
         {
             if (key == null) return;
             string[] parts = key.Split(':');
-            if (key == "admin") request.Headers.Add("x-api-key", AdminKey);
-            else if (parts.Length == 3 && parts[0] == "key")
+            if (parts.Length == 3 && parts[0] == "key")
             {
                 request.Headers.Add("x-access-key", parts[1]);
                 request.Headers.Add("x-secret-key", parts[2]);

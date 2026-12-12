@@ -29,8 +29,6 @@ namespace Test.Shared
             {
                 new TestCaseDescriptor(_Id, "Protector", "Encrypted values round trip, and reject tampering, other purposes, and other keys", ProtectorAsync),
                 new TestCaseDescriptor(_Id, "Hasher", "Passwords verify and are salted", HasherAsync),
-                new TestCaseDescriptor(_Id, "Permissions", "Deny wins, and camera rules apply only to their camera", PermissionsAsync),
-                new TestCaseDescriptor(_Id, "RequestTypes", "Every request type maps to a permission or is deliberately special", RequestTypesAsync),
                 new TestCaseDescriptor(_Id, "StreamUrls", "Credentials are added, removed, and redacted, and unsafe schemes are refused", StreamUrlsAsync),
                 new TestCaseDescriptor(_Id, "Ranges", "Byte ranges follow the HTTP rules", RangesAsync),
                 new TestCaseDescriptor(_Id, "MotionScoring", "A moving object scores high, and a still or evenly brighter picture does not", MotionScoringAsync),
@@ -61,34 +59,6 @@ namespace Test.Shared
             Check.True(!SecretHasher.VerifyPassword(null, hash) && !SecretHasher.VerifyPassword("x", null), "missing values");
             Check.True(hash != SecretHasher.HashPassword("a long password"), "salted");
             Check.True(!SecretHasher.FixedTimeEquals(null, null) && !SecretHasher.FixedTimeEquals("a", null), "missing values never match");
-            return Task.CompletedTask;
-        }
-
-        private static Task PermissionsAsync(CancellationToken ct)
-        {
-            List<PermissionGrant> grants = new List<PermissionGrant>
-            {
-                new PermissionGrant { ResourceType = ResourceTypeEnum.Camera, Operation = OperationTypeEnum.Read },
-                new PermissionGrant { ResourceType = ResourceTypeEnum.Camera, Operation = OperationTypeEnum.All, PermissionType = PermissionTypeEnum.Deny, Scope = ResourceScopeEnum.Resource, ResourceId = "cam_a" },
-                new PermissionGrant { ResourceType = ResourceTypeEnum.Camera, Operation = OperationTypeEnum.Update, Scope = ResourceScopeEnum.Resource, ResourceId = "cam_b" }
-            };
-            Check.Equal(AuthorizationResultEnum.DeniedExplicit, PermissionEvaluator.Evaluate(grants, ResourceTypeEnum.Camera, OperationTypeEnum.Read, "cam_a"), "deny wins");
-            Check.Equal(AuthorizationResultEnum.Permitted, PermissionEvaluator.Evaluate(grants, ResourceTypeEnum.Camera, OperationTypeEnum.Read, "cam_b"), "tenant rule");
-            Check.Equal(AuthorizationResultEnum.Permitted, PermissionEvaluator.Evaluate(grants, ResourceTypeEnum.Camera, OperationTypeEnum.Update, "cam_b"), "camera rule");
-            Check.Equal(AuthorizationResultEnum.DeniedImplicit, PermissionEvaluator.Evaluate(grants, ResourceTypeEnum.Camera, OperationTypeEnum.Update, "cam_c"), "camera rule does not leak");
-            Check.Equal(AuthorizationResultEnum.DeniedImplicit, PermissionEvaluator.Evaluate(grants, ResourceTypeEnum.User, OperationTypeEnum.Read, null), "other resources");
-            return Task.CompletedTask;
-        }
-
-        private static Task RequestTypesAsync(CancellationToken ct)
-        {
-            HashSet<RequestTypeEnum> special = new HashSet<RequestTypeEnum> { RequestTypeEnum.Anonymous, RequestTypeEnum.Authenticated, RequestTypeEnum.Authenticated, RequestTypeEnum.Authenticated };
-            foreach (RequestTypeEnum type in Enum.GetValues<RequestTypeEnum>())
-            {
-                Check.Equal(special.Contains(type), RequestTypeMap.For(type) == null, type + " has no permission");
-            }
-
-            Check.True(RequestTypeMap.IsSystemOnly(RequestTypeEnum.Authenticated) && RequestTypeMap.IsSystemOnly(RequestTypeEnum.Authenticated) && !RequestTypeMap.IsSystemOnly(RequestTypeEnum.Anonymous), "system only");
             return Task.CompletedTask;
         }
 

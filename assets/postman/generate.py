@@ -18,8 +18,9 @@ OPEN = {("head", "/"), ("get", "/"), ("get", "/v1.0/api/health"), ("post", "/v1.
 SAMPLES = {
     "Email": "{{email}}", "Name": "Front door", "Location": "Porch", "Hostname": "192.168.1.20", "Username": "viewer",
     "Password": "change-me-please", "MainStreamUrl": "rtsp://192.168.1.20:554/stream1", "Url": "rtsp://192.168.1.20:554/stream1",
-    "SubStreamUrl": None, "OnvifPort": 80, "RetentionDays": 14, "MotionSensitivity": 50, "RecordingMode": "Continuous",
-    "FirstName": "Sam", "LastName": "Doe", "RoleId": "rol_builtin_viewer", "Scope": "Tenant", "MaxResults": 25, "Skip": 0,
+    "SubStreamUrl": None, "OnvifPort": 80, "MotionSensitivity": 50, "RecordingMode": "Continuous",
+    "FirstName": "Sam", "LastName": "Doe", "FromUtc": "2026-01-31T08:00:00Z", "ToUtc": "2026-01-31T09:00:00Z", "StartUtc": "2026-01-31T08:00:00Z", "EndUtc": "2026-01-31T08:01:00Z",
+    "Networks": ["192.168.1.0/24"], "Provider": "Ollama", "Model": "llava", "Kind": None, "MaxResults": 25, "Skip": 0,
 }
 
 
@@ -54,7 +55,10 @@ def example(path, method, schema):
         return {"MaxResults": 25, "Skip": 0}
     body = sample("", schema)
     if path == "/api/v1/users":
-        body.update(Email="sam@example.com", IsAdmin=False, IsTenantAdmin=False)
+        body.update(Email="sam@example.com")
+    if path.startswith("/api/v1/ai/connections") and "Fields" in body:
+        body.pop("Kind", None)
+        body.update(Name="Home Ollama", Fields={"Endpoint": "http://192.168.1.10:11434"}, Secrets={})
     if path == "/v1.0/token/password":
         body = {"CurrentPassword": "{{password}}", "NewPassword": "a-new-long-password"}
     return body
@@ -146,7 +150,7 @@ def collection(spec):
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
-        "variable": [{"key": k, "value": v} for k, v in {"base_url": "http://127.0.0.1:8800", "email": "admin@wink.local", "password": "", "token": ""}.items()],
+        "variable": [{"key": k, "value": v} for k, v in {"base_url": "http://127.0.0.1:8800", "email": "admin@wink", "password": "password", "token": ""}.items()],
         "item": folders,
     }
 

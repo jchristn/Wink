@@ -197,6 +197,7 @@ namespace Wink.Core.Database.Common
         {
             if (query.Status != null) where.Add("status = @f_status", "@f_status", query.Status.Value.ToString());
             if (query.Active != null) where.Add("active = @f_active", "@f_active", query.Active.Value);
+            if (query.IsNew != null) where.Add("isnew = @f_isnew", "@f_isnew", query.IsNew.Value);
         }
 
         #endregion

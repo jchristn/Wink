@@ -2,6 +2,7 @@ namespace Wink.Core.Cameras
 {
     using System.Threading;
     using System.Threading.Tasks;
+    using Wink.Core.Models;
     using Wink.Core.Settings;
 
     /// <summary>
@@ -12,11 +13,12 @@ namespace Wink.Core.Cameras
         /// <summary>
         /// Describe a picture.
         /// </summary>
-        /// <param name="settings">Provider, model, and prompt.</param>
+        /// <param name="connection">AI connection to use.</param>
+        /// <param name="settings">Prompt and limits. Model, when set, replaces the model of the connection.</param>
         /// <param name="jpeg">Picture.</param>
         /// <param name="context">Extra context, such as the camera name and location.</param>
         /// <param name="token">Cancellation token.</param>
         /// <returns>Description.</returns>
-        Task<string> DescribeAsync(AnalysisSettings settings, byte[] jpeg, string context, CancellationToken token = default);
+        Task<string> DescribeAsync(AiConnection connection, AnalysisSettings settings, byte[] jpeg, string context, CancellationToken token = default);
     }
 }

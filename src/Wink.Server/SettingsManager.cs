@@ -9,6 +9,7 @@ namespace Wink.Server
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
+    using Wink.Core.Cameras;
     using Wink.Core.Responses;
     using Wink.Core.Security;
     using Wink.Core.Serialization;
@@ -29,11 +30,6 @@ namespace Wink.Server
         public const string SettingsFileVariable = "WINK_SETTINGS_FILE";
 
         /// <summary>
-        /// Environment variable overriding the admin key.
-        /// </summary>
-        public const string AdminKeyVariable = "WINK_ADMIN_API_KEY";
-
-        /// <summary>
         /// Environment variable that overrides Security.EncryptionKey.
         /// </summary>
         public const string EncryptionKeyVariable = "WINK_ENCRYPTION_KEY";
@@ -44,9 +40,9 @@ namespace Wink.Server
         public const string DatabasePasswordVariable = "WINK_DATABASE_PASSWORD";
 
         /// <summary>
-        /// Environment variable that overrides Analysis.ApiKey.
+        /// Environment variable that adds networks to Discovery.Subnets, separated with commas.
         /// </summary>
-        public const string AnalysisKeyVariable = "WINK_ANALYSIS_API_KEY";
+        public const string DiscoverySubnetsVariable = "WINK_DISCOVERY_SUBNETS";
 
         /// <summary>
         /// Prefix of masked secret values.
@@ -81,7 +77,7 @@ namespace Wink.Server
         private static readonly string[] _RestartSections = new string[] { "Rest", "Database", "Telemetry", "Logging" };
         private static readonly HashSet<string> _SecretPaths = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Security.EncryptionKey", "Security.AdminApiKey", "Database.Password", "Analysis.ApiKey"
+            "Security.EncryptionKey", "Database.Password"
         };
 
         // These decide which programs the server runs and whether stored passwords can be read, so the API cannot change them.
@@ -93,9 +89,7 @@ namespace Wink.Server
         private static readonly Dictionary<string, string> _OverrideVariables = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Security.EncryptionKey", EncryptionKeyVariable },
-            { "Security.AdminApiKey", AdminKeyVariable },
-            { "Database.Password", DatabasePasswordVariable },
-            { "Analysis.ApiKey", AnalysisKeyVariable }
+            { "Database.Password", DatabasePasswordVariable }
         };
 
         private readonly Func<string, string?> _Environment;
@@ -182,9 +176,7 @@ namespace Wink.Server
         {
             WinkSettings masked = Clone(Settings);
             masked.Security.EncryptionKey = Mask(masked.Security.EncryptionKey);
-            masked.Security.AdminApiKey = Mask(masked.Security.AdminApiKey);
             masked.Database.Password = Mask(masked.Database.Password);
-            masked.Analysis.ApiKey = Mask(masked.Analysis.ApiKey);
 
             return new SettingsResponse
             {
@@ -217,9 +209,11 @@ namespace Wink.Server
                 next.Security.EncryptionKey = current.Security.EncryptionKey;
                 next.Media.FfmpegPath = current.Media.FfmpegPath;
                 next.Media.FfprobePath = current.Media.FfprobePath;
-                next.Security.AdminApiKey = Restore(next.Security.AdminApiKey, current.Security.AdminApiKey);
                 next.Database.Password = Restore(next.Database.Password, current.Database.Password);
-                next.Analysis.ApiKey = Restore(next.Analysis.ApiKey, current.Analysis.ApiKey);
+
+                // Networks that come only from the environment stay out of the file.
+                string[] fromEnvironment = EnvironmentSubnets();
+                next.Discovery.Subnets.RemoveAll(s => fromEnvironment.Contains(s) && !current.Discovery.Subnets.Contains(s));
 
                 List<string> errors = Validate(next);
                 if (errors.Count > 0) throw new ArgumentException(String.Join(" ", errors));
@@ -283,15 +277,15 @@ namespace Wink.Server
                 return errors;
             }
 
-            if (settings.Security.AdminApiKey != null && settings.Security.AdminApiKey.Length < 16) errors.Add("Security.AdminApiKey must have at least 16 characters.");
-            foreach (string? secret in new string?[] { settings.Security.AdminApiKey, settings.Database.Password, settings.Analysis.ApiKey })
+            foreach (string? secret in new string?[] { settings.Database.Password })
             {
                 if (secret != null && secret.StartsWith(MaskPrefix, StringComparison.Ordinal)) errors.Add("A secret must not start with '" + MaskPrefix + "'.");
             }
 
-            Uri? endpoint;
-            if (!String.IsNullOrWhiteSpace(settings.Analysis.Endpoint) && (!Uri.TryCreate(settings.Analysis.Endpoint, UriKind.Absolute, out endpoint) || (endpoint.Scheme != "http" && endpoint.Scheme != "https")))
-                errors.Add("Analysis.Endpoint must be an http or https URL.");
+            foreach (string subnet in settings.Discovery.Subnets)
+            {
+                if (NetworkRange.TryParse(subnet) == null) errors.Add("Discovery.Subnets: '" + subnet + "' is not a network such as 192.168.1.0/24.");
+            }
             return errors;
         }
 
@@ -302,9 +296,12 @@ namespace Wink.Server
         private WinkSettings ApplyOverrides(WinkSettings settings)
         {
             settings.Security.EncryptionKey = Override("Security.EncryptionKey") ?? settings.Security.EncryptionKey;
-            settings.Security.AdminApiKey = Override("Security.AdminApiKey") ?? settings.Security.AdminApiKey;
             settings.Database.Password = Override("Database.Password") ?? settings.Database.Password;
-            settings.Analysis.ApiKey = Override("Analysis.ApiKey") ?? settings.Analysis.ApiKey;
+            foreach (string subnet in EnvironmentSubnets())
+            {
+                if (NetworkRange.TryParse(subnet) != null && !settings.Discovery.Subnets.Contains(subnet)) settings.Discovery.Subnets.Add(subnet);
+            }
+
             return settings;
         }
 
@@ -328,6 +325,11 @@ namespace Wink.Server
             {
                 stream.Write(new UTF8Encoding(false).GetBytes(json));
             }
+        }
+
+        private string[] EnvironmentSubnets()
+        {
+            return (_Environment(DiscoverySubnetsVariable) ?? String.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }
 
         private static string? Restore(string? incoming, string? stored)

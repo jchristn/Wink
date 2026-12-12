@@ -123,16 +123,6 @@ namespace Wink.Core.Observability
             _Auth.Add(1, Tag("scheme", scheme), Tag("outcome", outcome));
         }
 
-        /// <summary>
-        /// Record an authorization outcome.
-        /// </summary>
-        /// <param name="resourceType">Kind of resource.</param>
-        /// <param name="outcome">Outcome.</param>
-        public static void RecordAuthorization(string resourceType, string outcome)
-        {
-            _Authz.Add(1, Tag("resource_type", resourceType), Tag("outcome", outcome));
-        }
-
         #endregion
 
         #region Private-Methods

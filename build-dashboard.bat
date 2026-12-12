@@ -5,4 +5,4 @@ if "%~1"=="" (
   exit /b 1
 )
 cd /d "%~dp0"
-docker buildx build --platform linux/amd64,linux/arm64/v8 --tag jchristn77/wink-dashboard:%~1 --tag jchristn77/wink-dashboardatest --push dashboard
+docker buildx build --platform linux/amd64,linux/arm64/v8 --tag jchristn77/wink-dashboard:%~1 --tag jchristn77/wink-dashboard:latest --push dashboard

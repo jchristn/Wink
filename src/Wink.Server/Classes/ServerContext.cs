@@ -52,6 +52,31 @@ namespace Wink.Server.Classes
         public CameraManager Cameras { get; }
 
         /// <summary>
+        /// Deletes old or unwanted video.
+        /// </summary>
+        public RetentionService Retention { get; }
+
+        /// <summary>
+        /// Timelines and playlists of recorded video.
+        /// </summary>
+        public PlaybackService Playback { get; }
+
+        /// <summary>
+        /// Saves clips.
+        /// </summary>
+        public ClipService Clips { get; }
+
+        /// <summary>
+        /// Signs in to cameras and reads their streams.
+        /// </summary>
+        public CameraSetup Setup { get; }
+
+        /// <summary>
+        /// Finds cameras on the network.
+        /// </summary>
+        public DiscoveryService Discovery { get; }
+
+        /// <summary>
         /// Audit trail.
         /// </summary>
         public AuditService Audit { get; }
@@ -60,11 +85,6 @@ namespace Wink.Server.Classes
         /// Sign-in.
         /// </summary>
         public AuthenticationService Authentication { get; }
-
-        /// <summary>
-        /// Permissions.
-        /// </summary>
-        public AuthorizationService Authorization { get; }
 
         /// <summary>
         /// Media links.
@@ -97,7 +117,8 @@ namespace Wink.Server.Classes
         /// <param name="logging">Log.</param>
         /// <param name="database">Initialized database.</param>
         /// <param name="describer">Describes pictures, or null for PolyPrompt.</param>
-        public ServerContext(SettingsManager settings, LoggingModule logging, DatabaseDriverBase database, IImageDescriber? describer = null)
+        /// <param name="discovery">Ports and limits for camera discovery. Tests change them.</param>
+        public ServerContext(SettingsManager settings, LoggingModule logging, DatabaseDriverBase database, IImageDescriber? describer = null, DiscoveryOptions? discovery = null)
         {
             SettingsManager = settings ?? throw new ArgumentNullException(nameof(settings));
             Logging = logging ?? throw new ArgumentNullException(nameof(logging));
@@ -107,9 +128,13 @@ namespace Wink.Server.Classes
             Protector = new SecretProtector(Settings.Security.EncryptionKey ?? throw new InvalidOperationException("Security.EncryptionKey is missing."));
             Audit = new AuditService(database, logging);
             Authentication = new AuthenticationService(database, Protector, live, Audit);
-            Authorization = new AuthorizationService(database);
-            Tickets = new MediaTicketService(Protector, Authentication, Authorization, live);
+            Tickets = new MediaTicketService(Protector, Authentication, live);
             Cameras = new CameraManager(database, Protector, live, logging, describer);
+            Retention = new RetentionService(database, Cameras.Storage, live, logging);
+            Playback = new PlaybackService(database, Cameras.Storage);
+            Clips = new ClipService(database, Cameras.Storage, Cameras.Inspector, live, logging);
+            Setup = new CameraSetup(Protector, live, discovery);
+            Discovery = new DiscoveryService(database, Protector, live, logging, Cameras.ApplyAsync, discovery);
         }
 
         #endregion

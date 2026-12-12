@@ -1,6 +1,7 @@
 namespace Wink.Core.Database.Common
 {
     using System;
+    using System.Collections.Generic;
     using System.Data;
     using System.Threading;
     using System.Threading.Tasks;
@@ -39,6 +40,13 @@ namespace Wink.Core.Database.Common
         #endregion
 
         #region Public-Methods
+
+        /// <inheritdoc />
+        public async Task RenameAsync(string id, string name, CancellationToken token = default)
+        {
+            await Driver.ExecuteNonQueryAsync("UPDATE clips SET name = @name, lastupdateutc = @now WHERE id = @id",
+                new Dictionary<string, object?> { { "@id", id }, { "@name", name }, { "@now", Driver.ToDbDate(DateTime.UtcNow) } }, token).ConfigureAwait(false);
+        }
 
         /// <inheritdoc />
         public async Task<long> TotalBytesAsync(CancellationToken token = default)

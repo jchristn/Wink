@@ -21,8 +21,8 @@ namespace Wink.Server.Routes
         // Fields of stored records that the server sets. Clients may send them, and they are ignored.
         private static readonly HashSet<string> _ServerManaged = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Id", "PasswordIsDefault", "IsNew", "DiscoveredUtc", "DetectedHostname", "EndpointId", "CreatedUtc", "LastUpdateUtc", "LastSeenUtc", "LastUsedUtc", "Status", "StatusMessage",
-            "HasPassword", "IsProtected", "IsBuiltIn", "AccessKey", "SecretLastFour", "RoleName"
+            "Id", "PasswordIsDefault", "IsNew", "DiscoveredUtc", "ExpiresUtc", "DetectedHostname", "EndpointId", "CreatedUtc", "LastUpdateUtc", "LastSeenUtc", "LastUsedUtc", "Status", "StatusMessage",
+            "HasPassword", "IsProtected", "IsBuiltIn", "AccessKey", "SecretLastFour", "SecretNames"
         };
 
         #endregion

@@ -21,7 +21,9 @@ namespace Test.Shared
                     SettingsSuite.Create(),
                     ServerSuite.Create(),
                     AccessSuite.Create(),
-                    CameraSuite.Create()
+                    CameraSuite.Create(),
+                    DiscoverySuite.Create(),
+                    AiSuite.Create()
                 };
 
                 suites.AddRange(DatabaseSuite.Create());

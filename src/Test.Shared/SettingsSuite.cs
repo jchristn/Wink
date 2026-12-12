@@ -46,16 +46,16 @@ namespace Test.Shared
         {
             SettingsManager manager = new SettingsManager(NewFile(), name => null);
             WinkSettings edit = manager.GetMasked().Settings;
-            edit.Security.AdminApiKey = "a-long-admin-key-9999";
+            edit.Database.Password = "a-long-secret-9999";
             await manager.UpdateAsync(edit, ct).ConfigureAwait(false);
             SettingsResponse masked = manager.GetMasked();
-            Check.True(!masked.Settings.Security.AdminApiKey!.Contains("a-long-admin"), "masked");
+            Check.True(!masked.Settings.Database.Password!.Contains("a-long"), "masked");
             Check.True(masked.Settings.Security.EncryptionKey != manager.Settings.Security.EncryptionKey, "encryption key masked");
             string? before = manager.Settings.Security.EncryptionKey;
             masked.Settings.Recording.SegmentSeconds = 120;
             masked.Settings.Media.FfmpegPath = "/tmp/evil";
             await manager.UpdateAsync(masked.Settings, ct).ConfigureAwait(false);
-            Check.Equal("a-long-admin-key-9999", manager.Settings.Security.AdminApiKey, "secret kept");
+            Check.Equal("a-long-secret-9999", manager.Settings.Database.Password, "secret kept");
             Check.Equal(before, manager.Settings.Security.EncryptionKey, "encryption key kept");
             Check.Equal(120, manager.Settings.Recording.SegmentSeconds, "change saved");
             Check.Equal("ffmpeg", manager.Settings.Media.FfmpegPath, "program paths cannot be changed through the API");
@@ -64,18 +64,19 @@ namespace Test.Shared
         private static async Task EnvironmentAsync(CancellationToken ct)
         {
             string file = NewFile();
-            SettingsManager manager = new SettingsManager(file, name => name == "WINK_ANALYSIS_API_KEY" ? "from-environment" : null);
-            Check.Equal("from-environment", manager.Settings.Analysis.ApiKey, "override");
+            SettingsManager manager = new SettingsManager(file, name => name == "WINK_DATABASE_PASSWORD" ? "from-environment" : name == "WINK_DISCOVERY_SUBNETS" ? "10.1.2.0/24" : null);
+            Check.Equal("from-environment", manager.Settings.Database.Password, "override");
             await manager.UpdateAsync(manager.GetMasked().Settings, ct).ConfigureAwait(false);
-            Check.True(!File.ReadAllText(file).Contains("from-environment"), "not written");
-            Check.True(manager.GetMasked().Fields.Exists(f => f.Path == "Analysis.ApiKey" && f.OverriddenByEnvironment && f.Secret), "reported");
+            Check.True(!File.ReadAllText(file).Contains("from-environment") && !File.ReadAllText(file).Contains("10.1.2.0"), "not written");
+            Check.Equal("10.1.2.0/24", String.Join(",", manager.Settings.Discovery.Subnets), "network from the environment");
+            Check.True(manager.GetMasked().Fields.Exists(f => f.Path == "Database.Password" && f.OverriddenByEnvironment && f.Secret), "reported");
         }
 
         private static async Task ValidationAsync(CancellationToken ct)
         {
             SettingsManager manager = new SettingsManager(NewFile(), name => null);
             WinkSettings edit = manager.GetMasked().Settings;
-            edit.Security.AdminApiKey = "short";
+            edit.Discovery.Subnets.Add("everything");
             bool refused = false;
             try
             {
@@ -86,7 +87,7 @@ namespace Test.Shared
                 refused = true;
             }
 
-            Check.True(refused && manager.Settings.Security.AdminApiKey == null, "short key refused");
+            Check.True(refused && manager.Settings.Discovery.Subnets.Count < 1, "bad network refused");
         }
 
         private static string NewFile()

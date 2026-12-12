@@ -1,5 +1,5 @@
 @echo off
-rem Pull the latest images and recreate the stack. Recordings, the database, and settings are kept.
+rem Pull the images named in compose.yaml and recreate the stack. Video, the database, and settings are kept.
 setlocal
 cd /d "%~dp0"
 docker compose pull

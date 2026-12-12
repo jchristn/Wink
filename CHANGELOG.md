@@ -4,9 +4,14 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 
 ## v0.1.0 (alpha, not released)
 
-- Server: cameras over RTSP and ONVIF, continuous and motion recording, retention, motion events with pictures, optional AI
-  descriptions, live HLS video, users, roles, access keys, audit log, request history, and telemetry. Stores data in SQLite,
-  MySQL, PostgreSQL, or SQL Server.
+- Finds ONVIF cameras on the network, reads their make and model, and shows which are online.
+- Records all day or on motion, and deletes recordings after `Recording.RetentionHours` (7 days by default).
+- Playback of any camera at any recorded time, saved clips with their own retention, downloads, and deleting video by camera
+  and period.
+- Motion events with pictures, and optional AI descriptions.
+- Connections to AI providers and command-line tools, stored for later features.
+- One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.
-- Mobile app for iOS and Android: live video, events, and recordings. Not in the app stores yet.
-- Docker Compose stack with Prometheus, Tempo, Loki, and Grafana.
+- Mobile app for iOS and Android. Not in the app stores yet.
+- Runs in Docker with SQLite. Settings, database, video, and logs are in folders next to `compose.yaml`. Prometheus, Tempo, Loki,
+  and Grafana are optional.

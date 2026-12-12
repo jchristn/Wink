@@ -213,36 +213,63 @@ jobs:
         run: npm run export
 
   docker:
-    # Builds the server image, starts it, and waits for the container healthcheck. Nothing is pushed.
-    name: Docker image
+    # Builds both images with plain docker build under the names in compose.yaml, and starts the stack from them the way a
+    # person does. Nothing is pulled from or pushed to Docker Hub.
+    name: Docker images and compose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate compose file
-        run: docker compose -f docker/compose.yaml config -q
+      - name: Validate compose files
+        run: |
+          docker compose -f docker/compose.yaml config -q
+          docker compose -f docker/compose.yaml --profile telemetry config -q
+          docker compose -f docker/compose.yaml -f docker/compose.host.yaml --profile telemetry config -q
+
+      - name: Check scripts
+        run: shellcheck docker/*.sh docker/factory/*.sh src/Wink.Server/docker-entrypoint.sh build-*.sh
 
       - name: Build server image
-        run: docker build -f src/Wink.Server/Dockerfile -t wink-server:ci .
+        run: docker build -f src/Wink.Server/Dockerfile -t jchristn77/wink-server:v0.1.0 .
 
       - name: Build dashboard image
-        run: docker build -t wink-dashboard:ci dashboard
+        run: docker build -t jchristn77/wink-dashboard:v0.1.0 dashboard
 
-      - name: Run and wait for healthy
+      - name: Start from compose.yaml alone
         run: |
-          docker run -d --name wink-ci --hostname wink-server -p 127.0.0.1:8800:8800 wink-server:ci
-          for _ in $(seq 1 60); do
-            status="$(docker inspect -f '{{.State.Health.Status}}' wink-ci)"
-            if [ "$status" = "healthy" ]; then
-              curl -fsS http://127.0.0.1:8800/v1.0/api/health
-              docker exec wink-ci curl -fsS -o /dev/null http://wink-server:9465/metrics
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs wink-ci
-          exit 1
+          mkdir "$RUNNER_TEMP/wink"
+          cp docker/compose.yaml "$RUNNER_TEMP/wink/"
+          cd "$RUNNER_TEMP/wink"
+          docker compose up -d --pull never --wait --wait-timeout 180
+          sudo test -f data/wink.json
+          sudo test -f data/wink.db
+          test "$(docker exec wink-server stat -c %u /proc/1)" = 1000
+          curl -fsS http://127.0.0.1:8800/v1.0/api/health
+          curl -fsS http://127.0.0.1:8801/v1.0/api/health
+          curl -fsS -o /dev/null -H 'Content-Type: application/json' \
+            -d '{"Email":"admin@wink","Password":"password"}' http://127.0.0.1:8801/v1.0/token
+          docker exec wink-server curl -fsS -o /dev/null http://wink-server:9465/metrics
 
       - name: Container log
         if: always()
-        run: docker logs wink-ci || true
+        run: docker logs wink-server || true
+
+      - name: Stop
+        run: docker compose -f "$RUNNER_TEMP/wink/compose.yaml" down
+
+      - name: Start on the host network
+        working-directory: docker
+        run: |
+          docker compose -f compose.yaml -f compose.host.yaml up -d --pull never --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:8801/v1.0/api/health
+          docker exec wink-server curl -fsS -o /dev/null http://wink-server:9465/metrics
+
+      - name: Factory reset
+        working-directory: docker
+        env:
+          COMPOSE_FILE: compose.yaml:compose.host.yaml
+        run: ./factory/reset.sh --settings -y
+
+      - name: Container log on the host network
+        if: always()
+        run: docker logs wink-server || true

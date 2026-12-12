@@ -3,6 +3,7 @@ namespace Test.Shared
     using System.Threading;
     using System.Threading.Tasks;
     using Wink.Core.Cameras;
+    using Wink.Core.Models;
     using Wink.Core.Settings;
 
     /// <summary>
@@ -16,7 +17,7 @@ namespace Test.Shared
         public const string Sentence = "A person walks to the door.";
 
         /// <inheritdoc />
-        public Task<string> DescribeAsync(AnalysisSettings settings, byte[] jpeg, string context, CancellationToken token = default)
+        public Task<string> DescribeAsync(AiConnection connection, AnalysisSettings settings, byte[] jpeg, string context, CancellationToken token = default)
         {
             return Task.FromResult(Sentence);
         }

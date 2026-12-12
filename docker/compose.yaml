@@ -1,14 +1,20 @@
-# Wink stack: server, dashboard, and observability (OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana).
+# Wink: server and dashboard, with optional monitoring (OpenTelemetry Collector, Prometheus, Tempo, Loki, Grafana).
 #
-#   docker compose up -d --build                         # build the images from this checkout and start everything
-#   docker compose up -d --build wink-dashboard          # server and dashboard only
-#   docker compose exec wink-server cat data/initial-admin.txt    # the first administrator's password
+#   docker compose up -d                          # server and dashboard. This file alone is enough.
+#   docker compose --profile telemetry up -d      # with monitoring. Needs the other files of this folder.
+#   docker compose restart wink-server            # after a change to data/wink.json
 #
-# Host ports: server 8800, dashboard 8801, Grafana 3800, Prometheus 9800, Tempo 3810, OTLP 4817 (gRPC) and 4818 (HTTP).
-# The observability ports are bound to this machine only, because those services have no sign-in of their own.
+# Open http://127.0.0.1:8801 and sign in as admin@wink with the password: password
 #
-# Camera discovery uses multicast, which does not cross Docker's bridge network. In Docker, add cameras by address.
-# Everything else works the same.
+# Next to this file, Wink keeps:
+#   data/     wink.json (settings: retention, storage, and everything else) and wink.db (cameras, users, events)
+#   media/    video and pictures, or the folder in WINK_MEDIA_PATH
+#   logs/     log files
+#
+# Options go in a file named .env in this folder. See .env.example.
+#
+# Host ports: server 8800, dashboard 8801. Monitoring, on this computer only: Grafana 3800, Prometheus 9800, Tempo 3810,
+# OTLP 4817 (gRPC) and 4818 (HTTP).
 
 name: wink
 
@@ -22,13 +28,19 @@ services:
     ports:
       - "8800:8800"
     environment:
-      # Read only on the first start, when there is no administrator yet. Without a password, one is generated.
-      WINK_ADMIN_EMAIL: "${WINK_ADMIN_EMAIL:-admin@wink.local}"
+      # The server runs as this user, and this user owns data, media, and logs on a Linux host.
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      # Read only on the first start, when there are no users yet. The password is "password" unless you choose one here.
+      WINK_ADMIN_EMAIL: "${WINK_ADMIN_EMAIL:-admin@wink}"
       WINK_ADMIN_PASSWORD: "${WINK_ADMIN_PASSWORD:-}"
+      # Networks to search for cameras, such as 192.168.1.0/24,192.168.20.0/24. Normally not needed: Wink learns your
+      # network when you open the dashboard at this computer's network address.
+      WINK_DISCOVERY_SUBNETS: "${WINK_DISCOVERY_SUBNETS:-}"
     volumes:
-      - data:/app/data
-      - media:/app/media
-      - logs:/app/logs
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ${WINK_MEDIA_PATH:-./media}:/app/media
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
@@ -61,12 +73,14 @@ services:
     restart: unless-stopped
 
   # ------------------------------------------------------------------
-  # Observability
+  # Monitoring, only with the "telemetry" profile. Wink does not need it.
   #
   # The server pushes traces and logs over OTLP to the collector, which forwards traces to Tempo and logs to
-  # Loki. Prometheus scrapes the server's in-process /metrics endpoint directly.
+  # Loki. Prometheus scrapes the server's in-process /metrics endpoint directly. The ports are bound to this
+  # computer only, because these services have no sign-in of their own.
   # ------------------------------------------------------------------
   otel-collector:
+    profiles: ["telemetry"]
     container_name: wink-otel-collector
     image: otel/opentelemetry-collector-contrib:0.135.0
     command: ["--config=/etc/otel-collector.yaml"]
@@ -83,6 +97,7 @@ services:
     restart: unless-stopped
 
   prometheus:
+    profiles: ["telemetry"]
     container_name: wink-prometheus
     image: prom/prometheus:v3.5.4
     command:
@@ -104,6 +119,7 @@ services:
     restart: unless-stopped
 
   tempo:
+    profiles: ["telemetry"]
     container_name: wink-tempo
     # Pinned: later tags reject the standard ingester and compactor configuration sections.
     image: grafana/tempo:2.6.1
@@ -123,6 +139,7 @@ services:
     restart: unless-stopped
 
   loki:
+    profiles: ["telemetry"]
     container_name: wink-loki
     image: grafana/loki:3.5.5
     command: ["-config.file=/etc/loki/loki.yaml"]
@@ -140,13 +157,13 @@ services:
     restart: unless-stopped
 
   grafana:
+    profiles: ["telemetry"]
     container_name: wink-grafana
     image: grafana/grafana-oss:13.0.2
     ports:
       - "127.0.0.1:3800:3000"
     environment:
-      # Local development defaults. Override GRAFANA_ADMIN_PASSWORD (for example in an untracked .env file)
-      # for any shared or hosted deployment; never commit a real password here.
+      # Used on the first start. Set your own in .env.
       GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:-admin}"
       GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -172,9 +189,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  data:
-  media:
-  logs:
   prometheus:
   tempo:
   loki:

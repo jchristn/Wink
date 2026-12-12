@@ -7,32 +7,29 @@
 
 <p align="center"><strong>v0.1.0</strong> · Alpha · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
 
-Wink is a home security base station for PoE cameras. It runs on a computer you own, records your cameras, tells you when
-something moved, and lets you watch from a browser or a phone. Video stays on your computer.
+Wink is a home security base station for PoE cameras. It runs on a computer you own, finds the cameras on your network,
+records them all day, and lets you look back at any of them from a browser or a phone. Video stays on your computer.
 
-> **Alpha (v0.1.0).** Settings and the API may change between versions. Wink has been tested with a simulated RTSP camera,
-> and has not yet been tested with physical cameras. Do not rely on it as your only security system.
-
-> **Work in progress.** Wink is being changed to a single household without tenants or roles, with automatic camera
-> discovery, a timeline, and saved clips. Until that is finished, the server on this branch does not build, the dashboard and
-> the mobile app still expect the old API, and the instructions below describe the earlier design.
+> **Alpha (v0.1.0).** Settings and the API may change between versions. Wink has been tested with a simulated RTSP camera
+> and a simulated ONVIF camera. It has not been tested with physical cameras. Do not rely on it as your only security system.
 
 ## What it does
 
-- Finds cameras on your network with ONVIF, or adds any RTSP, RTSPS, or HTTP stream by address.
-- Records all the time, only on motion, or not at all, per camera, and deletes old video after the number of days you set.
-- Detects motion and saves a picture for each event. It can describe the picture with an AI model, either on your own
-  computer (Ollama) or from a cloud provider. This is off until you turn it on.
-- Shows live video and recordings in the browser and in the mobile app.
+- Finds ONVIF cameras on your network and shows their make and model when the camera gives them. You name them.
+- Records all day, only on motion, or not at all, per camera. Video is deleted after 7 days unless you choose another time.
+- Shows any camera at any time of a recorded day, and saves a part of it as a clip that you can download.
+- Notices motion and keeps a picture of each event.
+- Shows which cameras are online, and shows live video in the browser and in the mobile app.
 - Has a REST API for everything the dashboard does.
 
 Not included yet: arming and disarming, push notifications, moving PTZ cameras, and two-way audio.
 
-## Start with Docker
+## Start
 
-You need Docker with Compose 2.
+You need [Docker](https://docs.docker.com/get-docker/) with Compose 2. Wink runs only in Docker, and keeps its data in a
+SQLite file.
 
-The images `jchristn77/wink-server:v0.1.0` and `jchristn77/wink-dashboard:v0.1.0` are not on Docker Hub yet, so build them first:
+The images are not on Docker Hub yet, so build them first:
 
 ```bash
 git clone https://github.com/jchristn/Wink.git
@@ -41,85 +38,174 @@ docker build -t jchristn77/wink-server:v0.1.0 -f src/Wink.Server/Dockerfile .
 docker build -t jchristn77/wink-dashboard:v0.1.0 dashboard
 cd docker
 docker compose up -d
-docker compose exec wink-server cat data/initial-admin.txt
 ```
 
-The last command prints the first administrator's email address and password. Open http://127.0.0.1:8801, sign in, and
-follow the setup steps on the home page. Click your name at the top to change the password, then delete the file:
+1. Open the dashboard at the network address of the computer that runs Wink, for example `http://192.168.1.10:8801`. Wink
+   learns from that address which network to search. `http://127.0.0.1:8801` works too, but tells Wink nothing.
+2. Sign in as `admin@wink` with the password `password`.
+3. Change the password. The dashboard reminds you until you do. Changing it signs you out everywhere.
+
+Docker starts Wink again after a restart of the computer. Once the images are on Docker Hub, `docker/compose.yaml` will be the
+only file you need, and `docker/update.sh` (`update.bat` on Windows) will install a new version.
+
+## Cameras
+
+### How Wink finds them
+
+Every 60 seconds, Wink tries each address of your network and asks the devices that answer whether they are cameras. It
+searches the network you open the dashboard on, taken as the 256 addresses around it, such as 192.168.1.0/24. You can also
+enter networks yourself in the dashboard, in `wink.json` (`Discovery.Subnets`), or as `WINK_DISCOVERY_SUBNETS` in
+`docker/.env`. Enter them if:
+
+- you only open Wink as 127.0.0.1, by name, or through a VPN or reverse proxy,
+- the cameras are on another network or VLAN than your computer. The router must let the Wink computer reach them.
+- your network is larger than 256 addresses. One entry can be as large as a /20.
+
+Wink searches only private addresses. After a restart it knows only the networks you entered, and learns the others again when
+someone who is signed in opens the dashboard at the network address. Cameras that are already set up keep recording.
+
+Cameras also announce themselves by multicast, but Docker does not pass that on, which is why Wink tries the addresses. On
+a Linux computer you can give Wink the host's network, so that it hears the announcements and knows the networks by itself.
+See [`docker/compose.host.yaml`](docker/compose.host.yaml).
+
+Docker Desktop (Windows and macOS) reaches the cameras through its own virtual machine. Trying addresses works there, host
+networking does not help, and macOS may ask whether Docker may find devices on the local network. Allow it.
+
+### Name them and sign in
+
+A new camera appears on the Cameras page as new. Give it a name, and enter the user name and password that you set on the
+camera itself. Wink then reads the video addresses from the camera and starts recording. Until you sign in, the camera is
+listed but has no video.
+
+Some cameras ship with ONVIF turned off, or need a separate ONVIF user. Look for it in the camera's own settings. A camera
+without ONVIF can be added by the address of its stream, such as `rtsp://192.168.1.50:554/stream1`.
+
+Wink stores the camera's address. Reserve the address in your router so that it does not change.
+
+## Look back, save, and delete
+
+Choose a camera, a day, and a time to watch what was recorded. The newest minute is missing, because Wink writes video in
+files of one minute.
+
+To keep something longer, save the range as a clip. Clips can be up to 60 minutes long and are kept for 30 days. They
+can be renamed and downloaded as MP4. A clip may start a few seconds early, because video can only be cut at certain
+pictures.
+
+You can delete the recordings of a camera, a period, or both. Clips made from them stay until you delete them too.
+
+## Settings
+
+Wink writes its settings to `docker/data/wink.json` on the first start. Most of them are also on the Settings page. These are
+the ones for retention and storage:
+
+```json
+{
+  "Media": {
+    "StorageDirectory": "/app/media"
+  },
+  "Recording": {
+    "RetentionHours": 168,
+    "MaxStorageGigabytes": 0,
+    "MinimumFreeGigabytes": 5
+  },
+  "Clips": {
+    "RetentionDays": 30,
+    "MaxMinutes": 60
+  }
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `Recording.RetentionHours` | Hours to keep recordings. 168 is 7 days. |
+| `Recording.MaxStorageGigabytes` | Most space for recordings. The oldest are deleted first. 0 means no limit. |
+| `Recording.MinimumFreeGigabytes` | Space to leave free on the disk. The oldest recordings are deleted to keep it. |
+| `Clips.RetentionDays` | Days to keep clips. 0 keeps them until you delete them. |
+| `Media.StorageDirectory` | Folder for video inside the container. Normally left alone, see below. |
+
+Change only the values you need and leave the rest of the file. Then restart the server:
 
 ```bash
-docker compose exec wink-server rm data/initial-admin.txt
+cd docker
+docker compose restart wink-server
 ```
 
-To choose the first sign-in yourself, set `WINK_ADMIN_EMAIL` and `WINK_ADMIN_PASSWORD` in `docker/.env` before the first
-start.
+If it does not come back, `docker compose logs wink-server` names the mistake in the file. (`docker/wink.json` is the
+template that goes into the image. Changing it does nothing to a running Wink.)
 
-This also starts Prometheus, Tempo, Loki, and Grafana (http://127.0.0.1:3800, `admin` / `admin`). To run only Wink, use
-`docker compose up -d wink-dashboard`.
+### Put video on another disk
 
-Automatic camera discovery does not work from inside Docker, because it uses multicast. Add cameras by address, or run the
-server directly.
-
-## Run from source
-
-You need the .NET 10 SDK, Node 24, and [ffmpeg](https://ffmpeg.org) on the `PATH`.
+`/app/media` in the container is the folder `docker/media` on your computer. To use another folder, create `docker/.env`:
 
 ```bash
-dotnet run --project src/Wink.Server       # http://127.0.0.1:8800
-
-cd dashboard
-npm ci
-npm run dev                                # http://127.0.0.1:8801
+WINK_MEDIA_PATH=/mnt/cameras
 ```
 
-The server writes `wink.json`, `data/`, `media/`, and `logs/` in the folder where you start it. The first password is in
-`data/initial-admin.txt`.
+Run `docker compose down`, move the contents of `docker/media` there, and run `docker compose up -d`. Give Wink a folder of its
+own. `Media.StorageDirectory` must stay in `/app/media`: video in any other place in the container is lost when the container
+is replaced.
+
+On Linux, Wink runs as user 1000. If your user has another number (`id -u`), set `PUID` and `PGID` in `docker/.env` before the
+first start. The other options are in [`docker/.env.example`](docker/.env.example).
+
+### How much space
+
+A camera that sends 4 Mbit/s and records all day uses about 43 GB a day, so about 300 GB for the 7 days that Wink keeps by
+default. Four of those cameras need 1.2 TB. The camera's own settings decide the bit rate.
+
+## AI connections
+
+You can store connections to AI providers, with their addresses and keys, and to AI command-line tools. They are there
+for later features. The one use today is optional and off: describing the picture of a motion event in a sentence
+(`Analysis` in the settings). When it is on, the picture is sent to the connection you chose. The command-line tools are not in
+the Wink image, so testing such a connection reports that the program was not found.
 
 ## Mobile app
 
-The iPhone, iPad, and Android app is in [`src/Wink.Mobile`](src/Wink.Mobile). It shows live video, events, and recordings.
-It is not in the app stores yet. See its [README](src/Wink.Mobile/README.md) to build it.
-
-A phone must be able to reach the server. From source, set `Rest.Hostname` to `*` in `wink.json` and restart. The Docker
-setup already listens on your network.
+The iPhone, iPad, and Android app is in [`src/Wink.Mobile`](src/Wink.Mobile). It is not in the app stores yet. See its
+[README](src/Wink.Mobile/README.md) to build it. On the sign-in screen, enter the network address of your computer, such as
+`http://192.168.1.10:8800`.
 
 ## Security
 
-- Wink serves plain HTTP. On your home network, anyone who can read the traffic can read passwords. To use Wink from outside,
-  connect through a VPN, or put it behind a reverse proxy with HTTPS. Do not forward port 8800 on your router.
-- Camera passwords are encrypted in the database. The key is in `wink.json`, or in `WINK_ENCRYPTION_KEY`. Back up the key with
-  the database: without it, you must enter every camera password again.
-- On the server itself, camera passwords are visible in the process list while ffmpeg runs. Do not share the computer with
-  people you do not trust.
-- With a cloud AI provider turned on, a picture of each motion event is sent to that provider.
+- Change the default password before you do anything else. Until then, anyone on your network can sign in and watch.
+- Everyone who can sign in can do everything: see all cameras, delete video, and change settings.
+- Wink uses plain HTTP. Anyone who can read your network traffic can read passwords. To use Wink from outside your home,
+  connect through a VPN or put it behind a reverse proxy with HTTPS. Do not forward ports 8800 or 8801 on your router.
+- Camera passwords and AI keys are encrypted in the database. The key is in `wink.json`. Back up `docker/data` as a whole, with
+  Wink stopped: without the key, you must enter every password again.
+- While a camera records, its password is visible in the process list of the computer that runs Docker.
+- Video files are not encrypted.
 
-## Storage
+## Start over
 
-Recordings use most of the space. A 4 Mbit/s camera that records all the time uses about 43 GB a day. Wink removes:
+`docker/factory/reset.sh` (`reset.bat` on Windows) deletes all video, clips, cameras, users, and logs after asking. It keeps
+`wink.json`, unless you add `--settings`.
 
-- recordings older than the camera's retention (14 days by default),
-- the oldest recordings above `Recording.MaxStorageGigabytes`, when you set it,
-- the oldest recordings when the disk has less than `Recording.MinimumFreeGigabytes` free (5 GB by default).
+## Monitoring
 
-Recordings that you protect are never removed automatically.
+Prometheus, Tempo, Loki, and Grafana are included but not started. Add `COMPOSE_PROFILES=telemetry` to `docker/.env` and run
+`docker compose up -d` in the full `docker` folder. Grafana is then at http://127.0.0.1:3800 (`admin` / `admin`), only on that
+computer.
 
 ## Layout
 
 | Folder | Contents |
 |---|---|
-| `src/Wink.Core` | Models, databases (SQLite, MySQL, PostgreSQL, SQL Server), ONVIF, ffmpeg, recording, and motion |
+| `src/Wink.Core` | Models, database, ONVIF, ffmpeg, recording, clips, and motion |
 | `src/Wink.Server` | REST server (C#, Watson) |
 | `src/Wink.Mobile` | Mobile app (React Native, Expo) |
 | `src/Test.*` | Tests (Touchstone) with console, xUnit, and NUnit hosts |
 | `dashboard` | Web dashboard (React, Vite) |
-| `docker` | Compose stack, update script, and factory reset |
+| `docker` | Compose files, update script, and factory reset |
 
 ## More
 
 - [REST API](REST_API.md) and the [Postman collection](assets/postman/Wink.postman_collection.json)
-- [Testing](TESTING.md)
+- [Testing](TESTING.md), including how to run Wink from source
 - [Dashboard development](dashboard/README.md)
 - [Changelog](CHANGELOG.md)
+- Questions: [Discord](https://discord.gg/tRAN8HgvK5)
 
 ## AOT support
 

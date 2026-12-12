@@ -10,7 +10,9 @@ namespace Test.Shared
     using System.Threading.Tasks;
     using Touchstone.Core;
     using Wink.Core.Cameras;
+    using Wink.Core.Database;
     using Wink.Core.Enums;
+    using Wink.Core.Media;
     using Wink.Core.Models;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
@@ -33,6 +35,7 @@ namespace Test.Shared
             {
                 new TestCaseDescriptor(_Id, "Test", "A stream test reports the picture size, and hides the password in errors", TestAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "RecordAndWatch", "A moving camera is recorded, raises a described event, and plays back with byte ranges", RecordAndWatchAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "Review", "Recorded video has a timeline, plays across segments, becomes a clip, and can be deleted", ReviewAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "MotionOnly", "In motion mode a still picture is discarded once motion detection is watching", MotionOnlyAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", LiveViewAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "GoesOffline", "A camera that stops answering is marked offline with an event, and deleting it removes its files", GoesOfflineAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason)
@@ -58,6 +61,10 @@ namespace Test.Shared
             using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
             {
                 string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                AiConnection connection = await f.Server.Context.Database.AiConnections.CreateAsync(new AiConnection { Name = "Stub", Provider = AiProviderEnum.Ollama }, ct).ConfigureAwait(false);
+                WinkSettings settings = f.Settings.GetMasked().Settings;
+                settings.Analysis.ConnectionId = connection.Id;
+                await f.Settings.UpdateAsync(settings, ct).ConfigureAwait(false);
                 Camera camera = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Continuous, ct).ConfigureAwait(false);
                 EnumerationResult<Recording> recordings = await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 2, ct).ConfigureAwait(false);
                 Recording recording = recordings.Objects.Last();
@@ -89,11 +96,78 @@ namespace Test.Shared
                 byte[] jpeg = await f.Http.GetByteArrayAsync(motion.SnapshotUrl, ct).ConfigureAwait(false);
                 Check.True(jpeg.Length > 500 && jpeg[0] == 0xFF && jpeg[1] == 0xD8, "snapshot");
 
-                await f.ExpectAsync(HttpMethod.Put, "/api/v1/recordings/" + recording.Id + "/protected", admin, new ProtectRequest(), HttpStatusCode.OK, ct).ConfigureAwait(false);
-                await f.ExpectAsync(HttpMethod.Delete, "/api/v1/recordings/" + recording.Id, admin, null, HttpStatusCode.Conflict, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Delete, "/api/v1/recordings/" + recording.Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Delete, "/v1.0/token", admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
                 await Task.Delay(10500, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+            }
+        }
+
+        private static async Task ReviewAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Continuous, ct).ConfigureAwait(false);
+                await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 3, ct).ConfigureAwait(false);
+                string path = "/api/v1/cameras/" + camera.Id;
+
+                DateTime from = DateTime.UtcNow.AddHours(-12);
+                TimelineResponse timeline = await f.JsonAsync<TimelineResponse>(HttpMethod.Get, path + "/timeline?fromUtc=" + from.ToString("O") + "&toUtc=" + from.AddHours(24).ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(timeline.Spans.Count == 1 && timeline.OldestUtc == timeline.Spans[0].StartUtc && timeline.SizeBytes > 1000, "one span without gaps, got " + timeline.Spans.Count);
+                await f.ExpectAsync(HttpMethod.Get, path + "/timeline?fromUtc=2026-01-01T00:00:00Z&toUtc=2026-02-01T00:00:00Z", admin, null, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+
+                DateTime start = timeline.Spans[0].StartUtc;
+                PlaybackLink playback = await f.JsonAsync<PlaybackLink>(HttpMethod.Post, path + "/playback", admin, new PlaybackRequest { FromUtc = start.AddSeconds(1) }, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(playback.Spans.Count >= 3 && playback.Spans[0].StartUtc == start && playback.Spans[0].DurationSeconds > 2, "spans");
+                FfmpegResult played = await new FfmpegRunner("ffmpeg", "ffprobe", 60000).RunFfmpegCheckedAsync("play", new string[] { "-nostdin", "-v", "error", "-xerror", "-i", f.Server.BaseUrl + playback.Url, "-f", "null", "-" }, ct).ConfigureAwait(false);
+                Check.Equal(String.Empty, played.StandardError.Trim(), "a player reads the playlist without errors");
+                await f.ExpectAsync(HttpMethod.Post, path + "/playback", admin, new PlaybackRequest { FromUtc = start.AddDays(-3) }, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+
+                Camera other = await f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera { Name = "Other", Active = false }, HttpStatusCode.Created, ct).ConfigureAwait(false);
+                Recording foreign = await f.Server.Context.Database.Recordings.CreateAsync(new Recording { CameraId = other.Id, FilePath = "x.mp4", StartUtc = start, EndUtc = start.AddSeconds(5) }, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, playback.Url.Replace("index.m3u8", foreign.Id + ".mp4"), null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+
+                Clip clip = await f.JsonAsync<Clip>(HttpMethod.Post, "/api/v1/clips", admin, new ClipCreateRequest { CameraId = camera.Id, StartUtc = start.AddSeconds(2.5), EndUtc = start.AddSeconds(9), Name = "Café \"parcel\"" }, HttpStatusCode.Created, ct).ConfigureAwait(false);
+                for (int i = 0; i < 100 && clip.Status == ClipStatusEnum.Processing; i++)
+                {
+                    await Task.Delay(100, ct).ConfigureAwait(false);
+                    clip = await f.JsonAsync<Clip>(HttpMethod.Get, "/api/v1/clips/" + clip.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                }
+
+                // A busy computer receives the first seconds of the simulated stream in a burst, so the length is only roughly that of the range.
+                Check.True(clip.Status == ClipStatusEnum.Ready && clip.DurationMs > 5500 && clip.DurationMs < 14000 && clip.StartUtc <= start.AddSeconds(2.5) && clip.StartUtc >= start.AddSeconds(1), clip.Status + " " + clip.DurationMs + " ms " + clip.StatusMessage);
+                Check.True(clip.ExpiresUtc > DateTime.UtcNow.AddDays(29), "expiry");
+                MediaLink link = await f.JsonAsync<MediaLink>(HttpMethod.Post, "/api/v1/clips/" + clip.Id + "/link", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                using (HttpResponseMessage download = await f.Http.GetAsync(link.Url + "?download=true", ct).ConfigureAwait(false))
+                {
+                    Check.Equal(clip.SizeBytes, download.Content.Headers.ContentLength, "download size");
+                    Check.True(download.Content.Headers.ContentDisposition?.FileNameStar == "Café \"parcel\".mp4", "file name");
+                }
+
+                await f.ExpectAsync(HttpMethod.Post, "/api/v1/clips", admin, new ClipCreateRequest { CameraId = camera.Id, StartUtc = start.AddDays(-2), EndUtc = start.AddDays(-2).AddMinutes(1) }, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Delete, "/api/v1/recordings", admin, null, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+                DeleteResult deleted = await f.JsonAsync<DeleteResult>(HttpMethod.Delete, "/api/v1/recordings?cameraId=" + camera.Id + "&toUtc=" + start.AddSeconds(9).ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(deleted.DeletedCount >= 2, "deleted " + deleted.DeletedCount);
+                await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+
+                await f.ExpectAsync(HttpMethod.Delete, path, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/clips/" + clip.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+
+                // Pretend that the clip and the other camera's recording are old.
+                DatabaseDriverBase database = f.Server.Context.Database;
+                Clip old = (await database.Clips.ReadAsync(clip.Id, ct).ConfigureAwait(false))!;
+                await database.Clips.DeleteAsync(old.Id, ct).ConfigureAwait(false);
+                old.CreatedUtc = DateTime.UtcNow.AddDays(-31);
+                await database.Clips.CreateAsync(old, ct).ConfigureAwait(false);
+                await database.Recordings.DeleteAsync(foreign.Id, ct).ConfigureAwait(false);
+                foreign.StartUtc = DateTime.UtcNow.AddHours(-170);
+                foreign.EndUtc = foreign.StartUtc.AddMinutes(1);
+                await database.Recordings.CreateAsync(foreign, ct).ConfigureAwait(false);
+                Check.Equal(2, await f.Server.Context.Retention.RunAsync(ct).ConfigureAwait(false), "expired");
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/clips/" + clip.Id, admin, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
             }
         }
 

@@ -75,6 +75,7 @@ namespace Wink.Server
         private readonly SettingsManager _SettingsManager;
         private readonly LoggingModule _Logging;
         private readonly IImageDescriber? _Describer;
+        private readonly DiscoveryOptions? _DiscoveryOptions;
         private readonly Func<string, string?> _Environment;
         private DatabaseDriverBase? _Database = null;
         private ServerContext? _Context = null;
@@ -95,11 +96,13 @@ namespace Wink.Server
         /// <param name="logging">Log.</param>
         /// <param name="describer">Describes pictures, or null for PolyPrompt.</param>
         /// <param name="environment">Reads an environment variable, or null for the process environment.</param>
-        public WinkServer(SettingsManager settingsManager, LoggingModule logging, IImageDescriber? describer = null, Func<string, string?>? environment = null)
+        /// <param name="discovery">Ports and limits for camera discovery. Tests change them.</param>
+        public WinkServer(SettingsManager settingsManager, LoggingModule logging, IImageDescriber? describer = null, Func<string, string?>? environment = null, DiscoveryOptions? discovery = null)
         {
             _SettingsManager = settingsManager ?? throw new ArgumentNullException(nameof(settingsManager));
             _Logging = logging ?? throw new ArgumentNullException(nameof(logging));
             _Describer = describer;
+            _DiscoveryOptions = discovery;
             _Environment = environment ?? Environment.GetEnvironmentVariable;
         }
 
@@ -118,10 +121,9 @@ namespace Wink.Server
             _Database = await DatabaseDriverFactory.CreateAndInitializeAsync(settings.Database, token).ConfigureAwait(false);
             _Logging.Info(_Header + settings.Database.Type + " database ready, schema version " + _Database.SchemaVersion);
 
-            string passwordFile = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(settings.Database.Filename)) ?? ".", "initial-admin.txt");
-            await new IdentitySeeder(_Database, _Logging, passwordFile, _Environment).SeedAsync(token).ConfigureAwait(false);
+            await new IdentitySeeder(_Database, _Logging, _Environment).SeedAsync(token).ConfigureAwait(false);
 
-            _Context = new ServerContext(_SettingsManager, _Logging, _Database, _Describer);
+            _Context = new ServerContext(_SettingsManager, _Logging, _Database, _Describer, _DiscoveryOptions);
             _Context.RequestRestart = () => RestartRequested?.Invoke(this, EventArgs.Empty);
             _Context.Audit.Start();
             _Context.FfmpegVersion = await _Context.Cameras.Inspector.FfmpegVersionAsync(token).ConfigureAwait(false);
@@ -129,25 +131,25 @@ namespace Wink.Server
 
             _Capture = new RequestHistoryCaptureService(_Database, () => _SettingsManager.Settings, _Logging);
             _Capture.Start();
-            RetentionService retention = new RetentionService(_Database, _Context.Cameras.Storage, () => _SettingsManager.Settings, _Logging);
-            _Maintenance = new MaintenanceService(_Database, retention, _Context.Authentication, _Context.Tickets, () => _SettingsManager.Settings, _Logging);
+            _Maintenance = new MaintenanceService(_Database, _Context.Retention, _Context.Authentication, _Context.Tickets, () => _SettingsManager.Settings, _Logging);
             _Maintenance.Start();
             await _Context.Cameras.StartAsync(token).ConfigureAwait(false);
+            await _Context.Clips.StartAsync(token).ConfigureAwait(false);
+            _Context.Discovery.Start();
 
             _Server = BuildWebserver(settings);
             _Routes = new RouteRegistrar(_Server, _Context);
             new SystemRoutes(_Context).Register(_Routes);
             new TokenRoutes(_Context).Register(_Routes);
-            new TenantRoutes(_Context).Register(_Routes);
             new UserRoutes(_Context).Register(_Routes);
             new CredentialRoutes(_Context).Register(_Routes);
             new SessionRoutes(_Context).Register(_Routes);
-            new RoleRoutes(_Context).Register(_Routes);
-            new PermissionRoutes(_Context).Register(_Routes);
-            new RoleAssignmentRoutes(_Context).Register(_Routes);
             new AuditRoutes(_Context).Register(_Routes);
             new CameraRoutes(_Context).Register(_Routes);
+            new DiscoveryRoutes(_Context).Register(_Routes);
             new RecordingRoutes(_Context).Register(_Routes);
+            new ClipRoutes(_Context).Register(_Routes);
+            new AiRoutes(_Context).Register(_Routes);
             new EventRoutes(_Context).Register(_Routes);
             new MediaRoutes(_Context).Register(_Routes);
             new SettingsRoutes(_Context).Register(_Routes);
@@ -176,6 +178,8 @@ namespace Wink.Server
             if (_Maintenance != null) await _Maintenance.StopAsync().ConfigureAwait(false);
             if (_Context != null)
             {
+                await _Context.Discovery.StopAsync().ConfigureAwait(false);
+                await _Context.Clips.StopAsync().ConfigureAwait(false);
                 await _Context.Cameras.StopAsync().ConfigureAwait(false);
                 await _Context.Audit.StopAsync().ConfigureAwait(false);
             }
@@ -220,6 +224,8 @@ namespace Wink.Server
             {
                 _Server?.Dispose();
                 _Maintenance?.Dispose();
+                _Context?.Discovery.Dispose();
+                _Context?.Clips.Dispose();
                 _Context?.Cameras.Dispose();
                 _Capture?.Dispose();
                 _Database?.Dispose();
@@ -268,8 +274,9 @@ namespace Wink.Server
                 AddTag(openApi, "Recordings", "Recorded video.");
                 AddTag(openApi, "Events", "Motion and connection events.");
                 AddTag(openApi, "Media", "Temporary links to video and pictures.");
-                AddTag(openApi, "Identity", "Tenants, users, credentials, and sessions.");
-                AddTag(openApi, "Access", "Roles, permissions, and assignments.");
+                AddTag(openApi, "Clips", "Parts of recordings that were saved.");
+                AddTag(openApi, "Identity", "Users, API keys, and sessions.");
+                AddTag(openApi, "AI", "AI endpoints and harnesses for later use.");
                 AddTag(openApi, "Audit", "Security events.");
                 AddTag(openApi, "Settings", "Server settings and restart.");
                 AddTag(openApi, "Request History", "Captured requests.");
@@ -318,7 +325,12 @@ namespace Wink.Server
             try
             {
                 string? error = await _Context!.Authentication.AuthenticateAsync(RouteHelpers.Context(context), context.Request.Headers, context.Token).ConfigureAwait(false);
-                if (error == null) return;
+                if (error == null)
+                {
+                    // The address people use for Wink tells which network the cameras are probably on.
+                    _Context.Discovery.LearnFrom(context.Request.Headers["X-Forwarded-Host"], context.Request.Headers["Host"], context.Request.Headers["X-Forwarded-For"], context.Request.Source.IpAddress);
+                    return;
+                }
                 context.Response.Headers["WWW-Authenticate"] = "Bearer";
                 await RouteHelpers.ErrorAsync(context, ApiErrorEnum.AuthenticationFailed, 401, error).ConfigureAwait(false);
             }
@@ -351,7 +363,7 @@ namespace Wink.Server
             // Any origin is safe here because the API never uses cookies: a page must already hold a token to do anything.
             context.Response.Headers["Access-Control-Allow-Origin"] = "*";
             context.Response.Headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, HEAD";
-            context.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Range, x-token, x-tenant-guid, x-email, x-password, x-access-key, x-secret-key, x-api-key, x-request-id, traceparent, tracestate";
+            context.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Range, x-token, x-email, x-password, x-access-key, x-secret-key, x-request-id, traceparent, tracestate";
             context.Response.Headers["Access-Control-Expose-Headers"] = "x-request-id, Location, Retry-After, Content-Disposition, Content-Range, Accept-Ranges";
         }
 

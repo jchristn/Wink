@@ -36,7 +36,6 @@ namespace Wink.Server.Services
 
         private readonly SecretProtector _Protector;
         private readonly AuthenticationService _Authentication;
-        private readonly AuthorizationService _Authorization;
         private readonly Func<WinkSettings> _Settings;
 
         // A live viewer asks for several files a second, so a ticket that just passed is accepted again for a few seconds.
@@ -51,13 +50,11 @@ namespace Wink.Server.Services
         /// </summary>
         /// <param name="protector">Encrypts tickets.</param>
         /// <param name="authentication">Checks that the caller is still signed in.</param>
-        /// <param name="authorization">Checks that the caller may still see the camera.</param>
         /// <param name="settings">Current settings.</param>
-        public MediaTicketService(SecretProtector protector, AuthenticationService authentication, AuthorizationService authorization, Func<WinkSettings> settings)
+        public MediaTicketService(SecretProtector protector, AuthenticationService authentication, Func<WinkSettings> settings)
         {
             _Protector = protector ?? throw new ArgumentNullException(nameof(protector));
             _Authentication = authentication ?? throw new ArgumentNullException(nameof(authentication));
-            _Authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
             _Settings = settings ?? throw new ArgumentNullException(nameof(settings));
         }
 
@@ -149,15 +146,8 @@ namespace Wink.Server.Services
             string? error;
             if (ticket.SessionId != null) error = await _Authentication.ResumeSessionAsync(context, ticket.SessionId, token).ConfigureAwait(false);
             else if (ticket.PrincipalType == PrincipalTypeEnum.Credential && ticket.PrincipalId != null) error = await _Authentication.ResumeCredentialAsync(context, ticket.PrincipalId, token).ConfigureAwait(false);
-            else return ticket.PrincipalType == PrincipalTypeEnum.Administrator && !String.IsNullOrEmpty(_Settings().Security.AdminApiKey);
-
-            if (error != null || (context.TenantId != ticket.TenantId && !context.IsAdmin)) return false;
-
-            ResourceTypeEnum resourceType = ticket.Kind == MediaTicketKindEnum.Live ? ResourceTypeEnum.Camera
-                : ticket.Kind == MediaTicketKindEnum.Recording ? ResourceTypeEnum.Recording
-                : ResourceTypeEnum.Event;
-            AuthorizationResultEnum result = await _Authorization.AuthorizeAsync(context, new RoutePermission(resourceType, OperationTypeEnum.Read), token).ConfigureAwait(false);
-            return result == AuthorizationResultEnum.Permitted && context.AllowsCamera(ticket.CameraId);
+            else return false;
+            return error == null;
         }
 
         #endregion

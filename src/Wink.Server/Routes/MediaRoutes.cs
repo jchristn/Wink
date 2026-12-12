@@ -3,6 +3,7 @@ namespace Wink.Server.Routes
     using System;
     using System.Globalization;
     using System.IO;
+    using System.Linq;
     using System.Threading.Tasks;
     using Wink.Core.Enums;
     using Wink.Core.Models;
@@ -22,6 +23,11 @@ namespace Wink.Server.Routes
         /// Content type of an HLS playlist.
         /// </summary>
         public const string PlaylistType = "application/vnd.apple.mpegurl";
+
+        /// <summary>
+        /// File name of a playback playlist.
+        /// </summary>
+        public const string PlaybackPlaylist = "index.m3u8";
 
         #endregion
 
@@ -61,6 +67,12 @@ namespace Wink.Server.Routes
                 RouteRegistrar.Meta("getRecordingFile", "Open a recording link", _Tag, "The link comes from POST /api/v1/recordings/{id}/link. Supports byte ranges.")
                     .WithParameter(OpenApiParameterMetadata.Query("download", "True to save the file instead of playing it.", false, OpenApiSchemaMetadata.Boolean()))
                     .WithResponse(200, OpenApiResponseMetadata.Binary("Video.", "video/mp4")).WithResponse(206, OpenApiResponseMetadata.Binary("Part of the video.", "video/mp4")));
+            routes.Add(HttpMethod.GET, path + "/clip.mp4", RequestTypeEnum.Anonymous, ClipAsync,
+                RouteRegistrar.Meta("getClipFile", "Open a clip link", _Tag, "The link comes from POST /api/v1/clips/{id}/link. Supports byte ranges.")
+                    .WithParameter(OpenApiParameterMetadata.Query("download", "True to save the file instead of playing it.", false, OpenApiSchemaMetadata.Boolean()))
+                    .WithResponse(200, OpenApiResponseMetadata.Binary("Video.", "video/mp4")).WithResponse(206, OpenApiResponseMetadata.Binary("Part of the video.", "video/mp4")));
+            routes.Add(HttpMethod.GET, path + "/playback/{file}", RequestTypeEnum.Anonymous, PlaybackAsync,
+                RouteRegistrar.Meta("getPlaybackFile", "Open a playback link", _Tag, "The link comes from POST /api/v1/cameras/{id}/playback. Returns the playlist, or byte ranges of the recordings in it.").WithResponse(200, OpenApiResponseMetadata.Binary("Playlist or video.", PlaylistType)));
             routes.Add(HttpMethod.GET, path + "/live/{file}", RequestTypeEnum.Anonymous, LiveAsync,
                 RouteRegistrar.Meta("getLiveFile", "Open a live link", _Tag, "The link comes from POST /api/v1/cameras/{id}/live.").WithResponse(200, OpenApiResponseMetadata.Binary("Playlist or segment.", PlaylistType)));
         }
@@ -88,6 +100,44 @@ namespace Wink.Server.Routes
             string? file = recording?.FilePath == null ? null : _Server.Cameras.Storage.Resolve(recording.FilePath);
             if (file == null || !File.Exists(file)) throw Gone();
 
+            await SendVideoAsync(context, file, "wink-" + recording!.StartUtc.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)).ConfigureAwait(false);
+        }
+
+        private async Task ClipAsync(HttpContextBase context)
+        {
+            MediaTicket ticket = await RequireTicketAsync(context, MediaTicketKindEnum.Clip).ConfigureAwait(false);
+            Clip? clip = await _Server.Database.Clips.ReadAsync(ticket.ResourceId, context.Token).ConfigureAwait(false);
+            string? file = clip?.FilePath == null ? null : _Server.Cameras.Storage.Resolve(clip.FilePath);
+            if (file == null || !File.Exists(file)) throw Gone();
+            await SendVideoAsync(context, file, clip!.Name).ConfigureAwait(false);
+        }
+
+        private async Task PlaybackAsync(HttpContextBase context)
+        {
+            MediaTicket ticket = await RequireTicketAsync(context, MediaTicketKindEnum.Playback).ConfigureAwait(false);
+            string name = RouteHelpers.Param(context, "file") ?? String.Empty;
+            string[] range = ticket.ResourceId.Split('-');
+            DateTime fromUtc = new DateTime(Int64.Parse(range[0], CultureInfo.InvariantCulture), DateTimeKind.Utc);
+            DateTime toUtc = new DateTime(Int64.Parse(range[1], CultureInfo.InvariantCulture), DateTimeKind.Utc);
+            if (name == PlaybackPlaylist)
+            {
+                string? playlist = await _Server.Playback.PlaylistAsync(ticket.CameraId, fromUtc, toUtc, context.Token).ConfigureAwait(false);
+                if (playlist == null) throw Gone();
+                context.Response.StatusCode = 200;
+                context.Response.ContentType = PlaylistType;
+                context.Response.Headers["Cache-Control"] = "no-store";
+                await context.Response.Send(playlist, context.Token).ConfigureAwait(false);
+                return;
+            }
+
+            Recording? recording = name.EndsWith(".mp4", StringComparison.Ordinal) ? await _Server.Database.Recordings.ReadAsync(Path.GetFileNameWithoutExtension(name), context.Token).ConfigureAwait(false) : null;
+            string? file = recording?.FilePath == null || recording.CameraId != ticket.CameraId || recording.StartUtc >= toUtc || recording.EndUtc <= fromUtc ? null : _Server.Cameras.Storage.Resolve(recording.FilePath);
+            if (file == null || !File.Exists(file)) throw Gone();
+            await SendVideoAsync(context, file, recording!.Id).ConfigureAwait(false);
+        }
+
+        private static async Task SendVideoAsync(HttpContextBase context, string file, string name)
+        {
             using (FileStream stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 65536, true))
             {
                 ByteRange range = ByteRange.Parse(context.Request.Headers["Range"], stream.Length);
@@ -102,7 +152,12 @@ namespace Wink.Server.Routes
                 }
 
                 if (RouteHelpers.QueryBool(context, "download") == true)
-                    context.Response.Headers["Content-Disposition"] = "attachment; filename=\"wink-" + recording!.StartUtc.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".mp4\"";
+                {
+                    // Headers allow only ASCII, so other characters go in the encoded form that browsers prefer.
+                    string ascii = new string(name.Select(c => c < 32 || c > 126 || "\"\\/:*?<>|%".Contains(c) ? '_' : c).ToArray());
+                    context.Response.Headers["Content-Disposition"] = "attachment; filename=\"" + ascii + ".mp4\"; filename*=UTF-8''" + Uri.EscapeDataString(name) + ".mp4";
+                }
+
                 if (range.IsPartial) context.Response.Headers["Content-Range"] = range.ToHeader();
                 context.Response.StatusCode = range.IsPartial ? 206 : 200;
                 context.Response.ContentType = "video/mp4";

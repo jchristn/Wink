@@ -12,6 +12,7 @@ namespace Wink.Core.Cameras
     using SyslogLogging;
     using Wink.Core.Database;
     using Wink.Core.Enums;
+    using Wink.Core.Exceptions;
     using Wink.Core.Models;
     using Wink.Core.Observability;
     using Wink.Core.Requests;
@@ -89,7 +90,7 @@ namespace Wink.Core.Cameras
             Protector = protector ?? throw new ArgumentNullException(nameof(protector));
             Logging = logging ?? throw new ArgumentNullException(nameof(logging));
             _Settings = settings ?? throw new ArgumentNullException(nameof(settings));
-            _Describer = describer ?? new PolyPromptImageDescriber();
+            _Describer = describer ?? new PolyPromptImageDescriber(protector);
             Storage = new MediaStorage(settings().Media.StorageDirectory);
             Inspector = new StreamInspector(settings);
             Live = new LiveStreamManager(this);
@@ -182,19 +183,6 @@ namespace Wink.Core.Cameras
             finally
             {
                 _Lock.Release();
-            }
-        }
-
-        /// <summary>
-        /// Stop every camera of a tenant.
-        /// </summary>
-        /// <param name="token">Cancellation token.</param>
-        /// <returns>Task.</returns>
-        public async Task RemoveTenantAsync(CancellationToken token = default)
-        {
-            foreach (CameraWorker worker in _Workers.Values.Where(w => w.Camera.TenantId == tenantId).ToList())
-            {
-                await RemoveAsync(worker.Camera.Id, token).ConfigureAwait(false);
             }
         }
 
@@ -331,8 +319,11 @@ namespace Wink.Core.Cameras
                 Camera? camera = await Database.Cameras.ReadAsync(cameraEvent.CameraId, token).ConfigureAwait(false);
                 if (camera == null || cameraEvent.SnapshotPath == null) return;
                 byte[] jpeg = await File.ReadAllBytesAsync(Storage.Resolve(cameraEvent.SnapshotPath), token).ConfigureAwait(false);
+                string? connectionId = Settings.Analysis.ConnectionId;
+                AiConnection? connection = connectionId == null ? null : await Database.AiConnections.ReadAsync(connectionId, token).ConfigureAwait(false);
+                if (connection == null || !connection.Active) throw new WinkException("Choose an active AI connection in settings (Analysis.ConnectionId).");
                 string context = "Camera: " + camera.Name + (String.IsNullOrWhiteSpace(camera.Location) ? String.Empty : ". Location: " + camera.Location) + ".";
-                string summary = await _Describer.DescribeAsync(Settings.Analysis, jpeg, context, token).ConfigureAwait(false);
+                string summary = await _Describer.DescribeAsync(connection, Settings.Analysis, jpeg, context, token).ConfigureAwait(false);
                 await Database.Events.SetSummaryAsync(cameraEvent.Id, summary, token).ConfigureAwait(false);
                 WinkMetrics.RecordAnalysis("success", sw.Elapsed.TotalSeconds);
             }

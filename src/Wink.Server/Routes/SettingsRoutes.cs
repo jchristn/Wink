@@ -68,6 +68,7 @@ namespace Wink.Server.Routes
         {
             string before = CameraSettings(_Server.Settings);
             SettingsResponse saved = await _Server.SettingsManager.UpdateAsync(RouteHelpers.Body<WinkSettings>(context), context.Token).ConfigureAwait(false);
+            _Server.Discovery.SearchSoon();
             _Server.Audit.Record(RouteHelpers.Context(context), AuditEventTypeEnum.SettingsChanged, AuditOutcomeEnum.Success, saved.RestartRequired ? "Needs a restart." : null, ResourceTypeEnum.System, OperationTypeEnum.Admin);
             if (before != CameraSettings(_Server.Settings)) await _Server.Cameras.RestartAllAsync(context.Token).ConfigureAwait(false);
             await RouteHelpers.JsonAsync(context, 200, saved).ConfigureAwait(false);

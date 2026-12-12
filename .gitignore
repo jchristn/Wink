@@ -25,6 +25,9 @@ artifacts/
 /src/Wink.Server/logs/
 /logs/
 /recordings/
+/docker/data/
+/docker/logs/
+/docker/media/
 
 # Node, web, and mobile
 node_modules/

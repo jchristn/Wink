@@ -59,31 +59,33 @@ namespace Wink.Core.Cameras
         /// <returns>Recordings removed.</returns>
         public async Task<int> RunAsync(CancellationToken token = default)
         {
-            int expired = 0;
-            CameraQuery cameras = new CameraQuery { MaxResults = 1000, Ordering = EnumerationOrderEnum.CreatedAscending };
-            EnumerationResult<Camera> page;
-            do
-            {
-                page = await _Database.Cameras.EnumerateAsync(cameras, token).ConfigureAwait(false);
-                foreach (Camera camera in page.Objects)
-                {
-                    DateTime cutoff = DateTime.UtcNow.AddDays(-camera.RetentionDays);
-                    expired += await RemoveRecordingsAsync(camera.Id, cutoff, Int64.MaxValue, token).ConfigureAwait(false);
-                    await RemoveEventsAsync(camera.Id, cutoff, token).ConfigureAwait(false);
-                }
-
-                cameras.ContinuationToken = page.ContinuationToken;
-            }
-            while (!page.EndOfResults);
+            DateTime cutoff = DateTime.UtcNow.AddHours(-_Settings().Recording.RetentionHours);
+            int expired = await RemoveRecordingsAsync(new RecordingQuery { ToUtc = cutoff }, cutoff, Int64.MaxValue, token).ConfigureAwait(false);
+            await RemoveEventsAsync(cutoff, token).ConfigureAwait(false);
+            int clips = await RemoveClipsAsync(token).ConfigureAwait(false);
 
             int overLimit = 0;
             long excess = await ExcessBytesAsync(token).ConfigureAwait(false);
-            if (excess > 0) overLimit = await RemoveRecordingsAsync(null, null, excess, token).ConfigureAwait(false);
+            if (excess > 0) overLimit = await RemoveRecordingsAsync(new RecordingQuery(), null, excess, token).ConfigureAwait(false);
 
             WinkMetrics.RecordPruned("retention", expired);
             WinkMetrics.RecordPruned("storage", overLimit);
-            if (expired + overLimit > 0) _Logging.Info("[Retention] removed " + expired + " expired recording(s) and " + overLimit + " to free space");
-            return expired + overLimit;
+            WinkMetrics.RecordPruned("clip_retention", clips);
+            if (expired + overLimit + clips > 0)
+                _Logging.Info("[Retention] removed " + expired + " expired recording(s), " + overLimit + " to free space, and " + clips + " expired clip(s)");
+            return expired + overLimit + clips;
+        }
+
+        /// <summary>
+        /// Delete recorded video that somebody chose. Saved clips are kept.
+        /// </summary>
+        /// <param name="query">Which video. Every segment that overlaps the range is deleted.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Number of segments deleted.</returns>
+        public Task<int> DeleteAsync(RecordingQuery query, CancellationToken token = default)
+        {
+            if (query == null) throw new ArgumentNullException(nameof(query));
+            return RemoveRecordingsAsync(new RecordingQuery { CameraId = query.CameraId, FromUtc = query.FromUtc, ToUtc = query.ToUtc, HasMotion = query.HasMotion }, null, Int64.MaxValue, token);
         }
 
         #endregion
@@ -102,21 +104,19 @@ namespace Wink.Core.Cameras
             return excess;
         }
 
-        private async Task<int> RemoveRecordingsAsync(string? cameraId, DateTime? startedBeforeUtc, long bytesToFree, CancellationToken token)
+        private async Task<int> RemoveRecordingsAsync(RecordingQuery query, DateTime? endedBeforeUtc, long bytesToFree, CancellationToken token)
         {
             int removed = 0;
             long freed = 0;
-            RecordingQuery query = new RecordingQuery
-            {
-                CameraId = cameraId, IsProtected = false, ToUtc = startedBeforeUtc, MaxResults = _BatchSize, Ordering = EnumerationOrderEnum.CreatedAscending
-            };
-
+            query.MaxResults = _BatchSize;
+            query.Ordering = EnumerationOrderEnum.CreatedAscending;
             while (freed < bytesToFree)
             {
                 EnumerationResult<Recording> batch = await _Database.Recordings.EnumerateAsync(query, token).ConfigureAwait(false);
                 foreach (Recording recording in batch.Objects)
                 {
                     if (freed >= bytesToFree) break;
+                    if (endedBeforeUtc != null && recording.EndUtc > endedBeforeUtc) continue;
                     if (!TryDeleteFile(recording.FilePath)) continue;
                     await _Database.Recordings.DeleteAsync(recording.Id, token).ConfigureAwait(false);
                     freed += recording.SizeBytes;
@@ -130,9 +130,33 @@ namespace Wink.Core.Cameras
             return removed;
         }
 
-        private async Task RemoveEventsAsync(string cameraId, DateTime startedBeforeUtc, CancellationToken token)
+        private async Task<int> RemoveClipsAsync(CancellationToken token)
         {
-            CameraEventQuery query = new CameraEventQuery { CameraId = cameraId, ToUtc = startedBeforeUtc, MaxResults = _BatchSize, Ordering = EnumerationOrderEnum.CreatedAscending };
+            int days = _Settings().Clips.RetentionDays;
+            if (days < 1) return 0;
+
+            int removed = 0;
+            ClipQuery query = new ClipQuery { CreatedBeforeUtc = DateTime.UtcNow.AddDays(-days), MaxResults = _BatchSize, Ordering = EnumerationOrderEnum.CreatedAscending };
+            EnumerationResult<Clip> batch;
+            do
+            {
+                batch = await _Database.Clips.EnumerateAsync(query, token).ConfigureAwait(false);
+                foreach (Clip clip in batch.Objects)
+                {
+                    if (!TryDeleteFile(clip.FilePath)) continue;
+                    await _Database.Clips.DeleteAsync(clip.Id, token).ConfigureAwait(false);
+                    removed++;
+                }
+
+                query.ContinuationToken = batch.ContinuationToken;
+            }
+            while (!batch.EndOfResults);
+            return removed;
+        }
+
+        private async Task RemoveEventsAsync(DateTime startedBeforeUtc, CancellationToken token)
+        {
+            CameraEventQuery query = new CameraEventQuery { ToUtc = startedBeforeUtc, MaxResults = _BatchSize, Ordering = EnumerationOrderEnum.CreatedAscending };
             EnumerationResult<CameraEvent> batch;
             do
             {

@@ -1,21 +1,49 @@
 @echo off
-rem Factory reset. DESTRUCTIVE: deletes every recording, event, camera, user, setting, log, and metric.
-rem Usage: reset.bat [-y]    (-y skips the question)
+rem Factory reset. DESTRUCTIVE: deletes all video, clips, cameras, users, events, logs, and monitoring data, and starts again.
+rem
+rem Usage: reset.bat [--settings] [-y]
+rem   --settings   also delete data\wink.json, so Wink starts with the default settings
+rem   -y           do not ask
+rem
+rem The server's image deletes the files, so this reaches only the data, media, and logs folders in compose.yaml. Other files
+rem in those folders are kept.
 setlocal
-set "COMPOSE=%~dp0..\compose.yaml"
-if /i "%~1"=="-y" goto reset
-echo This deletes ALL recordings, cameras, users, settings, and logs. It cannot be undone.
-set "ANSWER="
-set /p ANSWER=Continue? (y/N): 
-if /i not "%ANSWER%"=="y" (
-  echo Cancelled.
-  exit /b 0
+set "SETTINGS="
+set "ASK=1"
+:arguments
+if "%~1"=="" goto confirm
+if /i "%~1"=="--settings" (
+  set "SETTINGS=--settings"
+  shift
+  goto arguments
 )
+if /i "%~1"=="-y" (
+  set "ASK="
+  shift
+  goto arguments
+)
+echo Usage: %~nx0 [--settings] [-y]
+exit /b 1
+
+:confirm
+cd /d "%~dp0.."
+if not defined ASK goto reset
+echo This deletes ALL video, clips, cameras, users, events, and logs. It cannot be undone.
+if defined SETTINGS (echo Your settings in data\wink.json are deleted too.) else (echo Your settings in data\wink.json are kept.)
+set "ANSWER="
+set /p "ANSWER=Type RESET to continue: "
+if not "%ANSWER%"=="RESET" (
+  echo Cancelled.
+  exit /b 1
+)
+
 :reset
-docker compose -f "%COMPOSE%" down --volumes --remove-orphans
+docker compose --profile telemetry down --volumes --remove-orphans
 if errorlevel 1 exit /b %errorlevel%
-docker compose -f "%COMPOSE%" up -d
+docker compose run --rm --no-deps -T wink-server factory-reset %SETTINGS%
 if errorlevel 1 exit /b %errorlevel%
-echo Reset complete. Dashboard: http://127.0.0.1:8801
-echo New administrator password: docker compose -f "%COMPOSE%" exec wink-server cat data/initial-admin.txt
+docker compose up -d
+if errorlevel 1 exit /b %errorlevel%
+echo Reset complete. Open http://127.0.0.1:8801 and sign in as admin@wink with the password: password
+echo If .env sets WINK_ADMIN_EMAIL or WINK_ADMIN_PASSWORD, use those.
 endlocal

@@ -18,6 +18,16 @@ namespace Wink.Server.Classes
         /// <summary>
         /// Live stream.
         /// </summary>
-        Live
+        Live,
+
+        /// <summary>
+        /// Playlist over the recordings of a camera.
+        /// </summary>
+        Playback,
+
+        /// <summary>
+        /// Saved clip.
+        /// </summary>
+        Clip
     }
 }

@@ -5,95 +5,80 @@ namespace Wink.Core.Cameras
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
-    using Wink.Core.Enums;
+    using Wink.Core.Ai;
     using Wink.Core.Exceptions;
+    using Wink.Core.Models;
+    using Wink.Core.Security;
     using Wink.Core.Settings;
-    using global::PolyPrompt.Clients;
     using global::PolyPrompt.Models;
-    using global::PolyPrompt.Options;
 
     /// <summary>
     /// Describes pictures through PolyPrompt, which speaks to every supported provider.
     /// </summary>
     public class PolyPromptImageDescriber : IImageDescriber
     {
-        #region Public-Methods
+        #region Private-Members
 
-        /// <inheritdoc />
-        public async Task<string> DescribeAsync(AnalysisSettings settings, byte[] jpeg, string context, CancellationToken token = default)
+        private readonly AiClientFactory _Clients;
+
+        #endregion
+
+        #region Constructors-and-Factories
+
+        /// <summary>
+        /// Instantiate.
+        /// </summary>
+        /// <param name="protector">Decrypts the secrets of connections.</param>
+        public PolyPromptImageDescriber(SecretProtector protector)
         {
-            if (settings == null) throw new ArgumentNullException(nameof(settings));
-            if (jpeg == null) throw new ArgumentNullException(nameof(jpeg));
-
-            using (ProviderClientBase client = Build(settings))
-            {
-                List<ChatMessage> messages = new List<ChatMessage>
-                {
-                    ChatMessage.System(settings.Prompt),
-                    ChatMessage.User(new List<ContentPart> { ContentPart.FromText(context), ContentPart.Image(jpeg, "image/jpeg") })
-                };
-                CompletionOptions options = new CompletionOptions { Model = settings.Model, MaxTokens = settings.MaxOutputTokens };
-
-                ChatStreamingResponse response = await client.ChatStreamingAsync(messages, options, token).ConfigureAwait(false);
-                if (!response.Success) throw new WinkException("The model endpoint refused the request: " + (response.Error ?? "no detail given") + ".");
-
-                StringBuilder text = new StringBuilder();
-                await foreach (ChatStreamingChunk chunk in response.Chunks.ConfigureAwait(false))
-                {
-                    if (!String.IsNullOrEmpty(chunk.Text)) text.Append(chunk.Text);
-                }
-
-                string result = text.ToString().Trim();
-                if (result.Length < 1) throw new WinkException("The model returned an empty description." + (response.StreamError == null ? String.Empty : " " + response.StreamError));
-                return result;
-            }
+            _Clients = new AiClientFactory(protector);
         }
 
         #endregion
 
-        #region Private-Methods
+        #region Public-Methods
 
-        private static ProviderClientBase Build(AnalysisSettings settings)
+        /// <inheritdoc />
+        public async Task<string> DescribeAsync(AiConnection connection, AnalysisSettings settings, byte[] jpeg, string context, CancellationToken token = default)
         {
-            ClientOptions options = new ClientOptions
-            {
-                TimeoutMs = settings.TimeoutMs,
-                CallDetailCapture = CallDetailCapture.None,
-                RedactCredentials = true,
-                RedactMediaInCallDetails = true
-            };
-            string? url = String.IsNullOrWhiteSpace(settings.Endpoint) ? null : settings.Endpoint.Trim();
-            string? key = String.IsNullOrWhiteSpace(settings.ApiKey) ? null : settings.ApiKey.Trim();
+            if (connection == null) throw new ArgumentNullException(nameof(connection));
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            if (jpeg == null) throw new ArgumentNullException(nameof(jpeg));
+            if (!AiProviderCatalog.Find(connection.Provider).Capabilities.Contains(nameof(Capability.ImageInput)))
+                throw new WinkException("The AI connection " + connection.Name + " cannot read pictures. Choose another one in settings.");
 
-            switch (settings.Provider)
+            try
             {
-                case ProviderTypeEnum.Ollama:
-                    return url == null ? new OllamaClient(apiKey: key, options: options) : new OllamaClient(url, key, options);
-                case ProviderTypeEnum.OllamaCloud:
-                    return new OllamaCloudClient(Require(key, "ApiKey"), url, options);
-                case ProviderTypeEnum.OpenAi:
-                    return new OpenAiClient(Require(key, "ApiKey"), url, options);
-                case ProviderTypeEnum.OpenAiCompatible:
-                    return new OpenAiCompatibleClient(Require(url, "Endpoint"), key, options);
-                case ProviderTypeEnum.AzureOpenAi:
-                    return new AzureOpenAiClient(Require(url, "Endpoint"), Require(key, "ApiKey"), options);
-                case ProviderTypeEnum.Anthropic:
-                    return new AnthropicClient(Require(key, "ApiKey"), url, options);
-                case ProviderTypeEnum.Gemini:
-                    return new GeminiClient(Require(key, "ApiKey"), url, options);
-                case ProviderTypeEnum.XAi:
-                    return new XAiClient(Require(key, "ApiKey"), url, options);
-                case ProviderTypeEnum.Cohere:
-                    return new CohereClient(Require(key, "ApiKey"), url, options);
-                default:
-                    throw new NotSupportedException("Provider " + settings.Provider + " is not supported.");
+                using (AiEndpoint endpoint = _Clients.CreateEndpoint(connection, settings.TimeoutMs))
+                {
+                    List<ChatMessage> messages = new List<ChatMessage>
+                    {
+                        ChatMessage.System(settings.Prompt),
+                        ChatMessage.User(new List<ContentPart> { ContentPart.FromText(context), ContentPart.Image(jpeg, "image/jpeg") })
+                    };
+                    CompletionOptions options = new CompletionOptions { MaxTokens = settings.MaxOutputTokens };
+                    if (!String.IsNullOrWhiteSpace(settings.Model)) options.Model = settings.Model.Trim();
+                    if (options.Model == null && endpoint.Client.Defaults.Completion?.Model == null) throw new WinkException("The AI connection " + connection.Name + " has no model. Enter one.");
+
+                    ChatStreamingResponse response = await endpoint.Client.ChatStreamingAsync(messages, options, token).ConfigureAwait(false);
+                    if (!response.Success) throw new WinkException("The model endpoint refused the request: " + (response.Error ?? "no detail given") + ".");
+
+                    StringBuilder text = new StringBuilder();
+                    await foreach (ChatStreamingChunk chunk in response.Chunks.ConfigureAwait(false))
+                    {
+                        if (!String.IsNullOrEmpty(chunk.Text)) text.Append(chunk.Text);
+                    }
+
+                    string result = text.ToString().Trim();
+                    if (result.Length < 1) throw new WinkException("The model returned an empty description." + (response.StreamError == null ? String.Empty : " " + response.StreamError));
+                    return result;
+                }
             }
-        }
-
-        private static string Require(string? value, string name)
-        {
-            if (value == null) throw new ArgumentException("Set Analysis." + name + " in settings for this provider.");
-            return value;
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Providers can repeat a key in their answer, and the caller logs this message.
+                throw new WinkException(_Clients.Secrets.Redact(connection, ex.Message));
+            }
         }
 
         #endregion

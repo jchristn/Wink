@@ -12,7 +12,6 @@ namespace Wink.Server.Routes
     using WatsonWebserver.Core;
     using ApiErrorResponse = Wink.Core.Responses.ApiErrorResponse;
     using WatsonWebserver.Core.OpenApi;
-    using AuthorizationResultEnum = Wink.Core.Enums.AuthorizationResultEnum;
 
     /// <summary>
     /// Registers routes with Watson and OpenAPI metadata. Anonymous routes go in the pre-authentication group; keyed
@@ -83,7 +82,6 @@ namespace Wink.Server.Routes
             {
                 metadata.WithResponse(401, Error("Missing or invalid key."));
                 metadata.WithResponse(429, Error("Too many failed authentication attempts from this address."));
-                if (type != RequestTypeEnum.Authenticated) metadata.WithResponse(403, Error("The caller does not have the permission: " + Describe(type) + "."));
             }
 
             metadata.WithDefaultResponse(Error("Error. The body is an ApiErrorResponse."));
@@ -156,35 +154,10 @@ namespace Wink.Server.Routes
 
         #region Private-Methods
 
-        private static string Describe(RequestTypeEnum type)
-        {
-            RoutePermission? permission = RequestTypeMap.For(type);
-            return permission == null ? "system administrator" : permission.Operation + " on " + permission.ResourceType;
-        }
-
-        private async Task<bool> PermitAsync(HttpContextBase context, RequestTypeEnum type)
-        {
-            if (type == RequestTypeEnum.Anonymous || type == RequestTypeEnum.Authenticated) return true;
-
-            RequestContext ctx = RouteHelpers.Context(context);
-            RoutePermission? permission = RequestTypeMap.For(type);
-            AuthorizationResultEnum result;
-            if (permission == null) result = ctx.IsAdmin ? AuthorizationResultEnum.Permitted : AuthorizationResultEnum.DeniedImplicit;
-            else result = await _Context.Authorization.AuthorizeAsync(ctx, permission, context.Token).ConfigureAwait(false);
-            if (result == AuthorizationResultEnum.Permitted) return true;
-
-            string needed = Describe(type);
-            _Context.Audit.Record(ctx, AuditEventTypeEnum.AuthorizationDenied, AuditOutcomeEnum.Denied, result + ": needs " + needed + ".",
-                permission?.ResourceType ?? ResourceTypeEnum.System, permission?.Operation ?? OperationTypeEnum.Admin);
-            await RouteHelpers.ErrorAsync(context, ApiErrorEnum.AuthorizationFailed, 403, "You do not have permission: " + needed + ".").ConfigureAwait(false);
-            return false;
-        }
-
         private async Task InvokeAsync(HttpContextBase context, RequestTypeEnum type, Func<HttpContextBase, Task> handler)
         {
             try
             {
-                if (!await PermitAsync(context, type).ConfigureAwait(false)) return;
                 await handler(context).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (context.Token.IsCancellationRequested)

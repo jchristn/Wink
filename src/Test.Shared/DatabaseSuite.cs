@@ -37,10 +37,11 @@ namespace Test.Shared
             {
                 new TestCaseDescriptor(id, "Migrations", "First start creates the schema, and a second start changes nothing", ct => MigrationsAsync(type, ct)),
                 new TestCaseDescriptor(id, "Paging", "Every ordering pages through shared timestamps and names without gaps or repeats", ct => PagingAsync(type, ct)),
-                new TestCaseDescriptor(id, "Tenancy", "A record is invisible from another tenant", ct => TenancyAsync(type, ct)),
                 new TestCaseDescriptor(id, "CameraRoundTrip", "Every camera field survives, including unusual text, and search treats wildcards as text", ct => CameraRoundTripAsync(type, ct)),
                 new TestCaseDescriptor(id, "Events", "Events are closed, acknowledged, matched to recordings, and summarized", ct => EventsAsync(type, ct)),
-                new TestCaseDescriptor(id, "Cascades", "Deleting a user removes its credentials, sessions, and roles; deleting a camera removes its recordings and events", ct => CascadesAsync(type, ct)),
+                new TestCaseDescriptor(id, "Cascades", "Deleting a user removes its credentials and sessions; deleting a camera removes its recordings and events", ct => CascadesAsync(type, ct)),
+                new TestCaseDescriptor(id, "Video", "Recordings are read by range, and clips outlive their camera", ct => VideoAsync(type, ct)),
+                new TestCaseDescriptor(id, "AiConnections", "AI connections survive and are filtered", ct => AiConnectionsAsync(type, ct)),
                 new TestCaseDescriptor(id, "RequestHistory", "Requests are summarized, filtered, pruned, and deleted", ct => RequestHistoryAsync(type, ct))
             });
         }
@@ -52,13 +53,13 @@ namespace Test.Shared
             using (DatabaseDriverBase first = await DatabaseDriverFactory.CreateAndInitializeAsync(settings, ct).ConfigureAwait(false))
             {
                 version = first.SchemaVersion;
-                await first.Tenants.CreateAsync(new Tenant { Id = "ten_a", Name = "A" }, ct).ConfigureAwait(false);
+                await first.Cameras.CreateAsync(NewCamera("A"), ct).ConfigureAwait(false);
             }
 
             using (DatabaseDriverBase second = await DatabaseDriverFactory.CreateAndInitializeAsync(settings, ct).ConfigureAwait(false))
             {
                 Check.Equal(version, second.SchemaVersion, "schema version");
-                Check.Equal(1L, await second.Tenants.CountAsync(new TenantQuery(), ct).ConfigureAwait(false), "data kept");
+                Check.Equal(1L, await second.Cameras.CountAsync(new CameraQuery(), ct).ConfigureAwait(false), "data kept");
             }
         }
 
@@ -69,12 +70,11 @@ namespace Test.Shared
                 DateTime now = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
                 for (int i = 0; i < 11; i++)
                 {
-                    Camera camera = NewCamera("ten_a", "Camera " + (i / 4));
+                    Camera camera = NewCamera("Camera " + (i / 4));
                     camera.CreatedUtc = now.AddSeconds(i / 5);
                     await db.Cameras.CreateAsync(camera, ct).ConfigureAwait(false);
                 }
 
-                await db.Cameras.CreateAsync(NewCamera("ten_b", "Other"), ct).ConfigureAwait(false);
                 foreach (EnumerationOrderEnum ordering in Enum.GetValues<EnumerationOrderEnum>())
                 {
                     List<Camera> seen = new List<Camera>();
@@ -108,31 +108,20 @@ namespace Test.Shared
             }
         }
 
-        private static async Task TenancyAsync(DatabaseTypeEnum type, CancellationToken ct)
-        {
-            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
-            {
-                Camera camera = await db.Cameras.CreateAsync(NewCamera("ten_a", "Door"), ct).ConfigureAwait(false);
-                Check.True(await db.Cameras.ReadAsync("ten_b", camera.Id, ct).ConfigureAwait(false) == null, "read");
-                Check.True(!await db.Cameras.DeleteAsync("ten_b", camera.Id, ct).ConfigureAwait(false), "delete");
-                Check.Equal(0L, await db.Cameras.CountAsync("ten_b", new CameraQuery(), ct).ConfigureAwait(false), "count");
-                Check.Equal(0L, await db.Cameras.CountAsync(new CameraQuery { AllowedCameraIds = new List<string>() }, ct).ConfigureAwait(false), "no cameras allowed");
-                Check.Equal(1L, await db.Cameras.CountAsync(new CameraQuery { AllowedCameraIds = new List<string> { camera.Id } }, ct).ConfigureAwait(false), "one camera allowed");
-            }
-        }
-
         private static async Task CameraRoundTripAsync(DatabaseTypeEnum type, CancellationToken ct)
         {
             using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
             {
-                Camera camera = NewCamera("ten_a", "100% \u95E8\u53E3 \uD83D\uDCF7 'door'");
+                Camera camera = NewCamera("100% \u95E8\u53E3 \uD83D\uDCF7 'door'");
                 camera.Location = "Porch_1";
                 camera.MainStreamUrl = "rtsp://10.0.0.5/main";
                 camera.SubStreamUrl = "rtsp://10.0.0.5/sub";
                 camera.Username = "admin";
                 camera.PasswordEncrypted = "abc";
                 camera.RecordingMode = RecordingModeEnum.Motion;
-                camera.RetentionDays = 3;
+                camera.FirmwareVersion = "1.2";
+                camera.IsNew = true;
+                camera.DiscoveredUtc = camera.CreatedUtc;
                 camera.AudioEnabled = true;
                 await db.Cameras.CreateAsync(camera, ct).ConfigureAwait(false);
                 await db.Cameras.SetStatusAsync(camera.Id, CameraStatusEnum.Online, "ok", DateTime.UtcNow, ct).ConfigureAwait(false);
@@ -140,7 +129,7 @@ namespace Test.Shared
                 Check.Equal(camera.Name, read.Name, "name");
                 Check.Equal(camera.SubStreamUrl, read.SubStreamUrl, "sub stream");
                 Check.Equal(RecordingModeEnum.Motion, read.RecordingMode, "mode");
-                Check.Equal(3, read.RetentionDays, "retention");
+                Check.True(read.FirmwareVersion == "1.2" && read.IsNew && read.DiscoveredUtc != null, "discovery fields");
                 Check.True(read.AudioEnabled && read.HasPassword && read.Status == CameraStatusEnum.Online && read.LastSeenUtc != null, "other fields");
                 Check.True(read.CreatedUtc.Kind == DateTimeKind.Utc && Math.Abs((read.CreatedUtc - camera.CreatedUtc).TotalMilliseconds) < 5, "time");
                 Check.Equal(1L, await db.Cameras.CountAsync(new CameraQuery { Search = "100%" }, ct).ConfigureAwait(false), "search with %");
@@ -153,7 +142,7 @@ namespace Test.Shared
         {
             using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
             {
-                Camera camera = await db.Cameras.CreateAsync(NewCamera("ten_a", "Door"), ct).ConfigureAwait(false);
+                Camera camera = await db.Cameras.CreateAsync(NewCamera("Door"), ct).ConfigureAwait(false);
                 DateTime start = new DateTime(2026, 1, 2, 3, 10, 0, DateTimeKind.Utc);
                 CameraEvent motion = await db.Events.CreateAsync(NewEvent(camera, CameraEventTypeEnum.Motion, start), ct).ConfigureAwait(false);
                 await db.Events.CreateAsync(NewEvent(camera, CameraEventTypeEnum.CameraOffline, start.AddHours(2)), ct).ConfigureAwait(false);
@@ -180,14 +169,11 @@ namespace Test.Shared
                 Check.True(await db.Users.ReadByEmailAsync("A@Example.com", ct).ConfigureAwait(false) != null, "email ignores case");
                 Credential credential = await db.Credentials.CreateAsync(new Credential { UserId = user.Id, Name = "c", AccessKey = "access_1", SecretHash = "h", SecretLastFour = "1234" }, ct).ConfigureAwait(false);
                 await db.Sessions.CreateAsync(new AuthSession { UserId = user.Id, ExpiresUtc = DateTime.UtcNow.AddHours(1) }, ct).ConfigureAwait(false);
-                await db.RoleAssignments.CreateAsync(new RoleAssignment { PrincipalId = user.Id, RoleId = "rol_x", RoleName = "X" }, ct).ConfigureAwait(false);
-                await db.RoleAssignments.CreateAsync(new RoleAssignment { PrincipalType = PrincipalTypeEnum.Credential, PrincipalId = credential.Id, RoleId = "rol_x", RoleName = "X" }, ct).ConfigureAwait(false);
                 Check.True(await db.Users.DeleteAsync(user.Id, ct).ConfigureAwait(false), "deleted");
                 Check.True(await db.Credentials.ReadByAccessKeyAsync("access_1", ct).ConfigureAwait(false) == null, "credential gone");
                 Check.Equal(0L, await db.Sessions.CountAsync(new AuthSessionQuery(), ct).ConfigureAwait(false), "sessions");
-                Check.Equal(0L, await db.RoleAssignments.CountAsync(new RoleAssignmentQuery(), ct).ConfigureAwait(false), "assignments");
 
-                Camera camera = await db.Cameras.CreateAsync(NewCamera("ten_a", "Door"), ct).ConfigureAwait(false);
+                Camera camera = await db.Cameras.CreateAsync(NewCamera("Door"), ct).ConfigureAwait(false);
                 await db.Events.CreateAsync(NewEvent(camera, CameraEventTypeEnum.Motion, DateTime.UtcNow), ct).ConfigureAwait(false);
                 await db.Recordings.CreateAsync(new Recording { CameraId = camera.Id, FilePath = "a.mp4", SizeBytes = 3000000000 }, ct).ConfigureAwait(false);
                 Check.Equal(3000000000L, await db.Recordings.TotalBytesAsync(ct).ConfigureAwait(false), "large sizes");
@@ -197,20 +183,58 @@ namespace Test.Shared
             }
         }
 
+        private static async Task VideoAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
+            {
+                Camera camera = await db.Cameras.CreateAsync(NewCamera("Door"), ct).ConfigureAwait(false);
+                Check.True(await db.Recordings.ExtentAsync(camera.Id, ct).ConfigureAwait(false) == null, "no video yet");
+                DateTime start = new DateTime(2026, 1, 2, 3, 0, 0, DateTimeKind.Utc);
+                for (int i = 4; i >= 0; i--)
+                {
+                    await db.Recordings.CreateAsync(new Recording { CameraId = camera.Id, FilePath = i + ".mp4", StartUtc = start.AddMinutes(i), EndUtc = start.AddMinutes(i + 1), SizeBytes = 10 }, ct).ConfigureAwait(false);
+                }
+
+                List<Recording> range = await db.Recordings.ReadRangeAsync(camera.Id, start.AddSeconds(90), start.AddMinutes(3), 100, ct).ConfigureAwait(false);
+                Check.Equal("1.mp4 2.mp4", String.Join(" ", range.Select(r => r.FilePath)), "overlapping segments in order, without the one that starts at the end");
+                TimeSpanRange extent = (await db.Recordings.ExtentAsync(camera.Id, ct).ConfigureAwait(false))!;
+                Check.True(extent.StartUtc == start && extent.EndUtc == start.AddMinutes(5), "extent");
+
+                Clip clip = await db.Clips.CreateAsync(new Clip { CameraId = camera.Id, CameraName = camera.Name, Name = "Parcel", StartUtc = start, EndUtc = start.AddMinutes(1), SizeBytes = 3000000000 }, ct).ConfigureAwait(false);
+                await db.Clips.RenameAsync(clip.Id, "Delivery", ct).ConfigureAwait(false);
+                clip = (await db.Clips.ReadAsync(clip.Id, ct).ConfigureAwait(false))!;
+                Check.True(clip.Name == "Delivery" && clip.Status == ClipStatusEnum.Processing && clip.StartUtc == start, "clip");
+                await db.Cameras.DeleteAsync(camera.Id, ct).ConfigureAwait(false);
+                Check.Equal(1L, await db.Clips.CountAsync(new ClipQuery { CameraId = camera.Id, Status = ClipStatusEnum.Processing }, ct).ConfigureAwait(false), "clip kept");
+                Check.Equal(3000000000L, await db.Clips.TotalBytesAsync(ct).ConfigureAwait(false), "clip bytes");
+            }
+        }
+
+        private static async Task AiConnectionsAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
+            {
+                AiConnection connection = await db.AiConnections.CreateAsync(new AiConnection { Name = "Local", Provider = AiProviderEnum.Ollama, Model = "llava", Fields = new Dictionary<string, string> { { "Endpoint", "http://10.0.0.2:11434" } } }, ct).ConfigureAwait(false);
+                AiConnection read = (await db.AiConnections.ReadAsync(connection.Id, ct).ConfigureAwait(false))!;
+                Check.True(read.Provider == AiProviderEnum.Ollama && read.Model == "llava" && read.Fields["Endpoint"] == "http://10.0.0.2:11434", "fields");
+                Check.Equal(0L, await db.AiConnections.CountAsync(new AiConnectionQuery { Active = false }, ct).ConfigureAwait(false), "filter");
+            }
+        }
+
         private static async Task RequestHistoryAsync(DatabaseTypeEnum type, CancellationToken ct)
         {
             using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
             {
                 DateTime start = new DateTime(2026, 1, 2, 3, 0, 0, DateTimeKind.Utc);
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < 3; i++)
                 {
-                    await db.RequestHistory.CreateAsync(new RequestHistoryEntry { TenantId = i == 3 ? "ten_b" : "ten_a", Method = "GET", Path = "/api/v1/cameras", StatusCode = i == 0 ? 500 : 200, DurationMs = 10, CreatedUtc = start.AddMinutes(i * 30) }, ct).ConfigureAwait(false);
+                    await db.RequestHistory.CreateAsync(new RequestHistoryEntry { Method = "GET", Path = "/api/v1/cameras", StatusCode = i == 0 ? 500 : 200, DurationMs = 10, CreatedUtc = start.AddMinutes(i * 30) }, ct).ConfigureAwait(false);
                 }
 
                 RequestHistorySummary summary = await db.RequestHistory.SummarizeAsync(new RequestHistoryQuery { FromUtc = start, ToUtc = start.AddHours(2) }, 60, ct).ConfigureAwait(false);
                 Check.True(summary.TotalCount == 3 && summary.TotalFailure == 1 && summary.Buckets.Count == 2 && Math.Abs(summary.AverageDurationMs - 10) < 0.01, "summary");
-                Check.Equal(3, await db.RequestHistory.DeleteManyAsync(new RequestHistoryQuery(), ct).ConfigureAwait(false), "deleted only this tenant");
-                Check.Equal(1, await db.RequestHistory.PruneAsync(DateTime.UtcNow, ct).ConfigureAwait(false), "pruned");
+                Check.Equal(1, await db.RequestHistory.DeleteManyAsync(new RequestHistoryQuery { StatusCode = 500 }, ct).ConfigureAwait(false), "deleted only matches");
+                Check.Equal(2, await db.RequestHistory.PruneAsync(DateTime.UtcNow, ct).ConfigureAwait(false), "pruned");
             }
         }
 

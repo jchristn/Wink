@@ -1,9 +1,9 @@
 namespace Wink.Server.Routes
 {
     using System;
-    using System.Collections.Generic;
     using System.Runtime.InteropServices;
     using System.Threading.Tasks;
+    using Wink.Core.Database;
     using Wink.Core.Enums;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
@@ -11,7 +11,6 @@ namespace Wink.Server.Routes
     using Wink.Server.Classes;
     using WatsonWebserver.Core;
     using WatsonWebserver.Core.OpenApi;
-    using AuthorizationResultEnum = Wink.Core.Enums.AuthorizationResultEnum;
 
     /// <summary>
     /// Health, server information, and overview routes.
@@ -54,7 +53,7 @@ namespace Wink.Server.Routes
             routes.Add(HttpMethod.GET, "/v1.0/api/server-info", RequestTypeEnum.Authenticated, InfoAsync,
                 RouteRegistrar.Meta("getServerInfo", "Server information", "System", "Versions and which features are on.").WithResponse(200, RouteRegistrar.Json("Information.", typeof(ServerInfoResponse))));
             routes.Add(HttpMethod.GET, "/api/v1/overview", RequestTypeEnum.Authenticated, OverviewAsync,
-                RouteRegistrar.Meta("getOverview", "Overview numbers", "System", "Numbers for the home page, limited to the cameras you may see.").WithResponse(200, RouteRegistrar.Json("Numbers.", typeof(OverviewResponse))));
+                RouteRegistrar.Meta("getOverview", "Overview numbers", "System", "Numbers for the home page.").WithResponse(200, RouteRegistrar.Json("Numbers.", typeof(OverviewResponse))));
         }
 
         #endregion
@@ -102,41 +101,33 @@ namespace Wink.Server.Routes
                 MotionEnabled = settings.Motion.Enable,
                 AnalysisEnabled = settings.Analysis.Enable,
                 DiscoveryEnabled = settings.Discovery.Enable,
+                RecordingRetentionHours = settings.Recording.RetentionHours,
+                ClipRetentionDays = settings.Clips.RetentionDays,
+                StorageDirectory = settings.Media.StorageDirectory,
+                SettingsFile = _Server.SettingsManager.SettingsFile,
                 LiveStreams = _Server.Cameras.Live.Count
             }).ConfigureAwait(false);
         }
 
         private async Task OverviewAsync(HttpContextBase context)
         {
-            RequestContext ctx = RouteHelpers.Context(context);
-            string tenant = ctx.TenantId;
-            List<string>? cameras = ctx.AllowedCameraIds;
-            OverviewResponse overview = new OverviewResponse
+            DatabaseDriverBase database = _Server.Database;
+            await RouteHelpers.JsonAsync(context, 200, new OverviewResponse
             {
-                CamerasTotal = await _Server.Database.Cameras.CountAsync(new CameraQuery { AllowedCameraIds = cameras }, context.Token).ConfigureAwait(false),
-                CamerasOnline = await _Server.Database.Cameras.CountAsync(new CameraQuery { AllowedCameraIds = cameras, Status = CameraStatusEnum.Online }, context.Token).ConfigureAwait(false),
-                CamerasOffline = await _Server.Database.Cameras.CountAsync(new CameraQuery { AllowedCameraIds = cameras, Status = CameraStatusEnum.Offline }, context.Token).ConfigureAwait(false)
-            };
-
-            // Recordings and events have their own permissions, so a caller may see cameras without them.
-            if (await _Server.Authorization.AuthorizeAsync(ctx, RequestTypeMap.For(RequestTypeEnum.Authenticated)!, context.Token).ConfigureAwait(false) == AuthorizationResultEnum.Permitted)
-            {
-                overview.EventsLast24Hours = await _Server.Database.Events.CountAsync(new CameraEventQuery { AllowedCameraIds = ctx.AllowedCameraIds, EventType = CameraEventTypeEnum.Motion, FromUtc = DateTime.UtcNow.AddDays(-1) }, context.Token).ConfigureAwait(false);
-                overview.EventsUnacknowledged = await _Server.Database.Events.CountAsync(new CameraEventQuery { AllowedCameraIds = ctx.AllowedCameraIds, Acknowledged = false }, context.Token).ConfigureAwait(false);
-            }
-
-            if (await _Server.Authorization.AuthorizeAsync(ctx, RequestTypeMap.For(RequestTypeEnum.Authenticated)!, context.Token).ConfigureAwait(false) == AuthorizationResultEnum.Permitted)
-            {
-                overview.RecordingsTotal = await _Server.Database.Recordings.CountAsync(new RecordingQuery { AllowedCameraIds = ctx.AllowedCameraIds }, context.Token).ConfigureAwait(false);
-                if (ctx.AllowedCameraIds == null)
-                {
-                    overview.RecordingBytes = await _Server.Database.Recordings.TotalBytesAsync(context.Token).ConfigureAwait(false);
-                    overview.FreeBytes = _Server.Cameras.Storage.FreeBytes();
-                }
-            }
-
-            await RouteHelpers.JsonAsync(context, 200, overview).ConfigureAwait(false);
+                CamerasTotal = await database.Cameras.CountAsync(new CameraQuery(), context.Token).ConfigureAwait(false),
+                CamerasOnline = await database.Cameras.CountAsync(new CameraQuery { Active = true, Status = CameraStatusEnum.Online }, context.Token).ConfigureAwait(false),
+                CamerasOffline = await database.Cameras.CountAsync(new CameraQuery { Active = true, Status = CameraStatusEnum.Offline }, context.Token).ConfigureAwait(false),
+                CamerasNew = await database.Cameras.CountAsync(new CameraQuery { IsNew = true }, context.Token).ConfigureAwait(false),
+                ClipsTotal = await database.Clips.CountAsync(new ClipQuery(), context.Token).ConfigureAwait(false),
+                ClipBytes = await database.Clips.TotalBytesAsync(context.Token).ConfigureAwait(false),
+                EventsLast24Hours = await database.Events.CountAsync(new CameraEventQuery { EventType = CameraEventTypeEnum.Motion, FromUtc = DateTime.UtcNow.AddDays(-1) }, context.Token).ConfigureAwait(false),
+                EventsUnacknowledged = await database.Events.CountAsync(new CameraEventQuery { Acknowledged = false }, context.Token).ConfigureAwait(false),
+                RecordingsTotal = await database.Recordings.CountAsync(new RecordingQuery(), context.Token).ConfigureAwait(false),
+                RecordingBytes = await database.Recordings.TotalBytesAsync(context.Token).ConfigureAwait(false),
+                FreeBytes = _Server.Cameras.Storage.FreeBytes()
+            }).ConfigureAwait(false);
         }
+
 
         private long Uptime()
         {

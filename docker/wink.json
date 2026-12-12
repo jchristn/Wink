@@ -18,7 +18,6 @@
   },
   "Security": {
     "EncryptionKey": null,
-    "AdminApiKey": null,
     "SessionLifetimeMinutes": 1440,
     "MediaLinkLifetimeMinutes": 240,
     "MaxFailedSignInsPerMinute": 10,
@@ -32,10 +31,15 @@
   },
   "Recording": {
     "Enable": true,
+    "RetentionHours": 168,
     "SegmentSeconds": 60,
     "MotionPaddingSeconds": 10,
     "MaxStorageGigabytes": 0,
     "MinimumFreeGigabytes": 5
+  },
+  "Clips": {
+    "RetentionDays": 30,
+    "MaxMinutes": 60
   },
   "Motion": {
     "Enable": true,
@@ -49,14 +53,16 @@
   },
   "Discovery": {
     "Enable": true,
-    "TimeoutMs": 4000
+    "IntervalSeconds": 60,
+    "TimeoutMs": 4000,
+    "Subnets": [],
+    "ScanAddresses": true,
+    "LearnFromRequests": true
   },
   "Analysis": {
     "Enable": false,
-    "Provider": "Ollama",
-    "Endpoint": "http://host.docker.internal:11434",
-    "ApiKey": null,
-    "Model": "gemma3:4b",
+    "ConnectionId": null,
+    "Model": null,
     "Prompt": "You are watching a home security camera. In one or two short sentences, describe the people, vehicles, animals, and activity in this image. If nothing stands out, say so.",
     "TimeoutMs": 120000,
     "MaxOutputTokens": 512

@@ -2,6 +2,7 @@ namespace Wink.Server.Routes
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Threading.Tasks;
@@ -51,9 +52,6 @@ namespace Wink.Server.Routes
         public override void Register(RouteRegistrar routes)
         {
             // Registered first: fixed paths must win over /cameras/{id}.
-            routes.Add(HttpMethod.POST, BasePath + "/discover", RequestTypeEnum.Authenticated, DiscoverAsync,
-                RouteRegistrar.Meta("discoverCameras", "Find cameras", Tag, "Searches the networks the server is on with ONVIF discovery. Returns at most 256 cameras.")
-                    .WithResponse(200, RouteRegistrar.Json("Cameras found.", typeof(EnumerationResult<DiscoveredCamera>))));
             routes.Add(HttpMethod.POST, BasePath + "/probe", RequestTypeEnum.Authenticated, ProbeAsync,
                 Describe("probeCamera", "Read a camera over ONVIF", "Returns the manufacturer, model, and stream URLs.", typeof(OnvifProbeRequest), 200, typeof(OnvifProbeResult)));
             routes.Add(HttpMethod.POST, BasePath + "/test", RequestTypeEnum.Authenticated, TestAsync,
@@ -61,7 +59,18 @@ namespace Wink.Server.Routes
             RegisterRead(routes, RequestTypeEnum.Authenticated);
             routes.Add(HttpMethod.POST, BasePath, RequestTypeEnum.Authenticated, CreateAsync, Describe("createCamera", "Create a camera", "Recording starts at once when the camera is active.", typeof(Camera), 201, typeof(Camera)));
             routes.Add(HttpMethod.PUT, BasePath + "/{id}", RequestTypeEnum.Authenticated, UpdateAsync, Describe("updateCamera", "Change a camera", "Replaces the editable fields and restarts the camera. Leave Password null to keep it.", typeof(Camera), 200, typeof(Camera)));
-            routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync, DescribeDelete("Deletes the camera with its recordings, events, and snapshots."));
+            routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync, DescribeDelete("Deletes the camera with its recordings, events, and snapshots. Saved clips are kept. A camera that is still on the network is found again: turn it off instead to hide it."));
+            routes.Add(HttpMethod.GET, BasePath + "/{id}/timeline", RequestTypeEnum.Authenticated, TimelineAsync,
+                RouteRegistrar.Meta("getCameraTimeline", "See what was recorded", Tag, "Returns the parts of the range that have video, the events in it, and the oldest and newest video of the camera.")
+                    .WithParameter(OpenApiParameterMetadata.Query("fromUtc", "Start.", true, OpenApiSchemaMetadata.String("date-time")))
+                    .WithParameter(OpenApiParameterMetadata.Query("toUtc", "End, at most 49 hours after the start.", true, OpenApiSchemaMetadata.String("date-time")))
+                    .WithResponse(200, RouteRegistrar.Json("Timeline.", typeof(TimelineResponse))));
+            routes.Add(HttpMethod.POST, BasePath + "/{id}/playback", RequestTypeEnum.Authenticated, PlaybackAsync,
+                Describe("startPlayback", "Play recorded video", "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time.", typeof(PlaybackRequest), 200, typeof(PlaybackLink))
+                    .WithResponse(404, RouteRegistrar.Error("Nothing was recorded in this range.")));
+            routes.Add(HttpMethod.POST, BasePath + "/{id}/sign-in", RequestTypeEnum.Authenticated, SignInAsync,
+                Describe("signInToCamera", "Sign in to a camera", "Reads the manufacturer, model, and streams of the camera over ONVIF, saves them with the name and password, and starts recording.", typeof(CameraSignInRequest), 200, typeof(Camera))
+                    .WithResponse(502, RouteRegistrar.Error("The camera did not answer or refused the sign-in.")));
             routes.Add(HttpMethod.GET, BasePath + "/{id}/snapshot", RequestTypeEnum.Authenticated, SnapshotAsync,
                 RouteRegistrar.Meta("getCameraSnapshot", "Take a picture", Tag, "Returns a JPEG taken now.").WithResponse(200, OpenApiResponseMetadata.Binary("Picture.", "image/jpeg")).WithResponse(502, RouteRegistrar.Error("The camera did not answer.")));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/live", RequestTypeEnum.Authenticated, LiveAsync,
@@ -72,29 +81,13 @@ namespace Wink.Server.Routes
 
         #endregion
 
-        #region Protected-Methods
-
-        /// <inheritdoc />
-        protected override void Restrict(RequestContext context, CameraQuery query)
-        {
-            query.AllowedCameraIds = context.AllowedCameraIds;
-        }
-
-        /// <inheritdoc />
-        protected override bool IsVisible(RequestContext context, Camera record)
-        {
-            return context.AllowsCamera(record.Id);
-        }
-
-        #endregion
-
         #region Private-Methods
 
         private async Task CreateAsync(HttpContextBase context)
         {
             RequestContext ctx = RouteHelpers.Context(context);
             Camera body = RouteHelpers.Body<Camera>(context);
-            Camera camera = new Camera { TenantId = ctx.TenantId };
+            Camera camera = new Camera();
             Apply(body, camera);
             await Store.CreateAsync(camera, context.Token).ConfigureAwait(false);
             await Server.Cameras.ApplyAsync(camera, context.Token).ConfigureAwait(false);
@@ -117,23 +110,8 @@ namespace Wink.Server.Routes
             await Server.Cameras.RemoveAsync(camera.Id, context.Token).ConfigureAwait(false);
             await Store.DeleteAsync(camera.Id, context.Token).ConfigureAwait(false);
             Server.Cameras.Storage.DeleteAll(camera.Id);
-            Server.Authorization.Invalidate();
             Server.Logging.Info("[Cameras] " + RouteHelpers.Context(context).PrincipalName + " deleted " + camera.Name);
             await RouteHelpers.NoContentAsync(context).ConfigureAwait(false);
-        }
-
-        private async Task DiscoverAsync(HttpContextBase context)
-        {
-            if (!Server.Settings.Discovery.Enable) throw ApiException.Conflict("Discovery is turned off in settings.");
-            List<DiscoveredCamera> found = await new OnvifDiscovery(Server.Logging).DiscoverAsync(Server.Settings.Discovery.TimeoutMs, context.Token).ConfigureAwait(false);
-            foreach (DiscoveredCamera camera in found)
-            {
-                CameraQuery query = new CameraQuery { Search = camera.Hostname, MaxResults = 1000 };
-                EnumerationResult<Camera> matches = await Store.EnumerateAsync(query, context.Token).ConfigureAwait(false);
-                camera.AlreadyAdded = matches.Objects.Exists(c => String.Equals(c.Hostname, camera.Hostname, StringComparison.OrdinalIgnoreCase));
-            }
-
-            await RouteHelpers.JsonAsync(context, 200, EnumerationResult<DiscoveredCamera>.Build(new EnumerationQuery { MaxResults = 256 }, found.Count, 0, found, null)).ConfigureAwait(false);
         }
 
         private async Task ProbeAsync(HttpContextBase context)
@@ -192,6 +170,38 @@ namespace Wink.Server.Routes
             await RouteHelpers.JsonAsync(context, 200, link).ConfigureAwait(false);
         }
 
+        private async Task SignInAsync(HttpContextBase context)
+        {
+            CameraSignInRequest request = RouteHelpers.Body<CameraSignInRequest>(context);
+            Camera camera = await Server.Setup.SignInAsync(await FindAsync(context).ConfigureAwait(false), request, context.Token).ConfigureAwait(false);
+            await Store.UpdateAsync(camera, context.Token).ConfigureAwait(false);
+            await Server.Cameras.ApplyAsync(camera, context.Token).ConfigureAwait(false);
+            Server.Logging.Info("[Cameras] " + RouteHelpers.Context(context).PrincipalName + " signed in to " + camera.Name);
+            await RouteHelpers.JsonAsync(context, 200, await FindAsync(context).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task TimelineAsync(HttpContextBase context)
+        {
+            Camera camera = await FindAsync(context).ConfigureAwait(false);
+            RecordingQuery range = QueryBinder.Bind<RecordingQuery>(context);
+            if (range.FromUtc == null || range.ToUtc == null) throw new ArgumentException("Query parameters 'fromUtc' and 'toUtc' are required.");
+            await RouteHelpers.JsonAsync(context, 200, await Server.Playback.TimelineAsync(camera.Id, range.FromUtc.Value, range.ToUtc.Value, context.Token).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task PlaybackAsync(HttpContextBase context)
+        {
+            Camera camera = await FindAsync(context).ConfigureAwait(false);
+            PlaybackRequest request = RouteHelpers.Body<PlaybackRequest>(context);
+            if (request.FromUtc == DateTime.MinValue) throw new ArgumentException("FromUtc is required.");
+            DateTime fromUtc = request.FromUtc.ToUniversalTime();
+            DateTime toUtc = request.ToUtc?.ToUniversalTime() ?? fromUtc.AddHours(1);
+            List<PlaybackSpan> spans = await Server.Playback.SpansAsync(camera.Id, fromUtc, toUtc, context.Token).ConfigureAwait(false);
+            if (spans.Count < 1) throw new ApiException(ApiErrorEnum.NotFound, 404, "Nothing was recorded in this range.");
+            string range = fromUtc.Ticks.ToString(CultureInfo.InvariantCulture) + "-" + toUtc.Ticks.ToString(CultureInfo.InvariantCulture);
+            MediaLink link = Server.Tickets.Create(RouteHelpers.Context(context), MediaTicketKindEnum.Playback, camera.Id, range, "/playback/" + MediaRoutes.PlaybackPlaylist, MediaRoutes.PlaylistType);
+            await RouteHelpers.JsonAsync(context, 200, new PlaybackLink { Url = link.Url, ExpiresUtc = link.ExpiresUtc, ContentType = MediaRoutes.PlaylistType, FromUtc = fromUtc, ToUtc = toUtc, Spans = spans }).ConfigureAwait(false);
+        }
+
         private void Apply(Camera body, Camera camera)
         {
             string? newPassword = body.Password;
@@ -205,16 +215,19 @@ namespace Wink.Server.Routes
             camera.Location = Clean(body.Location);
             camera.Manufacturer = Clean(body.Manufacturer);
             camera.Model = Clean(body.Model);
+            camera.FirmwareVersion = Clean(body.FirmwareVersion);
+            camera.SerialNumber = Clean(body.SerialNumber);
             camera.Hostname = Clean(body.Hostname) ?? (camera.MainStreamUrl == null ? null : StreamUrl.Parse(camera.MainStreamUrl).Host);
+            if (camera.Hostname == camera.DetectedHostname) camera.DetectedHostname = null;
             camera.OnvifPort = body.OnvifPort;
             camera.Username = newUsername;
             camera.RecordingMode = body.RecordingMode;
-            camera.RetentionDays = body.RetentionDays;
             camera.AudioEnabled = body.AudioEnabled;
             camera.MotionEnabled = body.MotionEnabled || body.RecordingMode == RecordingModeEnum.Motion;
             camera.MotionSensitivity = body.MotionSensitivity;
             camera.AnalysisEnabled = body.AnalysisEnabled;
             camera.Active = body.Active;
+            camera.IsNew = false;
 
             // Otherwise anyone who can edit a camera could point it at their own machine and receive the stored password.
             if (newPassword == null && camera.HasPassword && Hosts(camera).Exists(h => !knownHosts.Contains(h, StringComparer.OrdinalIgnoreCase)))

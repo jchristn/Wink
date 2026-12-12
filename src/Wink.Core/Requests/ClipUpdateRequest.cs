@@ -1,18 +1,16 @@
 namespace Wink.Core.Requests
 {
-    using System;
-
     /// <summary>
-    /// New name for a clip.
+    /// Request to rename a clip.
     /// </summary>
     public class ClipUpdateRequest
     {
         #region Public-Members
 
         /// <summary>
-        /// Name.
+        /// New name, 1 to 128 characters.
         /// </summary>
-        public string Name { get; set; } = String.Empty;
+        public string? Name { get; set; } = null;
 
         #endregion
     }

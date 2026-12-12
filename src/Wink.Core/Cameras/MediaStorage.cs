@@ -105,16 +105,15 @@ namespace Wink.Core.Cameras
         }
 
         /// <summary>
-        /// Delete every file of a camera, or of a whole tenant.
+        /// Delete every recording and snapshot of a camera. Saved clips are kept.
         /// </summary>
-        /// <param name="cameraId">Camera identifier, or null for every camera in the tenant.</param>
-        public void DeleteAll(string? cameraId)
+        /// <param name="cameraId">Camera identifier.</param>
+        public void DeleteAll(string cameraId)
         {
-            if (String.IsNullOrWhiteSpace(tenantId)) throw new ArgumentNullException(nameof(tenantId));
-            string suffix = cameraId == null ? tenantId : tenantId + "/" + cameraId;
-            DeleteDirectory(Resolve("recordings/" + suffix));
-            DeleteDirectory(Resolve("snapshots/" + suffix));
-            if (cameraId != null) DeleteDirectory(IncomingDirectory(cameraId));
+            if (String.IsNullOrWhiteSpace(cameraId)) throw new ArgumentNullException(nameof(cameraId));
+            DeleteDirectory(Resolve("recordings/" + cameraId));
+            DeleteDirectory(Resolve("snapshots/" + cameraId));
+            DeleteDirectory(IncomingDirectory(cameraId));
         }
 
         /// <summary>

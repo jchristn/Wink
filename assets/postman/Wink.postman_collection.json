@@ -21,11 +21,11 @@
     },
     {
       "key": "email",
-      "value": "admin@wink.local"
+      "value": "admin@wink"
     },
     {
       "key": "password",
-      "value": ""
+      "value": "password"
     },
     {
       "key": "token",
@@ -131,7 +131,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Numbers for the home page, limited to the cameras you may see.",
+            "description": "Numbers for the home page.",
             "url": {
               "raw": "{{base_url}}/api/v1/overview",
               "host": [
@@ -164,7 +164,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Send details in the body, or in the headers x-email, x-password, and x-tenant-guid, or x-access-key and x-secret-key.",
+            "description": "Send details in the body, or in the headers x-email and x-password, or x-access-key and x-secret-key.",
             "url": {
               "raw": "{{base_url}}/v1.0/token",
               "host": [
@@ -252,7 +252,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Returns the caller, its tenant, and its permissions.",
+            "description": "Returns the caller. PasswordIsDefault is true while the first password is in use.",
             "url": {
               "raw": "{{base_url}}/v1.0/token/details",
               "host": [
@@ -346,29 +346,6 @@
       "name": "Cameras",
       "description": "Cameras, discovery, live view, and snapshots.",
       "item": [
-        {
-          "name": "Find cameras",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "description": "Searches the networks the server is on with ONVIF discovery. Returns at most 256 cameras.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/cameras/discover",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "cameras",
-                "discover"
-              ],
-              "query": [],
-              "variable": []
-            }
-          },
-          "response": []
-        },
         {
           "name": "Read a camera over ONVIF",
           "request": {
@@ -473,6 +450,12 @@
                   "disabled": true
                 },
                 {
+                  "key": "isNew",
+                  "value": "",
+                  "description": "Filter by IsNew.",
+                  "disabled": true
+                },
+                {
                   "key": "maxResults",
                   "value": "",
                   "description": "Records per page, 1 to 1000. Default 100.",
@@ -546,7 +529,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"RetentionDays\": 14,\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": \"llava\",\n  \"FirmwareVersion\": null,\n  \"SerialNumber\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -584,6 +567,87 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get the camera search status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Wink searches for cameras by itself and adds the ones it finds. NeedsNetwork is true when Wink cannot tell which network the cameras are on.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/discovery",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "discovery"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search for cameras now",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Waits up to 25 seconds for the search. Running is still true in the answer when the search takes longer.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/discovery",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "discovery"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set the networks to search",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Saves Discovery.Subnets in settings and searches. Networks are private IPv4 networks in CIDR form, /20 or smaller. An empty list removes them all.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/discovery/networks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "discovery",
+                "networks"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Networks\": [\n    \"192.168.1.0/24\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -653,7 +717,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"RetentionDays\": 14,\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": \"llava\",\n  \"FirmwareVersion\": null,\n  \"SerialNumber\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -668,7 +732,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "description": "Deletes the camera with its recordings, events, and snapshots.",
+            "description": "Deletes the camera with its recordings, events, and snapshots. Saved clips are kept. A camera that is still on the network is found again: turn it off instead to hide it.",
             "url": {
               "raw": "{{base_url}}/api/v1/cameras/:id",
               "host": [
@@ -687,6 +751,134 @@
                   "value": ""
                 }
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "See what was recorded",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns the parts of the range that have video, the events in it, and the oldest and newest video of the camera.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/timeline",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "timeline"
+              ],
+              "query": [
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Start.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "End, at most 49 hours after the start.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Play recorded video",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/playback",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "playback"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"FromUtc\": \"2026-01-31T08:00:00Z\",\n  \"ToUtc\": \"2026-01-31T09:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in to a camera",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Reads the manufacturer, model, and streams of the camera over ONVIF, saves them with the name and password, and starts recording.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/sign-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "sign-in"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Username\": \"viewer\",\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
@@ -792,12 +984,6 @@
                   "disabled": true
                 },
                 {
-                  "key": "isProtected",
-                  "value": "",
-                  "description": "Filter by IsProtected.",
-                  "disabled": true
-                },
-                {
                   "key": "fromUtc",
                   "value": "",
                   "description": "Filter by FromUtc.",
@@ -849,6 +1035,47 @@
                   "key": "search",
                   "value": "",
                   "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete recorded video",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes every segment that overlaps the range, usually one minute each, so a little more than the range can go. Give a camera, a start, or an end. Events and saved clips are kept.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/recordings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recordings"
+              ],
+              "query": [
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Only this camera.",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Start of the range.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "End of the range.",
                   "disabled": true
                 }
               ],
@@ -927,7 +1154,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "description": "Deletes the recording and its file. A protected recording must be unprotected first.",
+            "description": "Deletes the recording and its file. Saved clips are kept.",
             "url": {
               "raw": "{{base_url}}/api/v1/recordings/:id",
               "host": [
@@ -946,49 +1173,6 @@
                   "value": ""
                 }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Protect a recording",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "A protected recording is never removed automatically.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/recordings/:id/protected",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "recordings",
-                ":id",
-                "protected"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"IsProtected\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -1439,6 +1623,82 @@
           "response": []
         },
         {
+          "name": "Open a clip link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The link comes from POST /api/v1/clips/{id}/link. Supports byte ranges.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/media/:ticket/clip.mp4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                ":ticket",
+                "clip.mp4"
+              ],
+              "query": [
+                {
+                  "key": "download",
+                  "value": "",
+                  "description": "True to save the file instead of playing it.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ticket",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open a playback link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The link comes from POST /api/v1/cameras/{id}/playback. Returns the playlist, or byte ranges of the recordings in it.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/media/:ticket/playback/:file",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                ":ticket",
+                "playback",
+                ":file"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticket",
+                  "value": ""
+                },
+                {
+                  "key": "file",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Open a live link",
           "request": {
             "method": "GET",
@@ -1478,30 +1738,36 @@
       ]
     },
     {
-      "name": "Identity",
-      "description": "Tenants, users, credentials, and sessions.",
+      "name": "Clips",
+      "description": "Parts of recordings that were saved.",
       "item": [
         {
-          "name": "List tenants",
+          "name": "List clips",
           "request": {
             "method": "GET",
             "header": [],
             "description": "Returns one page.",
             "url": {
-              "raw": "{{base_url}}/api/v1/tenants",
+              "raw": "{{base_url}}/api/v1/clips",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "tenants"
+                "clips"
               ],
               "query": [
                 {
-                  "key": "active",
+                  "key": "cameraId",
                   "value": "",
-                  "description": "Filter by Active.",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter by Status.",
                   "disabled": true
                 },
                 {
@@ -1553,7 +1819,7 @@
           "response": []
         },
         {
-          "name": "Create a tenant",
+          "name": "Save a clip",
           "request": {
             "method": "POST",
             "header": [
@@ -1562,23 +1828,23 @@
                 "value": "application/json"
               }
             ],
-            "description": "Returns the new record.",
+            "description": "Copies part of the recordings of a camera into one MP4 file, without converting it. The clip is made in the background: read it again until Status is Ready. It starts at the key frame before StartUtc, which can be a few seconds early.",
             "url": {
-              "raw": "{{base_url}}/api/v1/tenants",
+              "raw": "{{base_url}}/api/v1/clips",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "tenants"
+                "clips"
               ],
               "query": [],
               "variable": []
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Active\": true\n}",
+              "raw": "{\n  \"CameraId\": null,\n  \"StartUtc\": \"2026-01-31T08:00:00Z\",\n  \"EndUtc\": \"2026-01-31T08:01:00Z\",\n  \"Name\": \"Front door\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1589,7 +1855,7 @@
           "response": []
         },
         {
-          "name": "List tenants with a query in the body",
+          "name": "List clips with a query in the body",
           "request": {
             "method": "POST",
             "header": [
@@ -1600,14 +1866,14 @@
             ],
             "description": "Returns one page. Takes the same filters as the GET route.",
             "url": {
-              "raw": "{{base_url}}/api/v1/tenants/enumerate",
+              "raw": "{{base_url}}/api/v1/clips/enumerate",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "tenants",
+                "clips",
                 "enumerate"
               ],
               "query": [],
@@ -1625,6 +1891,139 @@
           },
           "response": []
         },
+        {
+          "name": "Get a clip",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clips/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clips",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rename a clip",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Changes the name. Other fields are ignored.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clips/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clips",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a clip",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the clip and its file. The recordings it came from are not changed.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clips/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clips",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a link to a clip",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Returns a temporary link to the MP4 file. Add ?download=true to the link to save the file.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clips/:id/link",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clips",
+                ":id",
+                "link"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Identity",
+      "description": "Users, API keys, and sessions.",
+      "item": [
         {
           "name": "List users",
           "request": {
@@ -1722,7 +2121,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Email\": \"sam@example.com\",\n  \"FirstName\": \"Sam\",\n  \"LastName\": \"Doe\",\n  \"IsAdmin\": false,\n  \"IsTenantAdmin\": false,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "raw": "{\n  \"Email\": \"sam@example.com\",\n  \"FirstName\": \"Sam\",\n  \"LastName\": \"Doe\",\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1866,7 +2265,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"UserId\": null,\n  \"Name\": \"Front door\",\n  \"ExpiresUtc\": null,\n  \"RoleId\": \"rol_builtin_viewer\"\n}",
+              "raw": "{\n  \"UserId\": null,\n  \"Name\": \"Front door\",\n  \"ExpiresUtc\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2028,104 +2427,6 @@
           "response": []
         },
         {
-          "name": "Get a tenant",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "description": "Returns one record.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/tenants/:id",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "tenants",
-                ":id"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Change a tenant",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Replaces the editable fields.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/tenants/:id",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "tenants",
-                ":id"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete a tenant",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "description": "Deletes the tenant with its users, cameras, recordings, and events.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/tenants/:id",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "tenants",
-                ":id"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Get a user",
           "request": {
             "method": "GET",
@@ -2185,7 +2486,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Email\": \"{{email}}\",\n  \"FirstName\": \"Sam\",\n  \"LastName\": \"Doe\",\n  \"IsAdmin\": true,\n  \"IsTenantAdmin\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "raw": "{\n  \"Email\": \"{{email}}\",\n  \"FirstName\": \"Sam\",\n  \"LastName\": \"Doe\",\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2200,7 +2501,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "description": "Deletes the user with its credentials, sessions, and assignments.",
+            "description": "Deletes the user with its credentials and sessions.",
             "url": {
               "raw": "{{base_url}}/api/v1/users/:id",
               "host": [
@@ -2283,7 +2584,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"UserId\": null,\n  \"Name\": \"Front door\",\n  \"ExpiresUtc\": null,\n  \"Active\": true\n}",
+              "raw": "{\n  \"UserId\": null,\n  \"Name\": \"Front door\",\n  \"Active\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2298,7 +2599,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "description": "Deletes the credential with its sessions and assignments.",
+            "description": "Deletes the credential with its sessions.",
             "url": {
               "raw": "{{base_url}}/api/v1/credentials/:id",
               "host": [
@@ -2380,30 +2681,60 @@
       ]
     },
     {
-      "name": "Access",
-      "description": "Roles, permissions, and assignments.",
+      "name": "AI",
+      "description": "AI endpoints and harnesses for later use.",
       "item": [
         {
-          "name": "List roles",
+          "name": "List AI providers",
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Returns one page.",
+            "description": "Returns every provider and harness that a connection can use, with its fields.",
             "url": {
-              "raw": "{{base_url}}/api/v1/roles",
+              "raw": "{{base_url}}/api/v1/ai/catalog",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "roles"
+                "ai",
+                "catalog"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List connections",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/connections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "connections"
               ],
               "query": [
                 {
-                  "key": "isBuiltIn",
+                  "key": "kind",
                   "value": "",
-                  "description": "Filter by IsBuiltIn.",
+                  "description": "Filter by Kind.",
+                  "disabled": true
+                },
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
                   "disabled": true
                 },
                 {
@@ -2455,7 +2786,7 @@
           "response": []
         },
         {
-          "name": "Create a role",
+          "name": "Create a connection",
           "request": {
             "method": "POST",
             "header": [
@@ -2464,23 +2795,24 @@
                 "value": "application/json"
               }
             ],
-            "description": "A new role has no permissions until you add some.",
+            "description": "The catalog lists the names of Fields and Secrets for each provider. Secrets are encrypted and never returned.",
             "url": {
-              "raw": "{{base_url}}/api/v1/roles",
+              "raw": "{{base_url}}/api/v1/ai/connections",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "roles"
+                "ai",
+                "connections"
               ],
               "query": [],
               "variable": []
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Description\": null,\n  \"Active\": true\n}",
+              "raw": "{\n  \"Secrets\": {},\n  \"Name\": \"Home Ollama\",\n  \"Provider\": \"Ollama\",\n  \"Model\": \"llava\",\n  \"Active\": true,\n  \"Fields\": {\n    \"Endpoint\": \"http://192.168.1.10:11434\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2491,7 +2823,7 @@
           "response": []
         },
         {
-          "name": "List roles with a query in the body",
+          "name": "List connections with a query in the body",
           "request": {
             "method": "POST",
             "header": [
@@ -2502,14 +2834,15 @@
             ],
             "description": "Returns one page. Takes the same filters as the GET route.",
             "url": {
-              "raw": "{{base_url}}/api/v1/roles/enumerate",
+              "raw": "{{base_url}}/api/v1/ai/connections/enumerate",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "roles",
+                "ai",
+                "connections",
                 "enumerate"
               ],
               "query": [],
@@ -2528,320 +2861,21 @@
           "response": []
         },
         {
-          "name": "List permissions",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "description": "Returns one page.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/permissions",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "permissions"
-              ],
-              "query": [
-                {
-                  "key": "roleId",
-                  "value": "",
-                  "description": "Filter by RoleId.",
-                  "disabled": true
-                },
-                {
-                  "key": "maxResults",
-                  "value": "",
-                  "description": "Records per page, 1 to 1000. Default 100.",
-                  "disabled": true
-                },
-                {
-                  "key": "skip",
-                  "value": "",
-                  "description": "Records to skip. Ignored with a continuation token.",
-                  "disabled": true
-                },
-                {
-                  "key": "continuationToken",
-                  "value": "",
-                  "description": "ContinuationToken from the previous page.",
-                  "disabled": true
-                },
-                {
-                  "key": "ordering",
-                  "value": "",
-                  "description": "Result order.",
-                  "disabled": true
-                },
-                {
-                  "key": "createdAfterUtc",
-                  "value": "",
-                  "description": "Created at or after this time (ISO 8601).",
-                  "disabled": true
-                },
-                {
-                  "key": "createdBeforeUtc",
-                  "value": "",
-                  "description": "Created before this time (ISO 8601).",
-                  "disabled": true
-                },
-                {
-                  "key": "search",
-                  "value": "",
-                  "description": "Text to find, ignoring case.",
-                  "disabled": true
-                }
-              ],
-              "variable": []
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create a permission",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Adds a rule to a role. You can add only rules that you may grant yourself.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/permissions",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "permissions"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"RoleId\": \"rol_builtin_viewer\",\n  \"ResourceType\": \"All\",\n  \"Operation\": \"All\",\n  \"PermissionType\": \"Permit\",\n  \"Active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List permissions with a query in the body",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Returns one page. Takes the same filters as the GET route.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/permissions/enumerate",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "permissions",
-                "enumerate"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List assignments",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "description": "Returns one page.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/assignments",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "assignments"
-              ],
-              "query": [
-                {
-                  "key": "principalId",
-                  "value": "",
-                  "description": "Filter by PrincipalId.",
-                  "disabled": true
-                },
-                {
-                  "key": "roleId",
-                  "value": "",
-                  "description": "Filter by RoleId.",
-                  "disabled": true
-                },
-                {
-                  "key": "resourceId",
-                  "value": "",
-                  "description": "Filter by ResourceId.",
-                  "disabled": true
-                },
-                {
-                  "key": "maxResults",
-                  "value": "",
-                  "description": "Records per page, 1 to 1000. Default 100.",
-                  "disabled": true
-                },
-                {
-                  "key": "skip",
-                  "value": "",
-                  "description": "Records to skip. Ignored with a continuation token.",
-                  "disabled": true
-                },
-                {
-                  "key": "continuationToken",
-                  "value": "",
-                  "description": "ContinuationToken from the previous page.",
-                  "disabled": true
-                },
-                {
-                  "key": "ordering",
-                  "value": "",
-                  "description": "Result order.",
-                  "disabled": true
-                },
-                {
-                  "key": "createdAfterUtc",
-                  "value": "",
-                  "description": "Created at or after this time (ISO 8601).",
-                  "disabled": true
-                },
-                {
-                  "key": "createdBeforeUtc",
-                  "value": "",
-                  "description": "Created before this time (ISO 8601).",
-                  "disabled": true
-                },
-                {
-                  "key": "search",
-                  "value": "",
-                  "description": "Text to find, ignoring case.",
-                  "disabled": true
-                }
-              ],
-              "variable": []
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create a role assignment",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Gives a role to a user or credential, for the tenant or for one camera.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/assignments",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "assignments"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"PrincipalType\": \"User\",\n  \"PrincipalId\": null,\n  \"RoleId\": \"rol_builtin_viewer\",\n  \"Scope\": \"Tenant\",\n  \"ResourceId\": null,\n  \"Active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List assignments with a query in the body",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Returns one page. Takes the same filters as the GET route.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/assignments/enumerate",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "assignments",
-                "enumerate"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get a role",
+          "name": "Get a connection",
           "request": {
             "method": "GET",
             "header": [],
             "description": "Returns one record.",
             "url": {
-              "raw": "{{base_url}}/api/v1/roles/:id",
+              "raw": "{{base_url}}/api/v1/ai/connections/:id",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "roles",
+                "ai",
+                "connections",
                 ":id"
               ],
               "query": [],
@@ -2856,7 +2890,7 @@
           "response": []
         },
         {
-          "name": "Change a role",
+          "name": "Change a connection",
           "request": {
             "method": "PUT",
             "header": [
@@ -2865,16 +2899,17 @@
                 "value": "application/json"
               }
             ],
-            "description": "Replaces the editable fields.",
+            "description": "Replaces everything except Secrets: a secret that is left out is kept, and null removes it. All secrets must be sent again when the address or the provider changes.",
             "url": {
-              "raw": "{{base_url}}/api/v1/roles/:id",
+              "raw": "{{base_url}}/api/v1/ai/connections/:id",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "roles",
+                "ai",
+                "connections",
                 ":id"
               ],
               "query": [],
@@ -2887,7 +2922,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Description\": null,\n  \"Active\": true\n}",
+              "raw": "{\n  \"Secrets\": {},\n  \"Name\": \"Home Ollama\",\n  \"Provider\": \"Ollama\",\n  \"Model\": \"llava\",\n  \"Active\": true,\n  \"Fields\": {\n    \"Endpoint\": \"http://192.168.1.10:11434\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2898,20 +2933,21 @@
           "response": []
         },
         {
-          "name": "Delete a role",
+          "name": "Delete a connection",
           "request": {
             "method": "DELETE",
             "header": [],
-            "description": "Deletes the role with its permissions and assignments.",
+            "description": "Deletes the connection with its secrets.",
             "url": {
-              "raw": "{{base_url}}/api/v1/roles/:id",
+              "raw": "{{base_url}}/api/v1/ai/connections/:id",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "roles",
+                "ai",
+                "connections",
                 ":id"
               ],
               "query": [],
@@ -2926,105 +2962,23 @@
           "response": []
         },
         {
-          "name": "Get a permission",
+          "name": "Test a connection",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [],
-            "description": "Returns one record.",
+            "description": "Checks that the endpoint answers and accepts its credentials, or that the harness is installed and signed in. A failed test also returns 200, with Success false.",
             "url": {
-              "raw": "{{base_url}}/api/v1/permissions/:id",
+              "raw": "{{base_url}}/api/v1/ai/connections/:id/test",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "permissions",
-                ":id"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete a permission",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "description": "Removes the rule from its role.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/permissions/:id",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "permissions",
-                ":id"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get a role assignment",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "description": "Returns one record.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/assignments/:id",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "assignments",
-                ":id"
-              ],
-              "query": [],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": ""
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete a role assignment",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "description": "Takes the role away.",
-            "url": {
-              "raw": "{{base_url}}/api/v1/assignments/:id",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "assignments",
-                ":id"
+                "ai",
+                "connections",
+                ":id",
+                "test"
               ],
               "query": [],
               "variable": [

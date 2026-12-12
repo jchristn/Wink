@@ -82,7 +82,9 @@ namespace Wink.Core.Cameras
             if (_Loops.Count > 0) return;
             if (String.IsNullOrWhiteSpace(Camera.MainStreamUrl) && String.IsNullOrWhiteSpace(Camera.SubStreamUrl))
             {
-                _Loops.Add(Task.Run(() => SetStatusAsync(CameraStatusEnum.Unknown, "Add a stream URL to connect this camera.", false)));
+                // Discovery keeps the status of a camera that it can see but not open.
+                if (Status != CameraStatusEnum.NeedsSignIn && Status != CameraStatusEnum.Offline)
+                    _Loops.Add(Task.Run(() => SetStatusAsync(CameraStatusEnum.NeedsSignIn, "Sign in to this camera, or enter its stream address.", false)));
                 return;
             }
 
@@ -415,7 +417,7 @@ namespace Wink.Core.Cameras
                 if (await _Host.Database.Events.HasMotionAsync(Camera.Id, recording.StartUtc.AddSeconds(-padding), recording.EndUtc.AddSeconds(padding), _Stopping.Token).ConfigureAwait(false)) return;
 
                 Recording? latest = await _Host.Database.Recordings.ReadAsync(recording.Id, _Stopping.Token).ConfigureAwait(false);
-                if (latest == null || latest.IsProtected) return;
+                if (latest == null) return;
                 _Host.Storage.DeleteFile(latest.FilePath);
                 await _Host.Database.Recordings.DeleteAsync(latest.Id, CancellationToken.None).ConfigureAwait(false);
                 WinkMetrics.RecordPruned("no_motion", 1);

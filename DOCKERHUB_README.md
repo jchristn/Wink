@@ -1,52 +1,58 @@
 <p align="center"><img src="https://raw.githubusercontent.com/jchristn/Wink/main/assets/brand/logos/wink-logo-for-light-background.png" alt="Wink" width="280"></p>
 
-Wink is a home security base station for PoE cameras. It records your cameras, notices motion, and lets you watch from a
-browser or a phone. Video stays on your computer. This is an alpha release (v0.1.0).
+Wink is a home security base station for PoE cameras. It finds the cameras on your network, records them, and lets you look
+back at any of them from a browser or a phone. Video stays on your computer.
+
+This is an alpha release (v0.1.0). It has been tested with simulated cameras only, not with physical ones.
 
 ## Use it for
 
-- Recording RTSP cameras all the time or on motion, without a cloud subscription.
-- Watching live video and recordings in the browser.
+- Recording ONVIF and RTSP cameras all day or on motion, without a cloud subscription.
+- Finding what happened at a certain time, and saving it as a clip.
 
 ## Images
 
 | Image | Port | Contents |
 |---|---|---|
-| `jchristn77/wink-server` | 8800 | REST server, recorder, and motion detection |
-| `jchristn77/wink-dashboard` | 8801 | Web dashboard |
-
-The browser talks to both, so both ports must be reachable from your computer.
+| `jchristn77/wink-server` | 8800 | REST server, camera search, recorder, and motion detection |
+| `jchristn77/wink-dashboard` | 8801 | Web dashboard. Also passes the API on port 8801 to the server. |
 
 ## Start
 
+Put [`compose.yaml`](https://raw.githubusercontent.com/jchristn/Wink/main/docker/compose.yaml) in an empty folder and run:
+
 ```bash
-git clone https://github.com/jchristn/Wink.git
-cd Wink/docker
 docker compose up -d
-docker compose exec wink-server cat data/initial-admin.txt
 ```
 
-Open http://127.0.0.1:8801 and sign in with the password that the last command printed.
+Open port 8801 at the network address of that computer, for example `http://192.168.1.10:8801`, so that Wink learns which
+network to search. Sign in as `admin@wink` with the password `password`, and change it.
 
-## Volumes
+## Folders
 
-| Path in `wink-server` | Contents |
-|---|---|
-| `/app/data` | Settings, encryption key, and database. Back this up. |
-| `/app/media` | Recordings and pictures |
-| `/app/logs` | Logs |
+| Path in `wink-server` | In the compose file | Contents |
+|---|---|---|
+| `/app/data` | `./data` | `wink.json` (settings and encryption key) and `wink.db`. Back up both. |
+| `/app/media` | `./media`, or `WINK_MEDIA_PATH` | Recordings, clips, and pictures |
+| `/app/logs` | `./logs` | Logs |
+
+Recordings are kept for 7 days and clips for 30. Change `Recording.RetentionHours` and `Clips.RetentionDays` in
+`data/wink.json`, then run `docker compose restart wink-server`. A 4 Mbit/s camera uses about 43 GB a day.
 
 ## Environment variables
 
+Put these in a file named `.env` next to `compose.yaml`.
+
 | Variable | Purpose |
 |---|---|
-| `WINK_ADMIN_EMAIL`, `WINK_ADMIN_PASSWORD` | First administrator, read only on the first start |
-| `WINK_ENCRYPTION_KEY` | Key for stored camera passwords, in place of the one in the settings file |
-| `WINK_DATABASE_PASSWORD` | Password for MySQL, PostgreSQL, or SQL Server |
-| `WINK_ANALYSIS_API_KEY` | Key for the AI provider, when descriptions are on |
+| `WINK_MEDIA_PATH` | Folder on your computer for video. Read by Compose. |
+| `PUID`, `PGID` | User and group that the server runs as and that own its files. Default 1000. |
+| `WINK_DISCOVERY_SUBNETS` | Networks to search for cameras, such as `192.168.1.0/24,192.168.20.0/24` |
+| `WINK_ADMIN_EMAIL`, `WINK_ADMIN_PASSWORD` | First sign-in, read only while there are no users |
 
-Camera discovery uses multicast and does not work from inside Docker. Add cameras by address.
+The server also reads `WINK_ENCRYPTION_KEY`, in place of the key in `wink.json`. Add it to the `environment` of `wink-server`
+to use it.
 
-Wink serves plain HTTP. Do not expose it to the internet without a VPN or an HTTPS reverse proxy.
+Wink uses plain HTTP. Do not open it to the internet without a VPN or an HTTPS reverse proxy.
 
 Source, documentation, and issues: https://github.com/jchristn/Wink

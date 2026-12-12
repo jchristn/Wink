@@ -1,0 +1,36 @@
+# Optional, for Linux hosts only: the server and the dashboard share the host's network instead of Docker's.
+#
+#   docker compose -f compose.yaml -f compose.host.yaml up -d
+#
+# or put this in .env, so that every command and script in this folder uses it:
+#
+#   COMPOSE_FILE=compose.yaml:compose.host.yaml
+#
+# Wink then hears the cameras that announce themselves (multicast), and searches the networks of this computer without
+# being told about them. Docker no longer opens the ports, so a firewall on the host must allow 8800 and 8801. Do not use
+# this with Docker Desktop, where the "host" is a virtual machine. Needs Compose 2.24.4 or later.
+
+services:
+
+  wink-server:
+    network_mode: host
+    ports: !reset []
+    extra_hosts:
+      # The metrics endpoint listens on Docker's bridge address, where only this computer and its containers reach it.
+      - "wink-server:host-gateway"
+      - "otel-collector:127.0.0.1"
+
+  wink-dashboard:
+    network_mode: host
+    ports: !reset []
+    environment:
+      WINK_SERVER_URL: "http://127.0.0.1:8800"
+
+  otel-collector:
+    ports:
+      # The address in wink.json is otel-collector:4317.
+      - "127.0.0.1:4317:4317"
+
+  prometheus:
+    extra_hosts:
+      - "wink-server:host-gateway"
