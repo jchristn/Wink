@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "Footage",
+    "clips": "Clips",
+    "more": "More",
+    "expand": "Show labels",
+    "collapse": "Hide labels"
+  },
+  "signIn": {
+    "server": "Server address",
+    "serverHelp": "The address where you open Wink in a browser.",
+    "badUrl": "Enter an address such as http://192.168.1.10:8801.",
+    "unreachable": "Could not reach {{url}}. Check the address and port, and that this device is on the same network.",
+    "firstTime": "First time? Sign in with {{email}} and {{password}}, then change the password.",
+    "other": "Use another server"
+  },
+  "insecure": {
+    "badge": "Not encrypted",
+    "title": "This connection is not encrypted",
+    "message": "Others on the network can read your password and video. Use http:// only at home, and https:// everywhere else."
+  },
+  "defaultPassword": {
+    "title": "Change your password",
+    "message": "This account still has its first password. Anyone on your network could sign in and watch your cameras."
+  },
+  "signOut": {
+    "title": "Sign out?",
+    "message": "The server keeps recording. You need your password to come back."
+  },
+  "cameraStatus": {
+    "Unknown": "Checking",
+    "Online": "Online",
+    "Offline": "Offline",
+    "NeedsSignIn": "Needs sign-in",
+    "Disabled": "Off"
+  },
+  "eventType": {
+    "Motion": "Motion",
+    "CameraOffline": "Camera offline",
+    "CameraOnline": "Camera online",
+    "CameraDiscovered": "New camera found"
+  },
+  "clipStatus": {
+    "Processing": "Saving",
+    "Ready": "Ready",
+    "Failed": "Failed"
+  },
+  "live": {
+    "found": "New cameras on your network",
+    "foundHelp": "Tap a camera to name it and sign in. Recording starts right after.",
+    "online": "{{online}} of {{total}} online",
+    "none": "No cameras yet",
+    "noneHelp": "Plug a camera into your network. Wink finds it by itself and shows it here.",
+    "search": "Search for cameras",
+    "searched": "Last search: {{time}}",
+    "searching": "Searching"
+  },
+  "network": {
+    "needed": "Which network are your cameras on?",
+    "title": "Enter your network",
+    "help": "Wink could not tell which network to search. Most homes use the first three numbers of the router's address, followed by .0/24.",
+    "label": "Network",
+    "search": "Save and search"
+  },
+  "setup": {
+    "title": "Set up camera",
+    "help": "{{model}}. Give it a name, and enter the user name and password that you chose for the camera itself.",
+    "namePlaceholder": "Front door",
+    "locationPlaceholder": "Porch",
+    "username": "Camera user name",
+    "password": "Camera password",
+    "submit": "Sign in and record",
+    "byUrl": "Enter the video address myself",
+    "byUrlHelp": "For a camera that does not support ONVIF.",
+    "url": "Video address",
+    "badUrl": "Enter an rtsp, rtsps, http, or https address."
+  },
+  "camera": {
+    "edit": "Name and location",
+    "needsSignIn": "This camera needs its password",
+    "isNew": "This camera is new",
+    "setupHelp": "Give it a name and sign in, so that Wink can record it.",
+    "offline": "The camera does not answer",
+    "offlineHelp": "Check its power and network cable. Wink keeps trying.",
+    "offlineSince": "Last seen {{time}}",
+    "moved": "The camera has a new address",
+    "movedHelp": "It now answers at {{address}}. Change its address in the web dashboard.",
+    "footage": "Watch recordings",
+    "about": "About this camera",
+    "firmware": "Firmware",
+    "signInAgain": "Change the camera password"
+  },
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "previous": "Previous day",
+    "next": "Next day",
+    "choose": "Choose a day"
+  },
+  "footage": {
+    "timeline": "Timeline",
+    "videoOf": "Recording of {{name}}",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back 10 seconds",
+    "forward": "Forward 10 seconds",
+    "previousEvent": "Previous event",
+    "nextEvent": "Next event",
+    "mute": "Turn sound off",
+    "unmute": "Turn sound on",
+    "fullScreen": "Full screen",
+    "zoomIn": "Show less time",
+    "zoomOut": "Show more time",
+    "recorded": "Recorded",
+    "jump": "Go to a time",
+    "go": "Go",
+    "goLive": "Watch live",
+    "noVideo": "Nothing was recorded at this time.",
+    "nothingYet": "This camera has not recorded anything yet.",
+    "caughtUp": "You have seen the newest recording.",
+    "noCameras": "Nothing to review yet",
+    "noCamerasHelp": "Recordings appear here once a camera is set up."
+  },
+  "video": {
+    "failed": "The video could not be played."
+  },
+  "error": {
+    "generic": "Something went wrong. Try again."
+  },
+  "clip": {
+    "one": "Clip",
+    "new": "Save a clip",
+    "title": "New clip",
+    "help": "Move the timeline to a moment, then set it as the start or the end. A clip can begin a few seconds early.",
+    "start": "Start",
+    "end": "End",
+    "setStart": "Start here",
+    "setEnd": "End here",
+    "length": "Length {{length}}",
+    "tooShort": "The end must come after the start.",
+    "tooLong": "A clip can be one hour long at most.",
+    "noVideo": "Nothing was recorded between these times.",
+    "name": "Name (optional)",
+    "namePlaceholder": "Package delivery",
+    "save": "Save clip",
+    "saved": "Your clip is being saved",
+    "savedHelp": "It is ready in a moment, under Clips.",
+    "open": "Open clips",
+    "processing": "The clip is being saved. This takes a moment.",
+    "toPhone": "Save to phone",
+    "share": "Share",
+    "onPhone": "The clip is in your photos",
+    "noAccess": "Wink may not add to your photos",
+    "noAccessHelp": "Allow it in the system settings, or use Share instead.",
+    "size": "Size",
+    "kept": "Kept",
+    "until": "Until {{time}}",
+    "rename": "Rename",
+    "deleteTitle": "Delete this clip?",
+    "deleteMessage": "{{name}} is deleted from the server. This cannot be undone."
+  },
+  "clips": {
+    "none": "No clips yet",
+    "noneHelp": "Save the part you want to keep while you watch a recording.",
+    "choose": "Select a clip"
+  },
+  "events": {
+    "one": "Event",
+    "show": "Show",
+    "all": "All",
+    "allReviewed": "Everything is reviewed",
+    "noneHelp": "Motion and camera changes appear here.",
+    "choose": "Select an event",
+    "watch": "Watch the video",
+    "unreviewed": "To review"
+  },
+  "more": {
+    "home": "Your home",
+    "community": "Help and community",
+    "communityHelp": "Wink is open source. Report a problem on GitHub, or ask on Discord.",
+    "opensBrowser": "Opens outside the app"
+  },
+  "account": {
+    "signedIn": "Signed in",
+    "until": "Session ends",
+    "same": "Choose a password that is different from the current one.",
+    "wrong": "This is not your current password.",
+    "changed": "Your password was changed.",
+    "help": "You stay signed in here. Every other device has to sign in again."
+  },
+  "server": {
+    "title": "Server",
+    "recorded": "Recordings size",
+    "keeping": "How long video is kept",
+    "keepingHelp": "Change this in the web dashboard, under Settings.",
+    "recordings": "Recordings",
+    "forGood": "For good",
+    "storage": "Folder",
+    "appVersion": "App version",
+    "cameras": "Cameras",
+    "free": "Free space",
+    "noFfmpeg": "ffmpeg is missing on the server, so nothing can be recorded or watched.",
+    "days": "{{n}} days",
+    "hours": "{{n}} h"
+  },
+  "prefs": {
+    "title": "Preferences",
+    "summary": "Appearance, language, and app lock",
+    "contrast": "High contrast",
+    "systemHelp": "System follows the light or dark setting of this device.",
+    "restart": "Close Wink and open it again to finish the change."
+  },
+  "lock": {
+    "section": "App lock",
+    "label": "Ask for my fingerprint, face, or PIN",
+    "labelIos": "Ask for Face ID, Touch ID, or passcode",
+    "help": "When Wink opens, and when you come back to it.",
+    "unavailable": "Set up a passcode on this device first.",
+    "prompt": "Unlock Wink",
+    "title": "Wink is locked",
+    "unlock": "Unlock"
+  }
+}

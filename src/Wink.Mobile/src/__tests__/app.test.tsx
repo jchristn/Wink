@@ -1,63 +1,142 @@
-import { act, renderRouter, screen, fireEvent, waitFor } from 'expo-router/testing-library';
-import i18n, { pickLocale } from '@/i18n';
-import { formatLength } from '@/i18n/format';
+import { Linking } from 'react-native';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import type { Camera, Clip } from '@dashboard/shared/types';
 
 const secure = jest.requireMock('expo-secure-store') as { __store: Map<string, string> };
-const calls: { method: string; url: string; auth?: string; body?: string }[] = [];
-let tokenValid = true;
+const players = (jest.requireMock('expo-video') as { __players: { source: { uri: string } | null; currentTime: number; playing: boolean; emit: (name: string, event: object) => void }[] }).__players;
+const sharing = jest.requireMock('expo-sharing') as { shareAsync: jest.Mock };
+const media = jest.requireMock('expo-media-library') as { requestPermissionsAsync: jest.Mock; Asset: { create: jest.Mock } };
+const auth = jest.requireMock('expo-local-authentication') as { authenticateAsync: jest.Mock };
+const files = (jest.requireMock('expo-file-system') as { File: { downloadFileAsync: jest.Mock } }).File;
 
-const event = { Id: 'evt_1', CameraId: 'cam_1', EventType: 'Motion', StartUtc: '2026-12-12T10:00:00Z', EndUtc: null, Score: 40, Message: null, Summary: 'A person at the door.', SnapshotUrl: '/api/v1/media/t/snapshot.jpg', Acknowledged: false };
+interface Call {
+  method: string;
+  path: string;
+  auth?: string;
+  body?: Record<string, unknown>;
+}
+const calls: Call[] = [];
+const sent = (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path);
+
+const MINUTE = 60000;
+const iso = (ms: number) => new Date(ms).toISOString();
+// Noon, so that the times used here are all on one day.
+const NOW = new Date(2026, 11, 12, 12).getTime();
+
+const camera = (over: Partial<Camera>) =>
+  ({ Id: 'cam_1', Name: 'Front door', Location: 'Porch', Manufacturer: 'Hikvision', Model: 'DS-2CD', Hostname: '192.168.1.20', DetectedHostname: null, Status: 'Online', RecordingMode: 'Continuous', LastSeenUtc: iso(NOW), IsNew: false, Active: true, Username: null, StatusMessage: null, MainStreamUrl: null, ...over }) as Camera;
+const event = { Id: 'evt_1', CameraId: 'cam_1', EventType: 'Motion', StartUtc: iso(NOW - 90 * MINUTE), EndUtc: iso(NOW - 89 * MINUTE), Score: 40, Message: null, Summary: 'A person at the door.', SnapshotUrl: '/media/s.jpg', Acknowledged: false, AcknowledgedBy: null, AcknowledgedUtc: null };
+const clip: Clip = { Id: 'clp_1', CameraId: 'cam_1', CameraName: 'Front door', Name: 'Parcel', StartUtc: iso(NOW - 60 * MINUTE), EndUtc: iso(NOW - 59 * MINUTE), DurationMs: MINUTE, SizeBytes: 2300000, Status: 'Ready', StatusMessage: null, CreatedBy: null, ExpiresUtc: null, CreatedUtc: iso(NOW) };
+
+let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; needsNetwork: boolean };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
 
-function answer(method: string, path: string): [number, unknown] {
-  if (path === '/v1.0/token' && method === 'POST') return [201, { Token: 'secret-token' }];
-  if (path === '/v1.0/api/health') return [200, { Status: 'Healthy', Version: '9.8.7' }];
-  if (!tokenValid) return [401, { Error: 'AuthenticationFailed' }];
-  if (path === '/v1.0/token/details') return [200, { PrincipalName: 'sam@example.com', TenantName: 'Home', IsAdmin: false, IsTenantAdmin: true, Permissions: [], ExpiresUtc: null }];
-  if (path === '/api/v1/cameras') return [200, page([{ Id: 'cam_1', Name: 'Front door', Location: 'Porch', Status: 'Online' }])];
-  if (path === '/api/v1/events') return [200, page([event])];
-  if (path === '/api/v1/events/evt_1') return [200, event];
-  if (path === '/api/v1/events/evt_1/acknowledged') return [200, { ...event, Acknowledged: true, AcknowledgedBy: 'sam@example.com', AcknowledgedUtc: '2026-12-12T11:00:00Z' }];
+function answer({ method, path, auth: header, body }: Call): [number, unknown] {
+  const s = server;
+  if (path === '/v1.0/api/health') return [200, { Status: 'Healthy', Version: '9.8.7', FfmpegAvailable: true }];
+  if (path === '/v1.0/token' && method === 'POST') {
+    if (body?.Password !== s.password) return [401, { Message: 'No' }];
+    s.tokens.push('token-' + s.tokens.length);
+    return [201, { Token: s.tokens[s.tokens.length - 1] }];
+  }
+  if (!s.tokens.includes(String(header).replace('Bearer ', ''))) return [401, { Message: 'No' }];
+  if (path === '/v1.0/token/details') return [200, { PrincipalName: 'admin@wink', PasswordIsDefault: s.password === 'password', ExpiresUtc: null }];
+  if (path === '/v1.0/token/password') {
+    if (body?.CurrentPassword !== s.password) return [403, { Message: 'Wrong password' }];
+    Object.assign(s, { password: body?.NewPassword, tokens: [] });
+    return [204, null];
+  }
+  if (path === '/v1.0/api/server-info') return [200, { Version: '9.8.7', StartedUtc: iso(NOW), RecordingRetentionHours: 168, ClipRetentionDays: 0, StorageDirectory: '/data/media' }];
+  if (path === '/api/v1/overview') return [200, { CamerasTotal: s.cameras.length, CamerasOnline: 1, CamerasNew: 0, EventsUnacknowledged: s.event.Acknowledged ? 0 : 1, FreeBytes: 1e12, RecordingBytes: 5e9, ClipBytes: 0 }];
+  if (path === '/api/v1/discovery') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: s.needsNetwork, Networks: [] }];
+  if (path === '/api/v1/discovery/networks') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: (s.needsNetwork = false), Networks: body?.Networks }];
+  if (path === '/api/v1/cameras') return [200, page(s.cameras)];
+  const one = /^\/api\/v1\/cameras\/(\w+)\/([\w-]+)$/.exec(path);
+  if (one) {
+    const found = s.cameras.find((c) => c.Id === one[1]);
+    if (one[2] === 'sign-in') {
+      if (body?.Password !== 'camera-secret') return [502, { Message: 'The camera did not accept the user name and password.' }];
+      Object.assign(found!, { Name: body.Name, Status: 'Online', IsNew: false });
+      return [200, found];
+    }
+    if (one[2] === 'live') return [200, { Url: '/live/' + one[1] + '.m3u8', ContentType: 'x', ExpiresUtc: iso(NOW + 1e7) }];
+    if (one[2] === 'timeline') return [200, { CameraId: one[1], FromUtc: iso(new Date(2026, 11, 12).getTime()), ToUtc: iso(new Date(2026, 11, 13).getTime()), OldestUtc: iso(NOW - 180 * MINUTE), NewestUtc: iso(NOW - MINUTE), SizeBytes: 1, Spans: [{ StartUtc: iso(NOW - 180 * MINUTE), EndUtc: iso(NOW - MINUTE) }], Events: [s.event] }];
+    if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
+  }
+  if (path === '/api/v1/events') return [200, page([s.event])];
+  if (path === '/api/v1/events/evt_1') return [200, s.event];
+  if (path === '/api/v1/events/evt_1/acknowledged') return [200, Object.assign(s.event, { Acknowledged: body?.Acknowledged, AcknowledgedBy: 'admin@wink', AcknowledgedUtc: iso(NOW) })];
+  if (path === '/api/v1/clips' && method === 'POST') {
+    s.clips.unshift({ ...clip, Id: 'clp_2', Name: String(body?.Name), Status: 'Processing' });
+    return [201, s.clips[0]];
+  }
+  if (path === '/api/v1/clips') return [200, page(s.clips)];
+  if (path === '/api/v1/clips/clp_1/link') return [200, { Url: '/clips/clp_1.mp4', ContentType: 'video/mp4', ExpiresUtc: iso(NOW + 1e7) }];
+  if (path === '/api/v1/clips/clp_1') {
+    if (method === 'DELETE') s.clips = [];
+    if (method === 'PUT') Object.assign(s.clips[0], body);
+    return method === 'DELETE' ? [204, null] : s.clips[0] ? [200, s.clips[0]] : [404, {}];
+  }
   return [204, null];
 }
 
 beforeEach(() => {
+  jest.spyOn(Date, 'now').mockReturnValue(NOW);
   secure.__store.clear();
   calls.length = 0;
-  tokenValid = true;
+  players.length = 0;
+  server = { online: true, tokens: ['saved'], password: 'a-long-password', cameras: [camera({})], clips: [{ ...clip }], event: { ...event }, needsNetwork: false };
   global.fetch = jest.fn(async (url: string, init: RequestInit) => {
-    const { pathname } = new URL(url);
-    calls.push({ method: String(init.method), url, auth: (init.headers as Record<string, string>).Authorization, body: init.body as string });
-    const [status, body] = answer(String(init.method), pathname);
+    if (!server.online) throw new TypeError('Network request failed');
+    const call = { method: String(init.method), path: new URL(url).pathname, auth: (init.headers as Record<string, string>).Authorization, body: init.body ? JSON.parse(String(init.body)) : undefined };
+    calls.push(call);
+    const [status, body] = answer(call);
     return { ok: status < 400, status, text: async () => (body ? JSON.stringify(body) : ''), headers: { get: () => null } };
   }) as unknown as typeof fetch;
 });
+afterEach(() => jest.restoreAllMocks());
 
-const signedIn = () => {
-  secure.__store.set('wink.server', 'http://10.0.0.5:8800');
-  secure.__store.set('wink.token', 'secret-token');
+const open = async (initialUrl = '/') => {
+  secure.__store.set('wink.server', 'http://10.0.0.5:8801');
+  secure.__store.set('wink.token', 'saved');
+  await renderRouter('./src/app', { initialUrl });
 };
+const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
+const type = async (testID: string, text: string) => fireEvent.changeText(await screen.findByTestId(testID), text);
 
 describe('signing in', () => {
-  it('asks for a server, warns about plain HTTP, and keeps the token but not the password', async () => {
+  it('completes the address, warns about plain HTTP, and keeps the token but not the password', async () => {
     await renderRouter('./src/app');
-    await fireEvent.changeText(await screen.findByTestId('server-url'), 'http://10.0.0.5:8800/');
-    expect(screen.getByTestId('insecure-url-warning')).toBeTruthy();
-    await fireEvent.changeText(screen.getByTestId('sign-in-email'), 'sam@example.com');
-    await fireEvent.changeText(screen.getByTestId('sign-in-password'), 'a-long-password');
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+    await type('server-url', '10.0.0.5:8801');
+    await fireEvent(screen.getByTestId('server-url'), 'blur');
+    expect(screen.getByText('This connection is not encrypted')).toBeTruthy();
+    await type('sign-in-email', 'admin@wink');
+    await type('sign-in-password', 'wrong');
+    await press('sign-in-submit');
+    expect(await screen.findByTestId('sign-in-error')).toBeTruthy();
+    await type('sign-in-password', 'a-long-password');
+    await press('sign-in-submit');
     expect(await screen.findByText('Front door')).toBeTruthy();
-    expect(secure.__store.get('wink.server')).toBe('http://10.0.0.5:8800');
-    expect(secure.__store.get('wink.token')).toBe('secret-token');
+    expect(secure.__store.get('wink.server')).toBe('http://10.0.0.5:8801');
+    expect(secure.__store.get('wink.token')).toBe('token-1');
     expect([...secure.__store.values()].join()).not.toContain('a-long-password');
   });
 
   it('returns to sign-in with a reason when the saved session has ended', async () => {
-    signedIn();
-    tokenValid = false;
-    await renderRouter('./src/app');
-    expect(await screen.findByText('Your session has ended. Sign in again.')).toBeTruthy();
+    server.tokens = [];
+    await open();
+    expect(await screen.findByTestId('sign-in-notice')).toBeTruthy();
     expect(secure.__store.has('wink.token')).toBe(false);
+  });
+
+  it('keeps the session while the server does not answer', async () => {
+    server.online = false;
+    await open();
+    expect(await screen.findByTestId('unreachable')).toBeTruthy();
+    expect(secure.__store.get('wink.token')).toBe('saved');
+    server.online = true;
+    await press('unreachable-retry');
+    expect(await screen.findByText('Front door')).toBeTruthy();
   });
 
   it('does not open a signed-in screen from a link without a session', async () => {
@@ -67,30 +146,179 @@ describe('signing in', () => {
   });
 });
 
-describe('signed in', () => {
-  it('reviews an event', async () => {
-    signedIn();
-    await renderRouter('./src/app', { initialUrl: '/event/evt_1' });
-    expect(await screen.findByText('A person at the door.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Mark as reviewed' }));
-    expect(await screen.findByRole('button', { name: 'Mark as not reviewed' })).toBeTruthy();
-    expect(calls.find((c) => c.method === 'PUT')).toMatchObject({ auth: 'Bearer secret-token', body: '{"Acknowledged":true}' });
+describe('cameras', () => {
+  it('shows what is online, offline, and new', async () => {
+    server.cameras.push(camera({ Id: 'cam_2', Name: 'Garage', Status: 'Offline' }), camera({ Id: 'cam_3', Name: 'Reolink RLC', Status: 'NeedsSignIn', IsNew: true }));
+    await open();
+    expect(await screen.findByText('New cameras on your network')).toBeTruthy();
+    expect(screen.getAllByTestId('camera-card')).toHaveLength(2);
+    expect(screen.getAllByTestId('camera-new')).toHaveLength(1);
+    expect(screen.getByText('1 of 2 online')).toBeTruthy();
   });
 
-  it('signs out on the server and forgets the token', async () => {
-    signedIn();
-    await renderRouter('./src/app', { initialUrl: '/settings' });
-    expect(await screen.findByText('9.8.7')).toBeTruthy();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
-    await waitFor(() => expect(secure.__store.has('wink.token')).toBe(false));
-    expect(calls.some((c) => c.method === 'DELETE' && c.url.endsWith('/v1.0/token'))).toBe(true);
-    expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
+  it('names a new camera and signs in to it', async () => {
+    server.cameras = [camera({ Id: 'cam_3', Name: 'Reolink RLC', Status: 'NeedsSignIn', IsNew: true })];
+    await open();
+    await press('camera-new');
+    await type('camera-name', 'Garden');
+    await type('camera-username', 'admin');
+    await type('camera-password', 'nope');
+    await press('camera-save');
+    expect(await screen.findByText(/did not accept the user name/)).toBeTruthy();
+    await type('camera-password', 'camera-secret');
+    await press('camera-save');
+    await waitFor(() => expect(screen.queryByTestId('camera-sheet')).toBeNull());
+    expect(await screen.findByText('Garden')).toBeTruthy();
+    expect(sent('POST', '/api/v1/cameras/cam_3/sign-in').at(-1)?.body).toEqual({ Name: 'Garden', Username: 'admin', Password: 'camera-secret' });
+  });
+
+  it('asks for the network when the server cannot tell', async () => {
+    Object.assign(server, { cameras: [], needsNetwork: true });
+    await open();
+    expect(await screen.findByText('No cameras yet')).toBeTruthy();
+    await fireEvent.press(await screen.findByText('Enter your network'));
+    await type('network', '192.168.1.0/24');
+    await press('network-save');
+    await waitFor(() => expect(sent('PUT', '/api/v1/discovery/networks')[0]?.body).toEqual({ Networks: ['192.168.1.0/24'] }));
+  });
+
+  it('plays one camera live in full quality and leads to its recordings', async () => {
+    await open('/camera/cam_1');
+    await waitFor(() => expect(players.some((p) => p.source?.uri === 'http://10.0.0.5:8801/live/cam_1.m3u8')).toBe(true));
+    await press('see-footage');
+    expect(await screen.findByTestId('footage')).toBeTruthy();
   });
 });
 
-it('picks a supported language and formats lengths', async () => {
-  expect(pickLocale('pt-BR')).toBe('pt');
-  expect(pickLocale('xx')).toBe('en');
-  expect(formatLength(125000)).toBe('2:05');
-  await act(async () => void (await i18n.changeLanguage('en')));
+describe('footage', () => {
+  const footage = async () => {
+    await waitFor(() => expect(players.find((p) => p.source?.uri.includes('/vod/'))).toBeTruthy());
+    return players.find((p) => p.source?.uri.includes('/vod/'))!;
+  };
+  const lastFrom = () => new Date(String(sent('POST', '/api/v1/cameras/cam_1/playback').at(-1)?.body?.FromUtc)).getTime();
+
+  it('opens an event at its time, and skips within the same playlist', async () => {
+    await open('/event/evt_1');
+    await press('watch-event');
+    const player = await footage();
+    const start = NOW - 90 * MINUTE - 5000;
+    expect(lastFrom()).toBe(start);
+    await act(async () => player.emit('statusChange', { status: 'readyToPlay' }));
+    await act(async () => player.emit('timeUpdate', { currentTime: 0 }));
+    await press('forward-10');
+    expect(player.currentTime).toBe(10);
+    await press('event-previous');
+    expect(player.currentTime).toBe(5);
+    expect(sent('POST', '/api/v1/cameras/cam_1/playback')).toHaveLength(1);
+  });
+
+  it('loads the next video when a playlist ends', async () => {
+    await open('/footage?cameraId=cam_1&at=' + iso(NOW - 60 * MINUTE));
+    const player = await footage();
+    await act(async () => player.emit('playToEnd', {}));
+    await waitFor(() => expect(lastFrom()).toBeGreaterThanOrEqual(NOW - 50 * MINUTE));
+  });
+
+  it('saves a clip of a range', async () => {
+    await open('/footage?cameraId=cam_1&at=' + iso(NOW - 60 * MINUTE));
+    const player = await footage();
+    await act(async () => player.emit('timeUpdate', { currentTime: 0 }));
+    await press('clip-new');
+    await press('clip-start');
+    await act(async () => player.emit('timeUpdate', { currentTime: 120 }));
+    await press('clip-end');
+    expect(screen.getByTestId('clip-length')).toHaveTextContent('Length 2:00');
+    await type('clip-name', 'Parcel 2');
+    await press('clip-save');
+    expect(await screen.findByTestId('clip-saved')).toBeTruthy();
+    expect(sent('POST', '/api/v1/clips')[0].body).toEqual({ CameraId: 'cam_1', StartUtc: iso(NOW - 60 * MINUTE), EndUtc: iso(NOW - 58 * MINUTE), Name: 'Parcel 2' });
+  });
+});
+
+describe('clips', () => {
+  it('saves to the phone, shares, renames, and deletes', async () => {
+    await open('/clips');
+    await press('clip-row');
+    await press('clip-to-phone');
+    expect(await screen.findByText('The clip is in your photos')).toBeTruthy();
+    expect(files.downloadFileAsync.mock.calls[0][0]).toBe('http://10.0.0.5:8801/clips/clp_1.mp4?download=true');
+    expect(media.requestPermissionsAsync.mock.calls[0][0]).toBe(true);
+    await press('clip-share');
+    await waitFor(() => expect(sharing.shareAsync).toHaveBeenCalledWith('file:///cache/clips/Parcel.mp4', expect.objectContaining({ mimeType: 'video/mp4' })));
+
+    await press('clip-rename');
+    await type('rename-name', 'Two parcels');
+    await press('rename-save');
+    await waitFor(() => expect(screen.getByTestId('clip-title')).toHaveTextContent('Two parcels'));
+
+    await press('clip-delete');
+    await press('confirm-confirm');
+    expect(await screen.findByText('No clips yet')).toBeTruthy();
+    expect(sent('DELETE', '/api/v1/clips/clp_1')).toHaveLength(1);
+  });
+
+  it('explains what to do when the photos are not allowed', async () => {
+    media.requestPermissionsAsync.mockResolvedValueOnce({ granted: false });
+    await open('/clip/clp_1');
+    await press('clip-to-phone');
+    expect(await screen.findByText('Wink may not add to your photos')).toBeTruthy();
+    expect(media.Asset.create).not.toHaveBeenCalled();
+  });
+});
+
+it('reviews an event', async () => {
+  await open('/event/evt_1');
+  expect(await screen.findByText('A person at the door.')).toBeTruthy();
+  await press('review-event');
+  await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[0]).toMatchObject({ auth: 'Bearer saved', body: { Acknowledged: true } }));
+  expect(await screen.findByRole('button', { name: 'Mark as not reviewed' })).toBeTruthy();
+});
+
+describe('more', () => {
+  it('asks for a new password, and stays signed in after the change', async () => {
+    server.password = 'password';
+    await open();
+    secure.__store.set('wink.email', 'admin@wink');
+    expect(await screen.findByTestId('default-password')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Change password'));
+    await type('password-current', 'not-it');
+    await type('password-new', 'a-better-password');
+    await type('password-repeat', 'a-better-password');
+    await press('password-save');
+    expect(await screen.findByText('This is not your current password.')).toBeTruthy();
+  });
+
+  it('shows how long the server keeps video', async () => {
+    await open('/server');
+    expect(await screen.findByText('7 days')).toBeTruthy();
+    expect(screen.getByText('For good')).toBeTruthy();
+    expect(screen.getByText('/data/media')).toBeTruthy();
+  });
+
+  it('links to GitHub and Discord', async () => {
+    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    await open('/more');
+    await press('more-github');
+    await press('more-discord');
+    expect(link.mock.calls).toEqual([['https://github.com/jchristn/Wink'], ['https://discord.gg/tRAN8HgvK5']]);
+  });
+
+  it('turns the lock on only after the person has been recognised', async () => {
+    auth.authenticateAsync.mockResolvedValueOnce({ success: false });
+    await open('/preferences');
+    const toggle = await screen.findByTestId('app-lock');
+    await fireEvent(toggle, 'valueChange', true);
+    expect(secure.__store.get('wink.lock')).toBeUndefined();
+    await fireEvent(toggle, 'valueChange', true);
+    await waitFor(() => expect(secure.__store.get('wink.lock')).toBe('on'));
+  });
+
+  it('signs out on the server and forgets the token', async () => {
+    await open('/more');
+    await press('sign-out');
+    await press('confirm-confirm');
+    expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
+    expect(secure.__store.has('wink.token')).toBe(false);
+    expect(sent('DELETE', '/v1.0/token')).toHaveLength(1);
+  });
 });

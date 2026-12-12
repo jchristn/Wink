@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "Vidéos",
+    "clips": "Extraits",
+    "more": "Plus",
+    "expand": "Afficher les noms",
+    "collapse": "Masquer les noms"
+  },
+  "signIn": {
+    "server": "Adresse du serveur",
+    "serverHelp": "L'adresse où vous ouvrez Wink dans un navigateur.",
+    "badUrl": "Saisissez une adresse comme http://192.168.1.10:8801.",
+    "unreachable": "Impossible de joindre {{url}}. Vérifiez l'adresse et le port, et que cet appareil est sur le même réseau.",
+    "firstTime": "Première fois ? Connectez-vous avec {{email}} et {{password}}, puis changez le mot de passe.",
+    "other": "Utiliser un autre serveur"
+  },
+  "insecure": {
+    "badge": "Non chiffré",
+    "title": "Cette connexion n'est pas chiffrée",
+    "message": "D'autres personnes sur le réseau peuvent lire votre mot de passe et vos vidéos. Utilisez http:// uniquement chez vous, et https:// partout ailleurs."
+  },
+  "defaultPassword": {
+    "title": "Changez votre mot de passe",
+    "message": "Ce compte utilise encore son premier mot de passe. N'importe qui sur votre réseau pourrait se connecter et voir vos caméras."
+  },
+  "signOut": {
+    "title": "Se déconnecter ?",
+    "message": "Le serveur continue d'enregistrer. Votre mot de passe sera demandé au retour."
+  },
+  "cameraStatus": {
+    "Unknown": "Vérification",
+    "Online": "En ligne",
+    "Offline": "Hors ligne",
+    "NeedsSignIn": "Connexion requise",
+    "Disabled": "Désactivée"
+  },
+  "eventType": {
+    "Motion": "Mouvement",
+    "CameraOffline": "Caméra hors ligne",
+    "CameraOnline": "Caméra en ligne",
+    "CameraDiscovered": "Nouvelle caméra trouvée"
+  },
+  "clipStatus": {
+    "Processing": "Enregistrement",
+    "Ready": "Prêt",
+    "Failed": "Échec"
+  },
+  "live": {
+    "found": "Nouvelles caméras sur votre réseau",
+    "foundHelp": "Touchez une caméra pour la nommer et vous y connecter. L'enregistrement commence aussitôt.",
+    "online": "{{online}} sur {{total}} en ligne",
+    "none": "Aucune caméra pour l'instant",
+    "noneHelp": "Branchez une caméra sur votre réseau. Wink la trouve tout seul et l'affiche ici.",
+    "search": "Chercher des caméras",
+    "searched": "Dernière recherche : {{time}}",
+    "searching": "Recherche en cours"
+  },
+  "network": {
+    "needed": "Sur quel réseau sont vos caméras ?",
+    "title": "Indiquez votre réseau",
+    "help": "Wink n'a pas pu déterminer le réseau à parcourir. Le plus souvent, ce sont les trois premiers nombres de l'adresse de la box, suivis de .0/24.",
+    "label": "Réseau",
+    "search": "Enregistrer et chercher"
+  },
+  "setup": {
+    "title": "Configurer la caméra",
+    "help": "{{model}}. Donnez-lui un nom, puis saisissez l'identifiant et le mot de passe choisis pour la caméra elle-même.",
+    "namePlaceholder": "Porte d'entrée",
+    "locationPlaceholder": "Perron",
+    "username": "Identifiant de la caméra",
+    "password": "Mot de passe de la caméra",
+    "submit": "Se connecter et enregistrer",
+    "byUrl": "Saisir l'adresse vidéo moi-même",
+    "byUrlHelp": "Pour une caméra qui ne gère pas ONVIF.",
+    "url": "Adresse vidéo",
+    "badUrl": "Saisissez une adresse rtsp, rtsps, http ou https."
+  },
+  "camera": {
+    "edit": "Nom et emplacement",
+    "needsSignIn": "Cette caméra attend son mot de passe",
+    "isNew": "Cette caméra est nouvelle",
+    "setupHelp": "Nommez-la et connectez-vous pour que Wink puisse l'enregistrer.",
+    "offline": "La caméra ne répond pas",
+    "offlineHelp": "Vérifiez l'alimentation et le câble réseau. Wink continue d'essayer.",
+    "offlineSince": "Vue pour la dernière fois : {{time}}",
+    "moved": "La caméra a changé d'adresse",
+    "movedHelp": "Elle répond maintenant à {{address}}. Changez son adresse dans le tableau de bord web.",
+    "footage": "Voir les enregistrements",
+    "about": "À propos de cette caméra",
+    "firmware": "Micrologiciel",
+    "signInAgain": "Changer le mot de passe de la caméra"
+  },
+  "day": {
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "previous": "Jour précédent",
+    "next": "Jour suivant",
+    "choose": "Choisissez un jour"
+  },
+  "footage": {
+    "timeline": "Frise chronologique",
+    "videoOf": "Enregistrement de {{name}}",
+    "play": "Lire",
+    "pause": "Pause",
+    "back": "Reculer de 10 secondes",
+    "forward": "Avancer de 10 secondes",
+    "previousEvent": "Événement précédent",
+    "nextEvent": "Événement suivant",
+    "mute": "Couper le son",
+    "unmute": "Activer le son",
+    "fullScreen": "Plein écran",
+    "zoomIn": "Afficher moins de temps",
+    "zoomOut": "Afficher plus de temps",
+    "recorded": "Enregistré",
+    "jump": "Aller à une heure",
+    "go": "Aller",
+    "goLive": "Voir en direct",
+    "noVideo": "Rien n'a été enregistré à cette heure.",
+    "nothingYet": "Cette caméra n'a encore rien enregistré.",
+    "caughtUp": "Vous avez vu l'enregistrement le plus récent.",
+    "noCameras": "Rien à revoir pour l'instant",
+    "noCamerasHelp": "Les enregistrements apparaissent ici dès qu'une caméra est configurée."
+  },
+  "video": {
+    "failed": "La vidéo n'a pas pu être lue."
+  },
+  "error": {
+    "generic": "Une erreur est survenue. Réessayez."
+  },
+  "clip": {
+    "one": "Extrait",
+    "new": "Enregistrer un extrait",
+    "title": "Nouvel extrait",
+    "help": "Placez la frise sur un moment, puis définissez-le comme début ou fin. L'extrait peut commencer quelques secondes plus tôt.",
+    "start": "Début",
+    "end": "Fin",
+    "setStart": "Débuter ici",
+    "setEnd": "Finir ici",
+    "length": "Durée : {{length}}",
+    "tooShort": "La fin doit venir après le début.",
+    "tooLong": "Un extrait peut durer une heure au maximum.",
+    "noVideo": "Rien n'a été enregistré entre ces heures.",
+    "name": "Nom (facultatif)",
+    "namePlaceholder": "Livraison d'un colis",
+    "save": "Enregistrer l'extrait",
+    "saved": "Votre extrait est en cours d'enregistrement",
+    "savedHelp": "Il sera prêt dans un instant, dans Extraits.",
+    "open": "Ouvrir les extraits",
+    "processing": "L'extrait est en cours d'enregistrement. Un instant.",
+    "toPhone": "Enregistrer sur le téléphone",
+    "share": "Partager",
+    "onPhone": "L'extrait est dans vos photos",
+    "noAccess": "Wink n'a pas le droit d'ajouter à vos photos",
+    "noAccessHelp": "Autorisez-le dans les réglages du système, ou utilisez Partager.",
+    "size": "Taille",
+    "kept": "Conservé",
+    "until": "Jusqu'au {{time}}",
+    "rename": "Renommer",
+    "deleteTitle": "Supprimer cet extrait ?",
+    "deleteMessage": "{{name}} sera supprimé du serveur. Cette action est définitive."
+  },
+  "clips": {
+    "none": "Aucun extrait pour l'instant",
+    "noneHelp": "Enregistrez le passage à conserver pendant que vous regardez un enregistrement.",
+    "choose": "Sélectionnez un extrait"
+  },
+  "events": {
+    "one": "Événement",
+    "show": "Afficher",
+    "all": "Tous",
+    "allReviewed": "Tout a été vu",
+    "noneHelp": "Les mouvements et les changements de caméra apparaissent ici.",
+    "choose": "Sélectionnez un événement",
+    "watch": "Voir la vidéo",
+    "unreviewed": "À voir"
+  },
+  "more": {
+    "home": "Votre maison",
+    "community": "Aide et communauté",
+    "communityHelp": "Wink est un logiciel libre. Signalez un problème sur GitHub ou posez vos questions sur Discord.",
+    "opensBrowser": "S'ouvre hors de l'application"
+  },
+  "account": {
+    "signedIn": "Connecté",
+    "until": "Fin de la session",
+    "same": "Choisissez un mot de passe différent de l'actuel.",
+    "wrong": "Ce n'est pas votre mot de passe actuel.",
+    "changed": "Votre mot de passe a été changé.",
+    "help": "Vous restez connecté ici. Les autres appareils devront se reconnecter."
+  },
+  "server": {
+    "title": "Serveur",
+    "recorded": "Taille des enregistrements",
+    "keeping": "Durée de conservation des vidéos",
+    "keepingHelp": "À modifier dans le tableau de bord web, sous Paramètres.",
+    "recordings": "Enregistrements",
+    "forGood": "Sans limite",
+    "storage": "Dossier",
+    "appVersion": "Version de l'application",
+    "cameras": "Caméras",
+    "free": "Espace libre",
+    "noFfmpeg": "ffmpeg est absent du serveur : rien ne peut être enregistré ni regardé.",
+    "days": "{{n}} jours",
+    "hours": "{{n}} h"
+  },
+  "prefs": {
+    "title": "Préférences",
+    "summary": "Apparence, langue et verrouillage",
+    "contrast": "Contraste élevé",
+    "systemHelp": "Système suit le réglage clair ou sombre de cet appareil.",
+    "restart": "Fermez Wink puis rouvrez-le pour terminer le changement."
+  },
+  "lock": {
+    "section": "Verrouillage",
+    "label": "Demander mon empreinte, mon visage ou mon code",
+    "labelIos": "Demander Face ID, Touch ID ou le code",
+    "help": "À l'ouverture de Wink et quand vous y revenez.",
+    "unavailable": "Configurez d'abord un code sur cet appareil.",
+    "prompt": "Déverrouiller Wink",
+    "title": "Wink est verrouillé",
+    "unlock": "Déverrouiller"
+  }
+}

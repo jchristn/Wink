@@ -14,9 +14,11 @@ name: 01-sign-in
     id: "server-url"
 - eraseText: 60
 - inputText: ${SERVER_URL}
+- pressKey: Enter
 - tapOn:
     id: "sign-in-email"
 - inputText: ${EMAIL}
+- pressKey: Enter
 - tapOn:
     id: "sign-in-password"
 - inputText: "not-the-password"
@@ -34,10 +36,13 @@ name: 01-sign-in
     text: "Not Now"
     optional: true
 - extendedWaitUntil:
-    visible: "Recordings.*"
+    visible:
+      id: "tab-live"
     timeout: 20000
-- takeScreenshot: cameras
-# Open the first camera when there is one.
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: live
+# Open the first camera that is set up, and its recordings.
 - runFlow:
     when:
       visible:
@@ -46,26 +51,49 @@ name: 01-sign-in
       - tapOn:
           id: "camera-card"
           index: 0
+      - extendedWaitUntil:
+          visible:
+            id: "see-footage"
+          timeout: 20000
       - waitForAnimationToEnd:
-          timeout: 12000
-      - takeScreenshot: live
-      # Swipe from the left edge to go back, then make sure the tabs are there.
-      - swipe:
-          start: "1%, 50%"
-          end: "90%, 50%"
-- tapOn: "Events.*"
+          timeout: 8000
+      - takeScreenshot: camera
+      - tapOn:
+          id: "see-footage"
+- tapOn:
+    id: "tab-footage"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: footage
+- tapOn:
+    id: "tab-clips"
+- waitForAnimationToEnd
+- takeScreenshot: clips
+- tapOn:
+    id: "tab-events"
 - waitForAnimationToEnd
 - takeScreenshot: events
-- tapOn: "Recordings.*"
+- tapOn:
+    id: "tab-more"
 - waitForAnimationToEnd
-- takeScreenshot: recordings
-- tapOn: "Settings.*"
+- takeScreenshot: more
+- tapOn:
+    id: "more-server"
+- extendedWaitUntil:
+    visible:
+      id: "retention"
+    timeout: 20000
+- takeScreenshot: server
+- tapOn:
+    id: "tab-more"
 - scrollUntilVisible:
     element:
       id: "sign-out"
-- takeScreenshot: settings
+    visibilityPercentage: 100
 - tapOn:
     id: "sign-out"
+- tapOn:
+    id: "confirm-confirm"
 - extendedWaitUntil:
     visible:
       id: "server-url"

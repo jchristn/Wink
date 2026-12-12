@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "Gravações",
+    "clips": "Clipes",
+    "more": "Mais",
+    "expand": "Mostrar nomes",
+    "collapse": "Ocultar nomes"
+  },
+  "signIn": {
+    "server": "Endereço do servidor",
+    "serverHelp": "O endereço em que você abre o Wink no navegador.",
+    "badUrl": "Digite um endereço como http://192.168.1.10:8801.",
+    "unreachable": "Não foi possível conectar a {{url}}. Verifique o endereço e a porta, e se este dispositivo está na mesma rede.",
+    "firstTime": "Primeira vez? Entre com {{email}} e {{password}} e depois altere a senha.",
+    "other": "Usar outro servidor"
+  },
+  "insecure": {
+    "badge": "Não criptografado",
+    "title": "Esta conexão não é criptografada",
+    "message": "Outras pessoas na rede podem ver sua senha e seus vídeos. Use http:// só em casa e https:// em qualquer outro lugar."
+  },
+  "defaultPassword": {
+    "title": "Altere sua senha",
+    "message": "Esta conta ainda usa a primeira senha. Qualquer pessoa na sua rede pode entrar e ver suas câmeras."
+  },
+  "signOut": {
+    "title": "Sair?",
+    "message": "O servidor continua gravando. Você precisará da senha para voltar."
+  },
+  "cameraStatus": {
+    "Unknown": "Verificando",
+    "Online": "Online",
+    "Offline": "Offline",
+    "NeedsSignIn": "Precisa de login",
+    "Disabled": "Desligada"
+  },
+  "eventType": {
+    "Motion": "Movimento",
+    "CameraOffline": "Câmera offline",
+    "CameraOnline": "Câmera online",
+    "CameraDiscovered": "Nova câmera encontrada"
+  },
+  "clipStatus": {
+    "Processing": "Salvando",
+    "Ready": "Pronto",
+    "Failed": "Falhou"
+  },
+  "live": {
+    "found": "Novas câmeras na sua rede",
+    "foundHelp": "Toque em uma câmera para dar um nome e fazer login. A gravação começa em seguida.",
+    "online": "{{online}} de {{total}} online",
+    "none": "Nenhuma câmera ainda",
+    "noneHelp": "Conecte uma câmera à sua rede. O Wink a encontra sozinho e mostra aqui.",
+    "search": "Procurar câmeras",
+    "searched": "Última busca: {{time}}",
+    "searching": "Procurando"
+  },
+  "network": {
+    "needed": "Em qual rede estão suas câmeras?",
+    "title": "Informe sua rede",
+    "help": "O Wink não conseguiu saber em qual rede procurar. Na maioria das casas são os três primeiros números do endereço do roteador, seguidos de .0/24.",
+    "label": "Rede",
+    "search": "Salvar e procurar"
+  },
+  "setup": {
+    "title": "Configurar câmera",
+    "help": "{{model}}. Dê um nome e digite o usuário e a senha que você escolheu para a própria câmera.",
+    "namePlaceholder": "Porta da frente",
+    "locationPlaceholder": "Varanda",
+    "username": "Usuário da câmera",
+    "password": "Senha da câmera",
+    "submit": "Entrar e gravar",
+    "byUrl": "Digitar o endereço do vídeo",
+    "byUrlHelp": "Para uma câmera sem suporte a ONVIF.",
+    "url": "Endereço do vídeo",
+    "badUrl": "Digite um endereço rtsp, rtsps, http ou https."
+  },
+  "camera": {
+    "edit": "Nome e local",
+    "needsSignIn": "Esta câmera precisa da senha",
+    "isNew": "Esta câmera é nova",
+    "setupHelp": "Dê um nome e faça login para o Wink poder gravar.",
+    "offline": "A câmera não responde",
+    "offlineHelp": "Verifique a energia e o cabo de rede. O Wink continua tentando.",
+    "offlineSince": "Vista pela última vez: {{time}}",
+    "moved": "A câmera tem um novo endereço",
+    "movedHelp": "Agora ela responde em {{address}}. Altere o endereço no painel web.",
+    "footage": "Ver gravações",
+    "about": "Sobre esta câmera",
+    "firmware": "Firmware",
+    "signInAgain": "Alterar a senha da câmera"
+  },
+  "day": {
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "previous": "Dia anterior",
+    "next": "Próximo dia",
+    "choose": "Escolha um dia"
+  },
+  "footage": {
+    "timeline": "Linha do tempo",
+    "videoOf": "Gravação de {{name}}",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "back": "Voltar 10 segundos",
+    "forward": "Avançar 10 segundos",
+    "previousEvent": "Evento anterior",
+    "nextEvent": "Próximo evento",
+    "mute": "Desligar o som",
+    "unmute": "Ligar o som",
+    "fullScreen": "Tela cheia",
+    "zoomIn": "Mostrar menos tempo",
+    "zoomOut": "Mostrar mais tempo",
+    "recorded": "Gravado",
+    "jump": "Ir para um horário",
+    "go": "Ir",
+    "goLive": "Ver ao vivo",
+    "noVideo": "Nada foi gravado neste horário.",
+    "nothingYet": "Esta câmera ainda não gravou nada.",
+    "caughtUp": "Você viu a gravação mais recente.",
+    "noCameras": "Nada para rever ainda",
+    "noCamerasHelp": "As gravações aparecem aqui depois que uma câmera é configurada."
+  },
+  "video": {
+    "failed": "Não foi possível reproduzir o vídeo."
+  },
+  "error": {
+    "generic": "Algo deu errado. Tente novamente."
+  },
+  "clip": {
+    "one": "Clipe",
+    "new": "Salvar um clipe",
+    "title": "Novo clipe",
+    "help": "Mova a linha do tempo até um momento e defina-o como início ou fim. O clipe pode começar alguns segundos antes.",
+    "start": "Início",
+    "end": "Fim",
+    "setStart": "Começar aqui",
+    "setEnd": "Terminar aqui",
+    "length": "Duração: {{length}}",
+    "tooShort": "O fim deve vir depois do início.",
+    "tooLong": "Um clipe pode ter no máximo uma hora.",
+    "noVideo": "Nada foi gravado entre esses horários.",
+    "name": "Nome (opcional)",
+    "namePlaceholder": "Entrega de encomenda",
+    "save": "Salvar clipe",
+    "saved": "Seu clipe está sendo salvo",
+    "savedHelp": "Ele fica pronto em instantes, em Clipes.",
+    "open": "Abrir clipes",
+    "processing": "O clipe está sendo salvo. Leva um instante.",
+    "toPhone": "Salvar no telefone",
+    "share": "Compartilhar",
+    "onPhone": "O clipe está nas suas fotos",
+    "noAccess": "O Wink não pode adicionar às suas fotos",
+    "noAccessHelp": "Permita nos ajustes do sistema ou use Compartilhar.",
+    "size": "Tamanho",
+    "kept": "Guardado",
+    "until": "Até {{time}}",
+    "rename": "Renomear",
+    "deleteTitle": "Excluir este clipe?",
+    "deleteMessage": "{{name}} será excluído do servidor. Não é possível desfazer."
+  },
+  "clips": {
+    "none": "Nenhum clipe ainda",
+    "noneHelp": "Salve a parte que quiser guardar enquanto assiste a uma gravação.",
+    "choose": "Selecione um clipe"
+  },
+  "events": {
+    "one": "Evento",
+    "show": "Mostrar",
+    "all": "Todos",
+    "allReviewed": "Tudo foi revisado",
+    "noneHelp": "Movimentos e mudanças nas câmeras aparecem aqui.",
+    "choose": "Selecione um evento",
+    "watch": "Ver o vídeo",
+    "unreviewed": "Para rever"
+  },
+  "more": {
+    "home": "Sua casa",
+    "community": "Ajuda e comunidade",
+    "communityHelp": "O Wink é de código aberto. Relate um problema no GitHub ou pergunte no Discord.",
+    "opensBrowser": "Abre fora do app"
+  },
+  "account": {
+    "signedIn": "Conectado",
+    "until": "A sessão termina",
+    "same": "Escolha uma senha diferente da atual.",
+    "wrong": "Esta não é a sua senha atual.",
+    "changed": "Sua senha foi alterada.",
+    "help": "Você continua conectado aqui. Os outros dispositivos precisarão entrar de novo."
+  },
+  "server": {
+    "title": "Servidor",
+    "recorded": "Tamanho das gravações",
+    "keeping": "Por quanto tempo o vídeo é guardado",
+    "keepingHelp": "Altere no painel web, em Configurações.",
+    "recordings": "Gravações",
+    "forGood": "Para sempre",
+    "storage": "Pasta",
+    "appVersion": "Versão do app",
+    "cameras": "Câmeras",
+    "free": "Espaço livre",
+    "noFfmpeg": "Falta o ffmpeg no servidor, então nada pode ser gravado nem visto.",
+    "days": "{{n}} dias",
+    "hours": "{{n}} h"
+  },
+  "prefs": {
+    "title": "Preferências",
+    "summary": "Aparência, idioma e bloqueio do app",
+    "contrast": "Alto contraste",
+    "systemHelp": "Sistema segue o modo claro ou escuro deste dispositivo.",
+    "restart": "Feche o Wink e abra de novo para concluir a mudança."
+  },
+  "lock": {
+    "section": "Bloqueio do app",
+    "label": "Pedir minha digital, rosto ou PIN",
+    "labelIos": "Pedir Face ID, Touch ID ou código",
+    "help": "Ao abrir o Wink e ao voltar para ele.",
+    "unavailable": "Primeiro, configure um código neste dispositivo.",
+    "prompt": "Desbloquear o Wink",
+    "title": "O Wink está bloqueado",
+    "unlock": "Desbloquear"
+  }
+}

@@ -8,5 +8,5 @@
 | App Store iPad 13" | iPad Pro 13-inch simulator | 2064 x 2752 |
 | Google Play phone | Android emulator | 1080 x 2160 |
 
-Google Play also needs a 512 x 512 icon and a 1024 x 500 feature graphic. Use a demo server: screenshots must not show a
-real home.
+The 512 x 512 icon and the 1024 x 500 feature graphic for Google Play are in [`assets/mobile`](../../../assets/mobile).
+Use a demo server for the screenshots: they must not show a real home.

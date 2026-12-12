@@ -7,26 +7,36 @@ export function useQuery<T>(loader: () => Promise<T>) {
   const [loading, setLoading] = useState(true);
   const run = useRef(0);
 
-  const reload = useCallback(async () => {
-    const mine = ++run.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await loader();
-      if (mine === run.current) setData(result);
-    } catch (err) {
-      if (mine === run.current) setError(err);
-    } finally {
-      if (mine === run.current) setLoading(false);
-    }
-  }, [loader]);
+  /** `quiet` keeps what is on screen when a background refresh fails. */
+  const load = useCallback(
+    async (quiet: boolean) => {
+      const mine = ++run.current;
+      if (!quiet) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const result = await loader();
+        if (mine !== run.current) return;
+        setData(result);
+        setError(null);
+      } catch (err) {
+        if (mine === run.current && !quiet) setError(err);
+      } finally {
+        if (mine === run.current) setLoading(false);
+      }
+    },
+    [loader]
+  );
 
   useEffect(() => {
-    reload();
+    load(false);
     return () => {
       run.current += 1;
     };
-  }, [reload]);
+  }, [load]);
 
-  return { data, error, loading, reload, setData };
+  const reload = useCallback(() => load(false), [load]);
+  const refresh = useCallback(() => load(true), [load]);
+  return { data, error, loading, reload, refresh, setData };
 }

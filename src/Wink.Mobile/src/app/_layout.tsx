@@ -1,42 +1,49 @@
 import { restoreLocale } from '@/i18n';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
-import { CamerasProvider } from '@/data/CamerasContext';
-import { useColors } from '@/theme';
+import { LockProvider } from '@/auth/LockContext';
+import { HomeProvider } from '@/data/HomeContext';
+import { navigationTheme } from '@/navigation/navigationTheme';
+import { SidebarPreferenceProvider } from '@/navigation/SidebarPreferenceProvider';
+import { ThemeProvider, useTheme } from '@/theme/ThemeContext';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /** Screens for signed-in people exist only while there is a session, so a link can never open one without it. */
 function Screens() {
-  const { t } = useTranslation();
-  const c = useColors();
-  const { isLoading, client } = useAuth();
-
+  const { colors, dark } = useTheme();
+  const { status } = useAuth();
   useEffect(() => {
-    if (!isLoading) SplashScreen.hideAsync().catch(() => undefined);
-  }, [isLoading]);
-  if (isLoading) return null;
+    if (status !== 'loading') SplashScreen.hideAsync().catch(() => undefined);
+  }, [status]);
+  if (status === 'loading') return null;
 
-  const signedIn = !!client;
+  const signedIn = status === 'signedIn';
   const stack = (
-    <Stack screenOptions={{ headerStyle: { backgroundColor: c.surface }, headerTintColor: c.text, contentStyle: { backgroundColor: c.bg } }}>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-      </Stack.Protected>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('nav.home') }} />
-        <Stack.Screen name="camera/[id]" options={{ title: t('cameras.camera') }} />
-        <Stack.Screen name="event/[id]" options={{ title: t('enums.resourceType.Event') }} />
-        <Stack.Screen name="recording/[id]" options={{ title: t('enums.resourceType.Recording') }} />
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'unreachable'}>
+        <Stack.Screen name="unreachable" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'signedOut'}>
+        <Stack.Screen name="sign-in" />
       </Stack.Protected>
     </Stack>
   );
-  return signedIn ? <CamerasProvider>{stack}</CamerasProvider> : stack;
+  return (
+    <NavigationThemeProvider value={navigationTheme(colors, dark)}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <LockProvider active={signedIn}>{signedIn ? <HomeProvider>{stack}</HomeProvider> : stack}</LockProvider>
+    </NavigationThemeProvider>
+  );
 }
 
 export default function RootLayout() {
@@ -46,11 +53,18 @@ export default function RootLayout() {
   }, []);
   if (!ready) return null;
   return (
-    <SafeAreaProvider>
-      <StatusBar style="auto" />
-      <AuthProvider>
-        <Screens />
-      </AuthProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.fill}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <SidebarPreferenceProvider>
+            <AuthProvider>
+              <Screens />
+            </AuthProvider>
+          </SidebarPreferenceProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

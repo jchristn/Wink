@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "Aufnahmen",
+    "clips": "Clips",
+    "more": "Mehr",
+    "expand": "Namen anzeigen",
+    "collapse": "Namen ausblenden"
+  },
+  "signIn": {
+    "server": "Serveradresse",
+    "serverHelp": "Die Adresse, unter der du Wink im Browser öffnest.",
+    "badUrl": "Gib eine Adresse wie http://192.168.1.10:8801 ein.",
+    "unreachable": "{{url}} ist nicht erreichbar. Prüfe Adresse und Port und ob dieses Gerät im selben Netzwerk ist.",
+    "firstTime": "Zum ersten Mal hier? Melde dich mit {{email}} und {{password}} an und ändere dann das Passwort.",
+    "other": "Anderen Server verwenden"
+  },
+  "insecure": {
+    "badge": "Nicht verschlüsselt",
+    "title": "Diese Verbindung ist nicht verschlüsselt",
+    "message": "Andere im Netzwerk können Passwort und Video mitlesen. Verwende http:// nur zu Hause und sonst überall https://."
+  },
+  "defaultPassword": {
+    "title": "Ändere dein Passwort",
+    "message": "Dieses Konto hat noch sein erstes Passwort. Jeder in deinem Netzwerk könnte sich anmelden und deine Kameras sehen."
+  },
+  "signOut": {
+    "title": "Abmelden?",
+    "message": "Der Server nimmt weiter auf. Zum Anmelden brauchst du dein Passwort."
+  },
+  "cameraStatus": {
+    "Unknown": "Wird geprüft",
+    "Online": "Online",
+    "Offline": "Offline",
+    "NeedsSignIn": "Anmeldung nötig",
+    "Disabled": "Aus"
+  },
+  "eventType": {
+    "Motion": "Bewegung",
+    "CameraOffline": "Kamera offline",
+    "CameraOnline": "Kamera online",
+    "CameraDiscovered": "Neue Kamera gefunden"
+  },
+  "clipStatus": {
+    "Processing": "Wird gespeichert",
+    "Ready": "Fertig",
+    "Failed": "Fehlgeschlagen"
+  },
+  "live": {
+    "found": "Neue Kameras in deinem Netzwerk",
+    "foundHelp": "Tippe auf eine Kamera, um sie zu benennen und dich anzumelden. Die Aufnahme beginnt gleich danach.",
+    "online": "{{online}} von {{total}} online",
+    "none": "Noch keine Kameras",
+    "noneHelp": "Schließe eine Kamera an dein Netzwerk an. Wink findet sie selbst und zeigt sie hier.",
+    "search": "Nach Kameras suchen",
+    "searched": "Letzte Suche: {{time}}",
+    "searching": "Suche läuft"
+  },
+  "network": {
+    "needed": "In welchem Netzwerk sind deine Kameras?",
+    "title": "Netzwerk eingeben",
+    "help": "Wink konnte nicht erkennen, welches Netzwerk es durchsuchen soll. Meist sind es die ersten drei Zahlen der Router-Adresse, gefolgt von .0/24.",
+    "label": "Netzwerk",
+    "search": "Speichern und suchen"
+  },
+  "setup": {
+    "title": "Kamera einrichten",
+    "help": "{{model}}. Gib ihr einen Namen und trage den Benutzernamen und das Passwort der Kamera selbst ein.",
+    "namePlaceholder": "Haustür",
+    "locationPlaceholder": "Vordach",
+    "username": "Benutzername der Kamera",
+    "password": "Passwort der Kamera",
+    "submit": "Anmelden und aufnehmen",
+    "byUrl": "Videoadresse selbst eingeben",
+    "byUrlHelp": "Für eine Kamera ohne ONVIF.",
+    "url": "Videoadresse",
+    "badUrl": "Gib eine rtsp-, rtsps-, http- oder https-Adresse ein."
+  },
+  "camera": {
+    "edit": "Name und Ort",
+    "needsSignIn": "Diese Kamera braucht ihr Passwort",
+    "isNew": "Diese Kamera ist neu",
+    "setupHelp": "Gib ihr einen Namen und melde dich an, damit Wink sie aufnehmen kann.",
+    "offline": "Die Kamera antwortet nicht",
+    "offlineHelp": "Prüfe Strom und Netzwerkkabel. Wink versucht es weiter.",
+    "offlineSince": "Zuletzt gesehen: {{time}}",
+    "moved": "Die Kamera hat eine neue Adresse",
+    "movedHelp": "Sie antwortet jetzt unter {{address}}. Ändere die Adresse im Web-Dashboard.",
+    "footage": "Aufnahmen ansehen",
+    "about": "Über diese Kamera",
+    "firmware": "Firmware",
+    "signInAgain": "Passwort der Kamera ändern"
+  },
+  "day": {
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "previous": "Vorheriger Tag",
+    "next": "Nächster Tag",
+    "choose": "Tag auswählen"
+  },
+  "footage": {
+    "timeline": "Zeitleiste",
+    "videoOf": "Aufnahme von {{name}}",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "back": "10 Sekunden zurück",
+    "forward": "10 Sekunden vor",
+    "previousEvent": "Vorheriges Ereignis",
+    "nextEvent": "Nächstes Ereignis",
+    "mute": "Ton ausschalten",
+    "unmute": "Ton einschalten",
+    "fullScreen": "Vollbild",
+    "zoomIn": "Weniger Zeit zeigen",
+    "zoomOut": "Mehr Zeit zeigen",
+    "recorded": "Aufgenommen",
+    "jump": "Zu einer Uhrzeit gehen",
+    "go": "Los",
+    "goLive": "Live ansehen",
+    "noVideo": "Zu dieser Zeit wurde nichts aufgenommen.",
+    "nothingYet": "Diese Kamera hat noch nichts aufgenommen.",
+    "caughtUp": "Du hast die neueste Aufnahme gesehen.",
+    "noCameras": "Noch nichts anzusehen",
+    "noCamerasHelp": "Aufnahmen erscheinen hier, sobald eine Kamera eingerichtet ist."
+  },
+  "video": {
+    "failed": "Das Video konnte nicht abgespielt werden."
+  },
+  "error": {
+    "generic": "Etwas ist schiefgelaufen. Versuche es noch einmal."
+  },
+  "clip": {
+    "one": "Clip",
+    "new": "Clip speichern",
+    "title": "Neuer Clip",
+    "help": "Bewege die Zeitleiste zu einem Moment und setze ihn als Anfang oder Ende. Ein Clip kann ein paar Sekunden früher beginnen.",
+    "start": "Anfang",
+    "end": "Ende",
+    "setStart": "Hier anfangen",
+    "setEnd": "Hier enden",
+    "length": "Länge: {{length}}",
+    "tooShort": "Das Ende muss nach dem Anfang liegen.",
+    "tooLong": "Ein Clip kann höchstens eine Stunde lang sein.",
+    "noVideo": "Zwischen diesen Zeiten wurde nichts aufgenommen.",
+    "name": "Name (optional)",
+    "namePlaceholder": "Paketlieferung",
+    "save": "Clip speichern",
+    "saved": "Dein Clip wird gespeichert",
+    "savedHelp": "Er ist gleich fertig, unter Clips.",
+    "open": "Clips öffnen",
+    "processing": "Der Clip wird gespeichert. Das dauert einen Moment.",
+    "toPhone": "Auf dem Telefon speichern",
+    "share": "Teilen",
+    "onPhone": "Der Clip ist in deinen Fotos",
+    "noAccess": "Wink darf nichts zu deinen Fotos hinzufügen",
+    "noAccessHelp": "Erlaube es in den Systemeinstellungen oder verwende Teilen.",
+    "size": "Größe",
+    "kept": "Aufbewahrt",
+    "until": "Bis {{time}}",
+    "rename": "Umbenennen",
+    "deleteTitle": "Diesen Clip löschen?",
+    "deleteMessage": "{{name}} wird vom Server gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "clips": {
+    "none": "Noch keine Clips",
+    "noneHelp": "Speichere den Teil, den du behalten willst, während du eine Aufnahme ansiehst.",
+    "choose": "Wähle einen Clip"
+  },
+  "events": {
+    "one": "Ereignis",
+    "show": "Anzeigen",
+    "all": "Alle",
+    "allReviewed": "Alles ist gesichtet",
+    "noneHelp": "Bewegungen und Änderungen an Kameras erscheinen hier.",
+    "choose": "Wähle ein Ereignis",
+    "watch": "Video ansehen",
+    "unreviewed": "Ungesehen"
+  },
+  "more": {
+    "home": "Dein Zuhause",
+    "community": "Hilfe und Community",
+    "communityHelp": "Wink ist Open Source. Melde Probleme auf GitHub oder frage auf Discord.",
+    "opensBrowser": "Öffnet sich außerhalb der App"
+  },
+  "account": {
+    "signedIn": "Angemeldet",
+    "until": "Sitzung endet",
+    "same": "Wähle ein anderes Passwort als das aktuelle.",
+    "wrong": "Das ist nicht dein aktuelles Passwort.",
+    "changed": "Dein Passwort wurde geändert.",
+    "help": "Hier bleibst du angemeldet. Alle anderen Geräte müssen sich neu anmelden."
+  },
+  "server": {
+    "title": "Server",
+    "recorded": "Größe der Aufnahmen",
+    "keeping": "Wie lange Video aufbewahrt wird",
+    "keepingHelp": "Änderbar im Web-Dashboard unter Einstellungen.",
+    "recordings": "Aufnahmen",
+    "forGood": "Dauerhaft",
+    "storage": "Ordner",
+    "appVersion": "App-Version",
+    "cameras": "Kameras",
+    "free": "Freier Speicher",
+    "noFfmpeg": "Auf dem Server fehlt ffmpeg. Deshalb kann nichts aufgenommen oder angesehen werden.",
+    "days": "{{n}} Tage",
+    "hours": "{{n}} Std."
+  },
+  "prefs": {
+    "title": "Einstellungen",
+    "summary": "Darstellung, Sprache und App-Sperre",
+    "contrast": "Hoher Kontrast",
+    "systemHelp": "System folgt der hellen oder dunklen Einstellung dieses Geräts.",
+    "restart": "Schließe Wink und öffne es erneut, um die Änderung abzuschließen."
+  },
+  "lock": {
+    "section": "App-Sperre",
+    "label": "Nach Fingerabdruck, Gesicht oder PIN fragen",
+    "labelIos": "Nach Face ID, Touch ID oder Code fragen",
+    "help": "Beim Öffnen von Wink und wenn du zurückkehrst.",
+    "unavailable": "Richte zuerst einen Code auf diesem Gerät ein.",
+    "prompt": "Wink entsperren",
+    "title": "Wink ist gesperrt",
+    "unlock": "Entsperren"
+  }
+}

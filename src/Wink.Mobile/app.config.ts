@@ -26,7 +26,11 @@ const withoutPersonalTeamEntitlements: ConfigPlugin = (cfg) =>
 
 // Kept in step with the Wink release. Build numbers come from EAS (appVersionSource remote, autoIncrement).
 const VERSION = '0.1.0';
-const BRAND = '#1f3a5f';
+// Chalk and Ink from the brand guide.
+const CHALK = '#F4F6F2';
+const INK = '#1D2722';
+const FACE_ID = 'Wink can ask for Face ID before it shows your cameras.';
+const SAVE_PHOTOS = 'Wink saves the clips you choose to your photos.';
 
 const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -38,11 +42,13 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   scheme: 'wink',
   orientation: 'default',
   icon: './assets/images/icon.png',
+  backgroundColor: CHALK,
   userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: IOS_BUNDLE_ID,
     ...(LOCAL_TEAM_ID ? { appleTeamId: LOCAL_TEAM_ID } : null),
     supportsTablet: true,
+    icon: { light: './assets/images/icon.png', dark: './assets/images/icon-dark.png', tinted: './assets/images/icon-tinted.png' },
     config: { usesNonExemptEncryption: false },
     infoPlist: {
       // The server is self-hosted at an address the user types, often plain HTTP on a home network, so ATS cannot be
@@ -53,17 +59,22 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: BUNDLE_ID,
-    adaptiveIcon: { backgroundColor: BRAND, foregroundImage: './assets/images/adaptive-foreground.png' },
+    adaptiveIcon: { backgroundColor: CHALK, foregroundImage: './assets/images/adaptive-foreground.png', monochromeImage: './assets/images/adaptive-monochrome.png' },
     predictiveBackGestureEnabled: false,
-    blockedPermissions: ['com.google.android.gms.permission.AD_ID'],
+    // Clips are added to the photos. The app never reads them, so it does not ask to.
+    blockedPermissions: ['com.google.android.gms.permission.AD_ID', ...['IMAGES', 'VIDEO', 'AUDIO', 'VISUAL_USER_SELECTED'].map((x) => 'android.permission.READ_MEDIA_' + x)],
   },
   plugins: [
     'expo-router',
     './plugins/withSceneLifecycle',
     './plugins/withAndroidRecentsPrivacy',
-    ['expo-splash-screen', { backgroundColor: BRAND, image: './assets/images/splash-icon.png', imageWidth: 160 }],
-    ['expo-secure-store', { faceIDPermission: false }],
+    ['expo-splash-screen', { backgroundColor: CHALK, image: './assets/images/splash-light.png', imageWidth: 200, dark: { backgroundColor: INK, image: './assets/images/splash-dark.png' } }],
+    ['expo-secure-store', { faceIDPermission: FACE_ID }],
+    // No supportsRTL here: it resets the direction from the phone's language at every start, over the language chosen in Wink.
+    // src/i18n sets the direction.
     'expo-localization',
+    ['expo-local-authentication', { faceIDPermission: FACE_ID }],
+    ['expo-media-library', { photosPermission: false, savePhotosPermission: SAVE_PHOTOS, granularPermissions: [] }],
     ['expo-video', { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
     // Android blocks plain HTTP by default and cannot scope an exception to home network addresses.
     ['expo-build-properties', { android: { usesCleartextTraffic: true } }],

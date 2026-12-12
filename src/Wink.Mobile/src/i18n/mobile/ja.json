@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "録画",
+    "clips": "クリップ",
+    "more": "その他",
+    "expand": "名前を表示",
+    "collapse": "名前を隠す"
+  },
+  "signIn": {
+    "server": "サーバーのアドレス",
+    "serverHelp": "ブラウザーで Wink を開くときのアドレス。",
+    "badUrl": "http://192.168.1.10:8801 のようなアドレスを入力してください。",
+    "unreachable": "{{url}} に接続できません。アドレスとポート、この端末が同じネットワークにあることを確認してください。",
+    "firstTime": "初めての場合は {{email}} と {{password}} でサインインし、その後パスワードを変更してください。",
+    "other": "別のサーバーを使う"
+  },
+  "insecure": {
+    "badge": "暗号化なし",
+    "title": "この接続は暗号化されていません",
+    "message": "ネットワーク上の他の人がパスワードや映像を見られます。http:// は自宅でのみ使い、それ以外では https:// を使ってください。"
+  },
+  "defaultPassword": {
+    "title": "パスワードを変更してください",
+    "message": "このアカウントは最初のパスワードのままです。ネットワーク上の誰でもサインインしてカメラを見られます。"
+  },
+  "signOut": {
+    "title": "サインアウトしますか？",
+    "message": "サーバーは録画を続けます。戻るにはパスワードが必要です。"
+  },
+  "cameraStatus": {
+    "Unknown": "確認中",
+    "Online": "オンライン",
+    "Offline": "オフライン",
+    "NeedsSignIn": "サインインが必要",
+    "Disabled": "オフ"
+  },
+  "eventType": {
+    "Motion": "動き",
+    "CameraOffline": "カメラがオフライン",
+    "CameraOnline": "カメラがオンライン",
+    "CameraDiscovered": "新しいカメラが見つかりました"
+  },
+  "clipStatus": {
+    "Processing": "保存中",
+    "Ready": "完了",
+    "Failed": "失敗"
+  },
+  "live": {
+    "found": "ネットワーク上の新しいカメラ",
+    "foundHelp": "カメラをタップして名前を付け、サインインします。すぐに録画が始まります。",
+    "online": "{{total}} 台中 {{online}} 台がオンライン",
+    "none": "カメラはまだありません",
+    "noneHelp": "カメラをネットワークに接続してください。Wink が自動で見つけてここに表示します。",
+    "search": "カメラを検索",
+    "searched": "前回の検索: {{time}}",
+    "searching": "検索中"
+  },
+  "network": {
+    "needed": "カメラはどのネットワークにありますか？",
+    "title": "ネットワークを入力",
+    "help": "検索するネットワークを特定できませんでした。多くの家庭では、ルーターのアドレスの最初の 3 つの数字に .0/24 を付けたものです。",
+    "label": "ネットワーク",
+    "search": "保存して検索"
+  },
+  "setup": {
+    "title": "カメラを設定",
+    "help": "{{model}}。名前を付け、カメラ本体に設定したユーザー名とパスワードを入力してください。",
+    "namePlaceholder": "玄関",
+    "locationPlaceholder": "ポーチ",
+    "username": "カメラのユーザー名",
+    "password": "カメラのパスワード",
+    "submit": "サインインして録画",
+    "byUrl": "映像のアドレスを自分で入力",
+    "byUrlHelp": "ONVIF に対応していないカメラ用です。",
+    "url": "映像のアドレス",
+    "badUrl": "rtsp、rtsps、http、https のいずれかのアドレスを入力してください。"
+  },
+  "camera": {
+    "edit": "名前と場所",
+    "needsSignIn": "このカメラにはパスワードが必要です",
+    "isNew": "新しいカメラです",
+    "setupHelp": "名前を付けてサインインすると、Wink が録画できます。",
+    "offline": "カメラが応答しません",
+    "offlineHelp": "電源と LAN ケーブルを確認してください。Wink は接続を試し続けます。",
+    "offlineSince": "最終確認: {{time}}",
+    "moved": "カメラのアドレスが変わりました",
+    "movedHelp": "現在は {{address}} で応答しています。Web ダッシュボードでアドレスを変更してください。",
+    "footage": "録画を見る",
+    "about": "このカメラについて",
+    "firmware": "ファームウェア",
+    "signInAgain": "カメラのパスワードを変更"
+  },
+  "day": {
+    "today": "今日",
+    "yesterday": "昨日",
+    "previous": "前の日",
+    "next": "次の日",
+    "choose": "日付を選択"
+  },
+  "footage": {
+    "timeline": "タイムライン",
+    "videoOf": "{{name}} の録画",
+    "play": "再生",
+    "pause": "一時停止",
+    "back": "10 秒戻る",
+    "forward": "10 秒進む",
+    "previousEvent": "前のイベント",
+    "nextEvent": "次のイベント",
+    "mute": "音を消す",
+    "unmute": "音を出す",
+    "fullScreen": "全画面",
+    "zoomIn": "表示時間を短く",
+    "zoomOut": "表示時間を長く",
+    "recorded": "録画あり",
+    "jump": "時刻を指定",
+    "go": "移動",
+    "goLive": "ライブを見る",
+    "noVideo": "この時刻の録画はありません。",
+    "nothingYet": "このカメラの録画はまだありません。",
+    "caughtUp": "最新の録画まで再生しました。",
+    "noCameras": "まだ見られる録画はありません",
+    "noCamerasHelp": "カメラを設定すると、ここに録画が表示されます。"
+  },
+  "video": {
+    "failed": "映像を再生できませんでした。"
+  },
+  "error": {
+    "generic": "問題が発生しました。もう一度お試しください。"
+  },
+  "clip": {
+    "one": "クリップ",
+    "new": "クリップを保存",
+    "title": "新しいクリップ",
+    "help": "タイムラインを動かし、その時点を開始または終了に設定します。クリップは数秒早く始まることがあります。",
+    "start": "開始",
+    "end": "終了",
+    "setStart": "ここから開始",
+    "setEnd": "ここで終了",
+    "length": "長さ {{length}}",
+    "tooShort": "終了は開始より後にしてください。",
+    "tooLong": "クリップは最長 1 時間です。",
+    "noVideo": "この間の録画はありません。",
+    "name": "名前（任意）",
+    "namePlaceholder": "荷物の配達",
+    "save": "クリップを保存",
+    "saved": "クリップを保存しています",
+    "savedHelp": "まもなく「クリップ」で見られます。",
+    "open": "クリップを開く",
+    "processing": "クリップを保存しています。少しお待ちください。",
+    "toPhone": "スマートフォンに保存",
+    "share": "共有",
+    "onPhone": "クリップを写真に保存しました",
+    "noAccess": "写真への追加が許可されていません",
+    "noAccessHelp": "システム設定で許可するか、「共有」を使ってください。",
+    "size": "サイズ",
+    "kept": "保存期間",
+    "until": "{{time}} まで",
+    "rename": "名前を変更",
+    "deleteTitle": "このクリップを削除しますか？",
+    "deleteMessage": "{{name}} をサーバーから削除します。元に戻せません。"
+  },
+  "clips": {
+    "none": "クリップはまだありません",
+    "noneHelp": "録画を見ながら、残したい部分を保存できます。",
+    "choose": "クリップを選択"
+  },
+  "events": {
+    "one": "イベント",
+    "show": "表示",
+    "all": "すべて",
+    "allReviewed": "すべて確認済みです",
+    "noneHelp": "動きやカメラの状態の変化がここに表示されます。",
+    "choose": "イベントを選択",
+    "watch": "映像を見る",
+    "unreviewed": "未確認"
+  },
+  "more": {
+    "home": "あなたの家",
+    "community": "ヘルプとコミュニティ",
+    "communityHelp": "Wink はオープンソースです。問題は GitHub で報告し、質問は Discord でどうぞ。",
+    "opensBrowser": "アプリの外で開きます"
+  },
+  "account": {
+    "signedIn": "サインイン中",
+    "until": "セッションの終了",
+    "same": "現在とは違うパスワードを選んでください。",
+    "wrong": "現在のパスワードと違います。",
+    "changed": "パスワードを変更しました。",
+    "help": "この端末ではサインインしたままです。他の端末では再度サインインが必要です。"
+  },
+  "server": {
+    "title": "サーバー",
+    "recorded": "録画のサイズ",
+    "keeping": "映像の保存期間",
+    "keepingHelp": "Web ダッシュボードの「設定」で変更できます。",
+    "recordings": "録画",
+    "forGood": "無期限",
+    "storage": "フォルダー",
+    "appVersion": "アプリのバージョン",
+    "cameras": "カメラ",
+    "free": "空き容量",
+    "noFfmpeg": "サーバーに ffmpeg がないため、録画も視聴もできません。",
+    "days": "{{n}} 日",
+    "hours": "{{n}} 時間"
+  },
+  "prefs": {
+    "title": "環境設定",
+    "summary": "外観、言語、アプリロック",
+    "contrast": "ハイコントラスト",
+    "systemHelp": "「システム」は端末のライトまたはダークの設定に従います。",
+    "restart": "変更を完了するには、Wink を閉じて開き直してください。"
+  },
+  "lock": {
+    "section": "アプリロック",
+    "label": "指紋、顔、または PIN を要求",
+    "labelIos": "Face ID、Touch ID、またはパスコードを要求",
+    "help": "Wink を開いたときと、戻ってきたとき。",
+    "unavailable": "先にこの端末でパスコードを設定してください。",
+    "prompt": "Wink のロックを解除",
+    "title": "Wink はロックされています",
+    "unlock": "ロックを解除"
+  }
+}

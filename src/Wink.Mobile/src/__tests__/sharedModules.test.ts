@@ -6,7 +6,7 @@ const { sharedDir } = require('../../sharing.config') as { sharedDir: string };
 const files = fs.readdirSync(sharedDir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
 
 it('covers the client and the types', () => {
-  expect(files).toEqual(expect.arrayContaining(['client.ts', 'types.ts', 'access.ts', 'cameraUrl.ts']));
+  expect(files).toEqual(expect.arrayContaining(['client.ts', 'types.ts', 'cameraUrl.ts', 'playback.ts', 'localDay.ts']));
 });
 
 it.each(files)('%s loads and is host-agnostic', (file) => {

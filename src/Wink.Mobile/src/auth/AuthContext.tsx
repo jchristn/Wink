@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { can } from '@dashboard/shared/access';
 import { ApiError, WinkClient, normalizeBaseUrl } from '@dashboard/shared/client';
-import type { Operation, Principal, ResourceType, SignInDetails } from '@dashboard/shared/types';
+import type { Principal } from '@dashboard/shared/types';
 import i18n from '@/i18n';
 import { clearToken, readSession, writeSession } from '@/storage/session';
 
@@ -12,17 +11,26 @@ interface Session {
   principal: Principal;
 }
 
+/** `unreachable` means that a saved session could not be checked because the server did not answer. */
+export type AuthStatus = 'loading' | 'signedOut' | 'unreachable' | 'signedIn';
+
 interface AuthValue {
-  isLoading: boolean;
+  status: AuthStatus;
   principal: Principal | null;
   serverUrl: string;
+  /** Email of the last sign-in. */
+  email: string;
   client: WinkClient | null;
   /** Translation key of the reason the last session ended, if there is one. */
   notice: string | null;
-  can: (type: ResourceType, operation: Operation, id?: string | null) => boolean;
-  signIn: (url: string, details: SignInDetails) => Promise<void>;
+  signIn: (url: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Change the password and stay signed in on this device. Every other device is signed out. */
+  changePassword: (current: string, next: string) => Promise<void>;
   retry: () => Promise<void>;
+  /** The person closed the request to change the first password. It returns at the next sign-in. */
+  passwordPromptClosed: boolean;
+  closePasswordPrompt: () => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -30,32 +38,33 @@ const REFRESH_BEFORE_MS = 30 * 60000;
 
 /** Holds the session. The password is never stored, and the token is kept in the device's secure storage. */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState<AuthStatus>('loading');
   const [serverUrl, setServerUrl] = useState('');
+  const [email, setEmail] = useState('');
   const [session, setSession] = useState<Session | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [passwordPromptClosed, setPasswordPromptClosed] = useState(false);
 
   const end = useCallback(async (reason: string | null) => {
     setSession(null);
     setNotice(reason);
+    setStatus('signedOut');
     await clearToken();
   }, []);
 
   const restore = useCallback(async () => {
-    setIsLoading(true);
     setNotice(null);
     const saved = await readSession();
     if (saved.url) setServerUrl(saved.url);
+    if (saved.email) setEmail(saved.email);
+    if (!saved.url || !saved.token) return setStatus('signedOut');
     try {
-      if (saved.url && saved.token) {
-        const principal = await new WinkClient(saved.url, saved.token).whoAmI();
-        setSession({ url: saved.url, token: saved.token, principal });
-      }
+      const principal = await new WinkClient(saved.url, saved.token).whoAmI();
+      setSession({ url: saved.url, token: saved.token, principal });
+      setStatus('signedIn');
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) await end('login.errors.sessionExpired');
-      else setNotice('login.errors.restoreUnreachable');
-    } finally {
-      setIsLoading(false);
+      else setStatus('unreachable');
     }
   }, [end]);
 
@@ -63,19 +72,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     restore();
   }, [restore]);
 
-  const signIn = useCallback(async (url: string, details: SignInDetails) => {
+  const signIn = useCallback(async (url: string, address: string, password: string) => {
     const base = normalizeBaseUrl(url);
-    const { Token } = await new WinkClient(base).signIn(details);
+    const { Token } = await new WinkClient(base).signIn({ email: address, password });
     const principal = await new WinkClient(base, Token).whoAmI();
-    await writeSession(base, Token);
+    await writeSession(base, Token, address);
     setServerUrl(base);
+    setEmail(address);
     setNotice(null);
+    setPasswordPromptClosed(false);
     setSession({ url: base, token: Token, principal });
+    setStatus('signedIn');
   }, []);
 
-  const client = useMemo(
-    () => (session ? new WinkClient(session.url, session.token, { locale: i18n.language, onUnauthorized: () => void end('login.errors.sessionExpired') }) : null),
-    [session, end]
+  // A late answer to an old token must not end the session that replaced it.
+  const current = useRef(session);
+  const replacing = useRef(false);
+  useEffect(() => {
+    current.current = session;
+  }, [session]);
+  const client = useMemo(() => {
+    if (!session) return null;
+    const rejected = () => {
+      if (!replacing.current && current.current?.token === session.token) void end('login.errors.sessionExpired');
+    };
+    // The client calls this after a request, never while rendering.
+    // eslint-disable-next-line react-hooks/refs
+    return new WinkClient(session.url, session.token, { locale: i18n.language, onUnauthorized: rejected });
+  }, [session, end]);
+
+  const changePassword = useCallback(
+    async (currentPassword: string, next: string) => {
+      if (!client) return;
+      replacing.current = true;
+      try {
+        await client.changePassword(currentPassword, next);
+        await signIn(serverUrl, email, next).catch(() => end('account.changed'));
+      } finally {
+        replacing.current = false;
+      }
+    },
+    [client, signIn, serverUrl, email, end]
   );
 
   const signOut = useCallback(async () => {
@@ -84,10 +121,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [client, end]);
 
   // Renew the token when the app comes to the front and little of the session is left.
-  const current = useRef(session);
-  useEffect(() => {
-    current.current = session;
-  }, [session]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (state) => {
       const s = current.current;
@@ -95,7 +128,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (new Date(s.principal.ExpiresUtc).getTime() - Date.now() > REFRESH_BEFORE_MS) return;
       try {
         const next = await new WinkClient(s.url, s.token).refreshToken();
-        await writeSession(s.url, next.Token);
+        const saved = await readSession();
+        await writeSession(s.url, next.Token, saved.email ?? '');
         setSession({ ...s, token: next.Token, principal: { ...s.principal, ExpiresUtc: next.ExpiresUtc } });
       } catch {
         // The next request reports an expired session.
@@ -104,19 +138,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.remove();
   }, []);
 
+  const closePasswordPrompt = useCallback(() => setPasswordPromptClosed(true), []);
   const value = useMemo<AuthValue>(
-    () => ({
-      isLoading,
-      principal: session?.principal ?? null,
-      serverUrl,
-      client,
-      notice,
-      can: (type, operation, id = null) => can(session?.principal ?? null, type, operation, id),
-      signIn,
-      signOut,
-      retry: restore,
-    }),
-    [isLoading, session, serverUrl, client, notice, signIn, signOut, restore]
+    () => ({ status, principal: session?.principal ?? null, serverUrl, email, client, notice, signIn, signOut, changePassword, retry: restore, passwordPromptClosed, closePasswordPrompt }),
+    [status, session, serverUrl, email, client, notice, signIn, signOut, changePassword, restore, passwordPromptClosed, closePasswordPrompt]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

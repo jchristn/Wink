@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "Rakaman",
+    "clips": "Klip",
+    "more": "Lagi",
+    "expand": "Tunjukkan nama",
+    "collapse": "Sembunyikan nama"
+  },
+  "signIn": {
+    "server": "Alamat pelayan",
+    "serverHelp": "Alamat tempat anda membuka Wink dalam pelayar.",
+    "badUrl": "Masukkan alamat seperti http://192.168.1.10:8801.",
+    "unreachable": "Tidak dapat menghubungi {{url}}. Semak alamat dan port, dan pastikan peranti ini berada dalam rangkaian yang sama.",
+    "firstTime": "Kali pertama? Log masuk dengan {{email}} dan {{password}}, kemudian tukar kata laluan.",
+    "other": "Guna pelayan lain"
+  },
+  "insecure": {
+    "badge": "Tidak disulitkan",
+    "title": "Sambungan ini tidak disulitkan",
+    "message": "Orang lain dalam rangkaian boleh melihat kata laluan dan video anda. Guna http:// di rumah sahaja, dan https:// di tempat lain."
+  },
+  "defaultPassword": {
+    "title": "Tukar kata laluan anda",
+    "message": "Akaun ini masih menggunakan kata laluan pertamanya. Sesiapa dalam rangkaian anda boleh log masuk dan menonton kamera anda."
+  },
+  "signOut": {
+    "title": "Log keluar?",
+    "message": "Pelayan terus merakam. Anda perlukan kata laluan untuk masuk semula."
+  },
+  "cameraStatus": {
+    "Unknown": "Sedang disemak",
+    "Online": "Dalam talian",
+    "Offline": "Luar talian",
+    "NeedsSignIn": "Perlu log masuk",
+    "Disabled": "Dimatikan"
+  },
+  "eventType": {
+    "Motion": "Pergerakan",
+    "CameraOffline": "Kamera luar talian",
+    "CameraOnline": "Kamera dalam talian",
+    "CameraDiscovered": "Kamera baharu ditemui"
+  },
+  "clipStatus": {
+    "Processing": "Sedang disimpan",
+    "Ready": "Sedia",
+    "Failed": "Gagal"
+  },
+  "live": {
+    "found": "Kamera baharu dalam rangkaian anda",
+    "foundHelp": "Ketik kamera untuk menamakannya dan log masuk. Rakaman bermula serta-merta.",
+    "online": "{{online}} daripada {{total}} dalam talian",
+    "none": "Belum ada kamera",
+    "noneHelp": "Sambungkan kamera ke rangkaian anda. Wink menemuinya sendiri dan menunjukkannya di sini.",
+    "search": "Cari kamera",
+    "searched": "Carian terakhir: {{time}}",
+    "searching": "Sedang mencari"
+  },
+  "network": {
+    "needed": "Kamera anda berada dalam rangkaian mana?",
+    "title": "Masukkan rangkaian anda",
+    "help": "Wink tidak dapat menentukan rangkaian untuk dicari. Kebanyakan rumah menggunakan tiga nombor pertama alamat penghala, diikuti .0/24.",
+    "label": "Rangkaian",
+    "search": "Simpan dan cari"
+  },
+  "setup": {
+    "title": "Sediakan kamera",
+    "help": "{{model}}. Berikan nama, dan masukkan nama pengguna serta kata laluan yang anda pilih untuk kamera itu sendiri.",
+    "namePlaceholder": "Pintu depan",
+    "locationPlaceholder": "Anjung",
+    "username": "Nama pengguna kamera",
+    "password": "Kata laluan kamera",
+    "submit": "Log masuk dan rakam",
+    "byUrl": "Masukkan alamat video sendiri",
+    "byUrlHelp": "Untuk kamera yang tidak menyokong ONVIF.",
+    "url": "Alamat video",
+    "badUrl": "Masukkan alamat rtsp, rtsps, http atau https."
+  },
+  "camera": {
+    "edit": "Nama dan lokasi",
+    "needsSignIn": "Kamera ini memerlukan kata laluannya",
+    "isNew": "Kamera ini baharu",
+    "setupHelp": "Berikan nama dan log masuk supaya Wink boleh merakamnya.",
+    "offline": "Kamera tidak menjawab",
+    "offlineHelp": "Semak kuasa dan kabel rangkaian. Wink terus mencuba.",
+    "offlineSince": "Kali terakhir dilihat: {{time}}",
+    "moved": "Kamera mempunyai alamat baharu",
+    "movedHelp": "Kini ia menjawab di {{address}}. Tukar alamatnya di papan pemuka web.",
+    "footage": "Tonton rakaman",
+    "about": "Tentang kamera ini",
+    "firmware": "Perisian tegar",
+    "signInAgain": "Tukar kata laluan kamera"
+  },
+  "day": {
+    "today": "Hari ini",
+    "yesterday": "Semalam",
+    "previous": "Hari sebelumnya",
+    "next": "Hari berikutnya",
+    "choose": "Pilih hari"
+  },
+  "footage": {
+    "timeline": "Garis masa",
+    "videoOf": "Rakaman {{name}}",
+    "play": "Main",
+    "pause": "Jeda",
+    "back": "Undur 10 saat",
+    "forward": "Maju 10 saat",
+    "previousEvent": "Peristiwa sebelumnya",
+    "nextEvent": "Peristiwa seterusnya",
+    "mute": "Matikan bunyi",
+    "unmute": "Hidupkan bunyi",
+    "fullScreen": "Skrin penuh",
+    "zoomIn": "Tunjukkan masa lebih pendek",
+    "zoomOut": "Tunjukkan masa lebih panjang",
+    "recorded": "Dirakam",
+    "jump": "Pergi ke masa",
+    "go": "Pergi",
+    "goLive": "Tonton langsung",
+    "noVideo": "Tiada rakaman pada masa ini.",
+    "nothingYet": "Kamera ini belum merakam apa-apa.",
+    "caughtUp": "Anda telah menonton rakaman terbaharu.",
+    "noCameras": "Belum ada untuk disemak",
+    "noCamerasHelp": "Rakaman muncul di sini selepas kamera disediakan."
+  },
+  "video": {
+    "failed": "Video tidak dapat dimainkan."
+  },
+  "error": {
+    "generic": "Sesuatu telah berlaku. Cuba lagi."
+  },
+  "clip": {
+    "one": "Klip",
+    "new": "Simpan klip",
+    "title": "Klip baharu",
+    "help": "Gerakkan garis masa ke suatu saat, kemudian tetapkannya sebagai mula atau tamat. Klip mungkin bermula beberapa saat lebih awal.",
+    "start": "Mula",
+    "end": "Tamat",
+    "setStart": "Mula di sini",
+    "setEnd": "Tamat di sini",
+    "length": "Tempoh: {{length}}",
+    "tooShort": "Masa tamat mesti selepas masa mula.",
+    "tooLong": "Klip boleh mencapai satu jam paling lama.",
+    "noVideo": "Tiada rakaman antara masa ini.",
+    "name": "Nama (pilihan)",
+    "namePlaceholder": "Penghantaran bungkusan",
+    "save": "Simpan klip",
+    "saved": "Klip anda sedang disimpan",
+    "savedHelp": "Ia akan sedia sebentar lagi, di bawah Klip.",
+    "open": "Buka klip",
+    "processing": "Klip sedang disimpan. Ini mengambil masa sebentar.",
+    "toPhone": "Simpan ke telefon",
+    "share": "Kongsi",
+    "onPhone": "Klip berada dalam foto anda",
+    "noAccess": "Wink tidak dibenarkan menambah pada foto anda",
+    "noAccessHelp": "Benarkan dalam tetapan sistem, atau guna Kongsi.",
+    "size": "Saiz",
+    "kept": "Disimpan",
+    "until": "Hingga {{time}}",
+    "rename": "Namakan semula",
+    "deleteTitle": "Padam klip ini?",
+    "deleteMessage": "{{name}} dipadam daripada pelayan. Ini tidak boleh dibuat asal."
+  },
+  "clips": {
+    "none": "Belum ada klip",
+    "noneHelp": "Simpan bahagian yang anda mahu semasa menonton rakaman.",
+    "choose": "Pilih klip"
+  },
+  "events": {
+    "one": "Peristiwa",
+    "show": "Tunjuk",
+    "all": "Semua",
+    "allReviewed": "Semua telah disemak",
+    "noneHelp": "Pergerakan dan perubahan kamera muncul di sini.",
+    "choose": "Pilih peristiwa",
+    "watch": "Tonton video",
+    "unreviewed": "Belum disemak"
+  },
+  "more": {
+    "home": "Rumah anda",
+    "community": "Bantuan dan komuniti",
+    "communityHelp": "Wink ialah sumber terbuka. Laporkan masalah di GitHub, atau tanya di Discord.",
+    "opensBrowser": "Dibuka di luar aplikasi"
+  },
+  "account": {
+    "signedIn": "Telah log masuk",
+    "until": "Sesi tamat",
+    "same": "Pilih kata laluan yang berbeza daripada yang semasa.",
+    "wrong": "Ini bukan kata laluan semasa anda.",
+    "changed": "Kata laluan anda telah ditukar.",
+    "help": "Anda kekal log masuk di sini. Peranti lain perlu log masuk semula."
+  },
+  "server": {
+    "title": "Pelayan",
+    "recorded": "Saiz rakaman",
+    "keeping": "Berapa lama video disimpan",
+    "keepingHelp": "Tukar di papan pemuka web, di bawah Tetapan.",
+    "recordings": "Rakaman",
+    "forGood": "Selama-lamanya",
+    "storage": "Folder",
+    "appVersion": "Versi aplikasi",
+    "cameras": "Kamera",
+    "free": "Ruang kosong",
+    "noFfmpeg": "ffmpeg tiada pada pelayan, jadi tiada apa yang boleh dirakam atau ditonton.",
+    "days": "{{n}} hari",
+    "hours": "{{n}} jam"
+  },
+  "prefs": {
+    "title": "Keutamaan",
+    "summary": "Penampilan, bahasa dan kunci aplikasi",
+    "contrast": "Kontras tinggi",
+    "systemHelp": "Sistem mengikut tetapan cerah atau gelap peranti ini.",
+    "restart": "Tutup Wink dan buka semula untuk melengkapkan perubahan."
+  },
+  "lock": {
+    "section": "Kunci aplikasi",
+    "label": "Minta cap jari, wajah atau PIN saya",
+    "labelIos": "Minta Face ID, Touch ID atau kod laluan",
+    "help": "Apabila Wink dibuka dan apabila anda kembali kepadanya.",
+    "unavailable": "Sediakan kod laluan pada peranti ini dahulu.",
+    "prompt": "Buka kunci Wink",
+    "title": "Wink dikunci",
+    "unlock": "Buka kunci"
+  }
+}

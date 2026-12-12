@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "footage": "录像",
+    "clips": "片段",
+    "more": "更多",
+    "expand": "显示名称",
+    "collapse": "隐藏名称"
+  },
+  "signIn": {
+    "server": "服务器地址",
+    "serverHelp": "你在浏览器中打开 Wink 的地址。",
+    "badUrl": "请输入类似 http://192.168.1.10:8801 的地址。",
+    "unreachable": "无法连接 {{url}}。请检查地址和端口，并确认此设备在同一网络中。",
+    "firstTime": "首次使用？请用 {{email}} 和 {{password}} 登录，然后更改密码。",
+    "other": "使用其他服务器"
+  },
+  "insecure": {
+    "badge": "未加密",
+    "title": "此连接未加密",
+    "message": "网络中的其他人可以看到你的密码和视频。仅在家中使用 http://，其他地方请使用 https://。"
+  },
+  "defaultPassword": {
+    "title": "请更改密码",
+    "message": "此账户仍在使用初始密码。网络中的任何人都可能登录并查看你的摄像头。"
+  },
+  "signOut": {
+    "title": "要退出登录吗？",
+    "message": "服务器会继续录制。再次进入时需要密码。"
+  },
+  "cameraStatus": {
+    "Unknown": "正在检查",
+    "Online": "在线",
+    "Offline": "离线",
+    "NeedsSignIn": "需要登录",
+    "Disabled": "已关闭"
+  },
+  "eventType": {
+    "Motion": "移动",
+    "CameraOffline": "摄像头离线",
+    "CameraOnline": "摄像头在线",
+    "CameraDiscovered": "发现新摄像头"
+  },
+  "clipStatus": {
+    "Processing": "正在保存",
+    "Ready": "就绪",
+    "Failed": "失败"
+  },
+  "live": {
+    "found": "网络中的新摄像头",
+    "foundHelp": "点按摄像头即可命名并登录，随后立即开始录制。",
+    "online": "{{total}} 台中 {{online}} 台在线",
+    "none": "还没有摄像头",
+    "noneHelp": "将摄像头接入网络，Wink 会自动发现并显示在这里。",
+    "search": "搜索摄像头",
+    "searched": "上次搜索：{{time}}",
+    "searching": "正在搜索"
+  },
+  "network": {
+    "needed": "你的摄像头在哪个网络？",
+    "title": "输入你的网络",
+    "help": "Wink 无法判断要搜索哪个网络。多数家庭使用路由器地址的前三段数字，后接 .0/24。",
+    "label": "网络",
+    "search": "保存并搜索"
+  },
+  "setup": {
+    "title": "设置摄像头",
+    "help": "{{model}}。为它命名，并输入你为摄像头本身设置的用户名和密码。",
+    "namePlaceholder": "前门",
+    "locationPlaceholder": "门廊",
+    "username": "摄像头用户名",
+    "password": "摄像头密码",
+    "submit": "登录并录制",
+    "byUrl": "自行输入视频地址",
+    "byUrlHelp": "适用于不支持 ONVIF 的摄像头。",
+    "url": "视频地址",
+    "badUrl": "请输入 rtsp、rtsps、http 或 https 地址。"
+  },
+  "camera": {
+    "edit": "名称和位置",
+    "needsSignIn": "此摄像头需要密码",
+    "isNew": "这是新摄像头",
+    "setupHelp": "请命名并登录，以便 Wink 录制。",
+    "offline": "摄像头没有响应",
+    "offlineHelp": "请检查电源和网线。Wink 会继续尝试。",
+    "offlineSince": "上次在线：{{time}}",
+    "moved": "摄像头的地址已更改",
+    "movedHelp": "它现在位于 {{address}}。请在网页控制台中更改地址。",
+    "footage": "查看录像",
+    "about": "关于此摄像头",
+    "firmware": "固件",
+    "signInAgain": "更改摄像头密码"
+  },
+  "day": {
+    "today": "今天",
+    "yesterday": "昨天",
+    "previous": "前一天",
+    "next": "后一天",
+    "choose": "选择日期"
+  },
+  "footage": {
+    "timeline": "时间轴",
+    "videoOf": "{{name}} 的录像",
+    "play": "播放",
+    "pause": "暂停",
+    "back": "后退 10 秒",
+    "forward": "前进 10 秒",
+    "previousEvent": "上一个事件",
+    "nextEvent": "下一个事件",
+    "mute": "关闭声音",
+    "unmute": "打开声音",
+    "fullScreen": "全屏",
+    "zoomIn": "显示更短时间",
+    "zoomOut": "显示更长时间",
+    "recorded": "已录制",
+    "jump": "跳转到时间",
+    "go": "跳转",
+    "goLive": "观看直播",
+    "noVideo": "此时间没有录像。",
+    "nothingYet": "此摄像头还没有录像。",
+    "caughtUp": "你已看完最新录像。",
+    "noCameras": "还没有可查看的内容",
+    "noCamerasHelp": "设置好摄像头后，录像会显示在这里。"
+  },
+  "video": {
+    "failed": "无法播放视频。"
+  },
+  "error": {
+    "generic": "出了点问题，请重试。"
+  },
+  "clip": {
+    "one": "片段",
+    "new": "保存片段",
+    "title": "新片段",
+    "help": "将时间轴移到某一时刻，再设为开始或结束。片段可能会提前几秒开始。",
+    "start": "开始",
+    "end": "结束",
+    "setStart": "从此处开始",
+    "setEnd": "在此处结束",
+    "length": "时长 {{length}}",
+    "tooShort": "结束时间必须晚于开始时间。",
+    "tooLong": "片段最长为一小时。",
+    "noVideo": "这段时间内没有录像。",
+    "name": "名称（可选）",
+    "namePlaceholder": "送达包裹",
+    "save": "保存片段",
+    "saved": "正在保存你的片段",
+    "savedHelp": "稍后即可在“片段”中查看。",
+    "open": "打开片段",
+    "processing": "正在保存片段，请稍候。",
+    "toPhone": "保存到手机",
+    "share": "分享",
+    "onPhone": "片段已存入照片",
+    "noAccess": "Wink 无权添加到照片",
+    "noAccessHelp": "请在系统设置中允许，或改用“分享”。",
+    "size": "大小",
+    "kept": "保留",
+    "until": "至 {{time}}",
+    "rename": "重命名",
+    "deleteTitle": "要删除此片段吗？",
+    "deleteMessage": "将从服务器删除 {{name}}。此操作无法撤销。"
+  },
+  "clips": {
+    "none": "还没有片段",
+    "noneHelp": "观看录像时，可保存想保留的部分。",
+    "choose": "选择一个片段"
+  },
+  "events": {
+    "one": "事件",
+    "show": "显示",
+    "all": "全部",
+    "allReviewed": "全部已查看",
+    "noneHelp": "移动和摄像头变化会显示在这里。",
+    "choose": "选择一个事件",
+    "watch": "观看视频",
+    "unreviewed": "待查看"
+  },
+  "more": {
+    "home": "你的家",
+    "community": "帮助与社区",
+    "communityHelp": "Wink 是开源软件。可在 GitHub 上报告问题，或在 Discord 上提问。",
+    "opensBrowser": "在应用外打开"
+  },
+  "account": {
+    "signedIn": "已登录",
+    "until": "会话结束时间",
+    "same": "请选择与当前密码不同的密码。",
+    "wrong": "这不是你当前的密码。",
+    "changed": "密码已更改。",
+    "help": "此设备保持登录，其他设备需要重新登录。"
+  },
+  "server": {
+    "title": "服务器",
+    "recorded": "录像大小",
+    "keeping": "视频保留时间",
+    "keepingHelp": "可在网页控制台的“设置”中更改。",
+    "recordings": "录像",
+    "forGood": "永久",
+    "storage": "文件夹",
+    "appVersion": "应用版本",
+    "cameras": "摄像头",
+    "free": "可用空间",
+    "noFfmpeg": "服务器缺少 ffmpeg，无法录制或观看。",
+    "days": "{{n}} 天",
+    "hours": "{{n}} 小时"
+  },
+  "prefs": {
+    "title": "偏好设置",
+    "summary": "外观、语言和应用锁",
+    "contrast": "高对比度",
+    "systemHelp": "“系统”会跟随此设备的浅色或深色设置。",
+    "restart": "请关闭并重新打开 Wink 以完成更改。"
+  },
+  "lock": {
+    "section": "应用锁",
+    "label": "要求指纹、面容或 PIN",
+    "labelIos": "要求面容 ID、触控 ID 或密码",
+    "help": "打开或返回 Wink 时。",
+    "unavailable": "请先在此设备上设置密码。",
+    "prompt": "解锁 Wink",
+    "title": "Wink 已锁定",
+    "unlock": "解锁"
+  }
+}
