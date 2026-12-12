@@ -1,21 +1,36 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useHealth } from '../components/HealthContext';
 import { useLocale } from '../i18n';
-import { formatBytes, formatDuration } from '../i18n/formatters';
+import { formatBytes, formatDuration, formatSpan } from '../i18n/formatters';
 import PageHeader from '../components/PageHeader';
+import CopyButton from '../components/CopyButton';
 import ConfirmModal from '../components/ConfirmModal';
 import JsonViewer from '../components/JsonViewer';
 import Icon from '../components/Icon';
 import LanguageSelector from '../components/LanguageSelector';
 import { AppearancePanel } from '../components/AppearancePicker';
-import { EmptyState, ErrorBanner, LoadingState, Notice } from '../components/States';
+import { ErrorBanner, LoadingState, Notice } from '../components/States';
 import { getPath, isMasked, normalizeForSave, presentSections, setPath, validateSettings } from '../utils/settingsSchema';
+import useRemote from '../hooks/useRemote';
 import { describeError } from '../utils/errors';
 
 const RESTART_POLL_MS = 1500;
 const RESTART_GIVE_UP_MS = 90000;
+
+// Settings that a label alone does not explain.
+const HELP = {
+  'Clips.RetentionDays': 'settings.help.clipRetention',
+  'Recording.MaxStorageGigabytes': 'settings.help.maxStorage',
+  'Recording.MinimumFreeGigabytes': 'settings.help.minimumFree',
+  'Media.StorageDirectory': 'settings.help.storageDirectory',
+  'Discovery.ScanAddresses': 'settings.help.scanAddresses',
+  'Discovery.LearnFromRequests': 'settings.help.learnFromRequests',
+  'Discovery.Subnets': 'settings.help.subnets',
+  'Analysis.Model': 'settings.help.analysisModel'
+};
 
 function metaKey(path) {
   // Settings metadata uses "[]" for array items: Inference.Endpoints[].ApiKey
@@ -42,11 +57,7 @@ function FieldBadges({ meta }) {
         <span className="badge badge-warning badge-xs" title={t('settings.badges.restartHelp')}>
           {t('settings.badges.restart')}
         </span>
-      ) : (
-        <span className="badge badge-success badge-xs" title={t('settings.badges.liveHelp')}>
-          {t('settings.badges.live')}
-        </span>
-      )}
+      ) : null}
       {meta.OverriddenByEnvironment ? (
         <span className="badge badge-info badge-xs" title={t('settings.badges.envHelp', { name: meta.EnvironmentVariable || '' })}>
           {t('settings.badges.env', { name: meta.EnvironmentVariable || '' })}
@@ -91,7 +102,7 @@ function SecretInput({ id, value, original, onChange, disabled, nullable }) {
   );
 }
 
-function FieldControl({ field, path, value, original, onChange, disabled, error, meta }) {
+function FieldControl({ field, path, value, original, onChange, disabled, error, meta, connections = [] }) {
   const { t, locale } = useLocale();
   const id = useId();
   const labelKey = 'settings.fields.' + (field.path || field.labelPath);
@@ -112,7 +123,7 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
         <select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value)} disabled={locked}>
           {field.options.map((o) => (
             <option key={o} value={o}>
-              {field.optionLabel ? t('settings.' + field.optionLabel + '.' + o) : t('settings.options.' + o, { defaultValue: String(o) })}
+              {field.optionLabel ? t('settings.severity.' + o) : t('settings.options.' + o, { defaultValue: String(o) })}
             </option>
           ))}
         </select>
@@ -149,6 +160,38 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
         />
       );
       break;
+    case 'networks':
+      control = (
+        <textarea
+          id={id}
+          rows={Math.max(2, (value || []).length)}
+          className="mono"
+          value={(value || []).join('\n')}
+          onChange={(e) => onChange(e.target.value === '' ? [] : e.target.value.split(/[\n,]/))}
+          disabled={locked}
+          placeholder="192.168.1.0/24"
+          spellCheck={false}
+          aria-invalid={!!error || undefined}
+        />
+      );
+      break;
+    case 'connection':
+      control = (
+        <>
+          <select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} disabled={locked} aria-invalid={!!error || undefined}>
+            <option value="">{t('form.choose')}</option>
+            {connections.map((c) => (
+              <option key={c.Id} value={c.Id}>
+                {c.Name}
+              </option>
+            ))}
+          </select>
+          <p className="help-text">
+            <Link to="/dashboard/ai">{t('settings.manageConnections')}</Link>
+          </p>
+        </>
+      );
+      break;
     default:
       control = (
         <input
@@ -168,6 +211,11 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
     const fmt = (n) => (field.unit === 'bytes' ? formatBytes(n, locale) : field.unit === 'ms' ? formatDuration(n, locale) : String(n));
     hint = t('settings.range', { min: fmt(field.min), max: fmt(field.max) });
   }
+  // "168 hours" says little, so say "7 days" as well.
+  if (field.span && Number(value) > 0) hint = t('settings.thatIs', { time: formatSpan(Number(value) * field.span, locale) });
+  const helpKey = HELP[field.path];
+  // A range next to an explanation is one sentence too many.
+  if (helpKey && !field.span) hint = null;
   return (
     <div className={'form-field settings-field' + (field.wide ? ' field-grid-wide' : '') + (field.type === 'bool' ? ' settings-field-bool' : '')}>
       <label htmlFor={id} className="field-label">
@@ -175,7 +223,7 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
         <FieldBadges meta={meta} />
       </label>
       {control}
-      {hint ? <p className="help-text">{hint}</p> : null}
+      {hint || helpKey ? <p className="help-text">{[hint, helpKey && t(helpKey)].filter(Boolean).join(' ')}</p> : null}
       {meta && meta.ReadOnly ? <p className="help-text">{t('settings.readOnly')}</p> : null}
       {env ? <p className="help-text text-info">{t('settings.envOverride', { name: meta.EnvironmentVariable || '' })}</p> : null}
       {error ? (
@@ -190,7 +238,7 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
 /** Form-based editor for the server settings file with live/restart annotations and restart. */
 function SettingsView() {
   const { t } = useLocale();
-  const { apiClient, isAdmin, refreshPrincipal } = useAuth();
+  const { apiClient, refreshPrincipal } = useAuth();
   const { refreshHealth } = useHealth();
   const { notify } = useToast();
   const [loaded, setLoaded] = useState(null);
@@ -219,8 +267,8 @@ function SettingsView() {
   }, [apiClient]);
 
   useEffect(() => {
-    if (isAdmin) load();
-  }, [isAdmin, load]);
+    load();
+  }, [load]);
 
   useEffect(() => () => clearTimeout(restartTimer.current), []);
 
@@ -232,6 +280,8 @@ function SettingsView() {
       el && el.scrollIntoView({ block: 'start' });
     }
   }, [draft]);
+
+  const connections = (useRemote(() => apiClient.listAiConnections(), [apiClient]).data || { items: [] }).items;
 
   const meta = useMemo(() => {
     const m = {};
@@ -316,21 +366,6 @@ function SettingsView() {
     pollUntilBack(Date.now(), false);
   };
 
-  if (!isAdmin) {
-    return (
-      <div className="view">
-        <PageHeader title={t('settings.title')} summary={t('settings.summary')} />
-        <EmptyState icon="lock" title={t('settings.notAdminTitle')} message={t('settings.notAdminMessage')} />
-        <section className="panel">
-          <h2 className="panel-title">{t('settings.preferences')}</h2>
-          <p className="help-text">{t('settings.preferencesHelp')}</p>
-          <LanguageSelector />
-          <AppearancePanel />
-        </section>
-      </div>
-    );
-  }
-
   return (
     <div className="view">
       <PageHeader
@@ -342,19 +377,13 @@ function SettingsView() {
               <Icon name="code" />
               {showRaw ? t('settings.hideRaw') : t('settings.showRaw')}
             </button>
-            <button type="button" className="button button-danger" onClick={() => { setRestartError(null); setConfirmRestart(true); }} disabled={busy}>
+            <button type="button" className="button button-secondary" onClick={() => { setRestartError(null); setConfirmRestart(true); }} disabled={busy}>
               <Icon name="power" />
               {t('settings.restart')}
             </button>
           </>
         }
-      >
-        {loaded && loaded.SettingsFile ? (
-          <p className="muted">
-            {t('settings.file')}: <code className="mono break-all">{loaded.SettingsFile}</code>
-          </p>
-        ) : null}
-      </PageHeader>
+      />
 
       {restartState === 'waiting' ? (
         <Notice tone="warning" icon="refresh" title={t('settings.restarting')}>
@@ -425,6 +454,16 @@ function SettingsView() {
               <fieldset key={section.id} id={'settings-' + section.id} className="panel settings-section" disabled={busy}>
                 <legend className="panel-title">{t('settings.groups.' + section.id + '.title')}</legend>
                 <p className="help-text">{t('settings.groups.' + section.id + '.help')}</p>
+                {section.id === 'storage' && loaded.SettingsFile ? (
+                  <div className="settings-file">
+                    <Icon name="code" />
+                    <div>
+                      <p>{t('settings.fileHelp')}</p>
+                      <code className="mono break-all">{loaded.SettingsFile}</code>
+                    </div>
+                    <CopyButton value={loaded.SettingsFile} label={t('settings.copyFile')} />
+                  </div>
+                ) : null}
                 {fieldGroups(section.fields.filter((f) => !f.showIf || f.showIf(draft))).map((g) => (
                   <div key={g.id || 'main'} className="settings-subgroup" id={g.id ? 'settings-' + section.id + '-' + g.id : undefined}>
                     {g.id ? (
@@ -445,6 +484,7 @@ function SettingsView() {
                           disabled={busy}
                           error={showErrors ? errors[f.path] : null}
                           meta={meta[f.path]}
+                          connections={connections}
                         />
                       ))}
                     </div>

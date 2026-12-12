@@ -1,11 +1,12 @@
 // Types of the Wink API. Shared by the dashboard and the mobile app, so nothing here may depend on a browser.
 
 export type Ordering = 'CreatedAscending' | 'CreatedDescending' | 'NameAscending' | 'NameDescending';
-export type ResourceType = 'All' | 'Tenant' | 'User' | 'Credential' | 'Session' | 'Role' | 'Assignment' | 'Audit' | 'RequestHistory' | 'Camera' | 'Recording' | 'Event' | 'System';
-export type Operation = 'All' | 'Create' | 'Read' | 'Update' | 'Delete' | 'Write' | 'Execute' | 'Admin';
-export type CameraStatus = 'Unknown' | 'Online' | 'Offline' | 'Disabled';
+export type CameraStatus = 'Unknown' | 'Online' | 'Offline' | 'NeedsSignIn' | 'Disabled';
 export type RecordingMode = 'Off' | 'Continuous' | 'Motion';
-export type CameraEventType = 'Motion' | 'CameraOffline' | 'CameraOnline';
+export type CameraEventType = 'Motion' | 'CameraOffline' | 'CameraOnline' | 'CameraDiscovered';
+export type ClipStatus = 'Processing' | 'Ready' | 'Failed';
+export type AiConnectionKind = 'Endpoint' | 'Harness';
+export type AiFieldType = 'Text' | 'Url' | 'Choice' | 'Secret' | 'SecretText';
 
 /** Values that may go in a query string. Null, undefined, and empty values are left out. */
 export type Query = Record<string, string | number | boolean | Date | null | undefined>;
@@ -34,47 +35,40 @@ export interface TokenResponse {
   Token: string;
   ExpiresUtc: string;
   SessionId: string;
-  TenantId: string;
   PrincipalName: string | null;
 }
 
-export interface PermissionGrant {
-  RoleName: string | null;
-  ResourceType: ResourceType;
-  Operation: Operation;
-  PermissionType: 'Permit' | 'Deny';
-  Scope: 'Tenant' | 'Resource';
-  ResourceId: string | null;
-}
-
+/** Who is signed in. Anyone signed in can do everything. */
 export interface Principal {
-  PrincipalType: 'User' | 'Credential' | 'Administrator';
+  PrincipalType: 'User' | 'Credential';
   PrincipalId: string;
   PrincipalName: string | null;
-  TenantId: string;
-  TenantName: string | null;
   Scheme: string;
   SessionId: string | null;
   ExpiresUtc: string | null;
-  IsAdmin: boolean;
-  IsTenantAdmin: boolean;
-  Permissions: PermissionGrant[];
+  /** True while the account still has the password it was created with. Ask the person to change it. */
+  PasswordIsDefault: boolean;
 }
 
 export interface Camera {
   Id: string;
-  TenantId: string;
   Name: string;
   Location: string | null;
   Manufacturer: string | null;
   Model: string | null;
+  FirmwareVersion: string | null;
+  SerialNumber: string | null;
   Hostname: string | null;
+  /** A new address that the search has seen for this camera. Null when it answers at Hostname. */
+  DetectedHostname: string | null;
   OnvifPort: number;
   Username: string | null;
+  /** Sent only. Null or absent keeps the stored password, and an empty string clears it. */
+  Password?: string | null;
+  HasPassword: boolean;
   MainStreamUrl: string | null;
   SubStreamUrl: string | null;
   RecordingMode: RecordingMode;
-  RetentionDays: number;
   AudioEnabled: boolean;
   MotionEnabled: boolean;
   MotionSensitivity: number;
@@ -82,29 +76,133 @@ export interface Camera {
   Status: CameraStatus;
   StatusMessage: string | null;
   LastSeenUtc: string | null;
+  /** Found by the search and not changed by anyone yet. Any save clears it. */
+  IsNew: boolean;
+  DiscoveredUtc: string | null;
   Active: boolean;
   CreatedUtc: string;
   LastUpdateUtc: string;
-  HasPassword: boolean;
-  /** Sent only. Null keeps the stored password, and an empty string clears it. */
-  Password?: string | null;
+}
+
+/** Absent values keep what is stored. */
+export interface CameraSignIn {
+  Name?: string;
+  Username?: string;
+  Password?: string;
+}
+
+export interface CameraStreamProfile {
+  Token: string | null;
+  Name: string | null;
+  Codec: string | null;
+  Width: number;
+  Height: number;
+  Url: string | null;
+}
+
+export interface OnvifProbeResult {
+  Manufacturer: string | null;
+  Model: string | null;
+  FirmwareVersion: string | null;
+  SerialNumber: string | null;
+  Profiles: CameraStreamProfile[];
+}
+
+export interface StreamTestResult {
+  Success: boolean;
+  Message: string | null;
+  VideoCodec: string | null;
+  Width: number;
+  Height: number;
+  FramesPerSecond: number;
+  AudioCodec: string | null;
+}
+
+/** State of the search for cameras on the home network. */
+export interface DiscoveryStatus {
+  Enabled: boolean;
+  Running: boolean;
+  IntervalSeconds: number;
+  LastRunUtc: string | null;
+  CamerasSeen: number;
+  CamerasAdded: number;
+  /** Networks that are searched, such as 192.168.1.0/24. */
+  Networks: string[];
+  /** True when the server cannot tell which network the cameras are on and needs one entered. */
+  NeedsNetwork: boolean;
+  Message: string | null;
+}
+
+/** A stretch of time, such as one with video. */
+export interface TimeRange {
+  StartUtc: string;
+  EndUtc: string;
+}
+
+export interface Timeline {
+  CameraId: string;
+  FromUtc: string;
+  ToUtc: string;
+  /** Oldest and newest video of the camera, on any day. */
+  OldestUtc: string | null;
+  NewestUtc: string | null;
+  SizeBytes: number;
+  Spans: TimeRange[];
+  Events: CameraEvent[];
+}
+
+/** One piece of a playback playlist. */
+export interface PlaybackSpan {
+  StartUtc: string;
+  DurationSeconds: number;
+}
+
+/** An HLS playlist that covers part of a recording. See playback.ts for positions in it. */
+export interface Playback {
+  Url: string;
+  ExpiresUtc: string;
+  ContentType: string;
+  FromUtc: string;
+  ToUtc: string;
+  Spans: PlaybackSpan[];
 }
 
 export interface Recording {
   Id: string;
-  TenantId: string;
   CameraId: string;
   StartUtc: string;
   EndUtc: string;
   DurationMs: number;
   SizeBytes: number;
   HasMotion: boolean;
-  IsProtected: boolean;
+}
+
+export interface Clip {
+  Id: string;
+  CameraId: string;
+  CameraName: string;
+  Name: string;
+  StartUtc: string;
+  EndUtc: string;
+  DurationMs: number;
+  SizeBytes: number;
+  Status: ClipStatus;
+  StatusMessage: string | null;
+  CreatedBy: string | null;
+  /** When the clip is deleted. Null when it is kept for good. */
+  ExpiresUtc: string | null;
+  CreatedUtc: string;
+}
+
+export interface ClipCreate {
+  CameraId: string;
+  StartUtc: string;
+  EndUtc: string;
+  Name?: string;
 }
 
 export interface CameraEvent {
   Id: string;
-  TenantId: string;
   CameraId: string;
   EventType: CameraEventType;
   StartUtc: string;
@@ -118,6 +216,62 @@ export interface CameraEvent {
   AcknowledgedUtc: string | null;
 }
 
+/** One input of an AI connection form. */
+export interface AiField {
+  Name: string;
+  Label: string;
+  Type: AiFieldType;
+  Required: boolean;
+  Default: string | null;
+  Options: string[];
+  /** Show this field only while the named field has one of the values in ShowWhenValue. */
+  ShowWhenField: string | null;
+  /** One value, or several with | between them. */
+  ShowWhenValue: string | null;
+}
+
+export interface AiProvider {
+  Provider: string;
+  Name: string;
+  Kind: AiConnectionKind;
+  Capabilities: string[];
+  Fields: AiField[];
+}
+
+export interface AiCatalog {
+  Providers: AiProvider[];
+}
+
+export interface AiConnection {
+  Id: string;
+  Name: string;
+  Kind: AiConnectionKind;
+  Provider: string;
+  Model: string | null;
+  Active: boolean;
+  Fields: Record<string, string>;
+  /** Names of the stored secrets. Their values are never returned. */
+  SecretNames: string[];
+  CreatedUtc: string;
+  LastUpdateUtc: string;
+}
+
+export interface AiConnectionSave {
+  Name: string;
+  Provider: string;
+  Model: string | null;
+  Active: boolean;
+  Fields: Record<string, string>;
+  /** Left out: keep. Null: remove. Text: replace. */
+  Secrets: Record<string, string | null>;
+}
+
+export interface AiTestResult {
+  Success: boolean;
+  Message: string | null;
+  DurationMs: number;
+}
+
 export interface MediaLink {
   Url: string;
   ExpiresUtc: string;
@@ -128,6 +282,9 @@ export interface Overview {
   CamerasTotal: number;
   CamerasOnline: number;
   CamerasOffline: number;
+  CamerasNew: number;
+  ClipsTotal: number;
+  ClipBytes: number;
   EventsLast24Hours: number;
   EventsUnacknowledged: number;
   RecordingsTotal: number;
@@ -143,8 +300,32 @@ export interface Health {
   FfmpegAvailable: boolean;
 }
 
+export interface ServerInfo {
+  Version: string;
+  StartedUtc: string;
+  UptimeSeconds: number;
+  Runtime: string;
+  OperatingSystem: string;
+  FfmpegVersion: string | null;
+  DatabaseType: string;
+  SchemaVersion: number;
+  RecordingEnabled: boolean;
+  MotionEnabled: boolean;
+  AnalysisEnabled: boolean;
+  DiscoveryEnabled: boolean;
+  /** Hours that recordings are kept before they are deleted. */
+  RecordingRetentionHours: number;
+  /** Days that clips are kept. 0 keeps them for good. */
+  ClipRetentionDays: number;
+  StorageDirectory: string;
+  SettingsFile: string;
+  LiveStreams: number;
+}
+
+/** Either an email address and password, or an access key and its secret. */
 export interface SignInDetails {
-  email: string;
-  password: string;
-  tenantId?: string | null;
+  email?: string;
+  password?: string;
+  accessKey?: string;
+  secretKey?: string;
 }

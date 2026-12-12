@@ -29,8 +29,7 @@ const FILTER_KEYS = ['method', 'statusCode', 'pathContains', 'principalId', 'fro
 /** Investigate traffic: KPIs, activity chart, backend filters, paginated table, inspector, delete. */
 function RequestHistoryView() {
   const { t, locale } = useLocale();
-  const { apiClient, can } = useAuth();
-  const canDelete = can('RequestHistory', 'Delete');
+  const { apiClient } = useAuth();
   const { notify } = useToast();
   const ids = useId();
   const [search, setSearch] = useSearchParams();
@@ -137,7 +136,7 @@ function RequestHistoryView() {
     { id: 'view', label: t('common.view'), icon: 'eye', onClick: () => setInspectId(r.Id) },
     { id: 'json', label: t('common.viewJson'), icon: 'code', onClick: () => openJson(r) },
     { id: 'filterPath', label: t('requestHistory.filterByPath'), icon: 'filter', onClick: () => { setDrafts((d) => ({ ...d, pathContains: r.Path })); setFilter({ pathContains: r.Path }); } },
-    { id: 'delete', label: t('common.delete'), icon: 'trash', danger: true, hidden: !canDelete, onClick: () => { setConfirmError(null); setConfirm({ type: 'one', entry: r }); } }
+    { id: 'delete', label: t('common.delete'), icon: 'trash', danger: true, onClick: () => { setConfirmError(null); setConfirm({ type: 'one', entry: r }); } }
   ];
 
   const commitDraft = (key) => {
@@ -212,20 +211,18 @@ function RequestHistoryView() {
           {t('filters.clear')}
         </button>
       ) : null}
-      {canDelete ? (
-        <button
-          type="button"
-          className="button button-danger button-sm"
-          disabled={!list.data || !list.data.totalCount}
-          onClick={() => {
-            setConfirmError(null);
-            setConfirm({ type: 'bulk' });
-          }}
-        >
-          <Icon name="trash" />
-          {hasFilters ? t('requestHistory.deleteMatching') : t('requestHistory.clearAll')}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className="button button-danger button-sm"
+        disabled={!list.data || !list.data.totalCount}
+        onClick={() => {
+          setConfirmError(null);
+          setConfirm({ type: 'bulk' });
+        }}
+      >
+        <Icon name="trash" />
+        {hasFilters ? t('requestHistory.deleteMatching') : t('requestHistory.clearAll')}
+      </button>
     </form>
   );
 
@@ -304,14 +301,10 @@ function RequestHistoryView() {
         entryId={inspectId}
         apiClient={apiClient}
         onClose={() => setInspectId(null)}
-        onDelete={
-          canDelete
-            ? (e) => {
-                setConfirmError(null);
-                setConfirm({ type: 'one', entry: e });
-              }
-            : null
-        }
+        onDelete={(e) => {
+          setConfirmError(null);
+          setConfirm({ type: 'one', entry: e });
+        }}
       />
       <JsonViewerModal open={!!jsonEntry} onClose={() => setJsonEntry(null)} title={t('requestHistory.jsonTitle')} subtitle={jsonEntry && jsonEntry.Id} value={jsonEntry} filename={jsonEntry ? jsonEntry.Id + '.json' : null} />
       <ConfirmModal

@@ -86,8 +86,8 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
   );
 }
 
-/** Plays one recording from a temporary link, and offers it for download. */
-export function RecordingPlayer({ recordingId, startAtSeconds = 0, label }) {
+/** Plays a saved clip from a temporary link. */
+export function ClipPlayer({ clipId, label }) {
   const { t } = useTranslation();
   const { apiClient } = useAuth();
   const [url, setUrl] = useState(null);
@@ -98,35 +98,27 @@ export function RecordingPlayer({ recordingId, startAtSeconds = 0, label }) {
     setUrl(null);
     setError(null);
     apiClient
-      .linkRecording(recordingId)
+      .linkClip(clipId)
       .then((link) => live && setUrl(apiClient.mediaUrl(link)))
       .catch((err) => live && setError(describeError(t, err)));
     return () => {
       live = false;
     };
-  }, [apiClient, recordingId, t]);
+  }, [apiClient, clipId, t]);
 
   return (
-    <div>
-      <div className="video-frame">
-        {url ? <video key={url} src={url + (startAtSeconds > 0 ? '#t=' + startAtSeconds : '')} controls autoPlay muted playsInline aria-label={label} onError={() => setError(t('recordings.playFailed'))} /> : null}
-        {!url && !error ? (
-          <div className="video-overlay">
-            <LoadingState compact />
-          </div>
-        ) : null}
-        {error ? (
-          <div className="video-overlay" role="alert">
-            <Icon name="alert" size={20} />
-            <span>{error}</span>
-          </div>
-        ) : null}
-      </div>
-      {url ? (
-        <a className="button button-secondary button-sm video-download" href={url + '?download=true'}>
-          <Icon name="download" />
-          {t('recordings.download')}
-        </a>
+    <div className="video-frame">
+      {url && !error ? <video key={url} src={url} controls autoPlay playsInline aria-label={label} onError={() => setError(t('clips.playFailed'))} /> : null}
+      {!url && !error ? (
+        <div className="video-overlay">
+          <LoadingState compact />
+        </div>
+      ) : null}
+      {error ? (
+        <div className="video-overlay" role="alert">
+          <Icon name="alert" size={20} />
+          <span>{error}</span>
+        </div>
       ) : null}
     </div>
   );

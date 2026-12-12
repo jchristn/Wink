@@ -43,40 +43,23 @@
     "home": "Laman Utama",
     "live": "Langsung",
     "events": "Peristiwa",
-    "recordings": "Rakaman",
     "cameras": "Kamera",
     "users": "Pengguna",
     "credentials": "Kunci akses",
-    "roles": "Peranan",
-    "assignments": "Akses",
     "sessions": "Sesi",
-    "tenants": "Penyewa",
     "audit": "Log audit",
     "requestHistory": "Sejarah Permintaan",
     "apiExplorer": "Penjelajah API",
     "settings": "Tetapan",
     "server": "Maklumat Pelayan",
     "groups": {
-      "security": "Keselamatan",
       "people": "Orang",
-      "observability": "Kebolehcerapan",
-      "system": "Sistem"
-    }
-  },
-  "roles": {
-    "admin": "Pentadbir sistem",
-    "tenantAdmin": "Pentadbir",
-    "member": "Ahli",
-    "summary": "Apa yang dibenarkan oleh setiap peranan. Tetapkan peranan di halaman Akses.",
-    "permissions": "Kebenaran",
-    "permissionsOf": "Kebenaran bagi {{name}}",
-    "noPermissions": "Peranan ini belum mempunyai kebenaran.",
-    "effect": "Kesan",
-    "operation": "Operasi",
-    "resource": "Terpakai pada",
-    "builtIn": "Terbina dalam",
-    "builtInHelp": "Peranan ini tidak boleh diubah di sini. Buat peranan anda sendiri untuk memilih kebenaran yang berbeza.",
-    "deleteHelp": "Semua orang yang mempunyai peranan ini akan kehilangan apa yang dibenarkannya."
+      "setup": "Persediaan",
+      "advanced": "Lanjutan"
+    },
+    "footage": "Rakaman",
+    "clips": "Klip",
+    "ai": "AI"
   },
   "status": {
     "active": "Aktif",
@@ -94,7 +77,7 @@
     "lightMode": "Tukar ke tema cerah",
     "darkMode": "Tukar ke tema gelap",
     "logout": "Log keluar",
-    "tenant": "Penyewa"
+    "discord": "Wink di Discord"
   },
   "login": {
     "title": "Log masuk",
@@ -104,13 +87,11 @@
     "password": "Kata laluan",
     "show": "Tunjukkan kata laluan",
     "hide": "Sembunyikan kata laluan",
-    "tenant": "ID penyewa",
-    "otherTenant": "Log masuk ke penyewa lain",
     "remember": "Kekal log masuk pada peranti ini",
     "connect": "Log masuk",
     "connecting": "Sedang log masuk...",
     "restoring": "Memulihkan sesi anda...",
-    "firstRun": "Kali pertama? Pelayan menulis kata laluan pertama ke data/initial-admin.txt.",
+    "firstRun": "Kali pertama? Log masuk dengan admin@wink dan kata laluan \"password\", kemudian pilih kata laluan anda sendiri.",
     "errors": {
       "badUrl": "Masukkan URL http atau https mutlak.",
       "required": "Masukkan e-mel dan kata laluan anda.",
@@ -122,7 +103,9 @@
       "restoreUnreachable": "Tidak dapat mencapai {{url}} untuk memulihkan sesi anda.",
       "sessionExpired": "Sesi anda telah tamat. Log masuk semula."
     },
-    "insecure": "Alamat ini tidak disulitkan. Gunakannya hanya pada rangkaian anda sendiri."
+    "insecure": "Alamat ini tidak disulitkan. Gunakannya hanya pada rangkaian anda sendiri.",
+    "connectsTo": "Pelayan: {{url}}",
+    "changeServer": "Tukar"
   },
   "errors": {
     "network": "Pelayan tidak dapat dicapai.",
@@ -141,7 +124,7 @@
     "hints": {
       "network": "Pastikan pelayan sedang berjalan dan boleh dicapai dari pelayar ini, kemudian cuba semula.",
       "badRequest": "Betulkan masalah yang disenaraikan di atas dan hantar semula.",
-      "forbidden": "Minta akses daripada pentadbir.",
+      "forbidden": "Log keluar, log masuk semula dan cuba lagi.",
       "unprocessable": "Semak alamat kamera, nama pengguna dan kata laluan.",
       "tooManyRequests": "Tunggu seminit, kemudian cuba lagi.",
       "badGateway": "Pastikan kamera dihidupkan dan disambungkan, kemudian cuba lagi.",
@@ -211,28 +194,24 @@
   "home": {
     "title": "Laman Utama",
     "summary": "Kamera anda dan apa yang dilihatnya.",
-    "kpiLabel": "Penunjuk utama",
-    "kpi": {
-      "cameras": "Kamera dalam talian",
-      "onlineOf": "{{online}} daripada {{total}}",
-      "events": "Peristiwa (sehari lepas)",
-      "unreviewed": "Untuk disemak",
-      "recordings": "Rakaman",
-      "freeSpace": "Ruang kosong"
-    },
     "attention": {
       "title": "Perlu perhatian",
-      "none": "Tiada apa-apa yang perlu perhatian.",
       "open": "Buka",
       "unreachable": "Pelayan tidak menjawab.",
       "ffmpegMissing": "ffmpeg tidak dipasang pada pelayan, jadi tiada apa yang boleh dirakam atau ditonton.",
-      "cameraOffline": "{{name}} di luar talian.",
-      "unreviewed_other": "{{count}} peristiwa belum disemak."
+      "cameraMoved": "{{name}} mempunyai alamat baharu."
     },
     "activityTitle": "Aktiviti peristiwa",
     "recentEvents": "Peristiwa terkini",
     "viewAllEvents": "Lihat semua peristiwa",
-    "noEvents": "Belum ada peristiwa."
+    "noEvents": "Belum ada peristiwa.",
+    "online": "{{online}} daripada {{total}} kamera dalam talian",
+    "watchLive": "Tonton langsung",
+    "storage": {
+      "title": "Storan",
+      "change": "Tukar",
+      "free": "kosong"
+    }
   },
   "externalServices": {
     "title": "Perkhidmatan luaran",
@@ -393,10 +372,8 @@
   },
   "settings": {
     "title": "Tetapan",
-    "summary": "Edit fail tetapan pelayan. Tetapan Langsung digunakan semasa disimpan; tetapan bertanda Mula semula berkuat kuasa selepas mula semula.",
+    "summary": "Perubahan berkuat kuasa apabila anda menyimpan. Tetapan bertanda Mula semula memerlukan pelayan dimulakan semula.",
     "file": "Fail tetapan",
-    "notAdminTitle": "Tetapan pelayan adalah untuk pentadbir sistem",
-    "notAdminMessage": "Anda masih boleh memilih bahasa dan penampilan di sini.",
     "preferences": "Keutamaan papan pemuka",
     "preferencesHelp": "Disimpan dalam pelayar ini sahaja.",
     "sections": "Bahagian tetapan",
@@ -427,8 +404,6 @@
     "newItem": "Item baharu",
     "removeItem": "Alih keluar",
     "badges": {
-      "live": "Langsung",
-      "liveHelp": "Digunakan sebaik sahaja anda menyimpan.",
       "restart": "Mula semula",
       "restartHelp": "Berkuat kuasa selepas pelayan dimulakan semula.",
       "env": "Persekitaran: {{name}}",
@@ -458,13 +433,7 @@
       "Postgresql": "PostgreSQL",
       "SqlServer": "SQL Server",
       "grpc": "gRPC",
-      "httpprotobuf": "HTTP (protobuf)",
-      "Ollama": "Ollama",
-      "OpenAi": "OpenAI",
-      "OpenAiCompatible": "Serasi dengan OpenAI",
-      "AzureOpenAi": "Azure OpenAI",
-      "Anthropic": "Anthropic",
-      "Gemini": "Gemini"
+      "httpprotobuf": "HTTP (protobuf)"
     },
     "severity": {
       "0": "0 Nyahpepijat",
@@ -503,12 +472,12 @@
         "help": "Eksport OpenTelemetry, titik akhir scrape Prometheus, dan log Loki."
       },
       "media": {
-        "title": "Storan",
-        "help": "Tempat video dan syot kilat disimpan, dan program ffmpeg yang memprosesnya."
+        "title": "Program video",
+        "help": "Program ffmpeg yang memproses video."
       },
       "recording": {
         "title": "Rakaman",
-        "help": "Panjang fail dan jumlah ruang cakera yang boleh digunakan oleh rakaman. Apabila ruang habis, rakaman tidak dilindungi yang paling lama dipadam dahulu."
+        "help": "Cara video dirakam. Setiap kamera memilih masa untuk merakam."
       },
       "motion": {
         "title": "Pengesanan gerakan",
@@ -520,15 +489,19 @@
       },
       "discovery": {
         "title": "Penemuan kamera",
-        "help": "Mencari kamera ONVIF pada rangkaian setempat."
+        "help": "Menemui kamera baharu pada rangkaian anda dengan sendirinya."
       },
       "analysis": {
         "title": "Perihalan AI",
-        "help": "Memerihalkan syot kilat peristiwa dengan model penglihatan. Syot kilat dihantar ke titik akhir yang dipilih di sini."
+        "help": "Menerangkan peristiwa dengan model AI. Gambar peristiwa dihantar ke sambungan yang dipilih di sini."
       },
       "security": {
         "title": "Log masuk dan keselamatan",
         "help": "Sesi, had log masuk dan rahsia."
+      },
+      "storage": {
+        "title": "Storan dan tempoh simpanan",
+        "help": "Berapa lama video dan klip disimpan, dan di mana. Apabila ruang habis, video paling lama dipadam dahulu."
       }
     },
     "fields": {
@@ -584,7 +557,7 @@
         "TraceSamplingRatio": "Nisbah pensampelan jejak"
       },
       "Media": {
-        "StorageDirectory": "Direktori storan",
+        "StorageDirectory": "Folder storan",
         "FfmpegPath": "Laluan ffmpeg",
         "FfprobePath": "Laluan ffprobe",
         "ProbeTimeoutMs": "Had masa semakan kamera (ms)"
@@ -593,8 +566,9 @@
         "Enable": "Rakaman",
         "SegmentSeconds": "Panjang fail (saat)",
         "MotionPaddingSeconds": "Simpan sebelum dan selepas gerakan (saat)",
-        "MaxStorageGigabytes": "Ruang maksimum untuk digunakan (GB, 0 untuk tiada had)",
-        "MinimumFreeGigabytes": "Ruang untuk dikekalkan kosong (GB)"
+        "MaxStorageGigabytes": "Ruang paling banyak digunakan (GB)",
+        "MinimumFreeGigabytes": "Ruang untuk dikekalkan kosong (GB)",
+        "RetentionHours": "Simpan video (jam)"
       },
       "Motion": {
         "Enable": "Pengesanan gerakan",
@@ -608,28 +582,48 @@
       },
       "Discovery": {
         "Enable": "Penemuan",
-        "TimeoutMs": "Masa carian (ms)"
+        "TimeoutMs": "Masa carian (ms)",
+        "ScanAddresses": "Cuba setiap alamat",
+        "LearnFromRequests": "Kenal pasti rangkaian daripada pelawat",
+        "Subnets": "Rangkaian",
+        "IntervalSeconds": "Masa antara carian (saat)"
       },
       "Analysis": {
         "Enable": "Perihalan AI",
-        "Provider": "Penyedia",
-        "Endpoint": "URL titik akhir",
-        "ApiKey": "Kunci API",
         "Model": "Model",
         "Prompt": "Arahan",
         "TimeoutMs": "Had masa (ms)",
-        "MaxOutputTokens": "Jawapan terpanjang (token)"
+        "MaxOutputTokens": "Jawapan terpanjang (token)",
+        "ConnectionId": "Sambungan AI"
       },
       "Security": {
         "EncryptionKey": "Kunci penyulitan",
-        "AdminApiKey": "Kunci API pentadbir",
         "SessionLifetimeMinutes": "Tempoh sesi (minit)",
         "MediaLinkLifetimeMinutes": "Hayat pautan media (minit)",
         "MaxFailedSignInsPerMinute": "Log masuk gagal dibenarkan seminit",
         "AuditRetentionDays": "Simpan log audit (hari)"
+      },
+      "Clips": {
+        "RetentionDays": "Simpan klip (hari)",
+        "MaxMinutes": "Klip paling panjang (minit)"
       }
     },
-    "readOnly": "Ditetapkan dalam fail tetapan pada pelayan. Ia tidak boleh diubah di sini."
+    "readOnly": "Ditetapkan dalam fail tetapan pada pelayan. Ia tidak boleh diubah di sini.",
+    "fileHelp": "Tetapan ini berada dalam fail JSON pada pelayan. Anda boleh mengubahnya di sini atau dalam fail itu.",
+    "copyFile": "Salin laluan fail",
+    "forGood": "Sehingga dipadam",
+    "thatIs": "Iaitu {{time}}.",
+    "manageConnections": "Urus sambungan AI",
+    "help": {
+      "clipRetention": "0 menyimpan klip sehingga anda memadamnya.",
+      "maxStorage": "0 bermaksud tiada had.",
+      "minimumFree": "Video paling lama dipadam untuk memastikan ruang ini kekal kosong.",
+      "storageDirectory": "Video sedia ada tidak dipindahkan apabila anda mengubahnya.",
+      "scanAddresses": "Mencuba setiap alamat rangkaian, untuk kamera yang tidak mengumumkan dirinya.",
+      "learnFromRequests": "Mencari kamera pada rangkaian yang anda gunakan untuk Wink.",
+      "subnets": "Satu rangkaian setiap baris. Biarkan kosong untuk pilihan automatik.",
+      "analysisModel": "Biarkan kosong untuk menggunakan model sambungan."
+    }
   },
   "server": {
     "title": "Maklumat Pelayan",
@@ -644,7 +638,6 @@
     "ffmpegMissingHelp": "Pasang ffmpeg dan ffprobe pada pelayan.",
     "identity": "Identiti",
     "principal": "Pengguna",
-    "role": "Peranan",
     "dashboardVersion": "Versi papan pemuka",
     "repository": "Repositori",
     "copyUrl": "Salin {{name}}",
@@ -674,13 +667,15 @@
     "eventType": {
       "Motion": "Gerakan",
       "CameraOffline": "Kamera di luar talian",
-      "CameraOnline": "Kamera dalam talian"
+      "CameraOnline": "Kamera dalam talian",
+      "CameraDiscovered": "Kamera baharu ditemui"
     },
     "cameraStatus": {
       "Unknown": "Belum disemak",
       "Online": "Dalam talian",
       "Offline": "Di luar talian",
-      "Disabled": "Mati"
+      "Disabled": "Mati",
+      "NeedsSignIn": "Perlu log masuk"
     },
     "recordingMode": {
       "Off": "Mati",
@@ -692,35 +687,6 @@
       "CreatedAscending": "Terlama dahulu",
       "NameAscending": "Nama, A hingga Z",
       "NameDescending": "Nama, Z hingga A"
-    },
-    "operation": {
-      "All": "Semua",
-      "Create": "Tambah",
-      "Read": "Lihat",
-      "Update": "Ubah",
-      "Delete": "Padam",
-      "Write": "Tambah, ubah dan padam",
-      "Execute": "Jalankan",
-      "Admin": "Urus"
-    },
-    "permissionType": {
-      "Permit": "Benarkan",
-      "Deny": "Tolak"
-    },
-    "resourceType": {
-      "All": "Semua",
-      "Tenant": "Penyewa",
-      "User": "Pengguna",
-      "Credential": "Kunci akses",
-      "Session": "Sesi",
-      "Role": "Peranan",
-      "Assignment": "Akses",
-      "Audit": "Log audit",
-      "RequestHistory": "Sejarah permintaan",
-      "Camera": "Kamera",
-      "Recording": "Rakaman",
-      "Event": "Peristiwa",
-      "System": "Sistem"
     },
     "auditEvent": {
       "LoginSuccess": "Log masuk",
@@ -736,6 +702,11 @@
       "Success": "Berjaya",
       "Failure": "Gagal",
       "Denied": "Ditolak"
+    },
+    "clipStatus": {
+      "Processing": "Sedang dibuat",
+      "Ready": "Sedia",
+      "Failed": "Gagal"
     }
   },
   "appearance": {
@@ -765,7 +736,8 @@
       "lavender": "Lavender",
       "mint": "Pudina",
       "sandstone": "Batu Pasir",
-      "terracotta": "Terakota"
+      "terracotta": "Terakota",
+      "wink": "Wink"
     }
   },
   "account": {
@@ -789,25 +761,6 @@
       "failure": "Status kamera: {{value}}"
     }
   },
-  "setup": {
-    "title": "Sediakan Wink",
-    "camera": {
-      "title": "Tambah kamera",
-      "help": "Cari pada rangkaian anda atau masukkan alamatnya."
-    },
-    "online": {
-      "title": "Tonton secara langsung",
-      "help": "Kamera akan ditunjukkan dalam talian dalam masa seminit."
-    },
-    "recording": {
-      "title": "Semak rakaman",
-      "help": "Rakaman pertama muncul selepas beberapa minit."
-    },
-    "people": {
-      "title": "Jemput orang",
-      "help": "Beri orang lain log masuk mereka sendiri. Ini pilihan."
-    }
-  },
   "live": {
     "summary": "Apa yang dilihat kamera anda sekarang.",
     "perPage": "Kamera setiap halaman",
@@ -816,12 +769,16 @@
     "connecting": "Menyambung...",
     "lost": "Video terhenti. Mencuba semula...",
     "open": "Buka {{name}}",
-    "videoOf": "Video langsung daripada {{name}}"
+    "videoOf": "Video langsung daripada {{name}}",
+    "live": "Langsung",
+    "quality": "Kualiti gambar",
+    "high": "Tinggi",
+    "low": "Rendah",
+    "earlier": "Video terdahulu dari {{name}}"
   },
   "cameras": {
     "summary": "Kamera yang dirakam oleh pelayan ini.",
     "camera": "Kamera",
-    "add": "Tambah kamera",
     "status": "Status",
     "location": "Lokasi",
     "address": "Alamat",
@@ -829,12 +786,6 @@
     "lastSeen": "Kali terakhir dilihat",
     "connection": "Sambungan",
     "recording": "Rakaman",
-    "found": "Ditemui pada rangkaian anda",
-    "searching": "Mencari pada rangkaian anda...",
-    "searchAgain": "Cari semula",
-    "noneFound": "Tiada kamera yang menjawab. Masukkan alamat di bawah.",
-    "alreadyAdded": "Ditambah",
-    "use": "Guna",
     "onvifPort": "Port ONVIF",
     "username": "Nama pengguna kamera",
     "changePassword": "Tukar kata laluan kamera",
@@ -849,29 +800,62 @@
     "testFailed": "Tiada video daripada kamera",
     "badUrl": "Masukkan URL rtsp, rtsps, http atau https.",
     "recordingMode": "Rakam",
-    "retentionDays": "Simpan selama (hari)",
     "audio": "Rakam bunyi",
     "audioHelp": "Undang-undang merakam bunyi berbeza mengikut tempat. Semak undang-undang anda dahulu.",
     "motion": "Kesan gerakan",
     "sensitivity": "Kepekaan gerakan",
     "describe": "Perihalkan peristiwa dengan AI",
     "describeHelp": "Menghantar syot kilat setiap peristiwa kepada model yang dipilih dalam Tetapan.",
-    "deleteHelp": "Rakaman dan peristiwa kamera ini turut dipadam."
-  },
-  "recordings": {
-    "summary": "Video yang dirakam. Rakaman yang dilindungi tidak pernah dipadam untuk menjimatkan ruang.",
-    "start": "Mula",
-    "length": "Tempoh",
-    "size": "Saiz",
-    "isProtected": "Dilindungi",
-    "protect": "Lindungi",
-    "unprotect": "Buang perlindungan",
-    "protected": "Rakaman ini dilindungi.",
-    "unprotected": "Rakaman ini tidak lagi dilindungi.",
-    "play": "Main rakaman",
-    "playFailed": "Pelayar ini tidak dapat memainkan rakaman. Muat turun sebaliknya.",
-    "download": "Muat turun video",
-    "deleteHelp": "Video dipadam daripada pelayan. Ini tidak boleh dibuat asal."
+    "deleteHelp": "Rakaman dan peristiwa kamera ini turut dipadam.",
+    "needsSignIn": "Log masuk ke {{name}}",
+    "setUp": "Sediakan",
+    "signIn": "Log masuk",
+    "signingIn": "Sedang log masuk...",
+    "signInFailed": "Kamera tidak menerima log masuk itu",
+    "signInHelp": "Gunakan nama pengguna dan kata laluan yang anda tetapkan dalam aplikasi kamera. Kedua-duanya disimpan secara tersulit pada pelayan anda.",
+    "setUpTitle": "Sediakan kamera baharu",
+    "movedTitle": "Alamat baharu untuk {{name}}",
+    "nameIt": "Apakah nama kamera ini?",
+    "nameExample": "Pintu depan",
+    "password": "Kata laluan kamera",
+    "noOnvif": "Kamera tidak menyokong persediaan automatik (ONVIF)?",
+    "enterByHand": "Masukkan sendiri alamat videonya",
+    "ready": "{{name}} sudah sedia.",
+    "pictureOf": "Gambar terkini dari {{name}}",
+    "firmware": "Perisian tegar",
+    "serial": "Nombor siri",
+    "modelUnknown": "Model tidak diketahui",
+    "about": "Tentang kamera ini",
+    "deleteTitle": "Padam {{name}}?",
+    "settings": "Tetapan kamera",
+    "turnOff": "Matikan",
+    "turnOn": "Hidupkan",
+    "waiting": "Ditemui pada rangkaian anda dan menunggu anda log masuk.",
+    "foundAgo": "Ditemui {{time}}",
+    "menuOf": "Tindakan untuk {{name}}",
+    "none": "Belum ada kamera",
+    "noneSearching": "Sedang mencari dalam rangkaian anda. Kamera akan muncul di sini dengan sendirinya.",
+    "noneHelp": "Sambungkan kamera ke rangkaian anda. Kamera muncul di sini dengan sendirinya, biasanya dalam masa seminit.",
+    "addByHand": "Tambah sendiri",
+    "yours": "Kamera anda",
+    "anyStatus": "Sebarang status",
+    "records": {
+      "Off": "Tidak merakam",
+      "Continuous": "Merakam sepanjang masa",
+      "Motion": "Merakam gerakan"
+    },
+    "seen": "kali terakhir dilihat {{time}}",
+    "moved": "Kamera ini kini menjawab di {{address}}.",
+    "useNewAddress": "Gunakan alamat baharu",
+    "movedHelp": "Mungkin penghala anda memberinya alamat lain. Masukkan kata laluan kamera untuk mengesahkan.",
+    "offlineTitle": "Kamera ini di luar talian",
+    "isOff": "Kamera ini dimatikan",
+    "isOffHelp": "Kamera ini tidak merakam atau mengesan gerakan. Hidupkan untuk melihatnya di sini.",
+    "noStream": "Belum ada alamat video",
+    "noStreamHelp": "Log masuk ke kamera, atau masukkan alamat videonya dalam tetapan kamera.",
+    "watchEarlier": "Tonton video terdahulu",
+    "gone": "Kamera ini tidak wujud lagi.",
+    "all": "Semua kamera"
   },
   "events": {
     "summary": "Gerakan, serta kamera yang terputus talian atau kembali.",
@@ -887,24 +871,21 @@
     "reviewedBy": "{{name}}, {{time}}",
     "review": "Tandakan sebagai disemak",
     "unreview": "Tandakan sebagai belum disemak",
-    "deleteHelp": "Peristiwa dan syot kilatnya dipadam. Rakaman kekal."
+    "deleteHelp": "Peristiwa dan syot kilatnya dipadam. Rakaman kekal.",
+    "watch": "Tonton dalam Rakaman"
   },
   "users": {
     "summary": "Orang yang boleh log masuk.",
     "firstName": "Nama pertama",
     "lastName": "Nama akhir",
-    "access": "Tahap akses",
     "newPassword": "Kata laluan baharu",
     "newPasswordHelp": "Biarkan kosong untuk mengekalkan kata laluan semasa.",
-    "tenantAdminHelp": "Boleh melakukan apa sahaja dalam penyewa ini.",
-    "adminHelp": "Juga boleh mengurus pelayan, tetapannya dan setiap penyewa.",
-    "deleteHelp": "Orang ini dilog keluar dan kunci aksesnya berhenti berfungsi."
+    "deleteHelp": "Orang ini dilog keluar dan kunci aksesnya berhenti berfungsi.",
+    "defaultPassword": "Kata laluan asal"
   },
   "credentials": {
     "summary": "Kunci untuk skrip dan perisian lain.",
     "owner": "Milik",
-    "noRole": "Akses sama seperti pemilik",
-    "roleHelp": "Pilih peranan untuk memberi kunci akses yang kurang daripada pemiliknya.",
     "expires": "Tamat tempoh",
     "expiresHelp": "Biarkan kosong untuk kunci yang tidak tamat tempoh.",
     "accessKey": "Kunci akses",
@@ -914,26 +895,12 @@
     "secretOnce": "Salin kunci rahsia sekarang. Ia tidak ditunjukkan lagi.",
     "deleteHelp": "Perisian yang menggunakan kunci ini berhenti berfungsi."
   },
-  "assignments": {
-    "summary": "Siapa mempunyai peranan yang mana, untuk semua atau untuk satu kamera.",
-    "who": "Siapa",
-    "role": "Peranan",
-    "scope": "Skop",
-    "everything": "Semua",
-    "scopeHelp": "Pilih kamera untuk mengehadkan peranan kepadanya.",
-    "deleteHelp": "Orang atau kunci ini kehilangan apa yang dibenarkan oleh peranan ini."
-  },
   "sessions": {
     "summary": "Tempat orang log masuk.",
     "device": "Peranti",
     "current": "Sesi ini",
     "revoke": "Log keluar",
     "revokeHelp": "Peranti itu perlu log masuk semula."
-  },
-  "tenants": {
-    "summary": "Rumah atau tapak yang berasingan pada pelayan ini, masing-masing dengan kamera dan orangnya sendiri.",
-    "open": "Tukar ke penyewa ini",
-    "deleteHelp": "Kamera, rakaman, peristiwa dan orangnya turut dipadam."
   },
   "audit": {
     "summary": "Log masuk, permintaan yang ditolak, dan perubahan pada akses atau tetapan.",
@@ -947,8 +914,6 @@
     "duplicate": "Duplikat",
     "copyOf": "{{name}} (salinan)",
     "name": "Nama",
-    "description": "Penerangan",
-    "type": "Jenis",
     "id": "ID",
     "createdAt": "Dibuat",
     "search": "Cari",
@@ -963,5 +928,190 @@
     "deleteMany_other": "{{count}} item dipilih.",
     "noMatches": "Tiada padanan",
     "noMatchesHelp": "Ubah atau kosongkan penapis."
+  },
+  "password": {
+    "title": "Pilih kata laluan anda sendiri",
+    "message": "Akaun ini masih menggunakan kata laluan asal. Sesiapa pada rangkaian anda boleh log masuk.",
+    "later": "Kemudian"
+  },
+  "discovery": {
+    "network": "Rangkaian kamera",
+    "badNetwork": "Masukkan rangkaian seperti 192.168.1.0/24.",
+    "searching": "Sedang mencari...",
+    "saveNetwork": "Cari dalam rangkaian ini",
+    "networkHelp": "Jika kamera anda mempunyai alamat seperti 192.168.1.20, masukkan 192.168.1.0/24. Asingkan beberapa rangkaian dengan koma.",
+    "failed": "Carian tidak berjaya",
+    "off": "Wink tidak mencari kamera baharu.",
+    "openSettings": "Buka tetapan",
+    "needsNetwork": "Di manakah kamera anda?",
+    "needsNetworkHelp": "Pelayan tidak tahu rangkaian mana yang digunakan oleh kamera anda. Masukkan sekali, dan Wink akan menemuinya selepas itu.",
+    "lastSearch": "Carian terakhir {{time}}, kamera dilihat: {{found}}.",
+    "automatic": "Wink mencari kamera baharu dengan sendirinya.",
+    "networks": "Dicari: {{networks}}",
+    "changeNetwork": "Tukar rangkaian",
+    "searchNow": "Cari sekarang"
+  },
+  "storage": {
+    "videoKept": "Video disimpan selama {{time}}.",
+    "clipsKept": "Klip disimpan selama {{time}}.",
+    "clipsKeptForGood": "Klip disimpan sehingga anda memadamnya."
+  },
+  "footage": {
+    "summary": "Kembali ke mana-mana saat.",
+    "day": "Hari",
+    "previousDay": "Hari sebelumnya",
+    "nextDay": "Hari berikutnya",
+    "today": "Hari ini",
+    "daySize": "{{size}} video",
+    "dayMenu": "Tindakan untuk hari ini",
+    "deleteDay": "Padam hari ini",
+    "player": "Pemain",
+    "videoOf": "Video yang dirakam dari {{name}}",
+    "noVideoDay": "Tiada video untuk hari ini.",
+    "noVideoAfter": "Tiada lagi video selepas saat ini.",
+    "playFailed": "Video tidak dapat dimainkan.",
+    "newest": "Itu video yang paling baharu.",
+    "play": "Main",
+    "pause": "Jeda",
+    "back10": "Undur 10 saat",
+    "forward10": "Maju 10 saat",
+    "previousEvent": "Peristiwa sebelumnya",
+    "nextEvent": "Peristiwa berikutnya",
+    "speed": "Kelajuan",
+    "mute": "Matikan bunyi",
+    "unmute": "Hidupkan bunyi",
+    "fullscreen": "Skrin penuh",
+    "zoomIn": "Zum masuk",
+    "zoomOut": "Zum keluar",
+    "wholeDay": "Tunjukkan sepanjang hari",
+    "scroll": "Bahagian hari yang ditunjukkan",
+    "timeline": "Waktu",
+    "legendVideo": "Video",
+    "hint": "Klik atau seret untuk pergi ke sesuatu saat. Kekunci anak panah bergerak 10 saat.",
+    "dayEvents": "Peristiwa pada hari ini",
+    "noEvents": "Tiada apa-apa berlaku.",
+    "select": "Pilih satu bahagian",
+    "cancelSelection": "Batalkan pilihan",
+    "selection": "Bahagian yang dipilih",
+    "selectionStart": "Mula pilihan",
+    "selectionEnd": "Tamat pilihan",
+    "clipName": "Nama klip",
+    "clipNameExample": "Penghantaran bungkusan",
+    "length": "Tempoh: {{time}}.",
+    "noVideoInSelection": "Tiada video dalam bahagian ini.",
+    "partlyVideo": "Hanya {{time}} mempunyai video. Klip melangkau yang lain.",
+    "tooLong": "Klip boleh berdurasi paling lama {{time}}.",
+    "saveClip": "Simpan klip",
+    "saveAndDownload": "Simpan dan muat turun",
+    "preparing": "Sedang disediakan...",
+    "playSelection": "Main dari mula",
+    "clipSaved": "Klip disimpan",
+    "clipFailed": "Klip tidak dapat disimpan",
+    "openClips": "Buka klip",
+    "deleteVideo": "Padam video",
+    "deleted": "Video telah dipadam.",
+    "deleteTitle": "Padam video ini?",
+    "deleteDayTitle": "Padam sepanjang hari?",
+    "deleteMessage": "Video dari {{name}} antara {{from}} dan {{to}} pada {{day}} dipadam selama-lamanya.",
+    "deleteDayMessage": "Semua video dari {{name}} pada {{day}} dipadam selama-lamanya.",
+    "deleteKeepsClips": "Klip yang disimpan kekal.",
+    "deleteEdges": "Sehingga {{time}} sebelum dan selepas juga mungkin dipadam, kerana video disimpan dalam fail pendek. Klip yang disimpan kekal."
+  },
+  "clips": {
+    "summary": "Bahagian video yang anda simpan.",
+    "none": "Belum ada klip",
+    "noneHelp": "Buka Rakaman, pilih sebahagian hari itu dan simpan.",
+    "make": "Buat klip",
+    "rename": "Namakan semula",
+    "deleteHelp": "Klip dipadam selama-lamanya. Video yang dirakam kekal sehingga tempohnya tamat.",
+    "play": "Main",
+    "playNamed": "Main {{name}}",
+    "playFailed": "Pelayar ini tidak dapat memainkan klip. Muat turun klip itu.",
+    "download": "Muat turun",
+    "failed": "Klip tidak dapat dibuat.",
+    "recorded": "Dirakam",
+    "length": "Tempoh",
+    "size": "Saiz",
+    "expires": "Dipadam",
+    "savedBy": "Disimpan oleh",
+    "openFootage": "Buka dalam Rakaman"
+  },
+  "ai": {
+    "title": "AI",
+    "summary": "Model yang boleh menerangkan apa yang dilihat oleh kamera anda. Tiada apa-apa dihantar sehingga anda menghidupkan perihalan AI dalam Tetapan.",
+    "endpoints": "Perkhidmatan AI",
+    "endpointsHelp": "Perkhidmatan di internet atau pelayan model di rumah, dicapai melalui alamatnya.",
+    "addEndpoint": "Tambah perkhidmatan",
+    "noEndpoint": "Belum ada perkhidmatan.",
+    "harnesses": "Program AI",
+    "harnessesHelp": "Program baris perintah (harness) seperti Claude Code atau Codex yang berjalan pada pelayan Wink.",
+    "addHarness": "Tambah program",
+    "noHarness": "Belum ada program.",
+    "harnessInstall": "Pasang program ini dan log masuk padanya pada komputer atau bekas tempat pelayan Wink berjalan. Wink tidak memasangnya.",
+    "service": "Perkhidmatan",
+    "harness": "Program",
+    "model": "Model",
+    "modelHelp": "Biarkan kosong untuk menggunakan model biasa perkhidmatan atau program itu.",
+    "active": "Digunakan",
+    "storedKeep": "Disimpan, biarkan kosong untuk mengekalkannya",
+    "willRemove": "Dibuang apabila anda menyimpan",
+    "remove": "Buang",
+    "undoRemove": "Kekalkan",
+    "environment": "Pemboleh ubah persekitaran",
+    "environmentHelp": "Diberikan kepada program semasa ia berjalan. Nilai disimpan secara tersulit dan tidak ditunjukkan lagi.",
+    "addVariable": "Tambah pemboleh ubah",
+    "variableName": "Nama pemboleh ubah",
+    "variableValue": "Nilai pemboleh ubah",
+    "badUrl": "Masukkan alamat yang bermula dengan http:// atau https://.",
+    "badVariable": "Gunakan huruf, digit dan garis bawah, dan jangan mulakan dengan digit.",
+    "usedVariable": "Pemboleh ubah ini sudah ada dalam senarai.",
+    "menuOf": "Tindakan untuk {{name}}",
+    "secretsStored": "Rahsia disimpan: {{value}}",
+    "noSecrets": "Tiada rahsia disimpan",
+    "test": "Uji",
+    "testing": "Sedang menguji...",
+    "testPassed": "Berfungsi ({{time}}).",
+    "testFailed": "Tidak berjaya.",
+    "deleteTitle": "Padam sambungan ini?",
+    "deleteHelp": "Rahsia yang disimpan untuknya turut dipadam.",
+    "fields": {
+      "ApiKey": "Kunci API",
+      "Endpoint": "Alamat (URL)",
+      "AuthPlacement": "Tempat kunci diletakkan",
+      "AuthName": "Nama pengepala atau parameter",
+      "ImageUrlStyle": "Gambar",
+      "Auth": "Log masuk dengan",
+      "Token": "Token akses",
+      "AnthropicVersion": "Versi API",
+      "WorkspaceId": "ID ruang kerja",
+      "Project": "ID projek",
+      "Region": "Wilayah",
+      "ServiceAccountJson": "Kunci akaun perkhidmatan (JSON)",
+      "AccessKeyId": "ID kunci akses",
+      "SecretAccessKey": "Kunci akses rahsia",
+      "SessionToken": "Token sesi",
+      "Executable": "Fail program",
+      "WorkingDirectory": "Folder kerja pada pelayan",
+      "PermissionMode": "Apa yang boleh dilakukannya",
+      "MuxEndpoint": "Nama titik akhir Mux"
+    },
+    "options": {
+      "ApiKey": "Kunci API",
+      "EntraToken": "Token Entra ID",
+      "ServiceAccount": "Akaun perkhidmatan",
+      "ApplicationDefault": "Log masuk Google pelayan",
+      "Token": "Token akses",
+      "Keys": "Kunci akses",
+      "Environment": "Tetapan AWS pelayan",
+      "Bearer": "Token Bearer",
+      "Header": "Pengepala",
+      "Query": "Parameter pertanyaan",
+      "DataUrl": "Hantar dalam permintaan",
+      "RemoteUrlOnly": "Hantar pautan sahaja",
+      "Restricted": "Jawab sahaja",
+      "ReadOnly": "Baca fail",
+      "WorkspaceWrite": "Ubah fail dalam foldernya",
+      "Unrestricted": "Apa-apa sahaja, tanpa bertanya"
+    }
   }
 }

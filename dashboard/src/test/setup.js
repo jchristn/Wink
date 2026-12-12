@@ -9,6 +9,7 @@ await i18n.changeLanguage('en');
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 if (typeof window !== 'undefined' && !window.matchMedia) {

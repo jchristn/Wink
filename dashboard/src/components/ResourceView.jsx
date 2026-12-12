@@ -27,7 +27,8 @@ const ORDERINGS = ['CreatedDescending', 'CreatedAscending', 'NameAscending', 'Na
  * List page for one kind of record: server paging, search, filters, ordering, column picker, row menu, create, edit,
  * duplicate, JSON, and single or bulk delete. Pages describe their columns, filters, and form; this does the rest.
  *
- * Filters: { name, label, type: 'select' | 'datetime', options }. Form fields: see RecordForm.
+ * Filters: { name, label, type: 'select' | 'datetime', options }. Form fields: see RecordForm. `refreshMs` may be a
+ * function of the rows shown, to poll only while something is going on.
  */
 function ResourceView({
   collection,
@@ -38,20 +39,20 @@ function ResourceView({
   filters = [],
   nameOf = (r) => r.Name || r.Id,
   blank = {},
-  resource,
-  operations = { create: 'Admin', update: 'Admin', remove: 'Admin' },
-  adminOnly = false,
+  operations = { create: true, update: true, remove: true },
   searchable = true,
   ordered = true,
   isLocked = () => false,
   onOpen = null,
   onCreate = null,
-  onDuplicate = null,
   extraActions = () => [],
   onCreated = null,
   toBody = (v) => v,
   deleteMessage = null,
   deleteLabel = null,
+  editLabel = null,
+  emptyTitle = null,
+  emptyMessage = null,
   headerActions = null,
   refreshMs = null,
   version = 0,
@@ -59,7 +60,7 @@ function ResourceView({
   children = null
 }) {
   const { t, locale } = useLocale();
-  const { apiClient, can, isAdmin } = useAuth();
+  const { apiClient } = useAuth();
   const { notify } = useToast();
   const ids = useId();
   const [search, setSearch] = useSearchParams();
@@ -73,10 +74,7 @@ function ResourceView({
   const [doomed, setDoomed] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
-  const allowed = (op) => !!op && (adminOnly ? isAdmin : can(resource, op));
-  const canCreate = allowed(operations.create);
-  const canUpdate = allowed(operations.update);
-  const canRemove = allowed(operations.remove);
+  const { create: canCreate = false, update: canUpdate = false, remove: canRemove = false } = operations;
 
   const pageNumber = Math.max(1, parseInt(search.get('page') || '1', 10) || 1);
   const ordering = ORDERINGS.includes(search.get('ordering')) ? search.get('ordering') : 'CreatedDescending';
@@ -86,7 +84,7 @@ function ResourceView({
   const key = JSON.stringify(query);
 
   const list = useRemote(() => apiClient.list(collection, { ...query, maxResults: pageSize, skip: (pageNumber - 1) * pageSize }), [apiClient, collection, key, pageNumber, pageSize, version]);
-  useInterval(list.reload, refreshMs);
+  useInterval(list.reload, typeof refreshMs === 'function' ? refreshMs((list.data && list.data.items) || []) : refreshMs);
   const total = (list.data && list.data.totalCount) || 0;
 
   const patch = (values) => {
@@ -114,21 +112,16 @@ function ResourceView({
   const create = () => (onCreate ? onCreate() : openForm({ ...blank }));
   const editable = fields.filter((f) => !(f.createOnly && edit && edit.id) && !(f.editOnly && edit && !edit.id));
 
+  const canEdit = (row) => canUpdate && fields.length > 0 && !isLocked(row);
   const open = (row) => {
     if (onOpen) onOpen(row);
-    else if (canUpdate && fields.length && !isLocked(row)) openForm({ ...row }, row.Id);
+    else if (canEdit(row)) openForm({ ...row }, row.Id);
     else setJson(row);
   };
 
   const changeForm = (values) => {
     setEdit((e) => ({ ...e, values: { ...e.values, ...values } }));
     setFieldErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !(k in values))));
-  };
-
-  // The top bar also lists tenants, so it needs to hear about changes.
-  const changed = () => {
-    list.reload();
-    window.dispatchEvent(new CustomEvent('wink:changed', { detail: collection }));
   };
 
   const save = async (e) => {
@@ -144,7 +137,7 @@ function ResourceView({
       setEdit(null);
       notify('success', edit.id ? 'form.saved' : 'form.created');
       if (!edit.id && onCreated) onCreated(result);
-      changed();
+      list.reload();
     } catch (err) {
       setSaveError(err);
     } finally {
@@ -165,7 +158,7 @@ function ResourceView({
       setDoomed((rows) => rows.slice(done));
       setDeleteError(describeError(t, err));
     }
-    changed();
+    list.reload();
   };
 
   const askDelete = (rows) => {
@@ -174,17 +167,16 @@ function ResourceView({
   };
 
   const duplicate = (row) => {
-    if (onDuplicate) return onDuplicate(row);
     const copy = { ...blank };
     for (const f of fields) if (f.name in row && f.type !== 'password') copy[f.name] = row[f.name];
     if ('Name' in copy) copy.Name = t('form.copyOf', { name: row.Name });
-    return openForm(copy);
+    openForm(copy);
   };
 
   const actions = (row) => [
     ...extraActions(row),
-    { id: 'edit', label: t('form.edit'), icon: 'settings', hidden: !canUpdate || isLocked(row) || (!fields.length && !onOpen), onClick: () => open(row) },
-    { id: 'duplicate', label: t('form.duplicate'), icon: 'duplicate', hidden: !canCreate, onClick: () => duplicate(row) },
+    { id: 'edit', label: editLabel || t('form.edit'), icon: 'edit', hidden: !canEdit(row), onClick: () => openForm({ ...row }, row.Id) },
+    { id: 'duplicate', label: t('form.duplicate'), icon: 'duplicate', hidden: !canCreate || !fields.length, onClick: () => duplicate(row) },
     { id: 'json', label: t('common.viewJson'), icon: 'code', onClick: () => setJson(row) },
     { id: 'delete', label: deleteLabel || t('common.delete'), icon: 'trash', danger: true, hidden: !canRemove, disabled: isLocked(row) || !!row.IsProtected, onClick: () => askDelete([row]) }
   ];
@@ -299,8 +291,8 @@ function ResourceView({
             </button>
           );
         }}
-        emptyTitle={filtered ? t('form.noMatches') : t('table.empty')}
-        emptyMessage={filtered ? t('form.noMatchesHelp') : null}
+        emptyTitle={filtered ? t('form.noMatches') : emptyTitle || t('table.empty')}
+        emptyMessage={filtered ? t('form.noMatchesHelp') : emptyMessage}
         pagination={
           <Pagination
             pageNumber={pageNumber}

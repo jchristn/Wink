@@ -9,14 +9,14 @@ import LoginView from './views/LoginView';
 import HomeView from './views/HomeView';
 import LiveView from './views/LiveView';
 import EventsView from './views/EventsView';
-import RecordingsView from './views/RecordingsView';
 import CamerasView from './views/CamerasView';
+import CameraView from './views/CameraView';
+import FootageView from './views/FootageView';
+import ClipsView from './views/ClipsView';
+import AiView from './views/AiView';
 import UsersView from './views/UsersView';
 import CredentialsView from './views/CredentialsView';
-import RolesView from './views/RolesView';
-import AssignmentsView from './views/AssignmentsView';
 import SessionsView from './views/SessionsView';
-import TenantsView from './views/TenantsView';
 import AuditView from './views/AuditView';
 import RequestHistoryView from './views/RequestHistoryView';
 import ApiExplorerView from './views/ApiExplorerView';
@@ -74,14 +74,14 @@ export function AppRoutes() {
         <Route path="home" element={<HomeView />} />
         <Route path="live" element={<LiveView />} />
         <Route path="events" element={<EventsView />} />
-        <Route path="recordings" element={<RecordingsView />} />
+        <Route path="footage" element={<FootageView />} />
+        <Route path="clips" element={<ClipsView />} />
         <Route path="cameras" element={<CamerasView />} />
+        <Route path="cameras/:id" element={<CameraView />} />
+        <Route path="ai" element={<AiView />} />
         <Route path="users" element={<UsersView />} />
         <Route path="credentials" element={<CredentialsView />} />
-        <Route path="roles" element={<RolesView />} />
-        <Route path="assignments" element={<AssignmentsView />} />
         <Route path="sessions" element={<SessionsView />} />
-        <Route path="tenants" element={<TenantsView />} />
         <Route path="audit" element={<AuditView />} />
         <Route path="request-history" element={<RequestHistoryView />} />
         <Route path="api-explorer" element={<ApiExplorerView />} />

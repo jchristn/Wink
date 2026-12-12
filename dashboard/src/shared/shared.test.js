@@ -1,39 +1,33 @@
 import { describe, expect, it, vi } from 'vitest';
-import { can, canTenantWide } from './access';
+import { isEnvironmentName, isFieldShown } from './ai';
 import { addressChanged, isStreamUrl, streamHost } from './cameraUrl';
 import { ApiError, WinkClient, buildQuery, isInsecureUrl, isServerUrl, normalizeBaseUrl } from './client';
+import { isNetwork, isPrivateIpv4, suggestNetwork } from './network';
 
-const grant = (ResourceType, Operation, more = {}) => ({ RoleName: 'r', ResourceType, Operation, PermissionType: 'Permit', Scope: 'Tenant', ResourceId: null, ...more });
-const person = (...Permissions) => ({ IsAdmin: false, IsTenantAdmin: false, Permissions });
-
-describe('permissions', () => {
-  it('gives administrators everything and strangers nothing', () => {
-    expect(can({ ...person(), IsAdmin: true }, 'Camera', 'Delete')).toBe(true);
-    expect(can({ ...person(), IsTenantAdmin: true }, 'User', 'Admin')).toBe(true);
-    expect(can(null, 'Camera', 'Read')).toBe(false);
-    expect(can(person(), 'Camera', 'Read')).toBe(false);
+describe('camera networks', () => {
+  it('suggests the network of a private address only', () => {
+    expect(suggestNetwork('192.168.1.20')).toBe('192.168.1.0/24');
+    expect(suggestNetwork('172.16.9.1')).toBe('172.16.9.0/24');
+    expect(['127.0.0.1', '172.32.0.1', '8.8.8.8', 'wink.local', '192.168.1.300', '', null].map(suggestNetwork).every((n) => n === null)).toBe(true);
+    expect(isPrivateIpv4('10.0.0.1')).toBe(true);
   });
 
-  it('treats Write as create, update, and delete, but not read', () => {
-    const p = person(grant('Camera', 'Write'));
-    expect(['Create', 'Update', 'Delete'].every((op) => can(p, 'Camera', op))).toBe(true);
-    expect(can(p, 'Camera', 'Read')).toBe(false);
-    expect(can(p, 'User', 'Create')).toBe(false);
+  it('checks networks', () => {
+    expect(['192.168.1.0/24', ' 10.0.0.0/8 '].every(isNetwork)).toBe(true);
+    expect(['192.168.1.0', '192.168.1.0/33', '1.2.3/24', '1.2.3.4/24/1', '', null].some(isNetwork)).toBe(false);
   });
+});
 
-  it('limits a permission on one camera to that camera', () => {
-    const p = person(grant('Camera', 'Read', { Scope: 'Resource', ResourceId: 'cam_1' }));
-    expect(can(p, 'Camera', 'Read', 'cam_1')).toBe(true);
-    expect(can(p, 'Camera', 'Read', 'cam_2')).toBe(false);
-    expect(can(p, 'Camera', 'Read')).toBe(true);
-    expect(canTenantWide(p, 'Camera', 'Read')).toBe(false);
-  });
-
-  it('lets a denial win', () => {
-    const p = person(grant('All', 'All'), grant('Camera', 'Read', { PermissionType: 'Deny', Scope: 'Resource', ResourceId: 'cam_2' }));
-    expect(can(p, 'Camera', 'Read', 'cam_2')).toBe(false);
-    expect(can(p, 'Camera', 'Read', 'cam_1')).toBe(true);
-    expect(can(person(grant('All', 'All'), grant('Event', 'All', { PermissionType: 'Deny' })), 'Event', 'Read')).toBe(false);
+describe('AI forms', () => {
+  it('shows a field when the field it depends on has one of its values, its default included', () => {
+    const mode = { Name: 'Auth', Default: 'ApiKey' };
+    const key = { Name: 'Key', ShowWhenField: 'Auth', ShowWhenValue: 'ApiKey|Both' };
+    expect(isFieldShown(key, {}, [mode, key])).toBe(true);
+    expect(isFieldShown(key, { Auth: 'Both' }, [mode, key])).toBe(true);
+    expect(isFieldShown(key, { Auth: 'Profile' }, [mode, key])).toBe(false);
+    expect(isFieldShown(mode, {}, [mode, key])).toBe(true);
+    expect(isEnvironmentName('MY_KEY1')).toBe(true);
+    expect(isEnvironmentName('1 KEY')).toBe(false);
   });
 });
 
@@ -69,12 +63,12 @@ describe('server addresses', () => {
 describe('client', () => {
   const reply = (status, body) => vi.fn(async () => new Response(body === null ? null : JSON.stringify(body), { status }));
 
-  it('sends the token, tenant, and language', async () => {
+  it('sends the token and language', async () => {
     const fetchImpl = reply(200, { Objects: [], TotalRecords: 0 });
-    await new WinkClient('http://s/', 'tok', { fetchImpl, tenantId: 'ten_2', locale: 'de' }).list('cameras', { search: 'a b' });
+    await new WinkClient('http://s/', 'tok', { fetchImpl, locale: 'de' }).list('cameras', { search: 'a b' });
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('http://s/api/v1/cameras?search=a+b');
-    expect(init.headers).toMatchObject({ Authorization: 'Bearer tok', 'x-tenant-guid': 'ten_2', 'Accept-Language': 'de' });
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer tok', 'Accept-Language': 'de' });
   });
 
   it('turns error bodies and dropped connections into ApiError', async () => {
@@ -94,5 +88,26 @@ describe('client', () => {
     await new WinkClient('http://s', 'old', { fetchImpl, onUnauthorized }).signIn({ email: 'a@b', password: 'x' }).catch(() => undefined);
     expect(onUnauthorized).not.toHaveBeenCalled();
     expect(fetchImpl.mock.calls[0][1].headers.Authorization).toBeUndefined();
+  });
+
+  it('sends times in UTC and builds download links', async () => {
+    const fetchImpl = reply(200, {});
+    const client = new WinkClient('http://s', 'tok', { fetchImpl });
+    const from = new Date('2026-03-08T05:00:00Z');
+    await client.startPlayback('cam 1', from);
+    await client.deleteVideo('cam_1', from, new Date('2026-03-08T06:00:00Z'));
+    expect(fetchImpl.mock.calls[0][0]).toBe('http://s/api/v1/cameras/cam%201/playback');
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ FromUtc: '2026-03-08T05:00:00.000Z', ToUtc: null });
+    expect(fetchImpl.mock.calls[1][0]).toBe('http://s/api/v1/recordings?cameraId=cam_1&fromUtc=2026-03-08T05%3A00%3A00.000Z&toUtc=2026-03-08T06%3A00%3A00.000Z');
+    expect(client.downloadUrl('/media/x/clip.mp4')).toBe('http://s/media/x/clip.mp4?download=true');
+    expect(client.downloadUrl({ Url: '/media/x/clip.mp4?a=1' })).toBe('http://s/media/x/clip.mp4?a=1&download=true');
+  });
+
+  it('signs in with a password or an access key', async () => {
+    const fetchImpl = reply(201, { Token: 't' });
+    const client = new WinkClient('http://s', null, { fetchImpl });
+    await client.signIn({ email: 'a@b', password: 'x' });
+    await client.signIn({ accessKey: 'k', secretKey: 's' });
+    expect(fetchImpl.mock.calls.map((c) => JSON.parse(c[1].body))).toEqual([{ Email: 'a@b', Password: 'x' }, { AccessKey: 'k', SecretKey: 's' }]);
   });
 });

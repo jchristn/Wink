@@ -1,71 +1,227 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { ADMIN, makeAuth, renderWithProviders } from '../test/render';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { PERSON, makeAuth, renderWithProviders } from '../test/render';
+import { ApiError } from '../shared/client';
 import CameraModal from '../components/CameraModal';
+import DayTimeline from '../components/DayTimeline';
+import { guessNetwork } from '../components/DiscoveryPanel';
+import PasswordPrompt from '../components/PasswordPrompt';
+import RangePanel from '../components/RangePanel';
+import AiView from './AiView';
+import CamerasView from './CamerasView';
+import ClipsView from './ClipsView';
 import CredentialsView from './CredentialsView';
 
-const CAMERA = { Id: 'cam_1', Name: 'Front door', Hostname: '10.0.0.2', OnvifPort: 80, Username: 'viewer', HasPassword: true, MainStreamUrl: 'rtsp://10.0.0.2/main', RecordingMode: 'Continuous', RetentionDays: 14, Active: true };
-const page = (items) => ({ items, totalCount: items.length, continuationToken: null, endOfResults: true });
+const CAMERA = { Id: 'cam_1', Name: 'Front door', Hostname: '10.0.0.2', OnvifPort: 80, Username: 'viewer', HasPassword: true, MainStreamUrl: 'rtsp://10.0.0.2/main', RecordingMode: 'Continuous', Status: 'Online', IsNew: false, Active: true };
+const FOUND = { ...CAMERA, Id: 'cam_2', Name: 'Reolink RLC-520A', Manufacturer: 'Reolink', Model: 'RLC-520A', FirmwareVersion: 'v3.1', Hostname: '10.0.0.30', HasPassword: false, MainStreamUrl: null, Status: 'NeedsSignIn', IsNew: true };
+const DISCOVERY = { Enabled: true, Running: false, IntervalSeconds: 60, LastRunUtc: new Date().toISOString(), CamerasSeen: 1, CamerasAdded: 1, Networks: ['10.0.0.0/24'], NeedsNetwork: false, Message: null };
+const page = (items) => ({ items, totalCount: items.length });
 const client = (more = {}) => ({
   list: vi.fn(async () => page([])),
+  listCameras: vi.fn(async () => page([CAMERA])),
   create: vi.fn(async () => ({})),
   update: vi.fn(async () => ({})),
-  discoverCameras: vi.fn(async () => ({ Objects: [] })),
+  remove: vi.fn(async () => undefined),
+  getDiscovery: vi.fn(async () => DISCOVERY),
+  getServerInfo: vi.fn(async () => ({ RecordingRetentionHours: 168, ClipRetentionDays: 90 })),
+  getSnapshot: vi.fn(async () => Promise.reject(new ApiError({ status: 404 }))),
   ...more
 });
+const show = (ui, apiClient, more = {}) => renderWithProviders(ui, { auth: makeAuth({ apiClient, ...more }) });
+const click = (name, where = screen) => fireEvent.click(where.getByRole('button', { name }));
+const type = (label, value, where = screen) => fireEvent.change(where.getByLabelText(label), { target: { value } });
+
+beforeEach(() => sessionStorage.clear());
 
 describe('camera form', () => {
-  const open = (camera, apiClient) => renderWithProviders(<CameraModal camera={camera} onClose={() => {}} onSaved={() => {}} />, { auth: makeAuth(ADMIN, { apiClient }) });
-  const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  const open = (camera, api) => show(<CameraModal camera={camera} onClose={() => {}} onSaved={() => {}} />, api);
 
-  it('refuses a missing name and a URL that is not a stream', async () => {
+  it('refuses a missing name and an address that is not video', async () => {
     const api = client();
     open({}, api);
-    fireEvent.change(screen.getByLabelText(/^Main stream/), { target: { value: 'ftp://nope' } });
-    save();
+    type(/^Main stream/, 'ftp://nope');
+    click('Save');
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThanOrEqual(1);
     expect(api.create).not.toHaveBeenCalled();
   });
 
-  it('keeps the stored password when it was not touched', async () => {
+  it('keeps the stored password when it was not touched, and sends no retention', async () => {
     const api = client();
     open(CAMERA, api);
-    expect(screen.queryByLabelText(/^Password/)).toBeNull();
-    save();
+    click('Save');
     await waitFor(() => expect(api.update).toHaveBeenCalled());
-    expect(api.update.mock.calls[0][2].Password).toBeNull();
+    const body = api.update.mock.calls[0][2];
+    expect(body.Password).toBeNull();
+    expect(body).not.toHaveProperty('RetentionDays');
   });
 
   it('asks for the password again when the camera moves to another host', async () => {
     const api = client();
     open(CAMERA, api);
-    fireEvent.change(screen.getByLabelText(/^Main stream/), { target: { value: 'rtsp://10.9.9.9/main' } });
-    expect(await screen.findByLabelText(/^Password/)).toBeInTheDocument();
-    save();
+    type(/^Main stream/, 'rtsp://10.9.9.9/main');
+    expect(await screen.findByLabelText(/password/i)).toBeInTheDocument();
+    click('Save');
     expect(api.update).not.toHaveBeenCalled();
   });
 });
 
-describe('record list', () => {
-  const ADD = /^(Add|Create|New)/;
-  const KEY = { Id: 'crd_1', Name: 'Script', UserId: 'usr_1', AccessKey: 'AK', Active: true, CreatedUtc: '2026-12-12T10:00:00Z' };
-
-  it('shows records, and creation only to people who may create', async () => {
-    const api = client({ list: vi.fn(async (kind) => page(kind === 'credentials' ? [KEY] : [])) });
-    const { unmount } = renderWithProviders(<CredentialsView />, { auth: makeAuth(ADMIN, { apiClient: api }) });
-    expect(await screen.findByText('Script')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: ADD })).toBeInTheDocument();
-    unmount();
-    const reader = { ...ADMIN, IsAdmin: false, IsTenantAdmin: false, Permissions: [{ ResourceType: 'Credential', Operation: 'Read', PermissionType: 'Permit', Scope: 'Tenant', ResourceId: null }] };
-    renderWithProviders(<CredentialsView />, { auth: makeAuth(reader, { apiClient: api }) });
-    expect(await screen.findByText('Script')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: ADD })).toBeNull();
+describe('cameras page', () => {
+  it('puts a new camera first, and names and signs in to it in one step', async () => {
+    const signInCamera = vi.fn().mockRejectedValueOnce(new ApiError({ status: 422, message: 'Wrong password.' })).mockResolvedValue({ ...FOUND, Name: 'Porch', IsNew: false, Status: 'Online' });
+    const api = client({ signInCamera, listCameras: vi.fn(async () => page([CAMERA, FOUND])) });
+    show(<CamerasView />, api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Set up' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText('10.0.0.30')).toBeInTheDocument();
+    type('What do you call it?', 'Porch', dialog);
+    type('Camera password', 'bad', dialog);
+    click('Sign in', dialog);
+    expect(await dialog.findByText('Wrong password.')).toBeInTheDocument();
+    type('Camera password', 'good', dialog);
+    click('Sign in', dialog);
+    await waitFor(() => expect(signInCamera).toHaveBeenCalledTimes(2));
+    expect(signInCamera.mock.calls[1]).toEqual(['cam_2', expect.objectContaining({ Name: 'Porch', Password: 'good' })]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('asks for the network when the server does not know it, and saves only a valid one', async () => {
+    const setDiscoveryNetworks = vi.fn(async (networks) => ({ ...DISCOVERY, Networks: networks }));
+    const api = client({ setDiscoveryNetworks, getDiscovery: vi.fn(async () => ({ ...DISCOVERY, Networks: [], NeedsNetwork: true })) });
+    show(<CamerasView />, api, { serverUrl: 'http://192.168.7.9:8800' });
+    const field = await screen.findByLabelText('Camera network');
+    expect(field).toHaveValue('192.168.7.0/24');
+    fireEvent.change(field, { target: { value: 'home' } });
+    click('Search this network');
+    expect(await screen.findByRole('alert')).toHaveTextContent('192.168.1.0/24');
+    expect(setDiscoveryNetworks).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: '192.168.7.0/24, 10.1.0.0/24' } });
+    click('Search this network');
+    await waitFor(() => expect(setDiscoveryNetworks).toHaveBeenCalledWith(['192.168.7.0/24', '10.1.0.0/24']));
+  });
+
+  it('offers no network for a public or local address', () => {
+    expect(guessNetwork('http://8.8.8.8:8800')).toBe('');
+    expect(guessNetwork('http://127.0.0.1:8800')).toBe('');
+  });
+});
+
+describe('default password', () => {
+  it('asks once per browser session, and only while the password is the first one', () => {
+    const asked = { principal: { ...PERSON, PasswordIsDefault: true } };
+    const first = show(<PasswordPrompt />, client(), asked);
+    click('Later');
+    expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
+    first.unmount();
+    const second = show(<PasswordPrompt />, client(), asked);
+    expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
+    second.unmount();
+    sessionStorage.clear();
+    show(<PasswordPrompt />, client());
+    expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
+  });
+});
+
+describe('timeline', () => {
+  const from = new Date(2026, 5, 1).getTime();
+  const day = { from, to: from + 86400000 };
+  const spans = [{ StartUtc: new Date(from).toISOString(), EndUtc: new Date(from + 7200000).toISOString() }];
+  const props = { day, view: day, spans, events: [], time: from + 3600000, now: day.to, selection: null, onSeek: vi.fn(), onSelect: vi.fn(), onViewChange: vi.fn() };
+  beforeEach(() => vi.clearAllMocks());
+
+  it('moves with the keyboard and stays inside the day', () => {
+    show(<DayTimeline {...props} />, null);
+    const slider = screen.getByRole('slider', { name: 'Time of day' });
+    for (const key of ['ArrowRight', 'PageDown', 'End']) fireEvent.keyDown(slider, { key });
+    fireEvent.keyDown(slider, { key: 'ArrowLeft', shiftKey: true });
+    expect(props.onSeek.mock.calls.map(([t]) => t - from)).toEqual([3610000, 0, 7190000, 3540000]);
+    fireEvent.keyDown(slider, { key: '+' });
+    const view = props.onViewChange.mock.calls[0][0];
+    expect(view.to - view.from).toBe(43200000);
+  });
+
+  it('moves each end of the selection, but never past the other', () => {
+    show(<DayTimeline {...props} selection={{ from: from + 10000, to: from + 11000 }} />, null);
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Start of the selection' }), { key: 'ArrowRight' });
+    expect(props.onSelect).toHaveBeenLastCalledWith({ from: from + 10000, to: from + 11000 });
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'End of the selection' }), { key: 'PageUp' });
+    expect(props.onSelect).toHaveBeenLastCalledWith({ from: from + 10000, to: from + 71000 });
+    expect(props.onSeek).not.toHaveBeenCalled();
+  });
+});
+
+describe('selection', () => {
+  const from = new Date(2026, 5, 1).getTime();
+  const day = { from, to: from + 86400000 };
+  const spans = [{ StartUtc: new Date(from).toISOString(), EndUtc: new Date(from + 7200000).toISOString() }];
+  const panel = (api, more = {}) => show(<RangePanel cameraId="cam_1" dayKey="2026-06-01" day={day} spans={spans} selection={{ from: from + 60000, to: from + 120000 }} maxMinutes={60} onChange={() => {}} onClose={() => {}} onPlay={() => {}} onDelete={() => {}} {...more} />, api);
+
+  it('saves the exact times as a clip', async () => {
+    const api = client({ createClip: vi.fn(async () => ({ Id: 'clp_1', Status: 'Processing' })) });
+    panel(api);
+    type('Clip name', ' Visitors ');
+    click('Save clip');
+    await waitFor(() => expect(api.createClip).toHaveBeenCalledWith({ CameraId: 'cam_1', StartUtc: new Date(from + 60000).toISOString(), EndUtc: new Date(from + 120000).toISOString(), Name: 'Visitors' }));
+    expect(await screen.findByRole('link', { name: 'Open clips' })).toBeInTheDocument();
+  });
+
+  it('takes typed times, and midnight as the end of the day', () => {
+    const onChange = vi.fn();
+    panel(client(), { onChange });
+    const end = screen.getByLabelText('To');
+    fireEvent.change(end, { target: { value: '00:30:15' } });
+    fireEvent.blur(end);
+    expect(onChange).toHaveBeenLastCalledWith({ from: from + 60000, to: from + 1815000 });
+    fireEvent.change(end, { target: { value: '00:00:00' } });
+    fireEvent.blur(end);
+    expect(onChange).toHaveBeenLastCalledWith({ from: from + 60000, to: day.to });
+  });
+
+  it('refuses a part without video and one that is too long', () => {
+    const { unmount } = panel(client(), { selection: { from: from + 7300000, to: from + 7400000 } });
+    expect(screen.getByRole('button', { name: 'Save clip' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete video' })).toBeDisabled();
+    unmount();
+    panel(client(), { selection: { from, to: from + 3700000 } });
+    expect(screen.getByRole('button', { name: 'Save clip' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete video' })).toBeEnabled();
+  });
+});
+
+describe('clips page', () => {
+  const clip = (more) => ({ Id: 'clp_1', CameraId: 'cam_1', CameraName: 'Front door', Name: 'Delivery', StartUtc: '2026-12-11T10:00:00Z', EndUtc: '2026-12-11T10:01:00Z', DurationMs: 60000, SizeBytes: 1000, Status: 'Ready', StatusMessage: null, ExpiresUtc: null, CreatedUtc: '2026-12-11T10:00:00Z', ...more });
+
+  it('shows state, and plays only clips that are ready', async () => {
+    const api = client({ list: vi.fn(async (kind) => page(kind === 'clips' ? [clip(), clip({ Id: 'clp_2', Name: 'Bad', Status: 'Failed', StatusMessage: 'No video files.' }), clip({ Id: 'clp_3', Name: 'New', Status: 'Processing' })] : [])) });
+    show(<ClipsView />, api);
+    expect(await screen.findByRole('button', { name: 'Play Delivery' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Play Bad' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Play New' })).toBeDisabled();
+    expect(screen.getByText('No video files.')).toBeInTheDocument();
+    expect(await screen.findByText(/Clips are kept for 90 days/)).toBeInTheDocument();
+  });
+});
+
+describe('AI page', () => {
+  it('never shows a stored secret, and sends only what changed', async () => {
+    const catalog = { Providers: [{ Provider: 'OpenAi', Name: 'OpenAI', Kind: 'Endpoint', Capabilities: [], Fields: [{ Name: 'ApiKey', Label: 'API key', Type: 'Secret', Required: true, Default: null, Options: [], ShowWhenField: null, ShowWhenValue: null }] }] };
+    const connection = { Id: 'aic_1', Name: 'Cloud', Kind: 'Endpoint', Provider: 'OpenAi', Model: null, Active: true, Fields: {}, SecretNames: ['ApiKey'] };
+    const api = client({ getAiCatalog: vi.fn(async () => catalog), listAiConnections: vi.fn(async () => page([connection])) });
+    show(<AiView />, api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const key = dialog.getByLabelText(/^API key/);
+    expect(key).toHaveValue('');
+    expect(key).toHaveAttribute('placeholder', 'Stored, leave empty to keep');
+    type('Model', 'm2', dialog);
+    click('Save', dialog);
+    await waitFor(() => expect(api.update).toHaveBeenCalledWith('ai/connections', 'aic_1', { Name: 'Cloud', Provider: 'OpenAi', Model: 'm2', Active: true, Fields: {}, Secrets: {} }));
+  });
+});
+
+describe('record list', () => {
   it('shows the server error with a way to try again', async () => {
-    const { ApiError } = await import('../shared/client');
     const api = client({ list: vi.fn(async () => Promise.reject(new ApiError({ status: 500, message: 'Broken', requestId: 'req_7' }))) });
-    renderWithProviders(<CredentialsView />, { auth: makeAuth(ADMIN, { apiClient: api }) });
+    show(<CredentialsView />, api);
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0);
     expect(screen.getByText(/req_7/)).toBeInTheDocument();
   });

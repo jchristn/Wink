@@ -12,7 +12,7 @@
   --fs-base: 14px;
   --fs-md: 15px;
   --fs-lg: 17px;
-  --fs-title: 24px;
+  --fs-title: 26px;
   --fs-code: 12.5px;
   --lh-base: 1.5;
   --lh-tight: 1.25;
@@ -25,14 +25,19 @@
   --space-6: 32px;
 
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --control-h: 34px;
   --control-h-sm: 28px;
 
   --sidebar-w: 236px;
   --sidebar-w-collapsed: 60px;
   --topbar-h: 56px;
+
+  /* Video sits on black in both themes. */
+  --video-bg: #0b0d10;
+  --video-text: #e6e9ee;
+  --video-scrim: rgb(11 13 16 / 72%);
 
   /* Colors come from the active palette (src/theme): every palette and mode is injected as
      :root[data-palette][data-theme] token blocks before the first render. */
@@ -160,6 +165,11 @@ select {
   background-position: 10px 50%, 15px 50%;
 }
 
+/* Video controls stay left to right in every language. */
+[dir='rtl'] [dir='ltr'] select {
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+}
+
 select[multiple] {
   height: auto;
   background-image: none;
@@ -227,16 +237,6 @@ select.select-compact {
   line-height: calc(var(--control-h-sm) - 2px);
   padding-block: 0;
   padding-inline-start: 8px;
-  font-size: var(--fs-sm);
-}
-
-.input-compact,
-input.input-compact {
-  width: 220px;
-  max-width: 100%;
-  height: var(--control-h-sm);
-  line-height: calc(var(--control-h-sm) - 2px);
-  padding: 0 8px;
   font-size: var(--fs-sm);
 }
 
@@ -349,7 +349,6 @@ input.input-compact {
   cursor: not-allowed;
 }
 
-.icon-button-sm,
 .panel-actions .icon-button,
 .table-toolbar .icon-button,
 .pagination .icon-button {
@@ -420,10 +419,6 @@ input.input-compact {
   color: var(--warning);
 }
 
-.text-success {
-  color: var(--success);
-}
-
 .text-info {
   color: var(--info);
 }
@@ -439,10 +434,6 @@ input.input-compact {
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
-}
-
-[dir='rtl'] .chevron-flip {
-  transform: scaleX(-1);
 }
 
 /* Code, IDs, URLs, and paths read left to right inside right-to-left text. */

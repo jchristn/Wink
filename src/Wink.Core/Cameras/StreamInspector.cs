@@ -79,12 +79,28 @@ namespace Wink.Core.Cameras
             }
             catch (MediaProcessingException ex)
             {
-                return new StreamTestResult { Message = StreamUrl.Redact(ex.Message) };
+                return new StreamTestResult { Message = Explain(ex.Message) };
             }
             catch (JsonException ex)
             {
                 return new StreamTestResult { Message = "ffprobe returned unreadable output: " + ex.Message };
             }
+        }
+
+        /// <summary>
+        /// Turn what ffmpeg reports into a sentence for people. Keeps the text, without credentials, when the cause is not known.
+        /// </summary>
+        /// <param name="error">Error from ffmpeg or ffprobe.</param>
+        /// <returns>Explanation.</returns>
+        public static string Explain(string? error)
+        {
+            string text = StreamUrl.Redact(error ?? String.Empty);
+            if (Has(text, "returned 401", "returned 403", "failed: 401", "failed: 403", "Unauthorized", "authorization failed")) return "The camera refused the user name or password.";
+            if (Has(text, "returned 404", "failed: 404")) return "The camera answered, but has no video at this stream address.";
+            if (Has(text, "timed out", "No route to host", "Host is unreachable", "Network is unreachable")) return "The camera does not answer. Check its power and network cable.";
+            if (Has(text, "Connection refused")) return "The camera answered, but its video service is off. It may be starting.";
+            if (Has(text, "Failed to resolve", "Name or service not known")) return "The address of the camera was not found.";
+            return text;
         }
 
         /// <summary>
@@ -201,6 +217,11 @@ namespace Wink.Core.Cameras
 
             // Apple devices and Safari play H.265 only with this tag.
             return hevc ? new string[] { "-tag:v", "hvc1" } : Array.Empty<string>();
+        }
+
+        private static bool Has(string text, params string[] parts)
+        {
+            return parts.Any(p => text.Contains(p, StringComparison.OrdinalIgnoreCase));
         }
 
         private static double ParseRate(string? rate)

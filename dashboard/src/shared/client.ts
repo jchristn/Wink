@@ -1,23 +1,34 @@
 // Wink API client, shared by the dashboard and the mobile app. It uses only fetch and URLSearchParams.
 import type {
+  AiCatalog,
+  AiConnection,
+  AiTestResult,
   Camera,
   CameraEvent,
+  CameraSignIn,
+  Clip,
+  ClipCreate,
+  DiscoveryStatus,
   EnumerationResult,
   Health,
   MediaLink,
+  OnvifProbeResult,
   Overview,
   Page,
+  Playback,
   Principal,
   Query,
-  Recording,
+  ServerInfo,
   SignInDetails,
+  StreamTestResult,
+  Timeline,
   TokenResponse
 } from './types';
 
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:8800';
 
 /** Kinds of records with the same list, read, create, update, and delete routes. */
-export type Collection = 'cameras' | 'recordings' | 'events' | 'users' | 'credentials' | 'sessions' | 'roles' | 'permissions' | 'assignments' | 'audit' | 'tenants';
+export type Collection = 'cameras' | 'recordings' | 'clips' | 'events' | 'ai/connections' | 'users' | 'credentials' | 'sessions' | 'audit';
 
 interface ApiErrorDetails {
   status?: number;
@@ -77,10 +88,13 @@ export function buildQuery(params: Query | null | undefined): string {
   return text ? '?' + text : '';
 }
 
+function cameraPath(id: string): string {
+  return '/api/v1/cameras/' + encodeURIComponent(id);
+}
+
 export interface ClientOptions {
   fetchImpl?: typeof fetch;
   locale?: string | null;
-  tenantId?: string | null;
   /** Called when the server rejects the session token. */
   onUnauthorized?: () => void;
 }
@@ -120,15 +134,21 @@ export class WinkClient {
   }
 
   /** Absolute URL of a media link that the server returned. */
-  mediaUrl(link: MediaLink | string): string {
-    return this.baseUrl + (typeof link === 'string' ? link : link.Url);
+  mediaUrl(link: { Url: string } | string): string {
+    const url = typeof link === 'string' ? link : link.Url;
+    return isServerUrl(url) ? url : this.baseUrl + url;
+  }
+
+  /** Absolute URL that saves a media link as a file instead of playing it. */
+  downloadUrl(link: { Url: string } | string): string {
+    const url = this.mediaUrl(link);
+    return url + (url.includes('?') ? '&' : '?') + 'download=true';
   }
 
   headers(withBody = false): Record<string, string> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (withBody) headers['Content-Type'] = 'application/json';
     if (this.token) headers.Authorization = 'Bearer ' + this.token;
-    if (this.options.tenantId) headers['x-tenant-guid'] = this.options.tenantId;
     if (this.options.locale) headers['Accept-Language'] = this.options.locale;
     return headers;
   }
@@ -146,10 +166,7 @@ export class WinkClient {
   async request<T>(method: string, path: string, { query = null, body, headers = {}, signal, auth = true }: SendOptions = {}): Promise<T> {
     const hasBody = body !== undefined && body !== null;
     const all = { ...this.headers(hasBody), ...headers };
-    if (!auth) {
-      delete all.Authorization;
-      delete all['x-tenant-guid'];
-    }
+    if (!auth) delete all.Authorization;
     const response = await this.call(this.url(path, query), { method, headers: all, signal, body: hasBody ? JSON.stringify(body) : undefined });
     const text = await response.text().catch(() => '');
     let data: unknown = null;
@@ -177,8 +194,9 @@ export class WinkClient {
   }
 
   // Sign-in
-  signIn({ email, password, tenantId }: SignInDetails): Promise<TokenResponse> {
-    return this.request('POST', '/v1.0/token', { auth: false, body: { Email: email, Password: password, TenantId: tenantId || null } });
+  signIn({ email, password, accessKey, secretKey }: SignInDetails): Promise<TokenResponse> {
+    const body = accessKey ? { AccessKey: accessKey, SecretKey: secretKey } : { Email: email, Password: password };
+    return this.request('POST', '/v1.0/token', { auth: false, body });
   }
 
   refreshToken(): Promise<TokenResponse> {
@@ -193,6 +211,7 @@ export class WinkClient {
     return this.request('GET', '/v1.0/token/details');
   }
 
+  /** Change the password of the person signed in. It ends every session of that person, this one included. */
   changePassword(currentPassword: string, newPassword: string): Promise<void> {
     return this.request('POST', '/v1.0/token/password', { body: { CurrentPassword: currentPassword, NewPassword: newPassword } });
   }
@@ -202,7 +221,7 @@ export class WinkClient {
     return this.request('GET', '/v1.0/api/health', { auth: false });
   }
 
-  getServerInfo<T>(): Promise<T> {
+  getServerInfo(): Promise<ServerInfo> {
     return this.request('GET', '/v1.0/api/server-info');
   }
 
@@ -242,29 +261,103 @@ export class WinkClient {
     return this.list<Camera>('cameras', { ordering: 'NameAscending', maxResults: 1000, ...query });
   }
 
+  /** Name a camera and give its user name and password. The server reads make, model, and streams, then records. */
+  signInCamera(cameraId: string, details: CameraSignIn): Promise<Camera> {
+    return this.request('POST', cameraPath(cameraId) + '/sign-in', { body: details });
+  }
+
   startLive(cameraId: string, quality: 'low' | 'high' = 'low'): Promise<MediaLink> {
-    return this.request('POST', '/api/v1/cameras/' + encodeURIComponent(cameraId) + '/live', { query: { quality } });
+    return this.request('POST', cameraPath(cameraId) + '/live', { query: { quality } });
   }
 
-  discoverCameras<T>(): Promise<EnumerationResult<T>> {
-    return this.request('POST', '/api/v1/cameras/discover');
+  /** Address of a picture taken now. The request must carry the values from headers(). */
+  snapshotUrl(cameraId: string): string {
+    return this.url(cameraPath(cameraId) + '/snapshot');
   }
 
-  probeCamera<T>(body: unknown): Promise<T> {
+  /** Take a picture now. */
+  async getSnapshot(cameraId: string, signal?: AbortSignal): Promise<Blob> {
+    const response = await this.call(this.snapshotUrl(cameraId), { headers: { ...this.headers(), Accept: 'image/jpeg' }, signal });
+    if (!response.ok) {
+      if (response.status === 401 && this.options.onUnauthorized) this.options.onUnauthorized();
+      throw new ApiError({ status: response.status });
+    }
+    return response.blob();
+  }
+
+  probeCamera(body: unknown): Promise<OnvifProbeResult> {
     return this.request('POST', '/api/v1/cameras/probe', { body });
   }
 
-  testStream<T>(body: unknown): Promise<T> {
+  testStream(body: unknown): Promise<StreamTestResult> {
     return this.request('POST', '/api/v1/cameras/test', { body });
   }
 
-  // Recordings
+  // Search for cameras
+  getDiscovery(): Promise<DiscoveryStatus> {
+    return this.request('GET', '/api/v1/discovery');
+  }
+
+  /** Search now. */
+  runDiscovery(): Promise<DiscoveryStatus> {
+    return this.request('POST', '/api/v1/discovery');
+  }
+
+  /** Save the networks to search, such as 192.168.1.0/24, and search them. */
+  setDiscoveryNetworks(networks: string[]): Promise<DiscoveryStatus> {
+    return this.request('PUT', '/api/v1/discovery/networks', { body: { Networks: networks } });
+  }
+
+  // Recorded video
+  /** What was recorded between two times, at most 49 hours apart. */
+  getTimeline(cameraId: string, from: Date, to: Date, signal?: AbortSignal): Promise<Timeline> {
+    return this.request('GET', cameraPath(cameraId) + '/timeline', { query: { fromUtc: from, toUtc: to }, signal });
+  }
+
+  /** A playlist from a time on, one hour unless `to` says otherwise and at most two. Status 404 when there is no video. */
+  startPlayback(cameraId: string, from: Date, to?: Date | null, signal?: AbortSignal): Promise<Playback> {
+    const body = { FromUtc: from.toISOString(), ToUtc: to ? to.toISOString() : null };
+    return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal });
+  }
+
   linkRecording(id: string): Promise<MediaLink> {
     return this.request('POST', '/api/v1/recordings/' + encodeURIComponent(id) + '/link');
   }
 
-  protectRecording(id: string, isProtected: boolean): Promise<Recording> {
-    return this.request('PUT', '/api/v1/recordings/' + encodeURIComponent(id) + '/protected', { body: { IsProtected: isProtected } });
+  /** Delete recorded video that touches a time range. Clips are kept. */
+  deleteVideo(cameraId: string, from: Date, to: Date): Promise<{ DeletedCount: number }> {
+    return this.request('DELETE', '/api/v1/recordings', { query: { cameraId, fromUtc: from, toUtc: to } });
+  }
+
+  // Clips
+  listClips(query: Query = {}): Promise<Page<Clip>> {
+    return this.list<Clip>('clips', query);
+  }
+
+  /** Save part of a recording. The clip is ready once its Status is Ready. */
+  createClip(clip: ClipCreate): Promise<Clip> {
+    return this.create<Clip>('clips', clip);
+  }
+
+  renameClip(id: string, name: string): Promise<Clip> {
+    return this.update<Clip>('clips', id, { Name: name });
+  }
+
+  linkClip(id: string): Promise<MediaLink> {
+    return this.request('POST', '/api/v1/clips/' + encodeURIComponent(id) + '/link');
+  }
+
+  // AI connections
+  getAiCatalog(): Promise<AiCatalog> {
+    return this.request('GET', '/api/v1/ai/catalog');
+  }
+
+  listAiConnections(query: Query = {}): Promise<Page<AiConnection>> {
+    return this.list<AiConnection>('ai/connections', { ordering: 'NameAscending', maxResults: 1000, ...query });
+  }
+
+  testAiConnection(id: string): Promise<AiTestResult> {
+    return this.request('POST', '/api/v1/ai/connections/' + encodeURIComponent(id) + '/test');
   }
 
   // Events
@@ -309,10 +402,7 @@ export class WinkClient {
   /** Send any request and return the raw response. Used by the API Explorer. */
   executeRaw({ method, path, query = null, headers = {}, body = null, signal, auth = true }: RawRequest): Promise<Response> {
     const base = this.headers(false);
-    if (!auth) {
-      delete base.Authorization;
-      delete base['x-tenant-guid'];
-    }
+    if (!auth) delete base.Authorization;
     return this.call(this.url(path, query), { method, headers: { ...base, ...headers }, signal, body: body ? body : undefined });
   }
 }

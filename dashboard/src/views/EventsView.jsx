@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n';
@@ -8,14 +9,16 @@ import EventModal from '../components/EventModal';
 import StatusBadge from '../components/StatusBadge';
 import Icon from '../components/Icon';
 import useCameras from '../hooks/useCameras';
+import { footagePath } from '../routes';
 import { describeError } from '../utils/errors';
 
-const TYPES = ['Motion', 'CameraOffline', 'CameraOnline'];
+const TYPES = ['Motion', 'CameraOffline', 'CameraOnline', 'CameraDiscovered'];
 
 /** Motion and connection events, newest first, with review. */
 function EventsView() {
   const { t, locale } = useLocale();
-  const { apiClient, can } = useAuth();
+  const navigate = useNavigate();
+  const { apiClient } = useAuth();
   const { notify } = useToast();
   const { cameras, nameOf } = useCameras();
   const [open, setOpen] = useState(null);
@@ -36,8 +39,7 @@ function EventsView() {
       collection="events"
       title={t('nav.events')}
       summary={t('events.summary')}
-      resource="Event"
-      operations={{ remove: 'Delete' }}
+      operations={{ remove: true }}
       ordered={false}
       refreshMs={15000}
       version={version}
@@ -71,12 +73,13 @@ function EventsView() {
         { key: 'CameraId', label: t('cameras.camera'), pinned: true, render: (e) => nameOf(e.CameraId) },
         { key: 'EventType', label: t('events.type'), render: (e) => <StatusBadge tone={e.EventType === 'CameraOffline' ? 'danger' : e.EventType === 'Motion' ? 'warning' : 'success'} label={t('enums.eventType.' + e.EventType)} /> },
         { key: 'Summary', label: t('events.description'), render: (e) => e.Summary || '' },
-        { key: 'length', label: t('events.length'), nowrap: true, render: (e) => (e.EndUtc ? formatDuration(new Date(e.EndUtc) - new Date(e.StartUtc), locale) : t('events.ongoing')) },
+        { key: 'length', label: t('events.length'), nowrap: true, render: (e) => (e.EndUtc === e.StartUtc ? '' : e.EndUtc ? formatDuration(new Date(e.EndUtc) - new Date(e.StartUtc), locale) : t('events.ongoing')) },
         { key: 'Acknowledged', label: t('events.reviewed'), render: (e) => <StatusBadge kind="bool" value={e.Acknowledged} /> }
       ]}
       extraActions={(e) => [
         { id: 'view', label: t('common.view'), icon: 'eye', onClick: () => setOpen(e) },
-        { id: 'review', label: e.Acknowledged ? t('events.unreview') : t('events.review'), icon: 'check', hidden: !can('Event', 'Update', e.CameraId), onClick: () => review(e) }
+        { id: 'watch', label: t('events.watch'), icon: 'history', hidden: e.EventType === 'CameraDiscovered', onClick: () => navigate(footagePath(e.CameraId, e.StartUtc)) },
+        { id: 'review', label: e.Acknowledged ? t('events.unreview') : t('events.review'), icon: 'check', onClick: () => review(e) }
       ]}
     >
       <EventModal event={open} cameraName={open ? nameOf(open.CameraId) : ''} onClose={() => setOpen(null)} onReview={review} />

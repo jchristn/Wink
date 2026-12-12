@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, DEFAULT_SERVER_URL, WinkClient, normalizeBaseUrl } from '../shared/client';
-import { can, canTenantWide } from '../shared/access';
-import { STORAGE_KEYS, readStorage, removeStorage, writeStorage } from '../utils/storage';
+import { ApiError, WinkClient, normalizeBaseUrl } from '../shared/client';
+import { defaultServerUrl } from '../utils/serverUrl';
+import { STORAGE_KEYS, readStorage, readToken, removeToken, writeStorage, writeToken } from '../utils/storage';
 import i18n from '../i18n';
 
 const AuthContext = createContext(null);
@@ -13,19 +13,18 @@ const REFRESH_CHECK_MS = 60000;
 /**
  * Session handling:
  * - The server URL is always remembered in localStorage.
- * - The password is never kept. The session token is written to localStorage only with "Stay signed in", and is removed on
- *   sign-out and when the server rejects it.
+ * - The password is never kept. The session token is kept for this tab, or in localStorage with "Stay signed in", and is
+ *   removed on sign-out and when the server rejects it.
  * - The token is renewed while the dashboard is open.
  */
 export function AuthProvider({ children }) {
-  const [serverUrl, setServerUrl] = useState(() => readStorage(STORAGE_KEYS.serverUrl, DEFAULT_SERVER_URL) || DEFAULT_SERVER_URL);
+  const [serverUrl, setServerUrl] = useState(() => readStorage(STORAGE_KEYS.serverUrl, null) || defaultServerUrl());
   const [token, setToken] = useState(null);
   const [principal, setPrincipal] = useState(null);
-  const [tenantId, setTenantId] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [restoreError, setRestoreError] = useState(null);
-  const [hasSavedSession, setHasSavedSession] = useState(() => !!readStorage(STORAGE_KEYS.token, null));
-  const remembered = useRef(hasSavedSession);
+  const [hasSavedSession, setHasSavedSession] = useState(() => !!readToken());
+  const remembered = useRef(readStorage(STORAGE_KEYS.token, null) !== null);
 
   const [language, setLanguage] = useState(i18n.language);
   useEffect(() => {
@@ -35,24 +34,23 @@ export function AuthProvider({ children }) {
   }, []);
 
   const forget = useCallback((reason = null) => {
-    removeStorage(STORAGE_KEYS.token);
+    removeToken();
     setHasSavedSession(false);
     remembered.current = false;
     setToken(null);
     setPrincipal(null);
-    setTenantId(null);
     setRestoreError(reason);
   }, []);
 
   const signedIn = !!principal;
   const apiClient = useMemo(
-    () => (signedIn && token ? new WinkClient(serverUrl, token, { locale: language, tenantId, onUnauthorized: () => forget('login.errors.sessionExpired') }) : null),
-    [signedIn, serverUrl, token, language, tenantId, forget]
+    () => (signedIn && token ? new WinkClient(serverUrl, token, { locale: language, onUnauthorized: () => forget('login.errors.sessionExpired') }) : null),
+    [signedIn, serverUrl, token, language, forget]
   );
 
   const restore = useCallback(async () => {
-    const savedUrl = readStorage(STORAGE_KEYS.serverUrl, DEFAULT_SERVER_URL) || DEFAULT_SERVER_URL;
-    const savedToken = readStorage(STORAGE_KEYS.token, null);
+    const savedUrl = readStorage(STORAGE_KEYS.serverUrl, null) || defaultServerUrl();
+    const savedToken = readToken();
     if (!savedToken) {
       setIsLoading(false);
       return;
@@ -64,7 +62,6 @@ export function AuthProvider({ children }) {
       setServerUrl(savedUrl);
       setToken(savedToken);
       setPrincipal(who);
-      remembered.current = true;
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) forget('login.errors.sessionExpired');
       else setRestoreError('login.errors.restoreUnreachable');
@@ -77,17 +74,15 @@ export function AuthProvider({ children }) {
     restore();
   }, [restore]);
 
-  const login = useCallback(async ({ url, email, password, tenantId: signInTenant, remember }) => {
+  const login = useCallback(async ({ url, email, password, remember }) => {
     const normalized = normalizeBaseUrl(url);
-    const session = await new WinkClient(normalized).signIn({ email, password, tenantId: signInTenant });
+    const session = await new WinkClient(normalized).signIn({ email, password });
     const who = await new WinkClient(normalized, session.Token).whoAmI();
     writeStorage(STORAGE_KEYS.serverUrl, normalized);
-    if (remember) writeStorage(STORAGE_KEYS.token, session.Token);
-    else removeStorage(STORAGE_KEYS.token);
+    writeToken(session.Token, remember);
     remembered.current = !!remember;
-    setHasSavedSession(!!remember);
+    setHasSavedSession(true);
     setRestoreError(null);
-    setTenantId(null);
     setServerUrl(normalized);
     setToken(session.Token);
     setPrincipal(who);
@@ -110,15 +105,6 @@ export function AuthProvider({ children }) {
     return who;
   }, [apiClient]);
 
-  const switchTenant = useCallback(
-    async (id) => {
-      const who = await new WinkClient(serverUrl, token, { tenantId: id }).whoAmI();
-      setTenantId(id);
-      setPrincipal(who);
-    },
-    [serverUrl, token]
-  );
-
   const expires = principal && principal.ExpiresUtc;
   useEffect(() => {
     if (!expires || !token) return undefined;
@@ -126,7 +112,7 @@ export function AuthProvider({ children }) {
       if (new Date(expires).getTime() - Date.now() > REFRESH_BEFORE_MS) return;
       try {
         const next = await new WinkClient(serverUrl, token).refreshToken();
-        if (remembered.current) writeStorage(STORAGE_KEYS.token, next.Token);
+        writeToken(next.Token, remembered.current);
         setToken(next.Token);
         setPrincipal((p) => (p ? { ...p, ExpiresUtc: next.ExpiresUtc, SessionId: next.SessionId } : p));
       } catch {
@@ -140,10 +126,7 @@ export function AuthProvider({ children }) {
     () => ({
       isAuthenticated: signedIn,
       isLoading,
-      isAdmin: !!(principal && principal.IsAdmin),
       principal,
-      can: (type, operation, id) => can(principal, type, operation, id),
-      canTenantWide: (type, operation) => canTenantWide(principal, type, operation),
       serverUrl,
       apiClient,
       restoreError,
@@ -152,10 +135,9 @@ export function AuthProvider({ children }) {
       logout,
       forget,
       restore,
-      refreshPrincipal,
-      switchTenant
+      refreshPrincipal
     }),
-    [signedIn, principal, isLoading, serverUrl, apiClient, restoreError, hasSavedSession, login, logout, forget, restore, refreshPrincipal, switchTenant]
+    [signedIn, principal, isLoading, serverUrl, apiClient, restoreError, hasSavedSession, login, logout, forget, restore, refreshPrincipal]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

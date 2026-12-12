@@ -12,7 +12,7 @@ beforeEach(() => {
       const json = (status, body) => new Response(JSON.stringify(body), { status });
       if (url.endsWith('/v1.0/token') && init.method === 'POST') return json(201, { Token: 'secret-token' });
       if (!valid) return json(401, { Error: 'AuthenticationFailed' });
-      if (url.endsWith('/v1.0/token/details')) return json(200, { PrincipalName: 'sam', IsAdmin: false, IsTenantAdmin: false, Permissions: [] });
+      if (url.endsWith('/v1.0/token/details')) return json(200, { PrincipalName: 'sam', PasswordIsDefault: false });
       return new Response(null, { status: 204 });
     })
   );
@@ -26,12 +26,16 @@ const open = async () => {
 };
 const signIn = { url: 'http://s:8800/', email: 'sam@example.com', password: 'a-long-password' };
 
-it('keeps the token only with "Stay signed in", and never the password', async () => {
+it('keeps the token for the tab, or for good with "Stay signed in", and never the password', async () => {
   const auth = await open();
   await act(() => auth.current.login({ ...signIn, remember: false }));
   expect(auth.current.isAuthenticated).toBe(true);
   expect(localStorage.getItem(STORAGE_KEYS.token)).toBeNull();
+  expect(sessionStorage.getItem(STORAGE_KEYS.token)).toContain('secret-token');
+  const reloaded = await open();
+  expect(reloaded.current.isAuthenticated).toBe(true);
   await act(() => auth.current.login({ ...signIn, remember: true }));
+  expect(sessionStorage.getItem(STORAGE_KEYS.token)).toBeNull();
   const stored = JSON.stringify({ ...localStorage });
   expect(stored).toContain('secret-token');
   expect(stored).not.toContain(signIn.password);

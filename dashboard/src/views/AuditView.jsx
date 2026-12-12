@@ -15,7 +15,6 @@ function AuditView() {
       collection="audit"
       title={t('nav.audit')}
       summary={t('audit.summary')}
-      resource="Audit"
       operations={{}}
       searchable={false}
       filters={[

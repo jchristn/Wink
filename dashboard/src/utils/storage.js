@@ -28,6 +28,33 @@ export function removeStorage(key) {
   }
 }
 
+/** The saved session: kept for good with "Stay signed in", otherwise until this tab closes, so a reload does not sign out. */
+export function readToken() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.token) ?? sessionStorage.getItem(STORAGE_KEYS.token));
+  } catch {
+    return null;
+  }
+}
+
+export function writeToken(token, remember) {
+  removeToken();
+  try {
+    (remember ? localStorage : sessionStorage).setItem(STORAGE_KEYS.token, JSON.stringify(token));
+  } catch {
+    // Ignore quota and availability errors.
+  }
+}
+
+export function removeToken() {
+  removeStorage(STORAGE_KEYS.token);
+  try {
+    sessionStorage.removeItem(STORAGE_KEYS.token);
+  } catch {
+    // Ignore.
+  }
+}
+
 export const STORAGE_KEYS = {
   serverUrl: 'wink.serverUrl',
   token: 'wink.session',

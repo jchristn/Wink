@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-const CAMERA_TONES = { Online: 'success', Offline: 'danger', Unknown: 'warning', Disabled: 'neutral' };
+const CAMERA_TONES = { Online: 'success', Offline: 'danger', Unknown: 'neutral', NeedsSignIn: 'warning', Disabled: 'neutral' };
 
 /**
  * Status pill. Color is paired with a text label (and a dot) so meaning never relies on

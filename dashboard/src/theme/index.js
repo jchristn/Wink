@@ -6,7 +6,8 @@ import { DEFAULT_PALETTE, PALETTE_IDS } from './palettes.js';
 import { buildPaletteCss, buildTokens } from './tokens.js';
 
 export const APPEARANCE_STORAGE_KEY = 'wink.appearance';
-export const LEGACY_THEME_KEY = 'wink.theme';
+// Raised when the default palette changes. Earlier values were also stored for people who never chose one.
+const VERSION = 2;
 export const MODE_OPTIONS = ['light', 'dark', 'system'];
 const STYLE_ID = 'wink-palettes';
 
@@ -26,10 +27,8 @@ export function normalizeAppearance(value) {
 export function readAppearance() {
   try {
     const raw = localStorage.getItem(APPEARANCE_STORAGE_KEY);
-    if (raw) return normalizeAppearance(JSON.parse(raw));
-    // Earlier builds stored only 'light' or 'dark'.
-    const legacy = localStorage.getItem(LEGACY_THEME_KEY);
-    if (legacy === 'light' || legacy === 'dark') return normalizeAppearance({ mode: legacy });
+    const saved = raw ? JSON.parse(raw) : null;
+    if (saved) return normalizeAppearance(saved.v === VERSION ? saved : { mode: saved.mode });
   } catch {
     // Storage unavailable or corrupt: fall back to defaults.
   }
@@ -62,7 +61,7 @@ export function applyAppearance(appearance) {
     root.style.backgroundColor = buildTokens(a.palette, resolved)['--bg'];
   }
   try {
-    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ ...a, bg: { light: buildTokens(a.palette, 'light')['--bg'], dark: buildTokens(a.palette, 'dark')['--bg'] } }));
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ ...a, v: VERSION, bg: { light: buildTokens(a.palette, 'light')['--bg'], dark: buildTokens(a.palette, 'dark')['--bg'] } }));
   } catch {
     // Ignore; the choice still applies for this session.
   }

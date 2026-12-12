@@ -72,6 +72,14 @@ export function formatDuration(ms, locale) {
   return unit(value / 3600000, 'hour', 1);
 }
 
+/** A length of time in words, from hours: 168 gives "7 days" and 36 gives "36 hours". */
+export function formatSpan(hours, locale) {
+  const value = Number(hours);
+  if (hours === null || hours === undefined || Number.isNaN(value)) return '';
+  const days = value >= 24 && value % 24 === 0;
+  return new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: days ? 'day' : 'hour', unitDisplay: 'long' }).format(days ? value / 24 : value);
+}
+
 /** Media timestamp such as 1:02:03.4 or 2:05.0 from milliseconds. Digits are locale-formatted. */
 export function formatTimestamp(ms, locale) {
   if (ms === null || ms === undefined) return '';
@@ -120,4 +128,15 @@ export function formatCompact(value, locale, digits = 1) {
 export function formatDecimal(value, locale, digits = 2) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return '';
   return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: digits }).format(Number(value));
+}
+
+/** Length of a piece of video in hours, minutes, and seconds, such as "1 min 43 sec". */
+export function formatLength(ms, locale) {
+  const total = Math.max(0, Math.round(Number(ms) / 1000)) || 0;
+  const parts = [
+    ['hour', Math.floor(total / 3600)],
+    ['minute', Math.floor((total % 3600) / 60)],
+    ['second', total % 60]
+  ].filter(([, n]) => n > 0);
+  return (parts.length ? parts : [['second', 0]]).map(([unit, n]) => new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit, unitDisplay: 'short' }).format(n)).join(' ');
 }

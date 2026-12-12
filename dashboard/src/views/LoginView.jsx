@@ -4,8 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import LanguageSelector from '../components/LanguageSelector';
 import Icon from '../components/Icon';
-import { DEFAULT_SERVER_URL, isInsecureUrl, isServerUrl } from '../shared/client';
-import { REPOSITORY_URL } from '../routes';
+import Brand from '../components/Brand';
+import ProjectLinks from '../components/ProjectLinks';
+import { isInsecureUrl, isServerUrl } from '../shared/client';
+import { defaultServerUrl } from '../utils/serverUrl';
 
 function loginErrorKey(err) {
   if (err.network) return 'login.errors.unreachable';
@@ -21,8 +23,9 @@ function LoginView() {
   const { login, serverUrl: savedUrl, restoreError, hasSavedSession, restore } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const ids = useId();
-  const [form, setForm] = useState({ url: savedUrl || DEFAULT_SERVER_URL, email: '', password: '', tenantId: '', remember: false });
-  const [advanced, setAdvanced] = useState(false);
+  const [form, setForm] = useState({ url: savedUrl || defaultServerUrl(), email: '', password: '', remember: false });
+  // The address is nearly always right already, so it stays out of the way until something is wrong with it.
+  const [showUrl, setShowUrl] = useState(false);
   const [show, setShow] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -34,7 +37,10 @@ function LoginView() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!isServerUrl(form.url)) return setError({ key: 'login.errors.badUrl' });
+    if (!isServerUrl(form.url)) {
+      setShowUrl(true);
+      return setError({ key: 'login.errors.badUrl' });
+    }
     if (!form.email.trim() || !form.password) return setError({ key: 'login.errors.required' });
     setBusy(true);
     setError(null);
@@ -42,6 +48,7 @@ function LoginView() {
       await login(form);
     } catch (err) {
       setError({ key: loginErrorKey(err) });
+      if (err.network || err.status === 404) setShowUrl(true);
       setBusy(false);
     }
     return undefined;
@@ -55,14 +62,11 @@ function LoginView() {
         <button type="button" className="icon-button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
         </button>
-        <a className="icon-button" href={REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label={t('topbar.repository')} title={t('topbar.repository')}>
-          <Icon name="github" size={18} />
-        </a>
+        <ProjectLinks />
       </div>
       <main className="login-card">
         <div className="login-brand">
-          <img className="login-logo logo-for-light" src="/logo-dark.png" alt={t('app.name')} />
-          <img className="login-logo logo-for-dark" src="/logo-light.png" alt={t('app.name')} />
+          <Brand className="login-logo" />
           <p className="login-tagline">{t('login.tagline')}</p>
         </div>
         <h1 className="login-title">{t('login.title')}</h1>
@@ -81,13 +85,6 @@ function LoginView() {
         ) : null}
         <form className="login-form" onSubmit={submit} noValidate>
           <div className="form-field">
-            <label htmlFor={ids + 'url'} className="field-label">
-              {t('login.serverUrl')}
-            </label>
-            <input id={ids + 'url'} type="url" className="mono" value={form.url} onChange={(e) => set({ url: e.target.value })} placeholder={DEFAULT_SERVER_URL} disabled={busy} autoComplete="url" />
-            {isInsecureUrl(form.url) ? <p className="help-text text-warning">{t('login.insecure')}</p> : null}
-          </div>
-          <div className="form-field">
             <label htmlFor={ids + 'email'} className="field-label">
               {t('login.email')}
             </label>
@@ -104,22 +101,26 @@ function LoginView() {
               </button>
             </div>
           </div>
-          {advanced ? (
-            <div className="form-field">
-              <label htmlFor={ids + 'tenant'} className="field-label">
-                {t('login.tenant')}
-              </label>
-              <input id={ids + 'tenant'} className="mono" value={form.tenantId} onChange={(e) => set({ tenantId: e.target.value })} disabled={busy} autoComplete="off" />
-            </div>
-          ) : (
-            <button type="button" className="button button-link button-sm login-advanced" onClick={() => setAdvanced(true)}>
-              {t('login.otherTenant')}
-            </button>
-          )}
           <label className="checkbox-row">
             <input type="checkbox" checked={form.remember} onChange={(e) => set({ remember: e.target.checked })} disabled={busy} />
             <span>{t('login.remember')}</span>
           </label>
+          {showUrl ? (
+            <div className="form-field">
+              <label htmlFor={ids + 'url'} className="field-label">
+                {t('login.serverUrl')}
+              </label>
+              <input id={ids + 'url'} type="url" className="mono" value={form.url} onChange={(e) => set({ url: e.target.value })} placeholder={defaultServerUrl()} disabled={busy} autoComplete="url" />
+              {isInsecureUrl(form.url) ? <p className="help-text text-warning">{t('login.insecure')}</p> : null}
+            </div>
+          ) : (
+            <p className="login-server">
+              <span>{t('login.connectsTo', { url: form.url })}</span>
+              <button type="button" className="button button-link button-sm" onClick={() => setShowUrl(true)}>
+                {t('login.changeServer')}
+              </button>
+            </p>
+          )}
           {error ? (
             <div className="inline-error" role="alert">
               {t(error.key, { url: form.url })}

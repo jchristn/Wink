@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { applyAppearance, readAppearance, resolveMode } from '../theme';
+import { DEFAULT_PALETTE } from '../theme/palettes';
 
 const ThemeContext = createContext({
-  palette: 'slate',
+  palette: DEFAULT_PALETTE,
   mode: 'system',
   theme: 'light',
   setPalette: () => {},

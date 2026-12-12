@@ -1,22 +1,18 @@
 // i18n-aware render helper: wraps a component in the router, a fixed auth value, and toasts.
 import { render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { can, canTenantWide } from '../shared/access';
 import { TestAuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import { ThemeProvider } from '../context/ThemeContext';
 
-export const ADMIN = { PrincipalType: 'User', PrincipalId: 'usr_1', PrincipalName: 'admin@wink.local', TenantId: 'ten_1', TenantName: 'Home', IsAdmin: true, IsTenantAdmin: true, Permissions: [] };
+export const PERSON = { PrincipalType: 'User', PrincipalId: 'usr_1', PrincipalName: 'admin@wink', SessionId: 'ses_1', PasswordIsDefault: false };
 
-/** Auth value for a principal, with the real permission rules. */
-export function makeAuth(principal = ADMIN, overrides = {}) {
+/** Auth value for someone who is signed in. */
+export function makeAuth(overrides = {}) {
   return {
     isAuthenticated: true,
     isLoading: false,
-    isAdmin: principal.IsAdmin,
-    principal,
-    can: (...args) => can(principal, ...args),
-    canTenantWide: (...args) => canTenantWide(principal, ...args),
+    principal: PERSON,
     serverUrl: 'http://127.0.0.1:8800',
     apiClient: null,
     ...overrides

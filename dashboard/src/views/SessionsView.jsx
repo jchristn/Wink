@@ -15,8 +15,7 @@ function SessionsView() {
       collection="sessions"
       title={t('nav.sessions')}
       summary={t('sessions.summary')}
-      resource="Session"
-      operations={{ remove: 'Admin' }}
+      operations={{ remove: true }}
       searchable={false}
       ordered={false}
       nameOf={(s) => emailOf(s.UserId)}
@@ -36,7 +35,7 @@ function SessionsView() {
       columns={[
         {
           key: 'UserId',
-          label: t('enums.resourceType.User'),
+          label: t('server.principal'),
           pinned: true,
           render: (s) => (
             <>

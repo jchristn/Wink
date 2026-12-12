@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SETTINGS_SECTIONS } from '../src/utils/settingsSections.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -42,26 +43,27 @@ export function collectKeys() {
 
 // Dynamic key families and every value they can take.
 export const DYNAMIC = {
-  'enums.eventType': ['Motion', 'CameraOffline', 'CameraOnline'],
-  'enums.cameraStatus': ['Unknown', 'Online', 'Offline', 'Disabled'],
+  'enums.eventType': ['Motion', 'CameraOffline', 'CameraOnline', 'CameraDiscovered'],
+  'enums.cameraStatus': ['Unknown', 'NeedsSignIn', 'Online', 'Offline', 'Disabled'],
+  'enums.clipStatus': ['Processing', 'Ready', 'Failed'],
+  'cameras.records': ['Off', 'Continuous', 'Motion'],
   'enums.recordingMode': ['Off', 'Continuous', 'Motion'],
   'enums.ordering': ['CreatedDescending', 'CreatedAscending', 'NameAscending', 'NameDescending'],
-  'enums.operation': ['All', 'Create', 'Read', 'Update', 'Delete', 'Write', 'Execute', 'Admin'],
-  'enums.permissionType': ['Permit', 'Deny'],
-  'enums.resourceType': ['All', 'Tenant', 'User', 'Credential', 'Session', 'Role', 'Assignment', 'Audit', 'RequestHistory', 'Camera', 'Recording', 'Event', 'System'],
   'enums.auditEvent': ['LoginSuccess', 'LoginFailure', 'Logout', 'SessionRevoked', 'AuthorizationDenied', 'IdentityChanged', 'SettingsChanged', 'ServerRestart'],
   'enums.auditOutcome': ['Success', 'Failure', 'Denied'],
   'enums.health': ['Healthy', 'Degraded'],
-  setup: ['camera', 'online', 'recording', 'people'].flatMap((s) => [s + '.title', s + '.help']),
   eventChart: ['success', 'failure', 'noData', 'ariaSummary', 'tooltip.success', 'tooltip.failure'],
   'chart.ranges': ['hour', 'day', 'week', 'month'],
-  'settings.groups': ['rest', 'media', 'recording', 'motion', 'liveView', 'discovery', 'analysis', 'security', 'database', 'requestHistory', 'logging', 'telemetry'].flatMap((g) => [g + '.title', g + '.help']),
-  'settings.options': ['Sqlite', 'Mysql', 'Postgresql', 'SqlServer', 'grpc', 'httpprotobuf', 'Ollama', 'OpenAi', 'OpenAiCompatible', 'AzureOpenAi', 'Anthropic', 'Gemini'],
+  'settings.groups': ['storage', 'rest', 'media', 'recording', 'motion', 'liveView', 'discovery', 'analysis', 'security', 'database', 'requestHistory', 'logging', 'telemetry'].flatMap((g) => [g + '.title', g + '.help']),
+  'settings.options': ['Sqlite', 'Mysql', 'Postgresql', 'SqlServer', 'grpc', 'httpprotobuf'],
+  // Fields of the AI catalog. The server also sends an English label, which is the fallback for a field added later.
+  'ai.fields': ['ApiKey', 'Endpoint', 'AuthPlacement', 'AuthName', 'ImageUrlStyle', 'Auth', 'Token', 'AnthropicVersion', 'WorkspaceId', 'Project', 'Region', 'ServiceAccountJson', 'AccessKeyId', 'SecretAccessKey', 'SessionToken', 'Executable', 'WorkingDirectory', 'PermissionMode', 'MuxEndpoint'],
+  'ai.options': ['ApiKey', 'EntraToken', 'ServiceAccount', 'ApplicationDefault', 'Token', 'Keys', 'Environment', 'Bearer', 'Header', 'Query', 'DataUrl', 'RemoteUrlOnly', 'Restricted', 'ReadOnly', 'WorkspaceWrite', 'Unrestricted'],
   'settings.severity': ['0', '1', '2', '3', '4', '5', '6', '7'],
   'settings.addItem': ['Logging.Servers'],
   'snippets.languages': ['curl', 'fetch', 'python', 'csharp'],
   'externalServices.services': ['grafana', 'prometheus', 'tempo'].flatMap((s) => [s + '.name', s + '.purpose']),
-  'appearance.palettes': ['slate', 'indigoNight', 'fjord', 'nocturne', 'solstice', 'cocoa', 'duskRose', 'metroNight', 'forest', 'ocean', 'amber', 'graphite', 'lavender', 'mint', 'sandstone', 'terracotta'],
+  'appearance.palettes': ['wink', 'slate', 'indigoNight', 'fjord', 'nocturne', 'solstice', 'cocoa', 'duskRose', 'metroNight', 'forest', 'ocean', 'amber', 'graphite', 'lavender', 'mint', 'sandstone', 'terracotta'],
   'appearance.modes': ['light', 'dark', 'system']
 };
 
@@ -79,7 +81,6 @@ export function settingsFieldKeys(schema) {
 
 export async function findMissing() {
   const flat = flatten(en);
-  const { SETTINGS_SECTIONS } = await import('../src/utils/settingsSchema.js');
   const wanted = new Set(collectKeys());
   for (const [prefix, values] of Object.entries(DYNAMIC)) for (const v of values) wanted.add(prefix + '.' + v);
   for (const k of settingsFieldKeys(SETTINGS_SECTIONS)) wanted.add(k);
@@ -125,14 +126,14 @@ export function findHardcoded() {
 
 // ---------------------------------------------------------------- orphaned keys
 // Key prefixes that are built from data at runtime (enum values, settings paths, template keys).
-const GENERATED_PREFIXES = ['settings.fields.', 'settings.badges.', 'errors.', 'explorer.tabs.', 'chart.'];
+const GENERATED_PREFIXES = ['settings.badges.', 'errors.', 'explorer.tabs.', 'chart.'];
 
 /** English keys that no source file references and no generated family covers. */
 export function findOrphans() {
   const flat = flatten(en);
   const used = collectKeys();
   const sources = walk(src).map((f) => readFileSync(f, 'utf8')).join('\n');
-  const dynamic = Object.entries(DYNAMIC).flatMap(([prefix, values]) => values.map((v) => prefix + '.' + v));
+  const dynamic = [...Object.entries(DYNAMIC).flatMap(([prefix, values]) => values.map((v) => prefix + '.' + v)), ...settingsFieldKeys(SETTINGS_SECTIONS)];
   const orphans = [];
   for (const key of Object.keys(flat)) {
     const base = key.replace(/_(zero|one|two|few|many|other)$/, '');
@@ -140,6 +141,10 @@ export function findOrphans() {
     if (GENERATED_PREFIXES.some((p) => base.startsWith(p))) continue;
     // A key referenced by a template such as t('explorer.' + kind + 'Params') shows up as its prefix.
     const parent = base.slice(0, base.lastIndexOf('.') + 1);
+    if (Object.keys(DYNAMIC).includes(parent.slice(0, -1)) || parent.startsWith('settings.fields.')) {
+      orphans.push(key);
+      continue;
+    }
     if (sources.includes("'" + parent + "'") || sources.includes("'" + parent + "' +")) continue;
     orphans.push(key);
   }

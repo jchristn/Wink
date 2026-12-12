@@ -1,8 +1,11 @@
 namespace Wink.Core.Cameras
 {
     using System;
+    using System.ComponentModel;
+    using System.Diagnostics;
     using System.Globalization;
     using System.IO;
+    using System.Text.RegularExpressions;
 
     /// <summary>
     /// Layout of the media directory. The database stores paths relative to the root, so the directory can be moved.
@@ -124,7 +127,7 @@ namespace Wink.Core.Cameras
         {
             try
             {
-                return new DriveInfo(Root).AvailableFreeSpace;
+                return (OperatingSystem.IsLinux() ? FreeBytesFromDf() : null) ?? new DriveInfo(Root).AvailableFreeSpace;
             }
             catch (IOException)
             {
@@ -137,12 +140,51 @@ namespace Wink.Core.Cameras
         }
 
         /// <summary>
+        /// Read the output of df -Pk.
+        /// </summary>
+        /// <param name="output">Output.</param>
+        /// <returns>Free bytes, or null when the output is not understood.</returns>
+        public static long? ParseDf(string? output)
+        {
+            string[] lines = (output ?? String.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            Match match = Regex.Match(lines.Length < 2 ? String.Empty : lines[lines.Length - 1], "\\s\\d+\\s+\\d+\\s+(\\d+)\\s+\\d+%\\s");
+            long kilobytes;
+            return match.Success && Int64.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out kilobytes) ? kilobytes * 1024 : null;
+        }
+
+        /// <summary>
         /// Delete a directory and its contents if it exists.
         /// </summary>
         /// <param name="path">Absolute path.</param>
         public static void DeleteDirectory(string path)
         {
             if (Directory.Exists(path)) Directory.Delete(path, true);
+        }
+
+        #endregion
+
+        #region Private-Methods
+
+        private long? FreeBytesFromDf()
+        {
+            // DriveInfo multiplies by the wrong block size on the shared folders of Docker Desktop, and reports 256 times too much.
+            try
+            {
+                ProcessStartInfo start = new ProcessStartInfo("df") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+                start.ArgumentList.Add("-Pk");
+                start.ArgumentList.Add(Root);
+                using (Process? process = Process.Start(start))
+                {
+                    if (process == null) return null;
+                    string output = process.StandardOutput.ReadToEnd();
+                    process.WaitForExit();
+                    return process.ExitCode == 0 ? ParseDf(output) : null;
+                }
+            }
+            catch (Win32Exception)
+            {
+                return null;
+            }
         }
 
         #endregion

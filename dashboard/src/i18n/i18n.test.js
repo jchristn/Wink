@@ -10,6 +10,7 @@ import {
   formatDate,
   formatDateTime,
   formatDuration,
+  formatLength,
   formatList,
   formatNumber,
   formatPercent,
@@ -87,7 +88,7 @@ describe('catalogs', () => {
   it('actually translates the catalogs (most values differ from English)', () => {
     for (const code of RECOMMENDED.filter((c) => c !== 'en')) {
       const catalog = TRANSLATIONS[code] || {};
-      const same = ['nav.home', 'common.save', 'common.cancel', 'nav.cameras', 'appearance.title', 'nav.recordings'].filter((k) => k.split('.').reduce((n, p) => n && n[p], catalog) === k.split('.').reduce((n, p) => n && n[p], en));
+      const same = ['nav.home', 'common.save', 'common.cancel', 'nav.cameras', 'appearance.title', 'nav.footage'].filter((k) => k.split('.').reduce((n, p) => n && n[p], catalog) === k.split('.').reduce((n, p) => n && n[p], en));
       expect(same.length, code + ': ' + same.join(', ')).toBeLessThanOrEqual(2);
     }
   });
@@ -104,7 +105,7 @@ describe('runtime', () => {
 
     await setActiveLocale('ar');
     expect(document.documentElement.dir).toBe('rtl');
-    expect(i18n.t('nav.recordings')).toBe(TRANSLATIONS.ar.nav.recordings);
+    expect(i18n.t('nav.footage')).toBe(TRANSLATIONS.ar.nav.footage);
 
     await setActiveLocale('ar-XB');
     expect(document.documentElement.lang).toBe('ar-XB');
@@ -149,6 +150,9 @@ describe('formatters', () => {
     expect(formatDuration(1500, 'en')).toBe('1.5 sec');
     expect(formatDuration(5.59, 'en')).toBe('5.59 ms');
     expect(formatDuration(1500, 'de')).toMatch(/1,5/);
+    expect(formatLength(103000, 'en')).toBe('1 min 43 sec');
+    expect(formatLength(3600000, 'en')).toBe('1 hr');
+    expect(formatLength(0, 'en')).toBe('0 sec');
     expect(formatTimestamp(62500, 'en')).toBe('1:02.5');
     expect(formatList(['a', 'b', 'c'], 'en')).toBe('a, b, and c');
     expect(formatList(['a', 'b', 'c'], 'es')).toBe('a, b y c');

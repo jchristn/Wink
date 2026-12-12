@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
-import Modal from '../components/Modal';
 import StatusBadge from '../components/StatusBadge';
 import Icon from '../components/Icon';
 import { LivePlayer } from '../components/VideoPlayer';
@@ -11,24 +9,23 @@ import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
 import useInterval from '../hooks/useInterval';
 import usePersistedState from '../hooks/usePersistedState';
+import { cameraPath, footagePath } from '../routes';
+import { isWaiting } from '../utils/cameras';
 
 const PER_PAGE = [1, 4, 9, 16];
 
-/** Wall of live cameras. Opening one shows the full-quality stream. */
+/** Wall of live cameras. Each name opens the page of the camera. */
 function LiveView() {
   const { t } = useTranslation();
-  const { canTenantWide } = useAuth();
   const { cameras, loading, error, reload, data } = useCameras();
   const [perPage, setPerPage] = usePersistedState('wink.live.perPage', 4);
   const [page, setPage] = useState(0);
-  const [openId, setOpenId] = useState(null);
   useInterval(reload, 30000);
 
-  const active = cameras.filter((c) => c.Active);
+  const active = cameras.filter((c) => c.Active && !isWaiting(c));
   const pages = Math.max(1, Math.ceil(active.length / perPage));
   const current = Math.min(page, pages - 1);
   const shown = active.slice(current * perPage, (current + 1) * perPage);
-  const opened = active.find((c) => c.Id === openId) || null;
 
   return (
     <div className="view view-wide">
@@ -56,11 +53,11 @@ function LiveView() {
             {pages > 1 ? (
               <span className="live-pager">
                 <button type="button" className="icon-button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label={t('pagination.previous')} title={t('pagination.previous')}>
-                  <Icon name="chevronLeft" />
+                  <Icon name="chevronLeft" className="flip-rtl" />
                 </button>
                 {t('pagination.pageOf', { page: current + 1, pages })}
                 <button type="button" className="icon-button" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} aria-label={t('pagination.next')} title={t('pagination.next')}>
-                  <Icon name="chevronRight" />
+                  <Icon name="chevronRight" className="flip-rtl" />
                 </button>
               </span>
             ) : null}
@@ -71,30 +68,34 @@ function LiveView() {
       {loading && !data ? <LoadingState /> : null}
       {data && !active.length ? (
         <EmptyState icon="video" title={t('live.none')} message={t('live.noneHelp')}>
-          {canTenantWide('Camera', 'Create') ? (
-            <Link to="/dashboard/cameras?add=1" className="button button-primary">
-              {t('cameras.add')}
-            </Link>
-          ) : null}
+          <Link to="/dashboard/cameras" className="button button-primary">
+            {t('cameras.all')}
+          </Link>
         </EmptyState>
       ) : null}
       <div className={'live-grid live-grid-' + perPage}>
         {shown.map((c) => (
           <article key={c.Id} className="live-tile">
-            {openId === c.Id ? <div className="video-frame" /> : <LivePlayer cameraId={c.Id} label={t('live.videoOf', { name: c.Name })} />}
+            {c.Status === 'Offline' ? (
+              <div className="video-frame video-off">
+                <Icon name="alert" size={22} />
+                <span>{c.StatusMessage || t('enums.cameraStatus.Offline')}</span>
+              </div>
+            ) : (
+              <LivePlayer cameraId={c.Id} quality={perPage === 1 ? 'high' : 'low'} label={t('live.videoOf', { name: c.Name })} />
+            )}
             <div className="live-tile-bar">
-              <strong className="truncate">{c.Name}</strong>
+              <Link to={cameraPath(c.Id)} className="live-tile-name truncate">
+                {c.Name}
+              </Link>
               <StatusBadge kind="camera" value={c.Status} />
-              <button type="button" className="icon-button" onClick={() => setOpenId(c.Id)} aria-label={t('live.open', { name: c.Name })} title={t('live.open', { name: c.Name })}>
-                <Icon name="external" />
-              </button>
+              <Link to={footagePath(c.Id)} className="icon-button" aria-label={t('live.earlier', { name: c.Name })} title={t('live.earlier', { name: c.Name })}>
+                <Icon name="history" />
+              </Link>
             </div>
           </article>
         ))}
       </div>
-      <Modal open={!!opened} onClose={() => setOpenId(null)} title={opened ? opened.Name : ''} subtitle={opened && opened.Location} size="xl">
-        {opened ? <LivePlayer cameraId={opened.Id} quality="high" controls label={t('live.videoOf', { name: opened.Name })} /> : null}
-      </Modal>
     </div>
   );
 }

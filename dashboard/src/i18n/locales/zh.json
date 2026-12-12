@@ -43,40 +43,23 @@
     "home": "首页",
     "live": "实时",
     "events": "事件",
-    "recordings": "录像",
     "cameras": "摄像头",
     "users": "用户",
     "credentials": "访问密钥",
-    "roles": "角色",
-    "assignments": "访问权限",
     "sessions": "会话",
-    "tenants": "租户",
     "audit": "审计日志",
     "requestHistory": "请求历史",
     "apiExplorer": "API 浏览器",
     "settings": "设置",
     "server": "服务器信息",
     "groups": {
-      "security": "安全",
       "people": "人员",
-      "observability": "可观测性",
-      "system": "系统"
-    }
-  },
-  "roles": {
-    "admin": "系统管理员",
-    "tenantAdmin": "管理员",
-    "member": "成员",
-    "summary": "各角色允许的操作。请在“访问权限”页面分配角色。",
-    "permissions": "权限",
-    "permissionsOf": "{{name}} 的权限",
-    "noPermissions": "此角色尚无任何权限。",
-    "effect": "效果",
-    "operation": "操作",
-    "resource": "适用于",
-    "builtIn": "内置",
-    "builtInHelp": "此角色无法在这里修改。请创建自己的角色来选择不同的权限。",
-    "deleteHelp": "拥有此角色的所有人都会失去它所允许的权限。"
+      "setup": "配置",
+      "advanced": "高级"
+    },
+    "footage": "录像",
+    "clips": "片段",
+    "ai": "AI"
   },
   "status": {
     "active": "活动",
@@ -94,7 +77,7 @@
     "lightMode": "切换到浅色主题",
     "darkMode": "切换到深色主题",
     "logout": "退出登录",
-    "tenant": "租户"
+    "discord": "Discord 上的 Wink"
   },
   "login": {
     "title": "登录",
@@ -104,13 +87,11 @@
     "password": "密码",
     "show": "显示密码",
     "hide": "隐藏密码",
-    "tenant": "租户 ID",
-    "otherTenant": "登录到其他租户",
     "remember": "在此设备上保持登录",
     "connect": "登录",
     "connecting": "登录中...",
     "restoring": "正在恢复会话...",
-    "firstRun": "首次使用？服务器会将第一个密码写入 data/initial-admin.txt。",
+    "firstRun": "首次使用？使用 admin@wink 和密码 \"password\" 登录，然后设置您自己的密码。",
     "errors": {
       "badUrl": "请输入完整的 http 或 https URL。",
       "required": "请输入电子邮件和密码。",
@@ -122,7 +103,9 @@
       "restoreUnreachable": "无法访问 {{url}}，会话恢复失败。",
       "sessionExpired": "会话已结束。请重新登录。"
     },
-    "insecure": "此地址未加密。请仅在您自己的网络中使用。"
+    "insecure": "此地址未加密。请仅在您自己的网络中使用。",
+    "connectsTo": "服务器：{{url}}",
+    "changeServer": "更改"
   },
   "errors": {
     "network": "无法访问服务器。",
@@ -141,7 +124,7 @@
     "hints": {
       "network": "请确认服务器正在运行且此浏览器可以访问，然后重试。",
       "badRequest": "请修正上面列出的问题后再次提交。",
-      "forbidden": "请向管理员申请访问权限。",
+      "forbidden": "请退出并重新登录，然后重试。",
       "unprocessable": "请检查摄像头的地址、用户名和密码。",
       "tooManyRequests": "请等待一分钟后重试。",
       "badGateway": "请确认摄像头已开机并已联网，然后重试。",
@@ -211,28 +194,24 @@
   "home": {
     "title": "首页",
     "summary": "您的摄像头及其所见。",
-    "kpiLabel": "关键指标",
-    "kpi": {
-      "cameras": "在线摄像头",
-      "onlineOf": "{{online}} / {{total}}",
-      "events": "事件（过去一天）",
-      "unreviewed": "待查看",
-      "recordings": "录像",
-      "freeSpace": "可用空间"
-    },
     "attention": {
       "title": "需要关注",
-      "none": "没有需要关注的事项。",
       "open": "打开",
       "unreachable": "服务器没有响应。",
       "ffmpegMissing": "服务器上未安装 ffmpeg，因此无法录制或观看。",
-      "cameraOffline": "{{name}} 已离线。",
-      "unreviewed_other": "有 {{count}} 个事件尚未查看。"
+      "cameraMoved": "{{name}} 有了新地址。"
     },
     "activityTitle": "事件活动",
     "recentEvents": "最近事件",
     "viewAllEvents": "查看所有事件",
-    "noEvents": "暂无事件。"
+    "noEvents": "暂无事件。",
+    "online": "{{total}} 个摄像头中有 {{online}} 个在线",
+    "watchLive": "观看实时画面",
+    "storage": {
+      "title": "存储",
+      "change": "更改",
+      "free": "可用"
+    }
   },
   "externalServices": {
     "title": "外部服务",
@@ -393,10 +372,8 @@
   },
   "settings": {
     "title": "设置",
-    "summary": "编辑服务器设置文件。实时设置在保存后立即生效；标记为“重启”的设置在重启后生效。",
+    "summary": "更改在保存后生效。标有“重启”的设置需要重启服务器。",
     "file": "设置文件",
-    "notAdminTitle": "服务器设置仅限系统管理员使用",
-    "notAdminMessage": "您仍可在此选择语言和外观。",
     "preferences": "仪表板偏好设置",
     "preferencesHelp": "仅存储在此浏览器中。",
     "sections": "设置分区",
@@ -427,8 +404,6 @@
     "newItem": "新项目",
     "removeItem": "移除",
     "badges": {
-      "live": "实时",
-      "liveHelp": "保存后立即生效。",
       "restart": "重启",
       "restartHelp": "服务器重启后生效。",
       "env": "环境变量：{{name}}",
@@ -458,13 +433,7 @@
       "Postgresql": "PostgreSQL",
       "SqlServer": "SQL Server",
       "grpc": "gRPC",
-      "httpprotobuf": "HTTP (protobuf)",
-      "Ollama": "Ollama",
-      "OpenAi": "OpenAI",
-      "OpenAiCompatible": "OpenAI 兼容",
-      "AzureOpenAi": "Azure OpenAI",
-      "Anthropic": "Anthropic",
-      "Gemini": "Gemini"
+      "httpprotobuf": "HTTP (protobuf)"
     },
     "severity": {
       "0": "0 调试",
@@ -503,12 +472,12 @@
         "help": "OpenTelemetry 导出、Prometheus 抓取端点和 Loki 日志。"
       },
       "media": {
-        "title": "存储",
-        "help": "视频和快照的存放位置，以及处理它们的 ffmpeg 程序。"
+        "title": "视频程序",
+        "help": "处理视频的 ffmpeg 程序。"
       },
       "recording": {
         "title": "录制",
-        "help": "文件时长，以及录像可使用的磁盘空间。空间用完时，会先删除最旧且未受保护的录像。"
+        "help": "视频的录制方式。每个摄像头可选择何时录像。"
       },
       "motion": {
         "title": "移动侦测",
@@ -520,15 +489,19 @@
       },
       "discovery": {
         "title": "摄像头发现",
-        "help": "在本地网络中查找 ONVIF 摄像头。"
+        "help": "自动发现您网络中的新摄像头。"
       },
       "analysis": {
         "title": "AI 描述",
-        "help": "使用视觉模型描述事件快照。快照会发送到此处选择的端点。"
+        "help": "使用 AI 模型描述事件。事件图片会发送到此处选择的连接。"
       },
       "security": {
         "title": "登录与安全",
         "help": "会话、登录限制和密钥。"
+      },
+      "storage": {
+        "title": "存储与保留",
+        "help": "视频和片段保留多久以及保存在哪里。空间不足时，会先删除最旧的视频。"
       }
     },
     "fields": {
@@ -584,7 +557,7 @@
         "TraceSamplingRatio": "链路追踪采样率"
       },
       "Media": {
-        "StorageDirectory": "存储目录",
+        "StorageDirectory": "存储文件夹",
         "FfmpegPath": "ffmpeg 路径",
         "FfprobePath": "ffprobe 路径",
         "ProbeTimeoutMs": "摄像头检查超时 (ms)"
@@ -593,8 +566,9 @@
         "Enable": "录制",
         "SegmentSeconds": "文件时长（秒）",
         "MotionPaddingSeconds": "移动前后保留时长（秒）",
-        "MaxStorageGigabytes": "最大使用空间（GB，0 表示不限制）",
-        "MinimumFreeGigabytes": "保留的空闲空间 (GB)"
+        "MaxStorageGigabytes": "最多使用空间 (GB)",
+        "MinimumFreeGigabytes": "保留的空闲空间 (GB)",
+        "RetentionHours": "保留视频（小时）"
       },
       "Motion": {
         "Enable": "移动侦测",
@@ -608,28 +582,48 @@
       },
       "Discovery": {
         "Enable": "发现",
-        "TimeoutMs": "搜索时间 (ms)"
+        "TimeoutMs": "搜索时间 (ms)",
+        "ScanAddresses": "尝试每个地址",
+        "LearnFromRequests": "从访问者得知网络",
+        "Subnets": "网络",
+        "IntervalSeconds": "搜索间隔（秒）"
       },
       "Analysis": {
         "Enable": "AI 描述",
-        "Provider": "提供商",
-        "Endpoint": "端点 URL",
-        "ApiKey": "API 密钥",
         "Model": "模型",
         "Prompt": "指令",
         "TimeoutMs": "超时 (ms)",
-        "MaxOutputTokens": "最长回答（Token）"
+        "MaxOutputTokens": "最长回答（Token）",
+        "ConnectionId": "AI 连接"
       },
       "Security": {
         "EncryptionKey": "加密密钥",
-        "AdminApiKey": "管理员 API 密钥",
         "SessionLifetimeMinutes": "会话时长（分钟）",
         "MediaLinkLifetimeMinutes": "媒体链接有效期（分钟）",
         "MaxFailedSignInsPerMinute": "每分钟允许的登录失败次数",
         "AuditRetentionDays": "审计日志保留天数"
+      },
+      "Clips": {
+        "RetentionDays": "保留片段（天）",
+        "MaxMinutes": "片段最长时长（分钟）"
       }
     },
-    "readOnly": "在服务器的设置文件中设置，无法在此修改。"
+    "readOnly": "在服务器的设置文件中设置，无法在此修改。",
+    "fileHelp": "这些设置保存在服务器上的 JSON 文件中。您可以在这里或在文件中更改。",
+    "copyFile": "复制文件路径",
+    "forGood": "直到删除",
+    "thatIs": "即 {{time}}。",
+    "manageConnections": "管理 AI 连接",
+    "help": {
+      "clipRetention": "0 表示保留片段，直到您删除。",
+      "maxStorage": "0 表示没有限制。",
+      "minimumFree": "会删除最旧的视频，以保持这么多可用空间。",
+      "storageDirectory": "更改此项时，现有视频不会移动。",
+      "scanAddresses": "尝试网络中的每个地址，以找到不会主动响应的摄像头。",
+      "learnFromRequests": "在您使用 Wink 的网络中查找摄像头。",
+      "subnets": "每行一个网络。留空则自动选择。",
+      "analysisModel": "留空则使用该连接的模型。"
+    }
   },
   "server": {
     "title": "服务器信息",
@@ -644,7 +638,6 @@
     "ffmpegMissingHelp": "请在服务器上安装 ffmpeg 和 ffprobe。",
     "identity": "身份",
     "principal": "用户",
-    "role": "角色",
     "dashboardVersion": "仪表板版本",
     "repository": "代码仓库",
     "copyUrl": "复制{{name}}",
@@ -674,13 +667,15 @@
     "eventType": {
       "Motion": "移动",
       "CameraOffline": "摄像头离线",
-      "CameraOnline": "摄像头在线"
+      "CameraOnline": "摄像头在线",
+      "CameraDiscovered": "发现新摄像头"
     },
     "cameraStatus": {
       "Unknown": "未检查",
       "Online": "在线",
       "Offline": "离线",
-      "Disabled": "已关闭"
+      "Disabled": "已关闭",
+      "NeedsSignIn": "需要登录"
     },
     "recordingMode": {
       "Off": "关闭",
@@ -692,35 +687,6 @@
       "CreatedAscending": "最旧优先",
       "NameAscending": "名称，A 到 Z",
       "NameDescending": "名称，Z 到 A"
-    },
-    "operation": {
-      "All": "全部",
-      "Create": "添加",
-      "Read": "查看",
-      "Update": "修改",
-      "Delete": "删除",
-      "Write": "添加、修改和删除",
-      "Execute": "运行",
-      "Admin": "管理"
-    },
-    "permissionType": {
-      "Permit": "允许",
-      "Deny": "拒绝"
-    },
-    "resourceType": {
-      "All": "全部",
-      "Tenant": "租户",
-      "User": "用户",
-      "Credential": "访问密钥",
-      "Session": "会话",
-      "Role": "角色",
-      "Assignment": "访问权限",
-      "Audit": "审计日志",
-      "RequestHistory": "请求历史",
-      "Camera": "摄像头",
-      "Recording": "录像",
-      "Event": "事件",
-      "System": "系统"
     },
     "auditEvent": {
       "LoginSuccess": "登录",
@@ -736,6 +702,11 @@
       "Success": "成功",
       "Failure": "失败",
       "Denied": "已拒绝"
+    },
+    "clipStatus": {
+      "Processing": "正在制作",
+      "Ready": "就绪",
+      "Failed": "失败"
     }
   },
   "appearance": {
@@ -765,7 +736,8 @@
       "lavender": "薰衣草",
       "mint": "薄荷",
       "sandstone": "砂岩",
-      "terracotta": "赤陶"
+      "terracotta": "赤陶",
+      "wink": "Wink"
     }
   },
   "account": {
@@ -789,25 +761,6 @@
       "failure": "摄像头状态：{{value}}"
     }
   },
-  "setup": {
-    "title": "设置 Wink",
-    "camera": {
-      "title": "添加摄像头",
-      "help": "在网络中查找，或输入其地址。"
-    },
-    "online": {
-      "title": "实时观看",
-      "help": "摄像头会在一分钟内显示为在线。"
-    },
-    "recording": {
-      "title": "查看录像",
-      "help": "第一段录像会在几分钟后出现。"
-    },
-    "people": {
-      "title": "邀请成员",
-      "help": "为其他人提供各自的登录账户。此步骤可选。"
-    }
-  },
   "live": {
     "summary": "摄像头此刻所见。",
     "perPage": "每页摄像头数",
@@ -816,12 +769,16 @@
     "connecting": "连接中...",
     "lost": "视频已中断。正在重试...",
     "open": "打开 {{name}}",
-    "videoOf": "{{name}} 的实时视频"
+    "videoOf": "{{name}} 的实时视频",
+    "live": "实时",
+    "quality": "画质",
+    "high": "高",
+    "low": "低",
+    "earlier": "{{name}} 之前的视频"
   },
   "cameras": {
     "summary": "此服务器录制的摄像头。",
     "camera": "摄像头",
-    "add": "添加摄像头",
     "status": "状态",
     "location": "位置",
     "address": "地址",
@@ -829,12 +786,6 @@
     "lastSeen": "最后在线",
     "connection": "连接",
     "recording": "录制",
-    "found": "在您的网络中发现",
-    "searching": "正在搜索您的网络...",
-    "searchAgain": "重新搜索",
-    "noneFound": "没有摄像头响应。请在下方输入地址。",
-    "alreadyAdded": "已添加",
-    "use": "使用",
     "onvifPort": "ONVIF 端口",
     "username": "摄像头用户名",
     "changePassword": "修改摄像头密码",
@@ -849,29 +800,62 @@
     "testFailed": "摄像头没有视频",
     "badUrl": "请输入 rtsp、rtsps、http 或 https URL。",
     "recordingMode": "录制",
-    "retentionDays": "保留天数",
     "audio": "录制声音",
     "audioHelp": "各地关于录音的法律不同，请先了解当地规定。",
     "motion": "侦测移动",
     "sensitivity": "移动灵敏度",
     "describe": "用 AI 描述事件",
     "describeHelp": "将每个事件的快照发送到“设置”中选择的模型。",
-    "deleteHelp": "此摄像头的录像和事件也会一并删除。"
-  },
-  "recordings": {
-    "summary": "已录制的视频。受保护的录像不会因腾出空间而被删除。",
-    "start": "开始",
-    "length": "时长",
-    "size": "大小",
-    "isProtected": "受保护",
-    "protect": "保护",
-    "unprotect": "取消保护",
-    "protected": "录像已受保护。",
-    "unprotected": "录像不再受保护。",
-    "play": "播放录像",
-    "playFailed": "此浏览器无法播放该录像。请改为下载。",
-    "download": "下载视频",
-    "deleteHelp": "视频将从服务器删除，且无法撤销。"
+    "deleteHelp": "此摄像头的录像和事件也会一并删除。",
+    "needsSignIn": "登录 {{name}}",
+    "setUp": "设置",
+    "signIn": "登录",
+    "signingIn": "正在登录...",
+    "signInFailed": "摄像头未接受登录",
+    "signInHelp": "请使用您在摄像头应用中设置的用户名和密码。它们会加密保存在您的服务器上。",
+    "setUpTitle": "设置新摄像头",
+    "movedTitle": "{{name}} 的新地址",
+    "nameIt": "您想叫它什么？",
+    "nameExample": "前门",
+    "password": "摄像头密码",
+    "noOnvif": "摄像头不支持自动设置 (ONVIF)？",
+    "enterByHand": "自行输入视频地址",
+    "ready": "{{name}} 已就绪。",
+    "pictureOf": "{{name}} 的最新画面",
+    "firmware": "固件",
+    "serial": "序列号",
+    "modelUnknown": "未知型号",
+    "about": "关于此摄像头",
+    "deleteTitle": "删除 {{name}}？",
+    "settings": "摄像头设置",
+    "turnOff": "关闭",
+    "turnOn": "开启",
+    "waiting": "已在您的网络中找到，等待您登录。",
+    "foundAgo": "{{time}}发现",
+    "menuOf": "{{name}} 的操作",
+    "none": "还没有摄像头",
+    "noneSearching": "正在搜索您的网络。摄像头会自动显示在这里。",
+    "noneHelp": "将摄像头连接到您的网络。它通常会在一分钟内自动显示在这里。",
+    "addByHand": "手动添加",
+    "yours": "您的摄像头",
+    "anyStatus": "所有状态",
+    "records": {
+      "Off": "不录像",
+      "Continuous": "全天录像",
+      "Motion": "有移动时录像"
+    },
+    "seen": "上次在线 {{time}}",
+    "moved": "此摄像头现在的地址是 {{address}}。",
+    "useNewAddress": "使用新地址",
+    "movedHelp": "路由器可能给它分配了新的地址。请输入摄像头密码以确认。",
+    "offlineTitle": "此摄像头已离线",
+    "isOff": "此摄像头已关闭",
+    "isOffHelp": "它不会录像，也不会检测移动。开启后即可在这里查看。",
+    "noStream": "还没有视频地址",
+    "noStreamHelp": "请登录摄像头，或在摄像头设置中输入视频地址。",
+    "watchEarlier": "查看之前的视频",
+    "gone": "此摄像头已不存在。",
+    "all": "所有摄像头"
   },
   "events": {
     "summary": "移动，以及摄像头的离线和恢复。",
@@ -887,24 +871,21 @@
     "reviewedBy": "{{name}}，{{time}}",
     "review": "标记为已查看",
     "unreview": "标记为未查看",
-    "deleteHelp": "事件及其快照会被删除。录像会保留。"
+    "deleteHelp": "事件及其快照会被删除。录像会保留。",
+    "watch": "在录像中查看"
   },
   "users": {
     "summary": "可以登录的人员。",
     "firstName": "名",
     "lastName": "姓",
-    "access": "访问级别",
     "newPassword": "新密码",
     "newPasswordHelp": "留空则保留当前密码。",
-    "tenantAdminHelp": "可以在此租户中执行所有操作。",
-    "adminHelp": "还可以管理服务器、其设置以及所有租户。",
-    "deleteHelp": "此人会被退出登录，其访问密钥将失效。"
+    "deleteHelp": "此人会被退出登录，其访问密钥将失效。",
+    "defaultPassword": "初始密码"
   },
   "credentials": {
     "summary": "供脚本和其他软件使用的密钥。",
     "owner": "所属用户",
-    "noRole": "与所有者的访问权限相同",
-    "roleHelp": "选择一个角色，可让密钥的访问权限小于其所有者。",
     "expires": "过期时间",
     "expiresHelp": "留空则密钥不会过期。",
     "accessKey": "访问密钥",
@@ -914,26 +895,12 @@
     "secretOnce": "请立即复制私密密钥。之后将不再显示。",
     "deleteHelp": "使用此密钥的软件将停止工作。"
   },
-  "assignments": {
-    "summary": "谁拥有哪个角色，针对全部内容或某个摄像头。",
-    "who": "对象",
-    "role": "角色",
-    "scope": "范围",
-    "everything": "全部",
-    "scopeHelp": "选择一个摄像头，可将角色限制在该摄像头上。",
-    "deleteHelp": "此人或密钥将失去该角色所允许的权限。"
-  },
   "sessions": {
     "summary": "人员的登录位置。",
     "device": "设备",
     "current": "当前会话",
     "revoke": "退出登录",
     "revokeHelp": "该设备需要重新登录。"
-  },
-  "tenants": {
-    "summary": "此服务器上相互独立的家庭或场所，各有自己的摄像头和人员。",
-    "open": "切换到此租户",
-    "deleteHelp": "其摄像头、录像、事件和人员也会一并删除。"
   },
   "audit": {
     "summary": "登录、被拒绝的请求，以及访问权限或设置的更改。",
@@ -947,8 +914,6 @@
     "duplicate": "复制",
     "copyOf": "{{name}}（副本）",
     "name": "名称",
-    "description": "描述",
-    "type": "类型",
     "id": "ID",
     "createdAt": "创建时间",
     "search": "搜索",
@@ -963,5 +928,190 @@
     "deleteMany_other": "已选择 {{count}} 项。",
     "noMatches": "没有匹配项",
     "noMatchesHelp": "请更改或清除筛选条件。"
+  },
+  "password": {
+    "title": "设置您自己的密码",
+    "message": "此账户仍在使用初始密码，您网络中的任何人都可能登录。",
+    "later": "稍后"
+  },
+  "discovery": {
+    "network": "摄像头网络",
+    "badNetwork": "请输入网络，例如 192.168.1.0/24。",
+    "searching": "正在搜索...",
+    "saveNetwork": "搜索此网络",
+    "networkHelp": "如果摄像头的地址类似 192.168.1.20，请输入 192.168.1.0/24。多个网络用逗号分隔。",
+    "failed": "搜索失败",
+    "off": "Wink 没有在搜索新摄像头。",
+    "openSettings": "打开设置",
+    "needsNetwork": "您的摄像头在哪个网络？",
+    "needsNetworkHelp": "服务器无法判断摄像头所在的网络。只需输入一次，之后 Wink 会自动找到它们。",
+    "lastSearch": "上次搜索：{{time}}，发现摄像头：{{found}}。",
+    "automatic": "Wink 会自动搜索新摄像头。",
+    "networks": "已搜索：{{networks}}",
+    "changeNetwork": "更改网络",
+    "searchNow": "立即搜索"
+  },
+  "storage": {
+    "videoKept": "视频保留 {{time}}。",
+    "clipsKept": "片段保留 {{time}}。",
+    "clipsKeptForGood": "片段会一直保留，直到您删除。"
+  },
+  "footage": {
+    "summary": "回看任意时刻。",
+    "day": "日期",
+    "previousDay": "前一天",
+    "nextDay": "后一天",
+    "today": "今天",
+    "daySize": "{{size}} 视频",
+    "dayMenu": "当天的操作",
+    "deleteDay": "删除这一天",
+    "player": "播放器",
+    "videoOf": "{{name}} 的录像",
+    "noVideoDay": "这一天没有视频。",
+    "noVideoAfter": "此时刻之后没有更多视频。",
+    "playFailed": "无法播放视频。",
+    "newest": "已播放到最新的视频。",
+    "play": "播放",
+    "pause": "暂停",
+    "back10": "后退 10 秒",
+    "forward10": "前进 10 秒",
+    "previousEvent": "上一个事件",
+    "nextEvent": "下一个事件",
+    "speed": "速度",
+    "mute": "关闭声音",
+    "unmute": "打开声音",
+    "fullscreen": "全屏",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "wholeDay": "显示一整天",
+    "scroll": "显示的时段",
+    "timeline": "时间",
+    "legendVideo": "视频",
+    "hint": "点击或拖动以跳转。方向键每次移动 10 秒。",
+    "dayEvents": "当天的事件",
+    "noEvents": "没有发生任何事件。",
+    "select": "选择一段",
+    "cancelSelection": "取消选择",
+    "selection": "所选时段",
+    "selectionStart": "选择的起点",
+    "selectionEnd": "选择的终点",
+    "clipName": "片段名称",
+    "clipNameExample": "包裹送达",
+    "length": "时长：{{time}}。",
+    "noVideoInSelection": "这一段没有视频。",
+    "partlyVideo": "其中只有 {{time}} 有视频，片段会跳过其余部分。",
+    "tooLong": "片段最长为 {{time}}。",
+    "saveClip": "保存片段",
+    "saveAndDownload": "保存并下载",
+    "preparing": "正在准备...",
+    "playSelection": "从头播放",
+    "clipSaved": "片段已保存",
+    "clipFailed": "无法保存片段",
+    "openClips": "打开片段",
+    "deleteVideo": "删除视频",
+    "deleted": "视频已删除。",
+    "deleteTitle": "删除这段视频？",
+    "deleteDayTitle": "删除一整天的视频？",
+    "deleteMessage": "{{name}} 在 {{day}} {{from}} 至 {{to}} 的视频将被永久删除。",
+    "deleteDayMessage": "{{name}} 在 {{day}} 的所有视频将被永久删除。",
+    "deleteKeepsClips": "已保存的片段会保留。",
+    "deleteEdges": "由于视频以短文件保存，前后最多 {{time}} 的视频也可能被删除。已保存的片段会保留。"
+  },
+  "clips": {
+    "summary": "您保存的视频片段。",
+    "none": "还没有片段",
+    "noneHelp": "打开“录像”，选择当天的一段并保存。",
+    "make": "制作片段",
+    "rename": "重命名",
+    "deleteHelp": "片段将被永久删除。录像会保留到期满为止。",
+    "play": "播放",
+    "playNamed": "播放 {{name}}",
+    "playFailed": "此浏览器无法播放该片段，请下载后观看。",
+    "download": "下载",
+    "failed": "无法制作片段。",
+    "recorded": "录制时间",
+    "length": "时长",
+    "size": "大小",
+    "expires": "删除时间",
+    "savedBy": "保存者",
+    "openFootage": "在录像中打开"
+  },
+  "ai": {
+    "title": "AI",
+    "summary": "可以描述摄像头画面的模型。在“设置”中开启 AI 描述之前，不会发送任何内容。",
+    "endpoints": "AI 服务",
+    "endpointsHelp": "通过地址访问的互联网服务或家中的模型服务器。",
+    "addEndpoint": "添加服务",
+    "noEndpoint": "还没有添加服务。",
+    "harnesses": "AI 程序",
+    "harnessesHelp": "在 Wink 服务器上运行的命令行程序 (harness)，例如 Claude Code 或 Codex。",
+    "addHarness": "添加程序",
+    "noHarness": "还没有添加程序。",
+    "harnessInstall": "请在运行 Wink 服务器的电脑或容器中安装并登录此程序。Wink 不会安装它。",
+    "service": "服务",
+    "harness": "程序",
+    "model": "模型",
+    "modelHelp": "留空则使用该服务或程序的标准模型。",
+    "active": "启用",
+    "storedKeep": "已保存，留空则保持不变",
+    "willRemove": "保存时移除",
+    "remove": "移除",
+    "undoRemove": "保留",
+    "environment": "环境变量",
+    "environmentHelp": "运行程序时传入。值会加密保存，且不再显示。",
+    "addVariable": "添加变量",
+    "variableName": "变量名",
+    "variableValue": "变量值",
+    "badUrl": "请输入以 http:// 或 https:// 开头的地址。",
+    "badVariable": "请使用字母、数字和下划线，且不要以数字开头。",
+    "usedVariable": "列表中已有此变量。",
+    "menuOf": "{{name}} 的操作",
+    "secretsStored": "已保存的密钥：{{value}}",
+    "noSecrets": "没有保存密钥",
+    "test": "测试",
+    "testing": "正在测试...",
+    "testPassed": "工作正常 ({{time}})。",
+    "testFailed": "测试未成功。",
+    "deleteTitle": "删除此连接？",
+    "deleteHelp": "它保存的密钥也会一并删除。",
+    "fields": {
+      "ApiKey": "API 密钥",
+      "Endpoint": "地址 (URL)",
+      "AuthPlacement": "密钥的位置",
+      "AuthName": "标头或查询参数的名称",
+      "ImageUrlStyle": "图片",
+      "Auth": "登录方式",
+      "Token": "访问令牌",
+      "AnthropicVersion": "API 版本",
+      "WorkspaceId": "工作区 ID",
+      "Project": "项目 ID",
+      "Region": "区域",
+      "ServiceAccountJson": "服务账号密钥 (JSON)",
+      "AccessKeyId": "访问密钥 ID",
+      "SecretAccessKey": "私有访问密钥",
+      "SessionToken": "会话令牌",
+      "Executable": "程序文件",
+      "WorkingDirectory": "服务器上的工作文件夹",
+      "PermissionMode": "允许的操作",
+      "MuxEndpoint": "Mux 端点名称"
+    },
+    "options": {
+      "ApiKey": "API 密钥",
+      "EntraToken": "Entra ID 令牌",
+      "ServiceAccount": "服务账号",
+      "ApplicationDefault": "服务器的 Google 登录",
+      "Token": "访问令牌",
+      "Keys": "访问密钥",
+      "Environment": "服务器的 AWS 设置",
+      "Bearer": "Bearer 令牌",
+      "Header": "标头",
+      "Query": "查询参数",
+      "DataUrl": "随请求发送",
+      "RemoteUrlOnly": "只发送链接",
+      "Restricted": "仅回答",
+      "ReadOnly": "读取文件",
+      "WorkspaceWrite": "更改其文件夹中的文件",
+      "Unrestricted": "任何操作，无需询问"
+    }
   }
 }

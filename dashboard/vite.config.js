@@ -2,10 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Wink dashboard build. The dev server and preview both listen on 8801 (plan D7).
-// WINK_SERVER_URL is only used to proxy /openapi.json as a same-origin fallback for the
-// API Explorer; every other call goes straight to the server entered at login.
+// As nginx does in the Docker image, it passes API calls on to the server in WINK_SERVER_URL.
 const serverUrl = process.env.WINK_SERVER_URL || 'http://127.0.0.1:8800';
-const proxy = { '/openapi.json': { target: serverUrl, changeOrigin: true } };
+const target = { target: serverUrl, xfwd: true };
+const proxy = { '/api/': target, '/v1.0/': target, '/openapi.json': target, '/swagger': target };
 
 export default defineConfig({
   plugins: [react()],

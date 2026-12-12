@@ -43,40 +43,23 @@
     "home": "Home",
     "live": "Live",
     "events": "Events",
-    "recordings": "Recordings",
     "cameras": "Cameras",
     "users": "Users",
     "credentials": "Access keys",
-    "roles": "Roles",
-    "assignments": "Access",
     "sessions": "Sessions",
-    "tenants": "Tenants",
     "audit": "Audit log",
     "requestHistory": "Request History",
     "apiExplorer": "API Explorer",
     "settings": "Settings",
     "server": "Server Info",
     "groups": {
-      "security": "Security",
       "people": "People",
-      "observability": "Observability",
-      "system": "System"
-    }
-  },
-  "roles": {
-    "admin": "System administrator",
-    "tenantAdmin": "Administrator",
-    "member": "Member",
-    "summary": "What each role allows. Assign roles on the Access page.",
-    "permissions": "Permissions",
-    "permissionsOf": "Permissions of {{name}}",
-    "noPermissions": "This role has no permissions yet.",
-    "effect": "Effect",
-    "operation": "Operation",
-    "resource": "Applies to",
-    "builtIn": "Built in",
-    "builtInHelp": "This role cannot be changed here. Make your own role to choose different permissions.",
-    "deleteHelp": "Everyone who holds this role loses what it allows."
+      "setup": "Setup",
+      "advanced": "Advanced"
+    },
+    "footage": "Footage",
+    "clips": "Clips",
+    "ai": "AI"
   },
   "status": {
     "active": "Active",
@@ -94,7 +77,7 @@
     "lightMode": "Switch to light theme",
     "darkMode": "Switch to dark theme",
     "logout": "Sign out",
-    "tenant": "Tenant"
+    "discord": "Wink on Discord"
   },
   "login": {
     "title": "Sign in",
@@ -104,13 +87,11 @@
     "password": "Password",
     "show": "Show password",
     "hide": "Hide password",
-    "tenant": "Tenant ID",
-    "otherTenant": "Sign in to another tenant",
     "remember": "Stay signed in on this device",
     "connect": "Sign in",
     "connecting": "Signing in...",
     "restoring": "Restoring your session...",
-    "firstRun": "First time? The server writes the first password to data/initial-admin.txt.",
+    "firstRun": "First time? Sign in with admin@wink and the password \"password\", then choose your own.",
     "errors": {
       "badUrl": "Enter an absolute http or https URL.",
       "required": "Enter your email and password.",
@@ -122,7 +103,9 @@
       "restoreUnreachable": "Could not reach {{url}} to restore your session.",
       "sessionExpired": "Your session has ended. Sign in again."
     },
-    "insecure": "This address is not encrypted. Use it only on your own network."
+    "insecure": "This address is not encrypted. Use it only on your own network.",
+    "connectsTo": "Server: {{url}}",
+    "changeServer": "Change"
   },
   "errors": {
     "network": "The server could not be reached.",
@@ -141,7 +124,7 @@
     "hints": {
       "network": "Check that the server is running and reachable from this browser, then retry.",
       "badRequest": "Fix the problems listed above and submit again.",
-      "forbidden": "Ask an administrator for access.",
+      "forbidden": "Sign out, sign in again, and retry.",
       "unprocessable": "Check the camera address, username, and password.",
       "tooManyRequests": "Wait a minute, then try again.",
       "badGateway": "Check that the camera is on and connected, then try again.",
@@ -213,29 +196,24 @@
   "home": {
     "title": "Home",
     "summary": "Your cameras and what they saw.",
-    "kpiLabel": "Key indicators",
-    "kpi": {
-      "cameras": "Cameras online",
-      "onlineOf": "{{online}} of {{total}}",
-      "events": "Events (Last Day)",
-      "unreviewed": "To review",
-      "recordings": "Recordings",
-      "freeSpace": "Free space"
-    },
     "attention": {
       "title": "Needs attention",
-      "none": "Nothing needs attention.",
       "open": "Open",
       "unreachable": "The server is not responding.",
       "ffmpegMissing": "ffmpeg is not installed on the server, so nothing can be recorded or watched.",
-      "cameraOffline": "{{name}} is offline.",
-      "unreviewed_one": "{{count}} event has not been reviewed.",
-      "unreviewed_other": "{{count}} events have not been reviewed."
+      "cameraMoved": "{{name}} has a new address."
     },
     "activityTitle": "Event activity",
     "recentEvents": "Recent events",
     "viewAllEvents": "View all events",
-    "noEvents": "No events yet."
+    "noEvents": "No events yet.",
+    "online": "{{online}} of {{total}} cameras online",
+    "watchLive": "Watch live",
+    "storage": {
+      "title": "Storage",
+      "change": "Change",
+      "free": "free"
+    }
   },
   "externalServices": {
     "title": "External services",
@@ -400,10 +378,8 @@
   },
   "settings": {
     "title": "Settings",
-    "summary": "Edit the server settings file. Live settings apply on save; settings marked Restart take effect after a restart.",
+    "summary": "Changes apply when you save. Settings marked Restart need a restart of the server.",
     "file": "Settings file",
-    "notAdminTitle": "Server settings are for system administrators",
-    "notAdminMessage": "You can still choose the language and appearance here.",
     "preferences": "Dashboard preferences",
     "preferencesHelp": "Stored in this browser only.",
     "sections": "Settings sections",
@@ -434,8 +410,6 @@
     "newItem": "New item",
     "removeItem": "Remove",
     "badges": {
-      "live": "Live",
-      "liveHelp": "Applies as soon as you save.",
       "restart": "Restart",
       "restartHelp": "Takes effect after the server restarts.",
       "env": "Env: {{name}}",
@@ -466,13 +440,7 @@
       "Postgresql": "PostgreSQL",
       "SqlServer": "SQL Server",
       "grpc": "gRPC",
-      "httpprotobuf": "HTTP (protobuf)",
-      "Ollama": "Ollama",
-      "OpenAi": "OpenAI",
-      "OpenAiCompatible": "OpenAI-compatible",
-      "AzureOpenAi": "Azure OpenAI",
-      "Anthropic": "Anthropic",
-      "Gemini": "Gemini"
+      "httpprotobuf": "HTTP (protobuf)"
     },
     "severity": {
       "0": "0 Debug",
@@ -511,12 +479,12 @@
         "help": "OpenTelemetry export, Prometheus scrape endpoint, and Loki logs."
       },
       "media": {
-        "title": "Storage",
-        "help": "Where video and snapshots are stored, and the ffmpeg programs that process them."
+        "title": "Video programs",
+        "help": "The ffmpeg programs that process video."
       },
       "recording": {
         "title": "Recording",
-        "help": "File length and how much disk space recordings may use. When space runs out, the oldest unprotected recordings are deleted first."
+        "help": "How video is recorded. Each camera chooses when it records."
       },
       "motion": {
         "title": "Motion detection",
@@ -528,15 +496,19 @@
       },
       "discovery": {
         "title": "Camera discovery",
-        "help": "Finding ONVIF cameras on the local network."
+        "help": "Finds new cameras on your network by itself."
       },
       "analysis": {
         "title": "AI descriptions",
-        "help": "Describes event snapshots with a vision model. Snapshots are sent to the endpoint chosen here."
+        "help": "Describes events with an AI model. Pictures of events are sent to the connection chosen here."
       },
       "security": {
         "title": "Sign-in and security",
         "help": "Sessions, sign-in limits, and secrets."
+      },
+      "storage": {
+        "title": "Storage and retention",
+        "help": "How long video and clips are kept, and where. When space runs out, the oldest video is deleted first."
       }
     },
     "fields": {
@@ -592,7 +564,7 @@
         "TraceSamplingRatio": "Trace sampling ratio"
       },
       "Media": {
-        "StorageDirectory": "Storage directory",
+        "StorageDirectory": "Storage folder",
         "FfmpegPath": "ffmpeg path",
         "FfprobePath": "ffprobe path",
         "ProbeTimeoutMs": "Camera check timeout (ms)"
@@ -601,8 +573,9 @@
         "Enable": "Recording",
         "SegmentSeconds": "File length (seconds)",
         "MotionPaddingSeconds": "Keep before and after motion (seconds)",
-        "MaxStorageGigabytes": "Most space to use (GB, 0 for no limit)",
-        "MinimumFreeGigabytes": "Space to keep free (GB)"
+        "MaxStorageGigabytes": "Most space to use (GB)",
+        "MinimumFreeGigabytes": "Space to keep free (GB)",
+        "RetentionHours": "Keep video (hours)"
       },
       "Motion": {
         "Enable": "Motion detection",
@@ -616,28 +589,48 @@
       },
       "Discovery": {
         "Enable": "Discovery",
-        "TimeoutMs": "Search time (ms)"
+        "TimeoutMs": "Search time (ms)",
+        "ScanAddresses": "Try every address",
+        "LearnFromRequests": "Learn the network from visitors",
+        "Subnets": "Networks",
+        "IntervalSeconds": "Time between searches (seconds)"
       },
       "Analysis": {
         "Enable": "AI descriptions",
-        "Provider": "Provider",
-        "Endpoint": "Endpoint URL",
-        "ApiKey": "API key",
         "Model": "Model",
         "Prompt": "Instructions",
         "TimeoutMs": "Timeout (ms)",
-        "MaxOutputTokens": "Longest answer (tokens)"
+        "MaxOutputTokens": "Longest answer (tokens)",
+        "ConnectionId": "AI connection"
       },
       "Security": {
         "EncryptionKey": "Encryption key",
-        "AdminApiKey": "Admin API key",
         "SessionLifetimeMinutes": "Session length (minutes)",
         "MediaLinkLifetimeMinutes": "Media link lifetime (minutes)",
         "MaxFailedSignInsPerMinute": "Failed sign-ins allowed per minute",
         "AuditRetentionDays": "Keep the audit log (days)"
+      },
+      "Clips": {
+        "RetentionDays": "Keep clips (days)",
+        "MaxMinutes": "Longest clip (minutes)"
       }
     },
-    "readOnly": "Set in the settings file on the server. It cannot be changed here."
+    "readOnly": "Set in the settings file on the server. It cannot be changed here.",
+    "fileHelp": "These settings are in a JSON file on the server. You can change them here or in the file.",
+    "copyFile": "Copy the file path",
+    "forGood": "Until deleted",
+    "thatIs": "That is {{time}}.",
+    "manageConnections": "Manage AI connections",
+    "help": {
+      "clipRetention": "0 keeps clips until you delete them.",
+      "maxStorage": "0 means no limit.",
+      "minimumFree": "The oldest video is deleted to keep this much free.",
+      "storageDirectory": "Existing video is not moved when you change this.",
+      "scanAddresses": "Tries every address of the network, for cameras that do not announce themselves.",
+      "learnFromRequests": "Looks for cameras on the network you use Wink from.",
+      "subnets": "One network per line. Leave empty to choose automatically.",
+      "analysisModel": "Leave empty to use the model of the connection."
+    }
   },
   "server": {
     "title": "Server Info",
@@ -652,7 +645,6 @@
     "ffmpegMissingHelp": "Install ffmpeg and ffprobe on the server.",
     "identity": "Identity",
     "principal": "User",
-    "role": "Role",
     "dashboardVersion": "Dashboard version",
     "repository": "Repository",
     "copyUrl": "Copy {{name}}",
@@ -682,13 +674,15 @@
     "eventType": {
       "Motion": "Motion",
       "CameraOffline": "Camera offline",
-      "CameraOnline": "Camera online"
+      "CameraOnline": "Camera online",
+      "CameraDiscovered": "New camera found"
     },
     "cameraStatus": {
       "Unknown": "Not checked",
       "Online": "Online",
       "Offline": "Offline",
-      "Disabled": "Off"
+      "Disabled": "Off",
+      "NeedsSignIn": "Needs sign-in"
     },
     "recordingMode": {
       "Off": "Off",
@@ -700,35 +694,6 @@
       "CreatedAscending": "Oldest first",
       "NameAscending": "Name, A to Z",
       "NameDescending": "Name, Z to A"
-    },
-    "operation": {
-      "All": "Everything",
-      "Create": "Add",
-      "Read": "View",
-      "Update": "Change",
-      "Delete": "Delete",
-      "Write": "Add, change, and delete",
-      "Execute": "Run",
-      "Admin": "Manage"
-    },
-    "permissionType": {
-      "Permit": "Allow",
-      "Deny": "Refuse"
-    },
-    "resourceType": {
-      "All": "Everything",
-      "Tenant": "Tenant",
-      "User": "User",
-      "Credential": "Access key",
-      "Session": "Session",
-      "Role": "Role",
-      "Assignment": "Access",
-      "Audit": "Audit log",
-      "RequestHistory": "Request history",
-      "Camera": "Camera",
-      "Recording": "Recording",
-      "Event": "Event",
-      "System": "System"
     },
     "auditEvent": {
       "LoginSuccess": "Sign-in",
@@ -744,6 +709,11 @@
       "Success": "Succeeded",
       "Failure": "Failed",
       "Denied": "Refused"
+    },
+    "clipStatus": {
+      "Processing": "Being made",
+      "Ready": "Ready",
+      "Failed": "Failed"
     }
   },
   "appearance": {
@@ -773,7 +743,8 @@
       "lavender": "Lavender",
       "mint": "Mint",
       "sandstone": "Sandstone",
-      "terracotta": "Terracotta"
+      "terracotta": "Terracotta",
+      "wink": "Wink"
     }
   },
   "account": {
@@ -798,25 +769,6 @@
       "failure": "Camera status: {{value}}"
     }
   },
-  "setup": {
-    "title": "Set up Wink",
-    "camera": {
-      "title": "Add a camera",
-      "help": "Find it on your network or enter its address."
-    },
-    "online": {
-      "title": "Watch it live",
-      "help": "The camera shows as online within a minute."
-    },
-    "recording": {
-      "title": "Check a recording",
-      "help": "The first recording appears after a few minutes."
-    },
-    "people": {
-      "title": "Invite people",
-      "help": "Give others their own sign-in. This is optional."
-    }
-  },
   "live": {
     "summary": "What your cameras see now.",
     "perPage": "Cameras per page",
@@ -825,12 +777,16 @@
     "connecting": "Connecting...",
     "lost": "The video stopped. Trying again...",
     "open": "Open {{name}}",
-    "videoOf": "Live video from {{name}}"
+    "videoOf": "Live video from {{name}}",
+    "live": "Live",
+    "quality": "Picture quality",
+    "high": "High",
+    "low": "Low",
+    "earlier": "Earlier video from {{name}}"
   },
   "cameras": {
     "summary": "Cameras this server records.",
     "camera": "Camera",
-    "add": "Add camera",
     "status": "Status",
     "location": "Location",
     "address": "Address",
@@ -838,12 +794,6 @@
     "lastSeen": "Last seen",
     "connection": "Connection",
     "recording": "Recording",
-    "found": "Found on your network",
-    "searching": "Searching your network...",
-    "searchAgain": "Search again",
-    "noneFound": "No cameras answered. Enter the address below.",
-    "alreadyAdded": "Added",
-    "use": "Use",
     "onvifPort": "ONVIF port",
     "username": "Camera username",
     "changePassword": "Change the camera password",
@@ -859,29 +809,62 @@
     "testFailed": "No video from the camera",
     "badUrl": "Enter an rtsp, rtsps, http, or https URL.",
     "recordingMode": "Record",
-    "retentionDays": "Keep for (days)",
     "audio": "Record sound",
     "audioHelp": "Laws on recording sound differ by place. Check yours first.",
     "motion": "Detect motion",
     "sensitivity": "Motion sensitivity",
     "describe": "Describe events with AI",
     "describeHelp": "Sends a snapshot of each event to the model chosen in Settings.",
-    "deleteHelp": "The recordings and events of this camera are deleted too."
-  },
-  "recordings": {
-    "summary": "Recorded video. Protected recordings are never deleted to save space.",
-    "start": "Start",
-    "length": "Length",
-    "size": "Size",
-    "isProtected": "Protected",
-    "protect": "Protect",
-    "unprotect": "Remove protection",
-    "protected": "The recording is protected.",
-    "unprotected": "The recording is no longer protected.",
-    "play": "Play recording",
-    "playFailed": "This browser cannot play the recording. Download it instead.",
-    "download": "Download video",
-    "deleteHelp": "The video is deleted from the server. This cannot be undone."
+    "deleteHelp": "The recordings and events of this camera are deleted too.",
+    "needsSignIn": "Sign in to {{name}}",
+    "setUp": "Set up",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "signInFailed": "The camera did not accept the sign-in",
+    "signInHelp": "Use the username and password you set in the camera's own app. They are stored encrypted on your server.",
+    "setUpTitle": "Set up a new camera",
+    "movedTitle": "New address for {{name}}",
+    "nameIt": "What do you call it?",
+    "nameExample": "Front door",
+    "password": "Camera password",
+    "noOnvif": "The camera does not support automatic setup (ONVIF)?",
+    "enterByHand": "Enter its video address yourself",
+    "ready": "{{name}} is ready.",
+    "pictureOf": "Latest picture from {{name}}",
+    "firmware": "Firmware",
+    "serial": "Serial number",
+    "modelUnknown": "Unknown model",
+    "about": "About this camera",
+    "deleteTitle": "Delete {{name}}?",
+    "settings": "Camera settings",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "waiting": "Found on your network and waiting for you to sign in.",
+    "foundAgo": "Found {{time}}",
+    "menuOf": "Actions for {{name}}",
+    "none": "No cameras yet",
+    "noneSearching": "Searching your network. Cameras appear here by themselves.",
+    "noneHelp": "Connect a camera to your network. It appears here by itself, usually within a minute.",
+    "addByHand": "Add by hand",
+    "yours": "Your cameras",
+    "anyStatus": "Any status",
+    "records": {
+      "Off": "Not recording",
+      "Continuous": "Records all the time",
+      "Motion": "Records motion"
+    },
+    "seen": "last seen {{time}}",
+    "moved": "This camera now answers at {{address}}.",
+    "useNewAddress": "Use the new address",
+    "movedHelp": "Your router probably gave it another address. Enter the camera password to confirm.",
+    "offlineTitle": "This camera is offline",
+    "isOff": "This camera is off",
+    "isOffHelp": "It does not record or look for motion. Turn it on to see it here.",
+    "noStream": "No video address yet",
+    "noStreamHelp": "Sign in to the camera, or enter its video address in the camera settings.",
+    "watchEarlier": "Watch earlier video",
+    "gone": "This camera does not exist any more.",
+    "all": "All cameras"
   },
   "events": {
     "summary": "Motion, and cameras that went offline or came back.",
@@ -897,24 +880,21 @@
     "reviewedBy": "{{name}}, {{time}}",
     "review": "Mark as reviewed",
     "unreview": "Mark as not reviewed",
-    "deleteHelp": "The event and its snapshot are deleted. Recordings stay."
+    "deleteHelp": "The event and its snapshot are deleted. Recordings stay.",
+    "watch": "Watch in Footage"
   },
   "users": {
     "summary": "People who can sign in.",
     "firstName": "First name",
     "lastName": "Last name",
-    "access": "Access level",
     "newPassword": "New password",
     "newPasswordHelp": "Leave empty to keep the current password.",
-    "tenantAdminHelp": "Can do everything in this tenant.",
-    "adminHelp": "Can also manage the server, its settings, and every tenant.",
-    "deleteHelp": "The person is signed out and their access keys stop working."
+    "deleteHelp": "The person is signed out and their access keys stop working.",
+    "defaultPassword": "Default password"
   },
   "credentials": {
     "summary": "Keys for scripts and other software.",
     "owner": "Belongs to",
-    "noRole": "Same access as the owner",
-    "roleHelp": "Choose a role to give the key less access than its owner.",
     "expires": "Expires",
     "expiresHelp": "Leave empty for a key that does not expire.",
     "accessKey": "Access key",
@@ -924,26 +904,12 @@
     "secretOnce": "Copy the secret key now. It is not shown again.",
     "deleteHelp": "Software that uses this key stops working."
   },
-  "assignments": {
-    "summary": "Who has which role, for everything or for one camera.",
-    "who": "Who",
-    "role": "Role",
-    "scope": "Scope",
-    "everything": "Everything",
-    "scopeHelp": "Choose a camera to limit the role to it.",
-    "deleteHelp": "The person or key loses what this role allowed."
-  },
   "sessions": {
     "summary": "Where people are signed in.",
     "device": "Device",
     "current": "This session",
     "revoke": "Sign out",
     "revokeHelp": "That device has to sign in again."
-  },
-  "tenants": {
-    "summary": "Separate homes or sites on this server, each with its own cameras and people.",
-    "open": "Switch to this tenant",
-    "deleteHelp": "Its cameras, recordings, events, and people are deleted too."
   },
   "audit": {
     "summary": "Sign-ins, refused requests, and changes to access or settings.",
@@ -957,8 +923,6 @@
     "duplicate": "Duplicate",
     "copyOf": "{{name}} (copy)",
     "name": "Name",
-    "description": "Description",
-    "type": "Type",
     "id": "ID",
     "createdAt": "Created",
     "search": "Search",
@@ -975,5 +939,190 @@
     "deleteMany_other": "{{count}} items selected.",
     "noMatches": "Nothing matches",
     "noMatchesHelp": "Change or clear the filters."
+  },
+  "password": {
+    "title": "Choose your own password",
+    "message": "This account still uses the password it came with, so anyone on your network could sign in.",
+    "later": "Later"
+  },
+  "discovery": {
+    "network": "Camera network",
+    "badNetwork": "Enter a network such as 192.168.1.0/24.",
+    "searching": "Searching...",
+    "saveNetwork": "Search this network",
+    "networkHelp": "If your cameras have addresses like 192.168.1.20, enter 192.168.1.0/24. Separate several networks with commas.",
+    "off": "Wink is not looking for new cameras.",
+    "openSettings": "Open settings",
+    "needsNetwork": "Where are your cameras?",
+    "needsNetworkHelp": "The server cannot tell which network your cameras are on. Enter it once, and Wink finds them from then on.",
+    "lastSearch": "Last search {{time}}, cameras seen: {{found}}.",
+    "automatic": "Wink looks for new cameras by itself.",
+    "networks": "Searched: {{networks}}",
+    "changeNetwork": "Change network",
+    "searchNow": "Search now",
+    "failed": "The search did not work"
+  },
+  "storage": {
+    "videoKept": "Video is kept for {{time}}.",
+    "clipsKept": "Clips are kept for {{time}}.",
+    "clipsKeptForGood": "Clips are kept until you delete them."
+  },
+  "footage": {
+    "summary": "Go back to any moment.",
+    "day": "Day",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today",
+    "daySize": "{{size}} of video",
+    "dayMenu": "Actions for this day",
+    "deleteDay": "Delete this day",
+    "player": "Player",
+    "videoOf": "Recorded video from {{name}}",
+    "noVideoDay": "No video from this day.",
+    "noVideoAfter": "No more video after this moment.",
+    "playFailed": "The video could not be played.",
+    "newest": "That was the newest video.",
+    "play": "Play",
+    "pause": "Pause",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "previousEvent": "Previous event",
+    "nextEvent": "Next event",
+    "speed": "Speed",
+    "mute": "Turn sound off",
+    "unmute": "Turn sound on",
+    "fullscreen": "Full screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "wholeDay": "Show the whole day",
+    "scroll": "Part of the day shown",
+    "timeline": "Time of day",
+    "legendVideo": "Video",
+    "hint": "Click or drag to go to a moment. Arrow keys move 10 seconds.",
+    "dayEvents": "Events of this day",
+    "noEvents": "Nothing happened.",
+    "select": "Select a part",
+    "cancelSelection": "Cancel selection",
+    "selection": "Selected part",
+    "selectionStart": "Start of the selection",
+    "selectionEnd": "End of the selection",
+    "clipName": "Clip name",
+    "clipNameExample": "Package delivery",
+    "length": "Length: {{time}}.",
+    "noVideoInSelection": "There is no video in this part.",
+    "partlyVideo": "Only {{time}} of it has video. The clip skips the rest.",
+    "tooLong": "A clip can be at most {{time}} long.",
+    "saveClip": "Save clip",
+    "saveAndDownload": "Save and download",
+    "preparing": "Preparing...",
+    "playSelection": "Play from start",
+    "clipSaved": "Clip saved",
+    "clipFailed": "The clip could not be saved",
+    "openClips": "Open clips",
+    "deleteVideo": "Delete video",
+    "deleted": "The video was deleted.",
+    "deleteTitle": "Delete this video?",
+    "deleteDayTitle": "Delete the whole day?",
+    "deleteMessage": "Video from {{name}} between {{from}} and {{to}} on {{day}} is deleted for good.",
+    "deleteDayMessage": "All video from {{name}} on {{day}} is deleted for good.",
+    "deleteKeepsClips": "Saved clips stay.",
+    "deleteEdges": "Up to {{time}} before and after can go too, because video is stored in short files. Saved clips stay."
+  },
+  "clips": {
+    "summary": "Parts of video that you saved.",
+    "none": "No clips yet",
+    "noneHelp": "Open Footage, select a part of the day, and save it.",
+    "make": "Make a clip",
+    "rename": "Rename",
+    "deleteHelp": "The clip is deleted for good. The recorded video stays until its time is up.",
+    "play": "Play",
+    "playNamed": "Play {{name}}",
+    "playFailed": "This browser cannot play the clip. Download it instead.",
+    "download": "Download",
+    "failed": "The clip could not be made.",
+    "recorded": "Recorded",
+    "length": "Length",
+    "size": "Size",
+    "expires": "Deleted",
+    "savedBy": "Saved by",
+    "openFootage": "Open in Footage"
+  },
+  "ai": {
+    "title": "AI",
+    "summary": "Models that can describe what your cameras see. Nothing is sent until you turn on AI descriptions in Settings.",
+    "endpoints": "AI services",
+    "endpointsHelp": "A service on the internet or a model server at home, reached by its address.",
+    "addEndpoint": "Add service",
+    "noEndpoint": "No service added yet.",
+    "harnesses": "AI programs",
+    "harnessesHelp": "Command-line programs (harnesses) such as Claude Code or Codex that run on the Wink server.",
+    "addHarness": "Add program",
+    "noHarness": "No program added yet.",
+    "harnessInstall": "Install and sign in to this program on the computer or in the container where the Wink server runs. Wink does not install it.",
+    "service": "Service",
+    "harness": "Program",
+    "model": "Model",
+    "modelHelp": "Leave empty to use the standard model of the service or program.",
+    "active": "In use",
+    "storedKeep": "Stored, leave empty to keep",
+    "willRemove": "Removed when you save",
+    "remove": "Remove",
+    "undoRemove": "Keep",
+    "environment": "Environment variables",
+    "environmentHelp": "Passed to the program when it runs. Values are stored encrypted and never shown again.",
+    "addVariable": "Add variable",
+    "variableName": "Variable name",
+    "variableValue": "Variable value",
+    "badUrl": "Enter an address that starts with http:// or https://.",
+    "badVariable": "Use letters, digits, and underscores, and do not start with a digit.",
+    "usedVariable": "This variable is already in the list.",
+    "menuOf": "Actions for {{name}}",
+    "secretsStored": "Stored secrets: {{value}}",
+    "noSecrets": "No secrets stored",
+    "test": "Test",
+    "testing": "Testing...",
+    "testPassed": "It works ({{time}}).",
+    "testFailed": "It did not work.",
+    "deleteTitle": "Delete this connection?",
+    "deleteHelp": "Its stored secrets are deleted too.",
+    "fields": {
+      "ApiKey": "API key",
+      "Endpoint": "Address (URL)",
+      "AuthPlacement": "Where the key goes",
+      "AuthName": "Name of the header or query parameter",
+      "ImageUrlStyle": "Pictures",
+      "Auth": "Sign in with",
+      "Token": "Access token",
+      "AnthropicVersion": "API version",
+      "WorkspaceId": "Workspace ID",
+      "Project": "Project ID",
+      "Region": "Region",
+      "ServiceAccountJson": "Service account key (JSON)",
+      "AccessKeyId": "Access key ID",
+      "SecretAccessKey": "Secret access key",
+      "SessionToken": "Session token",
+      "Executable": "Program file",
+      "WorkingDirectory": "Working folder on the server",
+      "PermissionMode": "What it may do",
+      "MuxEndpoint": "Mux endpoint name"
+    },
+    "options": {
+      "ApiKey": "API key",
+      "EntraToken": "Entra ID token",
+      "ServiceAccount": "Service account",
+      "ApplicationDefault": "Google login of the server",
+      "Token": "Access token",
+      "Keys": "Access keys",
+      "Environment": "AWS settings of the server",
+      "Bearer": "Bearer token",
+      "Header": "Header",
+      "Query": "Query parameter",
+      "DataUrl": "Send in the request",
+      "RemoteUrlOnly": "Send a link only",
+      "Restricted": "Answer only",
+      "ReadOnly": "Read files",
+      "WorkspaceWrite": "Change files in its folder",
+      "Unrestricted": "Anything, without asking"
+    }
   }
 }

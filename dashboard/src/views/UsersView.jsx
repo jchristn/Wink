@@ -1,23 +1,18 @@
-import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import ResourceView from '../components/ResourceView';
 import StatusBadge from '../components/StatusBadge';
-import { roleKey } from '../utils/labels';
 
 /** People who can sign in. */
 function UsersView() {
   const { t } = useTranslation();
-  const { isAdmin } = useAuth();
   return (
     <ResourceView
       collection="users"
       title={t('nav.users')}
       summary={t('users.summary')}
-      resource="User"
       nameOf={(u) => u.Email || u.Id}
-      isLocked={(u) => u.IsAdmin && !isAdmin}
       deleteMessage={t('users.deleteHelp')}
-      blank={{ Email: '', FirstName: '', LastName: '', Password: '', IsTenantAdmin: false, IsAdmin: false, Active: true }}
+      blank={{ Email: '', FirstName: '', LastName: '', Password: '', Active: true }}
       toBody={(v) => ({ ...v, Password: v.Password || null })}
       filters={[
         {
@@ -35,14 +30,15 @@ function UsersView() {
         { name: 'Password', label: t('users.newPassword'), type: 'password', editOnly: true, help: t('users.newPasswordHelp') },
         { name: 'FirstName', label: t('users.firstName') },
         { name: 'LastName', label: t('users.lastName') },
-        { name: 'IsTenantAdmin', label: t('roles.tenantAdmin'), type: 'bool', help: t('users.tenantAdminHelp') },
-        ...(isAdmin ? [{ name: 'IsAdmin', label: t('roles.admin'), type: 'bool', help: t('users.adminHelp') }] : []),
         { name: 'Active', label: t('status.active'), type: 'bool' }
       ]}
       columns={[
-        { key: 'Email', label: t('login.email'), pinned: true, render: (u) => <strong>{u.Email}</strong> },
+        { key: 'Email', label: t('login.email'), pinned: true, render: (u) => (
+            <>
+              <strong>{u.Email}</strong> {u.PasswordIsDefault ? <span className="badge badge-warning">{t('users.defaultPassword')}</span> : null}
+            </>
+          ) },
         { key: 'name', label: t('form.name'), render: (u) => [u.FirstName, u.LastName].filter(Boolean).join(' ') },
-        { key: 'access', label: t('users.access'), render: (u) => t(roleKey(u)) },
         { key: 'Active', label: t('status.active'), render: (u) => <StatusBadge kind="active" value={u.Active} /> }
       ]}
     />

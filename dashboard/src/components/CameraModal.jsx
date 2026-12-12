@@ -6,7 +6,7 @@ import Modal from './Modal';
 import RecordForm, { requiredErrors } from './RecordForm';
 import Tabs from './Tabs';
 import Icon from './Icon';
-import { ErrorBanner, LoadingState, Notice } from './States';
+import { ErrorBanner, Notice } from './States';
 import { addressChanged, isStreamUrl } from '../shared/cameraUrl';
 
 export const NEW_CAMERA = {
@@ -19,7 +19,6 @@ export const NEW_CAMERA = {
   MainStreamUrl: '',
   SubStreamUrl: '',
   RecordingMode: 'Continuous',
-  RetentionDays: 14,
   AudioEnabled: false,
   MotionEnabled: true,
   MotionSensitivity: 50,
@@ -27,60 +26,7 @@ export const NEW_CAMERA = {
   Active: true
 };
 
-/** Cameras that answered on the local network. */
-function Discovery({ onPick }) {
-  const { t } = useTranslation();
-  const { apiClient } = useAuth();
-  const [state, setState] = useState({ loading: true, error: null, found: [] });
-
-  const run = async () => {
-    setState({ loading: true, error: null, found: [] });
-    try {
-      const r = await apiClient.discoverCameras();
-      setState({ loading: false, error: null, found: r.Objects || [] });
-    } catch (error) {
-      setState({ loading: false, error, found: [] });
-    }
-  };
-  useEffect(() => {
-    run();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiClient]);
-
-  return (
-    <section className="discovery" aria-label={t('cameras.found')}>
-      <div className="panel-header">
-        <h3 className="section-label">{t('cameras.found')}</h3>
-        <button type="button" className="button button-secondary button-sm" onClick={run} disabled={state.loading}>
-          <Icon name="search" />
-          {t('cameras.searchAgain')}
-        </button>
-      </div>
-      {state.loading ? <LoadingState compact label={t('cameras.searching')} /> : null}
-      {state.error ? <ErrorBanner error={state.error} /> : null}
-      {!state.loading && !state.error && !state.found.length ? <p className="muted">{t('cameras.noneFound')}</p> : null}
-      <ul className="discovery-list">
-        {state.found.map((c) => (
-          <li key={c.Hostname + ':' + c.OnvifPort}>
-            <div>
-              <strong>{c.Name || c.Hostname}</strong>
-              <span className="muted mono">{c.Hostname + ':' + c.OnvifPort + (c.Hardware ? ' ' + c.Hardware : '')}</span>
-            </div>
-            {c.AlreadyAdded ? (
-              <span className="badge badge-neutral">{t('cameras.alreadyAdded')}</span>
-            ) : (
-              <button type="button" className="button button-secondary button-sm" onClick={() => onPick(c)}>
-                {t('cameras.use')}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** Add or change a camera: find it, read its streams over ONVIF, test the stream, then choose how to record. */
+/** Every detail of a camera: its address, its streams, and how to record it. Also adds a camera by hand. */
 function CameraModal({ camera, onClose, onSaved }) {
   const { t } = useTranslation();
   const { apiClient } = useAuth();
@@ -140,6 +86,8 @@ function CameraModal({ camera, onClose, onSaved }) {
       change({
         Manufacturer: r.Manufacturer || values.Manufacturer,
         Model: r.Model || values.Model,
+        FirmwareVersion: r.FirmwareVersion || values.FirmwareVersion,
+        SerialNumber: r.SerialNumber || values.SerialNumber,
         Name: values.Name || [r.Manufacturer, r.Model].filter(Boolean).join(' '),
         MainStreamUrl: bySize.length ? bySize[0].Url : values.MainStreamUrl,
         SubStreamUrl: bySize.length > 1 ? bySize[bySize.length - 1].Url : ''
@@ -157,14 +105,13 @@ function CameraModal({ camera, onClose, onSaved }) {
     { name: 'Hostname', label: t('cameras.address'), mono: true, placeholder: '192.168.1.20' },
     { name: 'OnvifPort', label: t('cameras.onvifPort'), type: 'number', min: 1, max: 65535 },
     { name: 'Username', label: t('cameras.username') },
-    ...(askPassword ? [{ name: 'Password', label: t('login.password'), type: 'password', help: moved ? t('cameras.passwordAgain') : null, required: moved }] : []),
+    ...(askPassword ? [{ name: 'Password', label: t('cameras.password'), type: 'password', help: moved ? t('cameras.passwordAgain') : null, required: moved }] : []),
     { name: 'MainStreamUrl', label: t('cameras.mainStream'), mono: true, wide: true, required: true, placeholder: 'rtsp://192.168.1.20:554/stream1' },
     { name: 'SubStreamUrl', label: t('cameras.subStream'), mono: true, wide: true, help: t('cameras.subStreamHelp') }
   ];
   const recording = [
     { name: 'Active', label: t('status.active'), type: 'bool' },
     { name: 'RecordingMode', label: t('cameras.recordingMode'), type: 'select', options: ['Continuous', 'Motion', 'Off'].map((m) => ({ value: m, label: t('enums.recordingMode.' + m) })) },
-    { name: 'RetentionDays', label: t('cameras.retentionDays'), type: 'number', min: 1, max: 3650 },
     { name: 'AudioEnabled', label: t('cameras.audio'), type: 'bool', help: t('cameras.audioHelp') },
     { name: 'MotionEnabled', label: t('cameras.motion'), type: 'bool', disabled: values.RecordingMode === 'Motion' },
     { name: 'MotionSensitivity', label: t('cameras.sensitivity'), type: 'range', min: 1, max: 100 },
@@ -178,7 +125,7 @@ function CameraModal({ camera, onClose, onSaved }) {
     setErrors(found);
     if (Object.keys(found).length) return setTab('connection');
     return run('save', async () => {
-      const body = { ...values, Password: password, OnvifPort: Number(values.OnvifPort) || 80, RetentionDays: Number(values.RetentionDays) || 14 };
+      const body = { ...values, Password: password, OnvifPort: Number(values.OnvifPort) || 80 };
       if (isNew) await apiClient.create('cameras', body);
       else await apiClient.update('cameras', camera.Id, body);
       notify('success', isNew ? 'form.created' : 'form.saved');
@@ -191,7 +138,7 @@ function CameraModal({ camera, onClose, onSaved }) {
       open
       onClose={onClose}
       size="lg"
-      title={isNew ? t('cameras.add') : t('form.editTitle', { name: camera.Name })}
+      title={isNew ? t('cameras.addByHand') : t('form.editTitle', { name: camera.Name })}
       footer={
         <>
           <button type="button" className="button button-secondary" onClick={runTest} disabled={!!busy || !isStreamUrl(values.MainStreamUrl)}>
@@ -216,7 +163,6 @@ function CameraModal({ camera, onClose, onSaved }) {
         />
         {tab === 'connection' ? (
           <>
-            {isNew ? <Discovery onPick={(c) => change({ Hostname: c.Hostname, OnvifPort: c.OnvifPort, Name: values.Name || c.Name || '', Location: values.Location || c.Location || '' })} /> : null}
             <RecordForm fields={connection} values={values} errors={errors} disabled={!!busy} onChange={change} />
             <div className="button-row">
               <button type="button" className="button button-secondary button-sm" onClick={probe} disabled={!!busy || !values.Hostname}>

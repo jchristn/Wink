@@ -29,6 +29,7 @@ namespace Test.Shared
             {
                 new TestCaseDescriptor(_Id, "Protector", "Encrypted values round trip, and reject tampering, other purposes, and other keys", ProtectorAsync),
                 new TestCaseDescriptor(_Id, "Hasher", "Passwords verify and are salted", HasherAsync),
+                new TestCaseDescriptor(_Id, "Messages", "Free space is read from df, and ffmpeg errors are explained without passwords", MessagesAsync),
                 new TestCaseDescriptor(_Id, "StreamUrls", "Credentials are added, removed, and redacted, and unsafe schemes are refused", StreamUrlsAsync),
                 new TestCaseDescriptor(_Id, "Ranges", "Byte ranges follow the HTTP rules", RangesAsync),
                 new TestCaseDescriptor(_Id, "MotionScoring", "A moving object scores high, and a still or evenly brighter picture does not", MotionScoringAsync),
@@ -59,6 +60,16 @@ namespace Test.Shared
             Check.True(!SecretHasher.VerifyPassword(null, hash) && !SecretHasher.VerifyPassword("x", null), "missing values");
             Check.True(hash != SecretHasher.HashPassword("a long password"), "salted");
             Check.True(!SecretHasher.FixedTimeEquals(null, null) && !SecretHasher.FixedTimeEquals("a", null), "missing values never match");
+            return Task.CompletedTask;
+        }
+
+        private static Task MessagesAsync(CancellationToken ct)
+        {
+            string header = "Filesystem 1024-blocks Used Available Capacity Mounted on\n";
+            Check.Equal(2368115132L * 1024, MediaStorage.ParseDf(header + "/run/host mark/x 3902614160 1534499028 2368115132 40% /app/my media\n") ?? 0, "free");
+            Check.True(StreamInspector.Explain("Connection to tcp://10.0.40.401:554 failed: Connection timed out").Contains("does not answer") && StreamInspector.Explain("method DESCRIBE failed: 401 Unauthorized").Contains("refused")
+                && StreamInspector.Explain("rtsp://a:secret@10.0.0.5/x: odd").Contains("odd") && !StreamInspector.Explain("rtsp://a:secret@10.0.0.5/x: odd").Contains("secret"), "explanations");
+            Check.True(MediaStorage.ParseDf(header) == null && MediaStorage.ParseDf(null) == null, "nothing to read");
             return Task.CompletedTask;
         }
 

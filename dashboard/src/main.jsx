@@ -5,6 +5,8 @@ import { applyAppearance, installPaletteStyles, readAppearance } from './theme';
 import App from './App';
 import './index.css';
 import './App.css';
+import './cameras.css';
+import './footage.css';
 
 // Palette tokens and the saved appearance apply before React renders anything.
 installPaletteStyles();

@@ -145,7 +145,7 @@ function DataTable({
       {sortNote && sort.key ? <div className="table-note">{sortNote}</div> : null}
       {error ? <ErrorBanner error={error} onRetry={onRetry} /> : null}
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table" data-table={tableId}>
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead>
             <tr>
@@ -228,6 +228,7 @@ function DataTable({
                   {visibleColumns.map((col) => (
                     <td
                       key={col.key}
+                      data-column={col.key}
                       className={
                         (col.mono ? 'mono ' : '') +
                         (col.nowrap || col.mono ? 'cell-nowrap ' : '') +

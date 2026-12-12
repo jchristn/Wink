@@ -1,38 +1,33 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatDuration } from '../i18n/formatters';
 import Modal from './Modal';
 import Icon from './Icon';
-import { RecordingPlayer } from './VideoPlayer';
+import { footagePath } from '../routes';
+import { describeError } from '../utils/errors';
 
-/** One event: snapshot, description, the recording around it, and review. */
+// Start the video a little before the motion.
+const LEAD_MS = 5000;
+
+/** One event: picture, description, a link to the video, and review. `onReview` may reject, and the reason is shown. */
 function EventModal({ event, cameraName, onClose, onReview }) {
   const { t, locale } = useLocale();
-  const { apiClient, can } = useAuth();
-  const [recording, setRecording] = useState(null);
-  const [playing, setPlaying] = useState(false);
+  const { apiClient } = useAuth();
+  const [error, setError] = useState(null);
   const id = event && event.Id;
-  const canPlay = !!event && can('Recording', 'Read', event.CameraId);
-
-  useEffect(() => {
-    setRecording(null);
-    setPlaying(false);
-    if (!canPlay) return undefined;
-    let live = true;
-    const end = new Date(new Date(event.StartUtc).getTime() + 1000).toISOString();
-    apiClient
-      .list('recordings', { cameraId: event.CameraId, fromUtc: event.StartUtc, toUtc: end, maxResults: 1, ordering: 'CreatedAscending' })
-      .then((p) => live && setRecording(p.items[0] || null))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiClient, id, canPlay]);
+  useEffect(() => setError(null), [id]);
 
   if (!event) return null;
-  const offset = recording ? Math.max(0, Math.floor((new Date(event.StartUtc) - new Date(recording.StartUtc)) / 1000) - 2) : 0;
+  const review = async () => {
+    setError(null);
+    try {
+      await onReview(event);
+    } catch (err) {
+      setError(describeError(t, err));
+    }
+  };
   return (
     <Modal
       open
@@ -42,26 +37,20 @@ function EventModal({ event, cameraName, onClose, onReview }) {
       subtitle={cameraName + ', ' + formatDateTime(event.StartUtc, locale)}
       footer={
         <>
-          {recording && !playing ? (
-            <button type="button" className="button button-secondary" onClick={() => setPlaying(true)}>
+          {event.EventType === 'Motion' ? (
+            <Link to={footagePath(event.CameraId, new Date(event.StartUtc).getTime() - LEAD_MS)} className="button button-secondary" onClick={onClose}>
               <Icon name="play" />
-              {t('recordings.play')}
-            </button>
+              {t('events.watch')}
+            </Link>
           ) : null}
-          {can('Event', 'Update', event.CameraId) ? (
-            <button type="button" className="button button-primary" onClick={() => onReview(event)} data-autofocus>
-              <Icon name="check" />
-              {event.Acknowledged ? t('events.unreview') : t('events.review')}
-            </button>
-          ) : null}
+          <button type="button" className="button button-primary" onClick={review} data-autofocus>
+            <Icon name="check" />
+            {event.Acknowledged ? t('events.unreview') : t('events.review')}
+          </button>
         </>
       }
     >
-      {playing && recording ? (
-        <RecordingPlayer recordingId={recording.Id} startAtSeconds={offset} label={cameraName} />
-      ) : event.SnapshotUrl ? (
-        <img className="event-snapshot" src={apiClient.mediaUrl(event.SnapshotUrl)} alt={t('events.snapshotOf', { name: cameraName })} />
-      ) : null}
+      {event.SnapshotUrl ? <img className="event-snapshot" src={apiClient.mediaUrl(event.SnapshotUrl)} alt={t('events.snapshotOf', { name: cameraName })} /> : null}
       {event.Summary ? <p className="event-summary">{event.Summary}</p> : null}
       <dl className="kv-grid">
         <div>
@@ -79,6 +68,11 @@ function EventModal({ event, cameraName, onClose, onReview }) {
           </div>
         ) : null}
       </dl>
+      {error ? (
+        <div className="inline-error" role="alert">
+          {error}
+        </div>
+      ) : null}
     </Modal>
   );
 }

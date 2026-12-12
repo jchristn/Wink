@@ -92,7 +92,7 @@ describe('palettes', () => {
   it('emits one CSS block per palette and mode with every token', () => {
     const css = buildPaletteCss();
     expect(css.match(/:root\[data-palette=/g)).toHaveLength(PALETTES.length * 2);
-    expect(css).toContain(':root[data-palette="slate"][data-theme="dark"]');
+    expect(css).toContain(':root[data-palette="wink"][data-theme="dark"]');
     expect(css).toContain('--chart-8:');
     expect(css).not.toMatch(/undefined|NaN/);
   });
@@ -114,7 +114,7 @@ describe('color helpers', () => {
 
 describe('appearance persistence', () => {
   it('normalizes unknown values to the defaults', () => {
-    expect(normalizeAppearance({ palette: 'nope', mode: 'sepia' })).toEqual({ palette: 'slate', mode: 'system' });
+    expect(normalizeAppearance({ palette: 'nope', mode: 'sepia' })).toEqual({ palette: 'wink', mode: 'system' });
   });
 
   it('applies the palette and resolved mode to <html> and remembers them', () => {
@@ -126,8 +126,16 @@ describe('appearance persistence', () => {
     expect(stored.bg.dark).toBe(buildTokens('forest', 'dark')['--bg']);
   });
 
-  it('migrates the old light or dark preference', () => {
-    localStorage.setItem('wink.theme', 'dark');
-    expect(readAppearance()).toEqual({ palette: 'slate', mode: 'dark' });
+  it('keeps the mode but not the palette of an earlier version, because nobody chose it', () => {
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ palette: 'slate', mode: 'dark' }));
+    expect(readAppearance()).toEqual({ palette: 'wink', mode: 'dark' });
+  });
+});
+
+describe('brand palette', () => {
+  it('uses the colors of the brand guide', () => {
+    const [light, dark] = [buildTokens('wink', 'light'), buildTokens('wink', 'dark')];
+    expect([light['--bg'], light['--text'], light['--primary'], light['--primary-text']]).toEqual(['#f4f6f2', '#1d2722', '#2d6048', '#2d6048']);
+    expect([dark['--surface'], dark['--text'], dark['--primary']]).toEqual(['#1d2722', '#e2e8e1', '#87ac94']);
   });
 });

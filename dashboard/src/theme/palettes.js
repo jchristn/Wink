@@ -16,9 +16,24 @@
 //   focus           keyboard focus ring
 //   shadow          shadow and scrim tint
 
-export const DEFAULT_PALETTE = 'slate';
+// The brand palette: Forest, Sage, Ink, Chalk, and Mist from assets/brand/BRAND-GUIDE.md.
+export const DEFAULT_PALETTE = 'wink';
 
 export const PALETTES = [
+  {
+    id: 'wink',
+    light: {
+      bg: '#f4f6f2', surface: '#ffffff', surface2: '#f9faf7', border: '#dfe5dd', text: '#1d2722', textMuted: '#4d5b53',
+      primary: '#2d6048', primaryContrast: '#ffffff', accent: '#3d6a86', success: '#2b7a4b', warning: '#8f5a12', danger: '#b23a30',
+      info: '#336a8c', focus: '#2d6048', shadow: '#1d2722'
+    },
+    dark: {
+      bg: '#161d19', surface: '#1d2722', surface2: '#243029', border: '#35433b', text: '#e2e8e1', textMuted: '#a7b5ab',
+      primary: '#87ac94', primaryContrast: '#16201a', accent: '#93b6ca', success: '#83c79b', warning: '#dfb266', danger: '#ee958a',
+      info: '#8fbbd6', focus: '#a4c4af', shadow: '#000000'
+    },
+    chart: ['#5b9276', '#4f84a6', '#c08a3a', '#8a76b4', '#c65f52', '#7aa65a', '#b8678c', '#7d8a80']
+  },
   {
     id: 'slate',
     light: {

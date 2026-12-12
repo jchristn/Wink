@@ -1,15 +1,15 @@
 import { useAuth } from '../context/AuthContext';
 import { useHealth } from '../components/HealthContext';
 import { useLocale } from '../i18n';
-import { formatDateTime, formatDuration, formatNumber } from '../i18n/formatters';
+import { formatDateTime, formatDuration, formatNumber, formatSpan } from '../i18n/formatters';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import CopyButton from '../components/CopyButton';
 import Icon from '../components/Icon';
 import { ErrorBanner, LoadingState } from '../components/States';
 import useRemote from '../hooks/useRemote';
-import { roleKey } from '../utils/labels';
-import { APP_VERSION, REPOSITORY_URL } from '../routes';
+import ExternalServicesCard from '../components/ExternalServicesCard';
+import { APP_VERSION, DISCORD_URL, REPOSITORY_URL } from '../routes';
 
 /** Server version, features, who is signed in, and copyable URLs. */
 function ServerInfoView() {
@@ -91,8 +91,6 @@ function ServerInfoView() {
           <h2 className="panel-title">{t('server.identity')}</h2>
           <dl className="kv-grid">
             {row(t('server.principal'), <span className="break-all">{principal && principal.PrincipalName}</span>)}
-            {row(t('server.role'), t(roleKey(principal)))}
-            {row(t('topbar.tenant'), principal && (principal.TenantName || principal.TenantId))}
             {row(t('server.dashboardVersion'), <span className="mono">{APP_VERSION}</span>)}
             {row(
               t('server.repository'),
@@ -101,9 +99,27 @@ function ServerInfoView() {
               </a>,
               true
             )}
+            {row(
+              t('topbar.discord'),
+              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="mono break-all">
+                {DISCORD_URL}
+              </a>,
+              true
+            )}
           </dl>
         </section>
       </div>
+      {i ? (
+        <section className="panel">
+          <h2 className="panel-title">{t('settings.groups.storage.title')}</h2>
+          <dl className="kv-grid">
+            {row(t('nav.footage'), formatSpan(i.RecordingRetentionHours, locale))}
+            {row(t('nav.clips'), i.ClipRetentionDays ? formatSpan(i.ClipRetentionDays * 24, locale) : t('settings.forGood'))}
+            {row(t('settings.fields.Media.StorageDirectory'), <span className="mono break-all">{i.StorageDirectory}</span>, true)}
+            {row(t('settings.file'), <span className="mono break-all">{i.SettingsFile}</span>, true)}
+          </dl>
+        </section>
+      ) : null}
       <section className="panel">
         <h2 className="panel-title">{t('server.urls.title')}</h2>
         <ul className="url-list">
@@ -116,6 +132,7 @@ function ServerInfoView() {
           ))}
         </ul>
       </section>
+      <ExternalServicesCard serverUrl={serverUrl} />
     </div>
   );
 }
