@@ -248,13 +248,16 @@ namespace Test.Shared
 
         private static async Task WithServerLogAsync(Func<CancellationToken, Task> test, CancellationToken ct)
         {
-            try
+            using (ThreadPoolProbe probe = new ThreadPoolProbe())
             {
-                await test(ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (!(ex is OperationCanceledException))
-            {
-                throw new InvalidOperationException(ex.Message + "\nServer log:\n" + ServerFixture.LastLogTail(), ex);
+                try
+                {
+                    await test(ct).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (!(ex is OperationCanceledException))
+                {
+                    throw new InvalidOperationException(ex.Message + "\n" + probe.Describe() + "\nServer log:\n" + ServerFixture.LastLogTail(), ex);
+                }
             }
         }
 
