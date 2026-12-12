@@ -58,6 +58,7 @@ namespace Test.Shared
         #region Private-Members
 
         private static readonly SemaphoreSlim _SharedLock = new SemaphoreSlim(1, 1);
+        private static string? _LastLogFile = null;
         private static ServerFixture? _Shared = null;
 
         #endregion
@@ -110,6 +111,7 @@ namespace Test.Shared
             SettingsManager manager = new SettingsManager(settings, file);
             string logFile = Path.Combine(TestEnvironment.Root, "server-" + Guid.NewGuid().ToString("N") + ".log");
             LoggingModule logging = new LoggingModule(logFile, FileLoggingMode.SingleLogFile, false);
+            _LastLogFile = logFile;
 
             WinkServer server = new WinkServer(manager, logging, describer, defaultSignIn ? name => null : ReadVariable, discovery);
             await server.StartAsync(token).ConfigureAwait(false);
@@ -220,19 +222,17 @@ namespace Test.Shared
         /// <returns>Lines, one per line, or a note when there is no log.</returns>
         public string LogTail(int count = 20)
         {
-            try
-            {
-                using (FileStream stream = new FileStream(LogFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                using (StreamReader reader = new StreamReader(stream))
-                {
-                    string[] lines = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
-                    return String.Join("\n", lines, Math.Max(0, lines.Length - count), Math.Min(count, lines.Length));
-                }
-            }
-            catch (IOException ex)
-            {
-                return "(no server log: " + ex.Message + ")";
-            }
+            return ReadTail(LogFile, count);
+        }
+
+        /// <summary>
+        /// The last lines of the log of the most recently started server, for a test that failed after its fixture ended.
+        /// </summary>
+        /// <param name="count">Most lines to return.</param>
+        /// <returns>Lines, one per line, or a note when there is no log.</returns>
+        public static string LastLogTail(int count = 40)
+        {
+            return _LastLogFile == null ? "(no server started)" : ReadTail(_LastLogFile, count);
         }
 
         /// <summary>
@@ -255,6 +255,23 @@ namespace Test.Shared
         #endregion
 
         #region Private-Methods
+
+        private static string ReadTail(string file, int count)
+        {
+            try
+            {
+                using (FileStream stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (StreamReader reader = new StreamReader(stream))
+                {
+                    string[] lines = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                    return String.Join("\n", lines, Math.Max(0, lines.Length - count), Math.Min(count, lines.Length));
+                }
+            }
+            catch (IOException ex)
+            {
+                return "(no server log: " + ex.Message + ")";
+            }
+        }
 
         private static string? ReadVariable(string name)
         {

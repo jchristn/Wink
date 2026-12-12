@@ -33,12 +33,12 @@ namespace Test.Shared
         {
             return new TestSuiteDescriptor(_Id, "Cameras end to end", new TestCaseDescriptor[]
             {
-                new TestCaseDescriptor(_Id, "Test", "A stream test reports the picture size, and hides the password in errors", TestAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
-                new TestCaseDescriptor(_Id, "RecordAndWatch", "A moving camera is recorded, raises a described event, and plays back with byte ranges", RecordAndWatchAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
-                new TestCaseDescriptor(_Id, "Review", "Recorded video has a timeline, plays across segments, becomes a clip, and can be deleted", ReviewAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
-                new TestCaseDescriptor(_Id, "MotionOnly", "In motion mode a still picture is discarded once motion detection is watching", MotionOnlyAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
-                new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", LiveViewAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
-                new TestCaseDescriptor(_Id, "GoesOffline", "A camera that stops answering is marked offline with an event, and deleting it removes its files", GoesOfflineAsync, new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason)
+                new TestCaseDescriptor(_Id, "Test", "A stream test reports the picture size, and hides the password in errors", ct => WithServerLogAsync(TestAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "RecordAndWatch", "A moving camera is recorded, raises a described event, and plays back with byte ranges", ct => WithServerLogAsync(RecordAndWatchAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "Review", "Recorded video has a timeline, plays across segments, becomes a clip, and can be deleted", ct => WithServerLogAsync(ReviewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "MotionOnly", "In motion mode a still picture is discarded once motion detection is watching", ct => WithServerLogAsync(MotionOnlyAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", ct => WithServerLogAsync(LiveViewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "GoesOffline", "A camera that stops answering is marked offline with an event, and deleting it removes its files", ct => WithServerLogAsync(GoesOfflineAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason)
             });
         }
 
@@ -221,7 +221,7 @@ namespace Test.Shared
                 using (HttpResponseMessage picture = await f.SendAsync(HttpMethod.Get, "/api/v1/cameras/" + camera.Id + "/snapshot", admin, null, ct).ConfigureAwait(false))
                 {
                     string type = picture.Content.Headers.ContentType?.MediaType ?? "";
-                    string detail = type == "image/jpeg" ? "" : (int)picture.StatusCode + " " + await picture.Content.ReadAsStringAsync(ct).ConfigureAwait(false) + "\n" + f.LogTail();
+                    string detail = type == "image/jpeg" ? "" : (int)picture.StatusCode + " " + await picture.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
                     Check.True(type == "image/jpeg", "snapshot was '" + type + "': " + detail);
                 }
             }
@@ -243,6 +243,18 @@ namespace Test.Shared
                 Check.True(System.IO.File.Exists(file), "file before");
                 await f.ExpectAsync(HttpMethod.Delete, "/api/v1/cameras/" + camera.Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
                 Check.True(!System.IO.File.Exists(file), "file after");
+            }
+        }
+
+        private static async Task WithServerLogAsync(Func<CancellationToken, Task> test, CancellationToken ct)
+        {
+            try
+            {
+                await test(ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                throw new InvalidOperationException(ex.Message + "\nServer log:\n" + ServerFixture.LastLogTail(), ex);
             }
         }
 
@@ -271,7 +283,7 @@ namespace Test.Shared
             }
             while (result.Objects.Count < count && DateTime.UtcNow < deadline);
 
-            if (result.Objects.Count < count) Check.True(false, path + " returned " + result.Objects.Count + " of " + count + " within 45 seconds\n" + f.LogTail());
+            if (result.Objects.Count < count) Check.True(false, path + " returned " + result.Objects.Count + " of " + count + " within 45 seconds");
             return result;
         }
     }
