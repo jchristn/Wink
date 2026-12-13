@@ -794,7 +794,9 @@
     "fullScreen": "Tela cheia",
     "exitFullScreen": "Sair da tela cheia",
     "rows": "Linhas",
-    "columns": "Colunas"
+    "columns": "Colunas",
+    "rotate": "Alternar páginas",
+    "rotateOff": "Desligado"
   },
   "cameras": {
     "summary": "Câmeras que este servidor grava.",

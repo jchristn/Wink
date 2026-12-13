@@ -794,7 +794,9 @@
     "fullScreen": "Schermo intero",
     "exitFullScreen": "Esci da schermo intero",
     "rows": "Righe",
-    "columns": "Colonne"
+    "columns": "Colonne",
+    "rotate": "Ruota le pagine",
+    "rotateOff": "Disattivato"
   },
   "cameras": {
     "summary": "Telecamere registrate da questo server.",

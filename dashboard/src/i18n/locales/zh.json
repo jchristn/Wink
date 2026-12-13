@@ -785,7 +785,9 @@
     "fullScreen": "全屏",
     "exitFullScreen": "退出全屏",
     "rows": "行",
-    "columns": "列"
+    "columns": "列",
+    "rotate": "自动翻页",
+    "rotateOff": "关"
   },
   "cameras": {
     "summary": "此服务器录制的摄像头。",

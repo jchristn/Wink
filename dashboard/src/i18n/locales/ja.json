@@ -785,7 +785,9 @@
     "fullScreen": "全画面",
     "exitFullScreen": "全画面を終了",
     "rows": "行",
-    "columns": "列"
+    "columns": "列",
+    "rotate": "ページを自動切替",
+    "rotateOff": "オフ"
   },
   "cameras": {
     "summary": "このサーバーが録画しているカメラ。",

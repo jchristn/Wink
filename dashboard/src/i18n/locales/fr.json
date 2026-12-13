@@ -794,7 +794,9 @@
     "fullScreen": "Plein écran",
     "exitFullScreen": "Quitter le plein écran",
     "rows": "Lignes",
-    "columns": "Colonnes"
+    "columns": "Colonnes",
+    "rotate": "Faire défiler les pages",
+    "rotateOff": "Désactivé"
   },
   "cameras": {
     "summary": "Caméras enregistrées par ce serveur.",

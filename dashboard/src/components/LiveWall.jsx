@@ -1,22 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n';
+import { formatSeconds } from '../i18n/formatters';
 import Icon from './Icon';
 import { LivePlayer } from './VideoPlayer';
 import usePersistedState from '../hooks/usePersistedState';
 
 const SIZES = [1, 2, 3, 4, 5, 6];
+const ROTATE_SECONDS = [0, 5, 10, 15, 30, 60, 120, 180, 300];
 const HIDE_MS = 3000;
 
 /**
  * Full-screen wall of live cameras: only the video, in a grid of the chosen rows and columns. The controls show while the
- * mouse moves or a control has focus. Escape, or the exit button, leaves it.
+ * mouse moves or a control has focus. With more cameras than fit, it can turn the pages by itself. Escape, or the exit
+ * button, leaves it.
  */
 function LiveWall({ cameras, onExit }) {
-  const { t } = useTranslation();
+  const { t, locale } = useLocale();
   const wall = useRef(null);
   const [rows, setRows] = usePersistedState('wink.live.wallRows', 2);
   const [columns, setColumns] = usePersistedState('wink.live.wallColumns', 2);
+  const [rotate, setRotate] = usePersistedState('wink.live.wallRotateSeconds', 0);
   const [page, setPage] = useState(0);
   const [controls, setControls] = useState(true);
   const [activity, setActivity] = useState(0);
@@ -68,6 +72,14 @@ function LiveWall({ cameras, onExit }) {
 
   const perPage = rows * columns;
   const pages = Math.max(1, Math.ceil(cameras.length / perPage));
+
+  // Turn to the next page, and from the last back to the first, every few seconds.
+  useEffect(() => {
+    if (!rotate || pages < 2) return undefined;
+    const timer = setInterval(() => setPage((p) => (Math.min(p, pages - 1) + 1) % pages), rotate * 1000);
+    return () => clearInterval(timer);
+  }, [rotate, pages]);
+
   const current = Math.min(page, pages - 1);
   const shown = cameras.slice(current * perPage, (current + 1) * perPage);
   const choose = (setter) => (e) => {
@@ -117,6 +129,16 @@ function LiveWall({ cameras, onExit }) {
             {SIZES.map((n) => (
               <option key={n} value={n}>
                 {n}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="live-wall-choice">
+          {t('live.rotate')}
+          <select value={rotate} onChange={(e) => setRotate(Number(e.target.value))}>
+            {ROTATE_SECONDS.map((n) => (
+              <option key={n} value={n}>
+                {n ? formatSeconds(n, locale) : t('live.rotateOff')}
               </option>
             ))}
           </select>

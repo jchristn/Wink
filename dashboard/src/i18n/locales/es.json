@@ -794,7 +794,9 @@
     "fullScreen": "Pantalla completa",
     "exitFullScreen": "Salir de pantalla completa",
     "rows": "Filas",
-    "columns": "Columnas"
+    "columns": "Columnas",
+    "rotate": "Rotar páginas",
+    "rotateOff": "Desactivado"
   },
   "cameras": {
     "summary": "Cámaras que graba este servidor.",

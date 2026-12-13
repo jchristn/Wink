@@ -785,7 +785,9 @@
     "fullScreen": "Skrin penuh",
     "exitFullScreen": "Keluar skrin penuh",
     "rows": "Baris",
-    "columns": "Lajur"
+    "columns": "Lajur",
+    "rotate": "Putar halaman",
+    "rotateOff": "Mati"
   },
   "cameras": {
     "summary": "Kamera yang dirakam oleh pelayan ini.",

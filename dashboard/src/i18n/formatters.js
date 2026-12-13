@@ -80,6 +80,11 @@ export function formatSpan(hours, locale) {
   return new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: days ? 'day' : 'hour', unitDisplay: 'long' }).format(days ? value / 24 : value);
 }
 
+/** A number of seconds, such as "30 seconds", in the words of the locale. */
+export function formatSeconds(seconds, locale) {
+  return new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: 'second', unitDisplay: 'long' }).format(Number(seconds));
+}
+
 /** Media timestamp such as 1:02:03.4 or 2:05.0 from milliseconds. Digits are locale-formatted. */
 export function formatTimestamp(ms, locale) {
   if (ms === null || ms === undefined) return '';

@@ -15,3 +15,12 @@ afterEach(() => {
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 }
+
+// jsdom has no video playback. The players load, play, and clear video elements.
+if (typeof HTMLMediaElement !== 'undefined') {
+  HTMLMediaElement.prototype.load = function load() {};
+  HTMLMediaElement.prototype.play = function play() {
+    return Promise.resolve();
+  };
+  HTMLMediaElement.prototype.pause = function pause() {};
+}

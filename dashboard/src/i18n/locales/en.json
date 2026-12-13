@@ -793,7 +793,9 @@
     "fullScreen": "Full screen",
     "exitFullScreen": "Exit full screen",
     "rows": "Rows",
-    "columns": "Columns"
+    "columns": "Columns",
+    "rotate": "Rotate pages",
+    "rotateOff": "Off"
   },
   "cameras": {
     "summary": "Cameras this server records.",

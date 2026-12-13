@@ -793,7 +793,9 @@
     "fullScreen": "Vollbild",
     "exitFullScreen": "Vollbild beenden",
     "rows": "Zeilen",
-    "columns": "Spalten"
+    "columns": "Spalten",
+    "rotate": "Seiten wechseln",
+    "rotateOff": "Aus"
   },
   "cameras": {
     "summary": "Kameras, die dieser Server aufzeichnet.",
