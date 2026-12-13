@@ -290,6 +290,10 @@ export interface Overview {
   RecordingsTotal: number;
   RecordingBytes: number | null;
   FreeBytes: number | null;
+  RecordingBytesPerHour?: number | null;
+  RecordingRetentionHours?: number;
+  RecordingBytesNeeded?: number | null;
+  RecordingBytesAvailable?: number | null;
 }
 
 export interface Health {

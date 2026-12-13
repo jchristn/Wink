@@ -208,7 +208,16 @@
     "storage": {
       "title": "存储",
       "change": "更改",
-      "free": "可用"
+      "free": "可用",
+      "estimateTitle": "所需空间",
+      "arriving": "接收的视频",
+      "perHour": "每小时 {{size}}",
+      "perDay": "按此速度每天约 {{size}}。",
+      "needed": "保存 {{time}}",
+      "available": "视频可用 {{size}}。",
+      "fits": "空间足够，剩余 {{size}}。",
+      "short": "只能保存约 {{time}} 的视频。最旧的视频会比设置的更早删除。",
+      "noRate": "录像约 10 分钟后会估算所需空间。"
     }
   },
   "externalServices": {
@@ -772,7 +781,11 @@
     "quality": "画质",
     "high": "高",
     "low": "低",
-    "earlier": "{{name}} 之前的视频"
+    "earlier": "{{name}} 之前的视频",
+    "fullScreen": "全屏",
+    "exitFullScreen": "退出全屏",
+    "rows": "行",
+    "columns": "列"
   },
   "cameras": {
     "summary": "此服务器录制的摄像头。",

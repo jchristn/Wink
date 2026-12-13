@@ -210,7 +210,16 @@
     "storage": {
       "title": "Spazio",
       "change": "Cambia",
-      "free": "liberi"
+      "free": "liberi",
+      "estimateTitle": "Spazio necessario",
+      "arriving": "Video in arrivo",
+      "perHour": "{{size}} all'ora",
+      "perDay": "Circa {{size}} al giorno a questo ritmo.",
+      "needed": "Per conservare {{time}}",
+      "available": "Il video può usare {{size}}.",
+      "fits": "Spazio sufficiente, ne restano {{size}}.",
+      "short": "Spazio solo per circa {{time}} di video. Il video più vecchio viene eliminato prima del previsto.",
+      "noRate": "Lo spazio necessario viene stimato dopo circa 10 minuti di registrazione."
     }
   },
   "externalServices": {
@@ -781,7 +790,11 @@
     "quality": "Qualità dell'immagine",
     "high": "Alta",
     "low": "Bassa",
-    "earlier": "Video precedenti di {{name}}"
+    "earlier": "Video precedenti di {{name}}",
+    "fullScreen": "Schermo intero",
+    "exitFullScreen": "Esci da schermo intero",
+    "rows": "Righe",
+    "columns": "Colonne"
   },
   "cameras": {
     "summary": "Telecamere registrate da questo server.",

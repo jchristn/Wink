@@ -210,7 +210,16 @@
     "storage": {
       "title": "Armazenamento",
       "change": "Alterar",
-      "free": "livres"
+      "free": "livres",
+      "estimateTitle": "Espaço necessário",
+      "arriving": "Vídeo chegando",
+      "perHour": "{{size}} por hora",
+      "perDay": "Cerca de {{size}} por dia neste ritmo.",
+      "needed": "Para guardar {{time}}",
+      "available": "O vídeo pode usar {{size}}.",
+      "fits": "Espaço suficiente, sobram {{size}}.",
+      "short": "Espaço para apenas cerca de {{time}} de vídeo. O vídeo mais antigo é apagado antes do previsto.",
+      "noRate": "O espaço necessário é estimado após cerca de 10 minutos de gravação."
     }
   },
   "externalServices": {
@@ -781,7 +790,11 @@
     "quality": "Qualidade da imagem",
     "high": "Alta",
     "low": "Baixa",
-    "earlier": "Vídeo anterior de {{name}}"
+    "earlier": "Vídeo anterior de {{name}}",
+    "fullScreen": "Tela cheia",
+    "exitFullScreen": "Sair da tela cheia",
+    "rows": "Linhas",
+    "columns": "Colunas"
   },
   "cameras": {
     "summary": "Câmeras que este servidor grava.",

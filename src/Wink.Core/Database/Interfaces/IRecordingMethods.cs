@@ -21,6 +21,14 @@ namespace Wink.Core.Database.Interfaces
         Task<long> TotalBytesAsync(CancellationToken token = default);
 
         /// <summary>
+        /// Video recorded by every camera since a time, to estimate how fast storage fills.
+        /// </summary>
+        /// <param name="fromUtc">Recordings that start at or after this time count.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Bytes and the time they cover.</returns>
+        Task<RecordingIntake> IntakeAsync(DateTime fromUtc, CancellationToken token = default);
+
+        /// <summary>
         /// Segments of a camera that overlap a range, oldest first.
         /// </summary>
         /// <param name="cameraId">Camera identifier.</param>

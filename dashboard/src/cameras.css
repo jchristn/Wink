@@ -472,6 +472,42 @@ a.camera-tile:hover {
   font-size: var(--fs-sm);
 }
 
+.storage-estimate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.storage-estimate-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.storage-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.storage-status svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.storage-fits {
+  color: var(--success);
+}
+
+.storage-short {
+  color: var(--warning);
+}
+
 .storage-key {
   display: inline-block;
   width: 10px;

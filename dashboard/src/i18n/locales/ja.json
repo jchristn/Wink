@@ -208,7 +208,16 @@
     "storage": {
       "title": "ストレージ",
       "change": "変更",
-      "free": "空き"
+      "free": "空き",
+      "estimateTitle": "必要な容量",
+      "arriving": "受信中の映像",
+      "perHour": "1時間あたり{{size}}",
+      "perDay": "このペースで1日あたり約{{size}}です。",
+      "needed": "{{time}}保存するには",
+      "available": "映像に使える容量は{{size}}です。",
+      "fits": "容量は足りています。{{size}}の余裕があります。",
+      "short": "約{{time}}の映像しか保存できません。古い映像は設定より早く削除されます。",
+      "noRate": "必要な容量は録画開始から約10分後に見積もられます。"
     }
   },
   "externalServices": {
@@ -772,7 +781,11 @@
     "quality": "画質",
     "high": "高",
     "low": "低",
-    "earlier": "{{name}} の過去の映像"
+    "earlier": "{{name}} の過去の映像",
+    "fullScreen": "全画面",
+    "exitFullScreen": "全画面を終了",
+    "rows": "行",
+    "columns": "列"
   },
   "cameras": {
     "summary": "このサーバーが録画しているカメラ。",

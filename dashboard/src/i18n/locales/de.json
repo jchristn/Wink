@@ -210,7 +210,16 @@
     "storage": {
       "title": "Speicher",
       "change": "Ändern",
-      "free": "frei"
+      "free": "frei",
+      "estimateTitle": "Benötigter Platz",
+      "arriving": "Eingehendes Video",
+      "perHour": "{{size}} pro Stunde",
+      "perDay": "Etwa {{size}} pro Tag bei dieser Rate.",
+      "needed": "Um {{time}} aufzubewahren",
+      "available": "Video kann {{size}} nutzen.",
+      "fits": "Genug Platz, {{size}} bleiben frei.",
+      "short": "Platz für nur etwa {{time}} Video. Das älteste Video wird früher als eingestellt gelöscht.",
+      "noRate": "Der benötigte Platz wird nach etwa 10 Minuten Aufnahme geschätzt."
     }
   },
   "externalServices": {
@@ -780,7 +789,11 @@
     "quality": "Bildqualität",
     "high": "Hoch",
     "low": "Niedrig",
-    "earlier": "Früheres Video von {{name}}"
+    "earlier": "Früheres Video von {{name}}",
+    "fullScreen": "Vollbild",
+    "exitFullScreen": "Vollbild beenden",
+    "rows": "Zeilen",
+    "columns": "Spalten"
   },
   "cameras": {
     "summary": "Kameras, die dieser Server aufzeichnet.",

@@ -208,7 +208,16 @@
     "storage": {
       "title": "Storan",
       "change": "Tukar",
-      "free": "kosong"
+      "free": "kosong",
+      "estimateTitle": "Ruang diperlukan",
+      "arriving": "Video masuk",
+      "perHour": "{{size}} sejam",
+      "perDay": "Kira-kira {{size}} sehari pada kadar ini.",
+      "needed": "Untuk menyimpan {{time}}",
+      "available": "Video boleh guna {{size}}.",
+      "fits": "Ruang mencukupi, berbaki {{size}}.",
+      "short": "Ruang hanya cukup untuk kira-kira {{time}} video. Video paling lama dipadam lebih awal daripada yang ditetapkan.",
+      "noRate": "Ruang diperlukan dianggarkan selepas kira-kira 10 minit rakaman."
     }
   },
   "externalServices": {
@@ -772,7 +781,11 @@
     "quality": "Kualiti gambar",
     "high": "Tinggi",
     "low": "Rendah",
-    "earlier": "Video terdahulu dari {{name}}"
+    "earlier": "Video terdahulu dari {{name}}",
+    "fullScreen": "Skrin penuh",
+    "exitFullScreen": "Keluar skrin penuh",
+    "rows": "Baris",
+    "columns": "Lajur"
   },
   "cameras": {
     "summary": "Kamera yang dirakam oleh pelayan ini.",

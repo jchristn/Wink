@@ -210,7 +210,16 @@
     "storage": {
       "title": "Almacenamiento",
       "change": "Cambiar",
-      "free": "libres"
+      "free": "libres",
+      "estimateTitle": "Espacio necesario",
+      "arriving": "Vídeo entrante",
+      "perHour": "{{size}} por hora",
+      "perDay": "Unos {{size}} al día a este ritmo.",
+      "needed": "Para guardar {{time}}",
+      "available": "El vídeo puede usar {{size}}.",
+      "fits": "Hay espacio suficiente, sobran {{size}}.",
+      "short": "Solo hay espacio para unos {{time}} de vídeo. El vídeo más antiguo se borra antes de lo indicado.",
+      "noRate": "El espacio necesario se calcula tras unos 10 minutos de grabación."
     }
   },
   "externalServices": {
@@ -781,7 +790,11 @@
     "quality": "Calidad de imagen",
     "high": "Alta",
     "low": "Baja",
-    "earlier": "Video anterior de {{name}}"
+    "earlier": "Video anterior de {{name}}",
+    "fullScreen": "Pantalla completa",
+    "exitFullScreen": "Salir de pantalla completa",
+    "rows": "Filas",
+    "columns": "Columnas"
   },
   "cameras": {
     "summary": "Cámaras que graba este servidor.",

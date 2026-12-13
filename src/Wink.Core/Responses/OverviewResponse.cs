@@ -59,5 +59,26 @@ namespace Wink.Core.Responses
         /// Free space on the storage disk, or null when unknown.
         /// </summary>
         public long? FreeBytes { get; set; } = null;
+
+        /// <summary>
+        /// Bytes of video that arrive per hour, from the recordings of the last hours, or null when there are too few to tell.
+        /// </summary>
+        public long? RecordingBytesPerHour { get; set; } = null;
+
+        /// <summary>
+        /// Hours that video is kept.
+        /// </summary>
+        public int RecordingRetentionHours { get; set; } = 0;
+
+        /// <summary>
+        /// Space that keeping video for RecordingRetentionHours takes at the current rate, or null when the rate is not known.
+        /// </summary>
+        public long? RecordingBytesNeeded { get; set; } = null;
+
+        /// <summary>
+        /// Space that video can use: what it uses now plus the free space, less the space kept free and within the storage limit.
+        /// Null when the free space is not known.
+        /// </summary>
+        public long? RecordingBytesAvailable { get; set; } = null;
     }
 }

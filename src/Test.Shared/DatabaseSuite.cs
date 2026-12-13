@@ -200,6 +200,13 @@ namespace Test.Shared
                 TimeSpanRange extent = (await db.Recordings.ExtentAsync(camera.Id, ct).ConfigureAwait(false))!;
                 Check.True(extent.StartUtc == start && extent.EndUtc == start.AddMinutes(5), "extent");
 
+                RecordingIntake intake = await db.Recordings.IntakeAsync(start.AddMinutes(2), ct).ConfigureAwait(false);
+                Check.True(intake.Bytes == 30 && intake.FirstStartUtc == start.AddMinutes(2) && intake.LastEndUtc == start.AddMinutes(5), "intake counts what started since");
+                Check.Equal(600L, intake.BytesPerHour(TimeSpan.FromMinutes(1)) ?? -1, "30 bytes in 3 minutes is 600 an hour");
+                Check.True(intake.BytesPerHour(TimeSpan.FromMinutes(10)) == null, "too short to tell");
+                intake = await db.Recordings.IntakeAsync(start.AddHours(1), ct).ConfigureAwait(false);
+                Check.True(intake.Bytes == 0 && intake.FirstStartUtc == null && intake.BytesPerHour(TimeSpan.Zero) == null, "nothing since");
+
                 Clip clip = await db.Clips.CreateAsync(new Clip { CameraId = camera.Id, CameraName = camera.Name, Name = "Parcel", StartUtc = start, EndUtc = start.AddMinutes(1), SizeBytes = 3000000000 }, ct).ConfigureAwait(false);
                 await db.Clips.RenameAsync(clip.Id, "Delivery", ct).ConfigureAwait(false);
                 clip = (await db.Clips.ReadAsync(clip.Id, ct).ConfigureAwait(false))!;

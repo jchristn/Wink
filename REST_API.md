@@ -129,7 +129,7 @@ Returns `200` with `Version`, `StartedUtc`, `UptimeSeconds`, `Runtime`, `Operati
 
 Overview numbers. Numbers for the home page.
 
-Returns `200` with `CamerasTotal`, `CamerasOnline`, `CamerasOffline`, `CamerasNew`, `ClipsTotal`, `ClipBytes`, `EventsLast24Hours`, `EventsUnacknowledged`, `RecordingsTotal`, `RecordingBytes`, `FreeBytes`.
+Returns `200` with `CamerasTotal`, `CamerasOnline`, `CamerasOffline`, `CamerasNew`, `ClipsTotal`, `ClipBytes`, `EventsLast24Hours`, `EventsUnacknowledged`, `RecordingsTotal`, `RecordingBytes`, `FreeBytes`, `RecordingBytesPerHour`, `RecordingRetentionHours`, `RecordingBytesNeeded`, `RecordingBytesAvailable`.
 
 ## Sign-in
 

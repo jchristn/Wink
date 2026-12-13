@@ -50,6 +50,19 @@ namespace Wink.Core.Database.Common
         }
 
         /// <inheritdoc />
+        public async Task<RecordingIntake> IntakeAsync(DateTime fromUtc, CancellationToken token = default)
+        {
+            DataTable table = await Driver.ExecuteQueryAsync("SELECT SUM(sizebytes) AS total, MIN(startutc) AS oldest, MAX(endutc) AS newest FROM recordings WHERE startutc >= @from",
+                new Dictionary<string, object?> { { "@from", Driver.ToDbDate(fromUtc) } }, token).ConfigureAwait(false);
+            RecordingIntake intake = new RecordingIntake();
+            if (table.Rows.Count < 1) return intake;
+            intake.Bytes = RowReader.GetNullableInt64(table.Rows[0], "total") ?? 0;
+            intake.FirstStartUtc = RowReader.GetDate(table.Rows[0], "oldest");
+            intake.LastEndUtc = RowReader.GetDate(table.Rows[0], "newest");
+            return intake;
+        }
+
+        /// <inheritdoc />
         public async Task<List<Recording>> ReadRangeAsync(string cameraId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken token = default)
         {
             if (String.IsNullOrWhiteSpace(cameraId)) throw new ArgumentNullException(nameof(cameraId));

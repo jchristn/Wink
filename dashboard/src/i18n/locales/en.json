@@ -210,7 +210,16 @@
     "storage": {
       "title": "Storage",
       "change": "Change",
-      "free": "free"
+      "free": "free",
+      "estimateTitle": "Space needed",
+      "arriving": "Video arriving",
+      "perHour": "{{size}} an hour",
+      "perDay": "About {{size}} a day at this rate.",
+      "needed": "To keep {{time}}",
+      "available": "Video can use {{size}}.",
+      "fits": "Enough space, with {{size}} to spare.",
+      "short": "Room for only about {{time}} of video. The oldest video is deleted sooner than set.",
+      "noRate": "The space needed is estimated after about 10 minutes of recording."
     }
   },
   "externalServices": {
@@ -780,7 +789,11 @@
     "quality": "Picture quality",
     "high": "High",
     "low": "Low",
-    "earlier": "Earlier video from {{name}}"
+    "earlier": "Earlier video from {{name}}",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen",
+    "rows": "Rows",
+    "columns": "Columns"
   },
   "cameras": {
     "summary": "Cameras this server records.",

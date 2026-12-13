@@ -19,6 +19,11 @@ namespace Wink.Server.Routes
     {
         #region Private-Members
 
+        // The data rate comes from the video of the last hours, and is shown once it covers at least a few minutes.
+        private const int _IntakeHours = 6;
+        private const int _IntakeMinimumMinutes = 10;
+        private const long _Gigabyte = 1024L * 1024L * 1024L;
+
         private readonly ServerContext _Server;
 
         #endregion
@@ -112,7 +117,7 @@ namespace Wink.Server.Routes
         private async Task OverviewAsync(HttpContextBase context)
         {
             DatabaseDriverBase database = _Server.Database;
-            await RouteHelpers.JsonAsync(context, 200, new OverviewResponse
+            OverviewResponse overview = new OverviewResponse
             {
                 CamerasTotal = await database.Cameras.CountAsync(new CameraQuery(), context.Token).ConfigureAwait(false),
                 CamerasOnline = await database.Cameras.CountAsync(new CameraQuery { Active = true, Status = CameraStatusEnum.Online }, context.Token).ConfigureAwait(false),
@@ -125,7 +130,21 @@ namespace Wink.Server.Routes
                 RecordingsTotal = await database.Recordings.CountAsync(new RecordingQuery(), context.Token).ConfigureAwait(false),
                 RecordingBytes = await database.Recordings.TotalBytesAsync(context.Token).ConfigureAwait(false),
                 FreeBytes = _Server.Cameras.Storage.FreeBytes()
-            }).ConfigureAwait(false);
+            };
+
+            RecordingSettings recording = _Server.Settings.Recording;
+            RecordingIntake intake = await database.Recordings.IntakeAsync(DateTime.UtcNow.AddHours(-_IntakeHours), context.Token).ConfigureAwait(false);
+            overview.RecordingBytesPerHour = intake.BytesPerHour(TimeSpan.FromMinutes(_IntakeMinimumMinutes));
+            overview.RecordingRetentionHours = recording.RetentionHours;
+            if (overview.RecordingBytesPerHour != null) overview.RecordingBytesNeeded = overview.RecordingBytesPerHour.Value * recording.RetentionHours;
+            if (overview.FreeBytes != null)
+            {
+                long available = (overview.RecordingBytes ?? 0) + overview.FreeBytes.Value - (recording.MinimumFreeGigabytes * _Gigabyte);
+                if (recording.MaxStorageGigabytes > 0) available = Math.Min(available, recording.MaxStorageGigabytes * _Gigabyte);
+                overview.RecordingBytesAvailable = Math.Max(0, available);
+            }
+
+            await RouteHelpers.JsonAsync(context, 200, overview).ConfigureAwait(false);
         }
 
 
