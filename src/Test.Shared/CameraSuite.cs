@@ -220,15 +220,17 @@ namespace Test.Shared
                 List<Recording> afterwards = recordings.Objects.Where(r => r.EndUtc > watching).ToList();
                 Check.True(afterwards.Count >= 2 && afterwards.TrueForAll(r => r.HasMotion), "marked as motion: " + afterwards.Count(r => r.HasMotion) + " of " + afterwards.Count);
                 EnumerationResult<Recording> none = new EnumerationResult<Recording> { TotalRecords = 99 };
-                // The first segment can start before motion detection does, and is then kept. A new segment waits two seconds before it goes.
-                for (int i = 0; i < 40 && none.TotalRecords > 1; i++)
+                // Recording and motion detection both read the first seconds of a stream before they start, then go through them
+                // at once. The first two segments can therefore start a moment before motion detection is watching, and are then
+                // kept. A later segment waits two seconds before it goes.
+                for (int i = 0; i < 40 && none.TotalRecords > 2; i++)
                 {
                     await Task.Delay(100, ct).ConfigureAwait(false);
                     none = await f.JsonAsync<EnumerationResult<Recording>>(HttpMethod.Get, "/api/v1/recordings?cameraId=" + still.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 }
 
                 EnumerationResult<CameraEvent> quiet = await f.JsonAsync<EnumerationResult<CameraEvent>>(HttpMethod.Get, "/api/v1/events?eventType=Motion&cameraId=" + still.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
-                Check.True(none.TotalRecords <= 1 && quiet.TotalRecords == 0, "still camera has " + none.TotalRecords + " recordings and " + quiet.TotalRecords + " events");
+                Check.True(none.TotalRecords <= 2 && quiet.TotalRecords == 0, "still camera has " + none.TotalRecords + " recordings and " + quiet.TotalRecords + " events");
             }
         }
 
