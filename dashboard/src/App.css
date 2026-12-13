@@ -2658,3 +2658,8 @@ legend.panel-title + * {
     min-width: 0;
   }
 }
+
+.workspace-tabs {
+  flex-shrink: 0;
+  margin-bottom: var(--space-2);
+}

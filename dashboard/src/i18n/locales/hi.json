@@ -59,7 +59,9 @@
     },
     "footage": "रिकॉर्डिंग",
     "clips": "क्लिप",
-    "ai": "AI"
+    "ai": "AI",
+    "timeline": "टाइमलाइन",
+    "general": "सामान्य"
   },
   "status": {
     "active": "सक्रिय",

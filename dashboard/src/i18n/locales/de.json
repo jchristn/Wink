@@ -59,7 +59,9 @@
     },
     "footage": "Aufzeichnungen",
     "clips": "Clips",
-    "ai": "KI"
+    "ai": "KI",
+    "timeline": "Zeitleiste",
+    "general": "Allgemein"
   },
   "status": {
     "active": "Aktiv",

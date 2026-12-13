@@ -59,7 +59,9 @@
     },
     "footage": "Registrazioni",
     "clips": "Clip",
-    "ai": "IA"
+    "ai": "IA",
+    "timeline": "Cronologia",
+    "general": "Generale"
   },
   "status": {
     "active": "Attivo",

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import WorkspaceTabs from './WorkspaceTabs';
 import Topbar from './Topbar';
 import PasswordPrompt from './PasswordPrompt';
 import { HealthContext } from './HealthContext';
@@ -54,6 +55,7 @@ function DashboardLayout() {
           <Topbar onToggleSidebar={toggle} health={health} healthError={healthError} />
           <main className="workspace" id="main">
             <PasswordPrompt />
+            <WorkspaceTabs />
             <Outlet />
           </main>
         </div>

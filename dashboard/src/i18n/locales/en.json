@@ -59,7 +59,9 @@
     },
     "footage": "Footage",
     "clips": "Clips",
-    "ai": "AI"
+    "ai": "AI",
+    "timeline": "Timeline",
+    "general": "General"
   },
   "status": {
     "active": "Active",

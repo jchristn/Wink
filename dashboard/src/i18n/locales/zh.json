@@ -59,7 +59,9 @@
     },
     "footage": "录像",
     "clips": "片段",
-    "ai": "AI"
+    "ai": "AI",
+    "timeline": "时间线",
+    "general": "常规"
   },
   "status": {
     "active": "活动",

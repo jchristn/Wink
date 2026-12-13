@@ -59,7 +59,9 @@
     },
     "footage": "Rakaman",
     "clips": "Klip",
-    "ai": "AI"
+    "ai": "AI",
+    "timeline": "Garis masa",
+    "general": "Umum"
   },
   "status": {
     "active": "Aktif",

@@ -59,7 +59,9 @@
     },
     "footage": "録画",
     "clips": "クリップ",
-    "ai": "AI"
+    "ai": "AI",
+    "timeline": "タイムライン",
+    "general": "一般"
   },
   "status": {
     "active": "有効",

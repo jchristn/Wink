@@ -16,23 +16,24 @@
 //   focus           keyboard focus ring
 //   shadow          shadow and scrim tint
 
-// The brand palette: Forest, Sage, Ink, Chalk, and Mist from assets/brand/BRAND-GUIDE.md.
+// The brand palette: Forest (light) and Sage-family green (dark) from assets/brand/BRAND-GUIDE.md on neutral grays.
 export const DEFAULT_PALETTE = 'wink';
 
 export const PALETTES = [
   {
     id: 'wink',
+    // Neutral grays carry the page, so Forest and Sage read as the brand color and not as a tint over everything.
     light: {
-      bg: '#f4f6f2', surface: '#ffffff', surface2: '#f9faf7', border: '#dfe5dd', text: '#1d2722', textMuted: '#4d5b53',
-      primary: '#2d6048', primaryContrast: '#ffffff', accent: '#3d6a86', success: '#2b7a4b', warning: '#8f5a12', danger: '#b23a30',
-      info: '#336a8c', focus: '#2d6048', shadow: '#1d2722'
+      bg: '#f5f6f8', surface: '#ffffff', surface2: '#f9fafb', border: '#e1e4e8', text: '#1b2026', textMuted: '#4f5864',
+      primary: '#2d6048', primaryContrast: '#ffffff', accent: '#2f6690', success: '#23784a', warning: '#b3470f', danger: '#b8322a',
+      info: '#2f6690', focus: '#2d6048', shadow: '#1b2026'
     },
     dark: {
-      bg: '#161d19', surface: '#1d2722', surface2: '#243029', border: '#35433b', text: '#e2e8e1', textMuted: '#a7b5ab',
-      primary: '#87ac94', primaryContrast: '#16201a', accent: '#93b6ca', success: '#83c79b', warning: '#dfb266', danger: '#ee958a',
-      info: '#8fbbd6', focus: '#a4c4af', shadow: '#000000'
+      bg: '#111316', surface: '#181b1f', surface2: '#1e2227', border: '#2e333a', text: '#e7e9ec', textMuted: '#a5acb5',
+      primary: '#6cc495', primaryContrast: '#0d1a13', accent: '#7fb4e0', success: '#6cc495', warning: '#f29a5e', danger: '#f0857a',
+      info: '#7fb4e0', focus: '#8fd4ae', shadow: '#000000'
     },
-    chart: ['#5b9276', '#4f84a6', '#c08a3a', '#8a76b4', '#c65f52', '#7aa65a', '#b8678c', '#7d8a80']
+    chart: ['#3f8f66', '#4f84a6', '#d0703a', '#8a76b4', '#c65f52', '#2f9aa0', '#b8678c', '#7d8a96']
   },
   {
     id: 'slate',

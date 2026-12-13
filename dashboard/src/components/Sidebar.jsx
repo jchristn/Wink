@@ -1,7 +1,7 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
-import { APP_VERSION, NAV_GROUPS } from '../routes';
+import { APP_VERSION, NAV_GROUPS, findWorkspace } from '../routes';
 import Brand from './Brand';
 import { useHealth } from './HealthContext';
 
@@ -9,6 +9,8 @@ import { useHealth } from './HealthContext';
 function Sidebar({ collapsed, mobileOpen, onNavigate }) {
   const { t } = useTranslation();
   const { health } = useHealth();
+  const { pathname } = useLocation();
+  const current = findWorkspace(pathname);
   return (
     <aside className={'sidebar' + (collapsed ? ' collapsed' : '') + (mobileOpen ? ' mobile-open' : '')} aria-label={t('nav.label')}>
       <div className="sidebar-brand">
@@ -23,8 +25,9 @@ function Sidebar({ collapsed, mobileOpen, onNavigate }) {
               {group.items.map((item) => (
                 <li key={item.id}>
                   <NavLink
-                    to={item.path}
-                    className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}
+                    to={item.tabs[0].path}
+                    className={() => 'nav-item' + (current && current.item.id === item.id ? ' active' : '')}
+                    aria-current={current && current.item.id === item.id ? 'page' : undefined}
                     title={collapsed ? t(item.labelKey) : undefined}
                     onClick={onNavigate}
                   >

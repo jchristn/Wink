@@ -133,9 +133,9 @@ describe('appearance persistence', () => {
 });
 
 describe('brand palette', () => {
-  it('uses the colors of the brand guide', () => {
+  it('keeps the brand green on neutral grays', () => {
     const [light, dark] = [buildTokens('wink', 'light'), buildTokens('wink', 'dark')];
-    expect([light['--bg'], light['--text'], light['--primary'], light['--primary-text']]).toEqual(['#f4f6f2', '#1d2722', '#2d6048', '#2d6048']);
-    expect([dark['--surface'], dark['--text'], dark['--primary']]).toEqual(['#1d2722', '#e2e8e1', '#87ac94']);
+    expect([light['--bg'], light['--text'], light['--primary'], light['--primary-text']]).toEqual(['#f5f6f8', '#1b2026', '#2d6048', '#2d6048']);
+    expect([dark['--surface'], dark['--text'], dark['--primary']]).toEqual(['#181b1f', '#e7e9ec', '#6cc495']);
   });
 });
