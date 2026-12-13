@@ -2597,6 +2597,96 @@ legend.panel-title + * {
   min-width: 0;
 }
 
+/* Full-screen wall: only the video, in the rows and columns the person chose. */
+.live-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  background: #000;
+  cursor: none;
+}
+
+.live-wall.live-wall-controls {
+  cursor: auto;
+}
+
+.live-wall-grid {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.live-wall-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--video-bg);
+}
+
+.live-wall-tile .video-frame {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.live-wall-name {
+  position: absolute;
+  inset-inline-start: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: var(--fs-sm);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.live-wall-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.live-wall-controls .live-wall-bar,
+.live-wall-controls .live-wall-name,
+.live-wall-bar:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.live-wall-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.live-wall-choice select {
+  width: auto;
+}
+
 .live-pager {
   display: inline-flex;
   align-items: center;

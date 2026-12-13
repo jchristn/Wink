@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import Icon from '../components/Icon';
 import { LivePlayer } from '../components/VideoPlayer';
+import LiveWall from '../components/LiveWall';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
 import useInterval from '../hooks/useInterval';
@@ -14,12 +15,13 @@ import { isWaiting } from '../utils/cameras';
 
 const PER_PAGE = [1, 4, 9, 16];
 
-/** Wall of live cameras. Each name opens the page of the camera. */
+/** Wall of live cameras. Each name opens the page of the camera. Full screen shows only the video, in rows and columns. */
 function LiveView() {
   const { t } = useTranslation();
   const { cameras, loading, error, reload, data } = useCameras();
   const [perPage, setPerPage] = usePersistedState('wink.live.perPage', 4);
   const [page, setPage] = useState(0);
+  const [wall, setWall] = useState(false);
   useInterval(reload, 30000);
 
   const active = cameras.filter((c) => c.Active && !isWaiting(c));
@@ -34,6 +36,10 @@ function LiveView() {
         summary={t('live.summary')}
         actions={
           <>
+            <button type="button" className="button button-secondary" onClick={() => setWall(true)} disabled={!active.length}>
+              <Icon name="expand" />
+              {t('live.fullScreen')}
+            </button>
             <div className="segmented" role="group" aria-label={t('live.perPage')}>
               {PER_PAGE.map((n) => (
                 <button
@@ -73,8 +79,9 @@ function LiveView() {
           </Link>
         </EmptyState>
       ) : null}
+      {wall ? <LiveWall cameras={active} onExit={() => setWall(false)} /> : null}
       <div className={'live-grid live-grid-' + perPage}>
-        {shown.map((c) => (
+        {(wall ? [] : shown).map((c) => (
           <article key={c.Id} className="live-tile">
             {c.Status === 'Offline' ? (
               <div className="video-frame video-off">
