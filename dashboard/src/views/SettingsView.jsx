@@ -89,10 +89,12 @@ function SecretInput({ id, value, original, onChange, disabled, nullable }) {
   }
   return (
     <div className="input-with-button">
-      <input id={id} type={reveal ? 'text' : 'password'} className="mono" value={value || ''} onChange={(e) => onChange(e.target.value)} disabled={disabled} autoComplete="new-password" placeholder={nullable ? t('settings.secret.notSet') : ''} />
-      <button type="button" className="icon-button" onClick={() => setReveal((r) => !r)} aria-label={reveal ? t('login.hide') : t('login.show')} title={reveal ? t('login.hide') : t('login.show')}>
-        <Icon name={reveal ? 'lock' : 'eye'} />
-      </button>
+      <span className="input-reveal">
+        <input id={id} type={reveal ? 'text' : 'password'} className="mono" value={value || ''} onChange={(e) => onChange(e.target.value)} disabled={disabled} autoComplete="new-password" placeholder={nullable ? t('settings.secret.notSet') : ''} />
+        <button type="button" className="icon-button input-reveal-button" onClick={() => setReveal((r) => !r)} aria-label={reveal ? t('login.hide') : t('login.show')} title={reveal ? t('login.hide') : t('login.show')}>
+          <Icon name={reveal ? 'eyeOff' : 'eye'} />
+        </button>
+      </span>
       {isMasked(original) ? (
         <button type="button" className="button button-link button-sm" onClick={() => { setEditing(false); setReveal(false); onChange(original); }} disabled={disabled}>
           {t('settings.secret.keep')}

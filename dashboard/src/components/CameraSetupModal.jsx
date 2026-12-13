@@ -96,10 +96,10 @@ function CameraSetupModal({ camera, moved = false, onClose, onSaved, onManual })
             <label htmlFor={ids + 'password'} className="field-label">
               {t('cameras.password')}
             </label>
-            <div className="input-with-button">
+            <div className="input-reveal">
               <input id={ids + 'password'} type={show ? 'text' : 'password'} value={form.password} onChange={(e) => set({ password: e.target.value })} disabled={busy} autoComplete="new-password" spellCheck={false} />
-              <button type="button" className="icon-button" onClick={() => setShow((s) => !s)} aria-label={show ? t('login.hide') : t('login.show')} title={show ? t('login.hide') : t('login.show')}>
-                <Icon name={show ? 'lock' : 'eye'} />
+              <button type="button" className="icon-button input-reveal-button" onClick={() => setShow((s) => !s)} aria-label={show ? t('login.hide') : t('login.show')} title={show ? t('login.hide') : t('login.show')}>
+                <Icon name={show ? 'eyeOff' : 'eye'} />
               </button>
             </div>
           </div>
