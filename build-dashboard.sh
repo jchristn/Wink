@@ -1,6 +1,32 @@
-#!/bin/bash
-# Build and push the Wink dashboard image for amd64 and arm64. Usage: ./build-dashboard.sh v0.1.0
+#!/usr/bin/env bash
 set -euo pipefail
-[ -n "${1:-}" ] || { echo "Usage: $0 TAG"; exit 1; }
+
+if [ -z "${1:-}" ]; then
+    echo "Usage: build-dashboard.sh <tag>"
+    echo "Example: build-dashboard.sh v0.1.0"
+    exit 1
+fi
+
+TAG="$1"
+IMAGE="jchristn77/wink-dashboard"
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
-docker buildx build --platform linux/amd64,linux/arm64/v8 --tag "jchristn77/wink-dashboard:$1" --tag jchristn77/wink-dashboard:latest --push dashboard
+
+# Build on the cloud builder for both architectures and push the multi-arch manifest to Docker Hub.
+echo "Building ${IMAGE}:latest and ${IMAGE}:${TAG}..."
+docker buildx build \
+    --builder cloud-jchristn77-jchristn77 \
+    --platform linux/amd64,linux/arm64/v8 \
+    -t "${IMAGE}:latest" \
+    -t "${IMAGE}:${TAG}" \
+    --push \
+    dashboard
+
+# Pull the pushed tags back from Docker Hub to update the local copy.
+echo "Pulling ${IMAGE}:latest..."
+docker pull "${IMAGE}:latest"
+
+echo "Pulling ${IMAGE}:${TAG}..."
+docker pull "${IMAGE}:${TAG}"
+
+echo "Done."

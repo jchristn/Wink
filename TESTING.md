@@ -62,6 +62,13 @@ docker compose up -d --pull never --wait
 curl -fsS http://127.0.0.1:8801/v1.0/api/health      # through nginx to the server
 ```
 
+To publish, build both images on the cloud builder for amd64 and arm64, push the tag and `latest` to Docker Hub, and
+pull them back:
+
+```bash
+./build-all.sh v0.1.0          # or build-all.bat on Windows; build-server and build-dashboard build one image
+```
+
 Check the scripts and files with `shellcheck docker/*.sh docker/factory/*.sh src/Wink.Server/docker-entrypoint.sh`, `actionlint`,
 and `docker compose -f compose.yaml -f compose.host.yaml config -q`.
 

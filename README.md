@@ -29,14 +29,12 @@ Not included yet: arming and disarming, push notifications, moving PTZ cameras, 
 You need [Docker](https://docs.docker.com/get-docker/) with Compose 2. Wink runs only in Docker, and keeps its data in a
 SQLite file.
 
-The images are not on Docker Hub yet, so build them first:
+The images are on Docker Hub (`jchristn77/wink-server` and `jchristn77/wink-dashboard`, for amd64 and arm64), and
+`docker/compose.yaml` is the only file you need:
 
 ```bash
-git clone https://github.com/jchristn/Wink.git
-cd Wink
-docker build -t jchristn77/wink-server:v0.1.0 -f src/Wink.Server/Dockerfile .
-docker build -t jchristn77/wink-dashboard:v0.1.0 dashboard
-cd docker
+mkdir wink && cd wink
+curl -fsSLO https://raw.githubusercontent.com/jchristn/Wink/main/docker/compose.yaml
 docker compose up -d
 ```
 

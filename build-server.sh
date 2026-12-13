@@ -1,6 +1,33 @@
-#!/bin/bash
-# Build and push the Wink server image for amd64 and arm64. Usage: ./build-server.sh v0.1.0
+#!/usr/bin/env bash
 set -euo pipefail
-[ -n "${1:-}" ] || { echo "Usage: $0 TAG"; exit 1; }
+
+if [ -z "${1:-}" ]; then
+    echo "Usage: build-server.sh <tag>"
+    echo "Example: build-server.sh v0.1.0"
+    exit 1
+fi
+
+TAG="$1"
+IMAGE="jchristn77/wink-server"
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
-docker buildx build --platform linux/amd64,linux/arm64/v8 --tag "jchristn77/wink-server:$1" --tag jchristn77/wink-server:latest --push -f src/Wink.Server/Dockerfile .
+
+# Build on the cloud builder for both architectures and push the multi-arch manifest to Docker Hub.
+echo "Building ${IMAGE}:latest and ${IMAGE}:${TAG}..."
+docker buildx build \
+    --builder cloud-jchristn77-jchristn77 \
+    --platform linux/amd64,linux/arm64/v8 \
+    -t "${IMAGE}:latest" \
+    -t "${IMAGE}:${TAG}" \
+    -f src/Wink.Server/Dockerfile \
+    --push \
+    .
+
+# Pull the pushed tags back from Docker Hub to update the local copy.
+echo "Pulling ${IMAGE}:latest..."
+docker pull "${IMAGE}:latest"
+
+echo "Pulling ${IMAGE}:${TAG}..."
+docker pull "${IMAGE}:${TAG}"
+
+echo "Done."
