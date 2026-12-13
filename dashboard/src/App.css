@@ -29,8 +29,11 @@
 .sidebar-brand {
   display: flex;
   align-items: center;
-  height: 72px;
+  justify-content: center;
+  height: var(--topbar-h);
   padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  box-sizing: border-box;
   flex: none;
 }
 
