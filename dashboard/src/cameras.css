@@ -334,7 +334,8 @@ a.camera-tile:hover {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: var(--space-4);
-  align-items: start;
+  /* Recent events and Storage side by side are as tall as the taller of the two. */
+  align-items: stretch;
 }
 
 .live-stage {
