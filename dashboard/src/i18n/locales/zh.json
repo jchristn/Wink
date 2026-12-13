@@ -836,13 +836,11 @@
     "noneHelp": "将摄像头连接到您的网络。它通常会在一分钟内自动显示在这里。",
     "addByHand": "手动添加",
     "yours": "您的摄像头",
-    "anyStatus": "所有状态",
     "records": {
       "Off": "不录像",
       "Continuous": "全天录像",
       "Motion": "有移动时录像"
     },
-    "seen": "上次在线 {{time}}",
     "moved": "此摄像头现在的地址是 {{address}}。",
     "useNewAddress": "使用新地址",
     "movedHelp": "路由器可能给它分配了新的地址。请输入摄像头密码以确认。",

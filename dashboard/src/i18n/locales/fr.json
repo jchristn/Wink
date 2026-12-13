@@ -847,13 +847,11 @@
     "noneHelp": "Branchez une caméra sur votre réseau. Elle apparaît ici toute seule, en général en moins d'une minute.",
     "addByHand": "Ajouter à la main",
     "yours": "Vos caméras",
-    "anyStatus": "Tous les états",
     "records": {
       "Off": "N'enregistre pas",
       "Continuous": "Enregistre en continu",
       "Motion": "Enregistre les mouvements"
     },
-    "seen": "vue pour la dernière fois {{time}}",
     "moved": "Cette caméra répond maintenant à {{address}}.",
     "useNewAddress": "Utiliser la nouvelle adresse",
     "movedHelp": "Votre routeur lui a sans doute donné une autre adresse. Saisissez le mot de passe de la caméra pour confirmer.",

@@ -847,13 +847,11 @@
     "noneHelp": "Collega una telecamera alla tua rete. Compare qui da sola, di solito entro un minuto.",
     "addByHand": "Aggiungi a mano",
     "yours": "Le tue telecamere",
-    "anyStatus": "Qualsiasi stato",
     "records": {
       "Off": "Non registra",
       "Continuous": "Registra sempre",
       "Motion": "Registra il movimento"
     },
-    "seen": "vista l'ultima volta {{time}}",
     "moved": "Ora questa telecamera risponde a {{address}}.",
     "useNewAddress": "Usa il nuovo indirizzo",
     "movedHelp": "Probabilmente il router le ha dato un altro indirizzo. Inserisci la password della telecamera per confermare.",

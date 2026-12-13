@@ -847,13 +847,11 @@
     "noneHelp": "Conecte uma câmera à sua rede. Ela aparece aqui sozinha, normalmente em um minuto.",
     "addByHand": "Adicionar manualmente",
     "yours": "Suas câmeras",
-    "anyStatus": "Qualquer status",
     "records": {
       "Off": "Não grava",
       "Continuous": "Grava o tempo todo",
       "Motion": "Grava movimento"
     },
-    "seen": "vista pela última vez {{time}}",
     "moved": "Esta câmera agora responde em {{address}}.",
     "useNewAddress": "Usar o novo endereço",
     "movedHelp": "Provavelmente o roteador deu outro endereço a ela. Digite a senha da câmera para confirmar.",

@@ -845,13 +845,11 @@
     "noneHelp": "Connect a camera to your network. It appears here by itself, usually within a minute.",
     "addByHand": "Add by hand",
     "yours": "Your cameras",
-    "anyStatus": "Any status",
     "records": {
       "Off": "Not recording",
       "Continuous": "Records all the time",
       "Motion": "Records motion"
     },
-    "seen": "last seen {{time}}",
     "moved": "This camera now answers at {{address}}.",
     "useNewAddress": "Use the new address",
     "movedHelp": "Your router probably gave it another address. Enter the camera password to confirm.",

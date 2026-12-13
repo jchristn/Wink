@@ -28,7 +28,8 @@ const ORDERINGS = ['CreatedDescending', 'CreatedAscending', 'NameAscending', 'Na
  * duplicate, JSON, and single or bulk delete. Pages describe their columns, filters, and form; this does the rest.
  *
  * Filters: { name, label, type: 'select' | 'datetime', options }. Form fields: see RecordForm. `refreshMs` may be a
- * function of the rows shown, to poll only while something is going on.
+ * function of the rows shown, to poll only while something is going on. `embedded` shows the table as a section of a
+ * page with a heading instead of the page header, and `baseQuery` adds fixed filters to every request.
  */
 function ResourceView({
   collection,
@@ -57,6 +58,8 @@ function ResourceView({
   refreshMs = null,
   version = 0,
   rowClassName = null,
+  embedded = false,
+  baseQuery = null,
   children = null
 }) {
   const { t, locale } = useLocale();
@@ -82,8 +85,9 @@ function ResourceView({
   for (const f of filters) query[f.name] = search.get(f.name) || '';
   const filtered = !!query.search || filters.some((f) => query[f.name]);
   const key = JSON.stringify(query);
+  const baseKey = JSON.stringify(baseQuery);
 
-  const list = useRemote(() => apiClient.list(collection, { ...query, maxResults: pageSize, skip: (pageNumber - 1) * pageSize }), [apiClient, collection, key, pageNumber, pageSize, version]);
+  const list = useRemote(() => apiClient.list(collection, { ...baseQuery, ...query, maxResults: pageSize, skip: (pageNumber - 1) * pageSize }), [apiClient, collection, key, baseKey, pageNumber, pageSize, version]);
   useInterval(list.reload, typeof refreshMs === 'function' ? refreshMs((list.data && list.data.items) || []) : refreshMs);
   const total = (list.data && list.data.totalCount) || 0;
 
@@ -253,23 +257,41 @@ function ResourceView({
     </form>
   );
 
+  const createButton =
+    canCreate && (fields.length || onCreate) ? (
+      <button type="button" className="button button-primary" onClick={create}>
+        <Icon name="plus" />
+        {t('form.add')}
+      </button>
+    ) : null;
+  const Wrapper = embedded ? 'section' : 'div';
+
   return (
-    <div className="view">
-      <PageHeader
-        title={title}
-        summary={summary}
-        actions={
-          <>
-            {headerActions}
-            {canCreate && (fields.length || onCreate) ? (
-              <button type="button" className="button button-primary" onClick={create}>
-                <Icon name="plus" />
-                {t('form.add')}
-              </button>
-            ) : null}
-          </>
-        }
-      />
+    <Wrapper className={embedded ? 'stack' : 'view'} aria-labelledby={embedded ? ids + 'title' : undefined}>
+      {embedded ? (
+        <div className="section-head">
+          <h2 id={ids + 'title'} className="section-title">
+            {title}
+          </h2>
+          {headerActions || createButton ? (
+            <div className="section-filters">
+              {headerActions}
+              {createButton}
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <PageHeader
+          title={title}
+          summary={summary}
+          actions={
+            <>
+              {headerActions}
+              {createButton}
+            </>
+          }
+        />
+      )}
       <DataTable
         tableId={collection}
         columns={allColumns}
@@ -344,7 +366,7 @@ function ResourceView({
         onConfirm={remove}
       />
       {typeof children === 'function' ? children(list.reload) : children}
-    </div>
+    </Wrapper>
   );
 }
 

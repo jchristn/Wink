@@ -845,13 +845,11 @@
     "noneHelp": "Verbinden Sie eine Kamera mit Ihrem Netzwerk. Sie erscheint hier von selbst, meist innerhalb einer Minute.",
     "addByHand": "Von Hand hinzufügen",
     "yours": "Ihre Kameras",
-    "anyStatus": "Jeder Status",
     "records": {
       "Off": "Zeichnet nicht auf",
       "Continuous": "Zeichnet durchgehend auf",
       "Motion": "Zeichnet Bewegung auf"
     },
-    "seen": "zuletzt gesehen {{time}}",
     "moved": "Diese Kamera antwortet jetzt unter {{address}}.",
     "useNewAddress": "Neue Adresse verwenden",
     "movedHelp": "Ihr Router hat ihr wahrscheinlich eine andere Adresse gegeben. Geben Sie zur Bestätigung das Passwort der Kamera ein.",

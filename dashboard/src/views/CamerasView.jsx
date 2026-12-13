@@ -1,11 +1,11 @@
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLocale } from '../i18n';
 import { formatRelativeTime } from '../i18n/formatters';
 import PageHeader from '../components/PageHeader';
 import ActionMenu from '../components/ActionMenu';
-import CameraPicture from '../components/CameraPicture';
 import DiscoveryPanel from '../components/DiscoveryPanel';
+import ResourceView from '../components/ResourceView';
 import Icon from '../components/Icon';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorBanner, LoadingState, Notice } from '../components/States';
@@ -18,7 +18,6 @@ import { isWaiting, makeAndModel, sortCameras } from '../utils/cameras';
 
 const REFRESH_MS = 10000;
 const STATUSES = ['Online', 'Offline', 'NeedsSignIn', 'Unknown', 'Disabled'];
-const SEARCH_FROM = 9;
 
 function Facts({ camera }) {
   const { t } = useLocale();
@@ -39,16 +38,21 @@ function Facts({ camera }) {
   );
 }
 
-/** Cameras, the new ones that the search found first, with the search itself above them. */
+/** Cameras: the search, cards for the new ones it found, then a paged table of the others. */
 function CamerasView() {
   const { t, locale } = useLocale();
   const navigate = useNavigate();
   const ids = useId();
   const [params, setParams] = useSearchParams();
   const { cameras, data, error, reload } = useCameras();
-  const discovery = useDiscovery(reload);
-  const { dialogs, menu, setUp, move, add } = useCameraDialogs({ onChanged: reload });
-  const [search, setSearch] = useState('');
+  const [version, setVersion] = useState(0);
+  // Something changed the cameras: reload the cards and the table.
+  const changed = useCallback(() => {
+    reload();
+    setVersion((v) => v + 1);
+  }, [reload]);
+  const discovery = useDiscovery(changed);
+  const { dialogs, menu, setUp, move, add } = useCameraDialogs({ onChanged: changed });
   useInterval(reload, REFRESH_MS);
 
   useEffect(() => {
@@ -58,11 +62,8 @@ function CamerasView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  const status = STATUSES.includes(params.get('status')) ? params.get('status') : '';
   const waiting = sortCameras(cameras.filter(isWaiting));
-  const known = sortCameras(cameras.filter((c) => !isWaiting(c)));
-  const words = search.trim().toLowerCase();
-  const shown = known.filter((c) => (!status || c.Status === status) && (!words || [c.Name, c.Location, c.Hostname, c.Manufacturer, c.Model].join(' ').toLowerCase().includes(words)));
+  const moved = sortCameras(cameras.filter((c) => !isWaiting(c) && c.DetectedHostname));
 
   return (
     <div className="view">
@@ -118,69 +119,64 @@ function CamerasView() {
         </section>
       ) : null}
 
-      {known.length ? (
-        <section aria-labelledby={ids + 'known'} className="stack">
-          <div className="section-head">
-            <h2 id={ids + 'known'} className="section-title">
-              {t('cameras.yours')}
-            </h2>
-            {known.length >= SEARCH_FROM || status ? (
-              <div className="section-filters">
-                <input type="search" className="input-sm" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('form.search')} aria-label={t('form.search')} />
-                <select className="select-compact" value={status} aria-label={t('cameras.status')} onChange={(e) => setParams(e.target.value ? { status: e.target.value } : {}, { replace: true })}>
-                  <option value="">{t('cameras.anyStatus')}</option>
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {t('enums.cameraStatus.' + s)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
-          </div>
-          {!shown.length ? <EmptyState compact title={t('form.noMatches')} message={t('form.noMatchesHelp')} /> : null}
-          <ul className="camera-list">
-            {shown.map((c) => (
-              <li key={c.Id} className="camera-row">
-                <CameraPicture camera={c} refreshMs={120000} />
-                <div className="camera-row-main">
-                  <div className="camera-row-title">
-                    <h3>
-                      <Link to={cameraPath(c.Id)} className="camera-row-link">
-                        {c.Name}
-                      </Link>
-                    </h3>
-                    <StatusBadge kind="camera" value={c.Status} />
-                  </div>
-                  <p className="muted">
-                    {[c.Location, t('cameras.records.' + c.RecordingMode), c.Status !== 'Online' && c.LastSeenUtc ? t('cameras.seen', { time: formatRelativeTime(c.LastSeenUtc, locale) }) : null].filter(Boolean).join(' · ')}
-                  </p>
-                  {c.Status !== 'Online' && c.StatusMessage ? <p className="text-danger" dir="auto">{c.StatusMessage}</p> : null}
-                  <Facts camera={c} />
-                  {c.DetectedHostname ? (
-                    <Notice
-                      tone="warning"
-                      icon="wifi"
-                      title={t('cameras.moved', { address: c.DetectedHostname })}
-                      actions={
-                        <button type="button" className="button button-secondary button-sm" onClick={() => move(c)}>
-                          {t('cameras.useNewAddress')}
-                        </button>
-                      }
-                    />
-                  ) : null}
-                </div>
-                <div className="camera-row-actions">
-                  <button type="button" className="button button-secondary button-sm" onClick={() => navigate(footagePath(c.Id))}>
-                    <Icon name="history" />
-                    {t('nav.footage')}
-                  </button>
-                  <ActionMenu items={menu(c)} label={t('cameras.menuOf', { name: c.Name })} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {moved.map((c) => (
+        <Notice
+          key={c.Id}
+          tone="warning"
+          icon="wifi"
+          title={c.Name + ': ' + t('cameras.moved', { address: c.DetectedHostname })}
+          actions={
+            <button type="button" className="button button-secondary button-sm" onClick={() => move(c)}>
+              {t('cameras.useNewAddress')}
+            </button>
+          }
+        />
+      ))}
+
+      {data && cameras.length ? (
+        <ResourceView
+          embedded
+          collection="cameras"
+          title={t('cameras.yours')}
+          baseQuery={{ isNew: 'false' }}
+          version={version}
+          refreshMs={REFRESH_MS}
+          operations={{ create: false, update: false, remove: false }}
+          onOpen={(c) => navigate(cameraPath(c.Id))}
+          extraActions={(c) => [
+            { id: 'footage', label: t('nav.footage'), icon: 'history', onClick: () => navigate(footagePath(c.Id)) },
+            ...menu(c).filter((item) => item.id !== 'json')
+          ]}
+          filters={[{ name: 'status', label: t('cameras.status'), options: STATUSES.map((s) => ({ value: s, label: t('enums.cameraStatus.' + s) })) }]}
+          columns={[
+            {
+              key: 'Name',
+              label: t('form.name'),
+              pinned: true,
+              render: (c) => (
+                <Link to={cameraPath(c.Id)} className="camera-row-link">
+                  <strong>{c.Name}</strong>
+                </Link>
+              )
+            },
+            {
+              key: 'Status',
+              label: t('cameras.status'),
+              nowrap: true,
+              render: (c) => (
+                <span title={c.Status !== 'Online' && c.StatusMessage ? c.StatusMessage : undefined}>
+                  <StatusBadge kind="camera" value={c.Status} />
+                </span>
+              )
+            },
+            { key: 'Location', label: t('cameras.location'), render: (c) => c.Location || '' },
+            { key: 'RecordingMode', label: t('cameras.recording'), render: (c) => t('cameras.records.' + c.RecordingMode) },
+            { key: 'Hostname', label: t('cameras.address'), render: (c) => (c.Hostname ? <bdi className="mono">{c.Hostname}</bdi> : t('common.unknown')) },
+            { key: 'Model', label: t('cameras.model'), render: (c) => makeAndModel(c) || t('cameras.modelUnknown') },
+            { key: 'FirmwareVersion', label: t('cameras.firmware'), defaultHidden: true, render: (c) => c.FirmwareVersion || t('common.unknown') },
+            { key: 'LastSeenUtc', label: t('cameras.lastSeen'), nowrap: true, render: (c) => (c.LastSeenUtc ? formatRelativeTime(c.LastSeenUtc, locale) : '') }
+          ]}
+        />
       ) : null}
       {dialogs}
     </div>

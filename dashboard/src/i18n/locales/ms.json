@@ -836,13 +836,11 @@
     "noneHelp": "Sambungkan kamera ke rangkaian anda. Kamera muncul di sini dengan sendirinya, biasanya dalam masa seminit.",
     "addByHand": "Tambah sendiri",
     "yours": "Kamera anda",
-    "anyStatus": "Sebarang status",
     "records": {
       "Off": "Tidak merakam",
       "Continuous": "Merakam sepanjang masa",
       "Motion": "Merakam gerakan"
     },
-    "seen": "kali terakhir dilihat {{time}}",
     "moved": "Kamera ini kini menjawab di {{address}}.",
     "useNewAddress": "Gunakan alamat baharu",
     "movedHelp": "Mungkin penghala anda memberinya alamat lain. Masukkan kata laluan kamera untuk mengesahkan.",
