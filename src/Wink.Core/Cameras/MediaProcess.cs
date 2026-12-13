@@ -8,6 +8,7 @@ namespace Wink.Core.Cameras
     using System.Threading;
     using System.Threading.Tasks;
     using Wink.Core.Exceptions;
+    using Wink.Core.Media;
 
     /// <summary>
     /// A long-running ffmpeg process. Keeps the last error lines, reports progress, and stops cleanly so the open file is finished.
@@ -88,6 +89,9 @@ namespace Wink.Core.Cameras
         private string _LastProgressValue = String.Empty;
         private bool _Disposed = false;
 
+        // Standard output and standard error are read while the process runs.
+        private const int _Pipes = 2;
+
         #endregion
 
         #region Constructors-and-Factories
@@ -127,12 +131,14 @@ namespace Wink.Core.Cameras
             Process process = new Process { StartInfo = info };
             MediaProcess result = new MediaProcess(process, onProgress);
             process.ErrorDataReceived += (sender, e) => result.OnErrorLine(e.Data);
+            PipeThreads.Reserve(_Pipes);
             try
             {
                 process.Start();
             }
             catch (Win32Exception ex)
             {
+                PipeThreads.Release(_Pipes);
                 process.Dispose();
                 throw new MediaProcessingException("Unable to start '" + ffmpegPath + "'. Is it installed and on the PATH? " + ex.Message, ex);
             }
@@ -230,6 +236,7 @@ namespace Wink.Core.Cameras
             {
                 Kill();
                 _Process.Dispose();
+                PipeThreads.Release(_Pipes);
             }
 
             _Disposed = true;

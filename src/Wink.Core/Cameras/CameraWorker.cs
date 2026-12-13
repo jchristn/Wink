@@ -35,10 +35,15 @@ namespace Wink.Core.Cameras
 
         #region Private-Members
 
-        private const string _SegmentNameFormat = "yyyyMMdd'T'HHmmss'Z'";
+        // Segments are named after the start of the ffmpeg run and numbered, never after the clock time they start at: after a
+        // stall a camera sends its buffered video at once, ffmpeg cuts several segments within one second, and same-second
+        // names overwrote each other. Names from older versions are still read when they are recovered.
+        private const string _RunNameFormat = "yyyyMMdd'T'HHmmssfff'Z'";
+        private const string _OldSegmentNameFormat = "yyyyMMdd'T'HHmmss'Z'";
         private const int _FramesToStart = 2;
 
         private static readonly TimeSpan _StallTimeout = TimeSpan.FromSeconds(20);
+        private static readonly TimeSpan _MaxClockSkew = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan _HealthInterval = TimeSpan.FromSeconds(60);
         private static readonly TimeSpan _MaxBackoff = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan _MaxEventLength = TimeSpan.FromMinutes(5);
@@ -207,19 +212,37 @@ namespace Wink.Core.Cameras
             {
                 "-f", "segment", "-segment_time", _Host.Settings.Recording.SegmentSeconds.ToString(CultureInfo.InvariantCulture),
                 "-segment_format", "mp4", "-segment_format_options", "movflags=+frag_keyframe+empty_moov+default_base_moof",
-                "-reset_timestamps", "1", "-strftime", "1", "-segment_list", "pipe:1", "-segment_list_type", "csv",
-                Path.Combine(directory, "%Y%m%dT%H%M%SZ.mp4")
+                "-reset_timestamps", "1", "-segment_list", "pipe:1", "-segment_list_type", "csv",
+                Path.Combine(directory, DateTime.UtcNow.ToString(_RunNameFormat, CultureInfo.InvariantCulture) + "-%06d.mp4")
             });
 
             using (MediaProcess process = MediaProcess.Start(_Host.Settings.Media.FfmpegPath, args, onUp))
             using (CancellationTokenRegistration stop = token.Register(() => _ = process.StopAsync()))
             {
                 Task watchdog = WatchAsync(process, token);
+                DateTime? streamZeroUtc = null;
                 string? line;
                 while ((line = await process.OutputText.ReadLineAsync(CancellationToken.None).ConfigureAwait(false)) != null)
                 {
-                    string name = line.Split(',')[0];
-                    if (name.Length > 0) await StoreSegmentAsync(Path.Combine(directory, Path.GetFileName(name))).ConfigureAwait(false);
+                    // Each line is "name,start,end", in seconds of the stream, written when the segment is complete.
+                    string[] parts = line.Split(',');
+                    if (parts[0].Length == 0) continue;
+                    DateTime? start = null;
+                    double from;
+                    double to;
+                    if (parts.Length >= 3
+                        && Double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out from)
+                        && Double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out to))
+                    {
+                        // The stream's own times keep segments that arrive together in their real order and spacing. The clock
+                        // anchors them, and anchors them again when the two drift apart, as after a camera restarts its stream.
+                        DateTime byClock = DateTime.UtcNow.AddSeconds(-Math.Max(0, to - from));
+                        if (streamZeroUtc == null || (streamZeroUtc.Value.AddSeconds(from) - byClock).Duration() > _MaxClockSkew)
+                            streamZeroUtc = byClock.AddSeconds(-from);
+                        start = streamZeroUtc.Value.AddSeconds(from);
+                    }
+
+                    await StoreSegmentAsync(Path.Combine(directory, Path.GetFileName(parts[0])), start).ConfigureAwait(false);
                 }
 
                 await process.WaitAsync(CancellationToken.None).ConfigureAwait(false);
@@ -356,19 +379,33 @@ namespace Wink.Core.Cameras
         {
             foreach (string file in Directory.GetFiles(directory, "*.mp4").OrderBy(f => f, StringComparer.Ordinal))
             {
-                await StoreSegmentAsync(file).ConfigureAwait(false);
+                await StoreSegmentAsync(file, null).ConfigureAwait(false);
             }
         }
 
-        private async Task StoreSegmentAsync(string file)
+        private DateTime StartFromName(string file)
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            DateTimeStyles utc = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
+            DateTime start;
+            int dash = name.IndexOf('-');
+            int index;
+            if (dash > 0
+                && DateTime.TryParseExact(name.Substring(0, dash), _RunNameFormat, CultureInfo.InvariantCulture, utc, out start)
+                && Int32.TryParse(name.Substring(dash + 1), NumberStyles.None, CultureInfo.InvariantCulture, out index))
+                return start.AddSeconds((double)index * _Host.Settings.Recording.SegmentSeconds);
+            if (DateTime.TryParseExact(name, _OldSegmentNameFormat, CultureInfo.InvariantCulture, utc, out start)) return start;
+            return File.GetCreationTimeUtc(file);
+        }
+
+        private async Task StoreSegmentAsync(string file, DateTime? knownStart)
         {
             try
             {
                 if (!File.Exists(file)) return;
 
-                DateTime start;
-                if (!DateTime.TryParseExact(Path.GetFileNameWithoutExtension(file), _SegmentNameFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out start))
-                    start = File.GetCreationTimeUtc(file);
+                // A segment left over from a crash has no list entry, so its start comes from its name.
+                DateTime start = knownStart ?? StartFromName(file);
 
                 Recording recording = new Recording { CameraId = Camera.Id, StartUtc = start };
                 recording.FilePath = MediaStorage.RecordingPath(Camera.Id, recording.Id, start);

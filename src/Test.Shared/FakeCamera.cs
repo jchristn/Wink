@@ -8,10 +8,12 @@ namespace Test.Shared
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
+    using Wink.Core.Media;
 
     /// <summary>
-    /// An HTTP server that streams generated video like a camera: /still.ts never changes, /moving.ts always moves, and
-    /// /secure.ts needs the user name "viewer" and the password "p@ss/word".
+    /// An HTTP server that streams generated video like a camera: /still.ts never changes, /moving.ts always moves,
+    /// /burst.ts moves and sends its first 12 seconds at once, like a camera after a network stall, and /secure.ts needs
+    /// the user name "viewer" and the password "p@ss/word".
     /// </summary>
     public sealed class FakeCamera : IDisposable
     {
@@ -95,7 +97,7 @@ namespace Test.Shared
                 return;
             }
 
-            string? source = path == "/still.ts" ? "color=c=gray:size=640x360:rate=10" : path == "/moving.ts" || path == "/secure.ts" ? "testsrc2=size=640x360:rate=10" : null;
+            string? source = path == "/still.ts" ? "color=c=gray:size=640x360:rate=10" : path == "/moving.ts" || path == "/secure.ts" || path == "/burst.ts" ? "testsrc2=size=640x360:rate=10" : null;
             if (source == null)
             {
                 context.Response.StatusCode = 404;
@@ -104,11 +106,15 @@ namespace Test.Shared
             }
 
             ProcessStartInfo start = new ProcessStartInfo("ffmpeg") { RedirectStandardOutput = true, UseShellExecute = false };
+            if (path == "/burst.ts") start.ArgumentList.Add("-readrate_initial_burst");
+            if (path == "/burst.ts") start.ArgumentList.Add("12");
             foreach (string argument in new string[] { "-nostdin", "-v", "quiet", "-re", "-f", "lavfi", "-i", source, "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-g", "10", "-pix_fmt", "yuv420p", "-f", "mpegts", "-" })
             {
                 start.ArgumentList.Add(argument);
             }
 
+            // Its standard output is read while it runs.
+            PipeThreads.Reserve(1);
             using (Process process = Process.Start(start)!)
             {
                 _Processes[process.Id] = process;
@@ -126,6 +132,7 @@ namespace Test.Shared
                     Kill(process);
                     _Processes.TryRemove(process.Id, out _);
                     context.Response.Abort();
+                    PipeThreads.Release(1);
                 }
             }
         }

@@ -218,76 +218,85 @@ namespace Wink.Core.Media
             using (Activity? activity = WinkTelemetry.Source.StartActivity("ffmpeg " + operation, ActivityKind.Internal))
             using (Process process = new Process { StartInfo = psi })
             {
-                process.OutputDataReceived += (s, e) =>
-                {
-                    if (e.Data == null) return;
-                    lock (stdout) { stdout.Append(e.Data).Append('\n'); }
-                };
-                process.ErrorDataReceived += (s, e) =>
-                {
-                    if (e.Data == null) return;
-                    lock (stderr)
-                    {
-                        if (stderr.Length < maxStderr) stderr.Append(e.Data).Append('\n');
-                    }
-                };
-
+                // Standard output and standard error are read while ffmpeg runs.
+                PipeThreads.Reserve(2);
                 try
                 {
-                    if (!process.Start())
-                        throw new MediaProcessingException("Unable to start '" + executable + "'.");
-                }
-                catch (Win32Exception ex)
-                {
-                    WinkMetrics.RecordFfmpeg(operation, "unavailable", sw.Elapsed.TotalSeconds);
-                    activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
-                    throw new MediaProcessingException("Unable to start '" + executable + "'. Is it installed and on the PATH? " + ex.Message, ex);
-                }
+                    process.OutputDataReceived += (s, e) =>
+                    {
+                        if (e.Data == null) return;
+                        lock (stdout) { stdout.Append(e.Data).Append('\n'); }
+                    };
+                    process.ErrorDataReceived += (s, e) =>
+                    {
+                        if (e.Data == null) return;
+                        lock (stderr)
+                        {
+                            if (stderr.Length < maxStderr) stderr.Append(e.Data).Append('\n');
+                        }
+                    };
 
-                process.BeginOutputReadLine();
-                process.BeginErrorReadLine();
-
-                using (CancellationTokenSource timeout = new CancellationTokenSource(_TimeoutMs))
-                using (CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token, timeout.Token))
-                {
                     try
                     {
-                        await process.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+                        if (!process.Start())
+                            throw new MediaProcessingException("Unable to start '" + executable + "'.");
                     }
-                    catch (OperationCanceledException)
+                    catch (Win32Exception ex)
                     {
-                        TryKill(process);
-                        outcome = token.IsCancellationRequested ? "canceled" : "timeout";
-                        WinkMetrics.RecordFfmpeg(operation, outcome, sw.Elapsed.TotalSeconds);
-                        activity?.SetStatus(ActivityStatusCode.Error, outcome);
-                        if (token.IsCancellationRequested) throw;
-                        throw new MediaProcessingException("'" + executable + "' " + operation + " timed out after " + _TimeoutMs + "ms.");
+                        WinkMetrics.RecordFfmpeg(operation, "unavailable", sw.Elapsed.TotalSeconds);
+                        activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+                        throw new MediaProcessingException("Unable to start '" + executable + "'. Is it installed and on the PATH? " + ex.Message, ex);
                     }
+
+                    process.BeginOutputReadLine();
+                    process.BeginErrorReadLine();
+
+                    using (CancellationTokenSource timeout = new CancellationTokenSource(_TimeoutMs))
+                    using (CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token, timeout.Token))
+                    {
+                        try
+                        {
+                            await process.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            TryKill(process);
+                            outcome = token.IsCancellationRequested ? "canceled" : "timeout";
+                            WinkMetrics.RecordFfmpeg(operation, outcome, sw.Elapsed.TotalSeconds);
+                            activity?.SetStatus(ActivityStatusCode.Error, outcome);
+                            if (token.IsCancellationRequested) throw;
+                            throw new MediaProcessingException("'" + executable + "' " + operation + " timed out after " + _TimeoutMs + "ms.");
+                        }
+                    }
+
+                    // Ensure asynchronous output handlers have drained.
+                    process.WaitForExit();
+                    sw.Stop();
+
+                    FfmpegResult result = new FfmpegResult
+                    {
+                        ExitCode = process.ExitCode,
+                        DurationMs = sw.Elapsed.TotalMilliseconds
+                    };
+
+                    lock (stdout) { result.StandardOutput = stdout.ToString(); }
+                    lock (stderr) { result.StandardError = stderr.ToString(); }
+
+                    if (result.ExitCode != 0)
+                    {
+                        outcome = "failure";
+                        activity?.SetStatus(ActivityStatusCode.Error, "exit code " + result.ExitCode);
+                    }
+
+                    activity?.SetTag("wink.ffmpeg.operation", operation);
+                    activity?.SetTag("wink.ffmpeg.exit_code", result.ExitCode);
+                    WinkMetrics.RecordFfmpeg(operation, outcome, sw.Elapsed.TotalSeconds);
+                    return result;
                 }
-
-                // Ensure asynchronous output handlers have drained.
-                process.WaitForExit();
-                sw.Stop();
-
-                FfmpegResult result = new FfmpegResult
+                finally
                 {
-                    ExitCode = process.ExitCode,
-                    DurationMs = sw.Elapsed.TotalMilliseconds
-                };
-
-                lock (stdout) { result.StandardOutput = stdout.ToString(); }
-                lock (stderr) { result.StandardError = stderr.ToString(); }
-
-                if (result.ExitCode != 0)
-                {
-                    outcome = "failure";
-                    activity?.SetStatus(ActivityStatusCode.Error, "exit code " + result.ExitCode);
+                    PipeThreads.Release(2);
                 }
-
-                activity?.SetTag("wink.ffmpeg.operation", operation);
-                activity?.SetTag("wink.ffmpeg.exit_code", result.ExitCode);
-                WinkMetrics.RecordFfmpeg(operation, outcome, sw.Elapsed.TotalSeconds);
-                return result;
             }
         }
 

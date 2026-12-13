@@ -35,6 +35,7 @@ namespace Test.Shared
             {
                 new TestCaseDescriptor(_Id, "Test", "A stream test reports the picture size, and hides the password in errors", ct => WithServerLogAsync(TestAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "RecordAndWatch", "A moving camera is recorded, raises a described event, and plays back with byte ranges", ct => WithServerLogAsync(RecordAndWatchAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "Burst", "Video that arrives all at once after a stall is kept in whole segments at their own times", ct => WithServerLogAsync(BurstAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "Review", "Recorded video has a timeline, plays across segments, becomes a clip, and can be deleted", ct => WithServerLogAsync(ReviewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "MotionOnly", "In motion mode a still picture is discarded once motion detection is watching", ct => WithServerLogAsync(MotionOnlyAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", ct => WithServerLogAsync(LiveViewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
@@ -100,6 +101,28 @@ namespace Test.Shared
                 await f.ExpectAsync(HttpMethod.Delete, "/v1.0/token", admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
                 await Task.Delay(10500, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+            }
+        }
+
+        private static async Task BurstAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/burst.ts", RecordingModeEnum.Continuous, ct).ConfigureAwait(false);
+
+                // The first two 5-second segments are cut within the same second. Each must be kept whole, at its own time.
+                EnumerationResult<Recording> recordings = await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 3, ct).ConfigureAwait(false);
+                List<Recording> sorted = recordings.Objects.OrderBy(r => r.StartUtc).ToList();
+                for (int i = 0; i < sorted.Count; i++)
+                {
+                    if (i < sorted.Count - 1) Check.True(sorted[i].DurationMs >= 4500, "recording " + i + " has " + sorted[i].DurationMs + " ms");
+                    if (i > 0) Check.True(sorted[i].StartUtc >= sorted[i - 1].EndUtc.AddMilliseconds(-500), "recording " + i + " starts before the one before it ends");
+                }
+
+                string log = f.LogTail(200);
+                Check.True(!log.Contains("discarded a segment", StringComparison.Ordinal) && !log.Contains("could not store a segment", StringComparison.Ordinal), "a segment was lost");
             }
         }
 
@@ -189,7 +212,13 @@ namespace Test.Shared
                 Camera still = await AddAsync(f, admin, source.BaseUrl + "/still.ts", RecordingModeEnum.Motion, ct).ConfigureAwait(false);
                 Camera moving = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Motion, ct).ConfigureAwait(false);
                 EnumerationResult<Recording> recordings = await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + moving.Id, 4, ct).ConfigureAwait(false);
-                Check.True(recordings.Objects.TrueForAll(r => r.HasMotion), "marked as motion");
+
+                // On a busy computer motion detection can start after the first segment ends; that segment is kept unmarked.
+                EnumerationResult<CameraEvent> motion = await f.JsonAsync<EnumerationResult<CameraEvent>>(HttpMethod.Get, "/api/v1/events?eventType=Motion&cameraId=" + moving.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(motion.Objects.Count > 0, "motion on the moving camera");
+                DateTime watching = motion.Objects.Min(e => e.StartUtc);
+                List<Recording> afterwards = recordings.Objects.Where(r => r.EndUtc > watching).ToList();
+                Check.True(afterwards.Count >= 2 && afterwards.TrueForAll(r => r.HasMotion), "marked as motion: " + afterwards.Count(r => r.HasMotion) + " of " + afterwards.Count);
                 EnumerationResult<Recording> none = new EnumerationResult<Recording> { TotalRecords = 99 };
                 // The first segment can start before motion detection does, and is then kept. A new segment waits two seconds before it goes.
                 for (int i = 0; i < 40 && none.TotalRecords > 1; i++)
