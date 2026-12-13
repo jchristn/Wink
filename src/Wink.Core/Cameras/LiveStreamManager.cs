@@ -80,25 +80,26 @@ namespace Wink.Core.Cameras
 
             bool same = String.IsNullOrWhiteSpace(camera.SubStreamUrl) || String.IsNullOrWhiteSpace(camera.MainStreamUrl);
             string key = camera.Id + (highQuality || same ? "-main" : "-sub");
-            LiveStream stream = await StartAsync(key, camera, highQuality, token).ConfigureAwait(false);
-            stream.LastAccessUtc = DateTime.UtcNow;
+            return await WaitAsync(key, camera, highQuality, token).ConfigureAwait(false);
+        }
 
-            string playlist = Path.Combine(stream.Directory, Playlist);
-            DateTime deadline = DateTime.UtcNow.AddMilliseconds(_StartTimeoutMs);
-            while (!File.Exists(playlist))
-            {
-                bool exited = stream.Process.HasExited;
-                if (exited || DateTime.UtcNow > deadline)
-                {
-                    string reason = exited ? stream.Process.LastError : "The camera sent no video in time.";
-                    await RemoveAsync(key, stream).ConfigureAwait(false);
-                    throw new MediaProcessingException("Live view could not start. " + reason);
-                }
+        /// <summary>
+        /// Stream a camera that is not set up yet, with credentials that are not stored, so that the person setting it up can see
+        /// which camera it is. The stream is kept apart from the live view of the camera and stops when the camera is started.
+        /// </summary>
+        /// <param name="camera">Camera with its streams and credentials filled in. Not stored.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Key of the stream, for ReadFileAsync.</returns>
+        /// <exception cref="MediaProcessingException">Thrown when the camera cannot be streamed.</exception>
+        public async Task<string> EnsurePreviewAsync(Camera camera, CancellationToken token = default)
+        {
+            if (camera == null) throw new ArgumentNullException(nameof(camera));
 
-                await Task.Delay(100, token).ConfigureAwait(false);
-            }
-
-            return key;
+            // A preview with other credentials must not reuse a stream that was opened with the old ones.
+            string key = camera.Id + "-preview";
+            LiveStream? existing;
+            if (_Streams.TryGetValue(key, out existing)) await RemoveAsync(key, existing).ConfigureAwait(false);
+            return await WaitAsync(key, camera, false, token).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -157,6 +158,29 @@ namespace Wink.Core.Cameras
         #endregion
 
         #region Private-Methods
+
+        private async Task<string> WaitAsync(string key, Camera camera, bool highQuality, CancellationToken token)
+        {
+            LiveStream stream = await StartAsync(key, camera, highQuality, token).ConfigureAwait(false);
+            stream.LastAccessUtc = DateTime.UtcNow;
+
+            string playlist = Path.Combine(stream.Directory, Playlist);
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(_StartTimeoutMs);
+            while (!File.Exists(playlist))
+            {
+                bool exited = stream.Process.HasExited;
+                if (exited || DateTime.UtcNow > deadline)
+                {
+                    string reason = exited ? stream.Process.LastError : "The camera sent no video in time.";
+                    await RemoveAsync(key, stream).ConfigureAwait(false);
+                    throw new MediaProcessingException("Live view could not start. " + reason);
+                }
+
+                await Task.Delay(100, token).ConfigureAwait(false);
+            }
+
+            return key;
+        }
 
         private async Task<LiveStream> StartAsync(string key, Camera camera, bool highQuality, CancellationToken token)
         {

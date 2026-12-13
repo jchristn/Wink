@@ -380,6 +380,19 @@ Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareV
 
 Errors: `400`, `502`.
 
+### `POST /api/v1/cameras/{id}/preview`
+
+See a camera before setting it up. Signs in with the given user name and password without saving them, and returns a temporary HLS link to the low-resolution stream. Without a password, tries the stored one, or no sign-in. The stream stops when nobody watches or when the camera is set up.
+
+| Body field | Type |
+|---|---|
+| `Username` | string |
+| `Password` | string |
+
+Returns `200` with `Url`, `ExpiresUtc`, `ContentType`.
+
+Errors: `400`, `502`.
+
 ### `GET /api/v1/cameras/{id}/snapshot`
 
 Take a picture. Returns a JPEG taken now.

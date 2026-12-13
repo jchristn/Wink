@@ -884,6 +884,49 @@
           "response": []
         },
         {
+          "name": "See a camera before setting it up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Signs in with the given user name and password without saving them, and returns a temporary HLS link to the low-resolution stream. Without a password, tries the stored one, or no sign-in. The stream stops when nobody watches or when the camera is set up.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/preview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "preview"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Username\": \"viewer\",\n  \"Password\": \"change-me-please\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Take a picture",
           "request": {
             "method": "GET",

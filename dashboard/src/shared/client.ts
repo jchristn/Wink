@@ -266,6 +266,11 @@ export class WinkClient {
     return this.request('POST', cameraPath(cameraId) + '/sign-in', { body: details });
   }
 
+  /** See a camera before it is set up. The user name and password are tried but not saved; empty ones use the stored ones. */
+  previewCamera(cameraId: string, details: CameraSignIn = {}): Promise<MediaLink> {
+    return this.request('POST', cameraPath(cameraId) + '/preview', { body: { Username: details.Username, Password: details.Password } });
+  }
+
   startLive(cameraId: string, quality: 'low' | 'high' = 'low'): Promise<MediaLink> {
     return this.request('POST', cameraPath(cameraId) + '/live', { query: { quality } });
   }

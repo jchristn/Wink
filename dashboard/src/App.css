@@ -844,6 +844,51 @@ legend.panel-title + * {
   min-height: 0;
 }
 
+/* Camera setup: the live picture fills the space beside the form, so the person can tell which camera it is. */
+.setup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: var(--space-5);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.setup-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.setup-video .camera-preview {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  min-height: 240px;
+  border-radius: var(--radius-md);
+}
+
+.setup-form {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .setup-layout {
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+  }
+
+  .setup-video .camera-preview {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .setup-form {
+    overflow-y: visible;
+  }
+}
+
 /* Drawer variant: a full-height panel docked to the inline end edge. */
 .drawer-backdrop {
   justify-content: flex-end;

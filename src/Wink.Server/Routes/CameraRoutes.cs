@@ -71,6 +71,9 @@ namespace Wink.Server.Routes
             routes.Add(HttpMethod.POST, BasePath + "/{id}/sign-in", RequestTypeEnum.Authenticated, SignInAsync,
                 Describe("signInToCamera", "Sign in to a camera", "Reads the manufacturer, model, and streams of the camera over ONVIF, saves them with the name and password, and starts recording.", typeof(CameraSignInRequest), 200, typeof(Camera))
                     .WithResponse(502, RouteRegistrar.Error("The camera did not answer or refused the sign-in.")));
+            routes.Add(HttpMethod.POST, BasePath + "/{id}/preview", RequestTypeEnum.Authenticated, PreviewAsync,
+                Describe("previewCamera", "See a camera before setting it up", "Signs in with the given user name and password without saving them, and returns a temporary HLS link to the low-resolution stream. Without a password, tries the stored one, or no sign-in. The stream stops when nobody watches or when the camera is set up.", typeof(CameraPreviewRequest), 200, typeof(MediaLink))
+                    .WithResponse(502, RouteRegistrar.Error("The camera did not answer, refused the sign-in, or sent no video.")));
             routes.Add(HttpMethod.GET, BasePath + "/{id}/snapshot", RequestTypeEnum.Authenticated, SnapshotAsync,
                 RouteRegistrar.Meta("getCameraSnapshot", "Take a picture", Tag, "Returns a JPEG taken now.").WithResponse(200, OpenApiResponseMetadata.Binary("Picture.", "image/jpeg")).WithResponse(502, RouteRegistrar.Error("The camera did not answer.")));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/live", RequestTypeEnum.Authenticated, LiveAsync,
@@ -166,6 +169,20 @@ namespace Wink.Server.Routes
             string quality = RouteHelpers.Query(context, "quality") ?? "low";
             if (quality != "low" && quality != "high") throw new ArgumentException("Query parameter 'quality' must be low or high.");
             string key = await Server.Cameras.Live.EnsureAsync(camera, quality == "high", context.Token).ConfigureAwait(false);
+            MediaLink link = Server.Tickets.Create(RouteHelpers.Context(context), MediaTicketKindEnum.Live, camera.Id, key, "/live/" + LiveStreamManager.Playlist, MediaRoutes.PlaylistType);
+            await RouteHelpers.JsonAsync(context, 200, link).ConfigureAwait(false);
+        }
+
+        private async Task PreviewAsync(HttpContextBase context)
+        {
+            CameraPreviewRequest request = RouteHelpers.Body<CameraPreviewRequest>(context);
+            CameraSignInRequest signIn = new CameraSignInRequest();
+            signIn.Username = String.IsNullOrWhiteSpace(request.Username) ? null : request.Username;
+            signIn.Password = String.IsNullOrEmpty(request.Password) ? null : request.Password;
+
+            // The camera is read and filled in only in memory. Nothing is stored until the sign-in.
+            Camera camera = await Server.Setup.SignInAsync(await FindAsync(context).ConfigureAwait(false), signIn, context.Token).ConfigureAwait(false);
+            string key = await Server.Cameras.Live.EnsurePreviewAsync(camera, context.Token).ConfigureAwait(false);
             MediaLink link = Server.Tickets.Create(RouteHelpers.Context(context), MediaTicketKindEnum.Live, camera.Id, key, "/live/" + LiveStreamManager.Playlist, MediaRoutes.PlaylistType);
             await RouteHelpers.JsonAsync(context, 200, link).ConfigureAwait(false);
         }

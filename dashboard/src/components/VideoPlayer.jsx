@@ -8,6 +8,30 @@ import { describeError } from '../utils/errors';
 const RETRY_MS = 5000;
 
 /**
+ * Play a live HLS link in a video element, with hls.js or natively in Safari. Returns the hls.js instance to destroy, or null.
+ */
+async function playLive(element, url, isLive, onFatal, onError) {
+  const { default: Hls } = await import('hls.js');
+  if (!isLive()) return null;
+  let hls = null;
+  if (Hls.isSupported()) {
+    hls = new Hls({
+      liveSyncDurationCount: 2,
+      maxBufferLength: 10,
+      backBufferLength: 10
+    });
+    hls.on(Hls.Events.ERROR, (_, data) => data.fatal && onFatal());
+    hls.loadSource(url);
+    hls.attachMedia(element);
+  } else {
+    element.addEventListener('error', onError);
+    element.src = url;
+  }
+  await element.play().catch(() => {});
+  return hls;
+}
+
+/**
  * Live HLS player. It asks the server for a temporary link, plays it with hls.js (or natively in Safari), and asks for a
  * new link when the stream fails or the link expires.
  */
@@ -39,19 +63,13 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
       try {
         const link = await apiClient.startLive(cameraId, quality);
         if (!live) return;
-        const url = apiClient.mediaUrl(link);
-        const { default: Hls } = await import('hls.js');
-        if (!live) return;
-        if (Hls.isSupported()) {
-          hls = new Hls({ liveSyncDurationCount: 2, maxBufferLength: 10, backBufferLength: 10 });
-          hls.on(Hls.Events.ERROR, (_, data) => data.fatal && fail(null));
-          hls.loadSource(url);
-          hls.attachMedia(element);
-        } else {
-          element.addEventListener('error', onError);
-          element.src = url;
-        }
-        await element.play().catch(() => {});
+        hls = await playLive(
+          element,
+          apiClient.mediaUrl(link),
+          () => live,
+          () => fail(null),
+          onError
+        );
       } catch (err) {
         fail(describeError(t, err));
       }
@@ -80,6 +98,81 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
         <div className="video-overlay" role="status">
           <Icon name="alert" size={20} />
           <span>{error || t('live.lost')}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Live video of a camera that is not set up yet, so that the person setting it up can see which one it is. It signs in with
+ * `credentials` without saving them, and tries again only when `attempt` changes, so that a wrong password is not repeated.
+ * Without credentials it tries the stored ones, or no sign-in, and shows `hint` when the camera refuses.
+ */
+export function CameraPreview({ cameraId, credentials, attempt, hint, label }) {
+  const { t } = useTranslation();
+  const { apiClient } = useAuth();
+  const video = useRef(null);
+  const [state, setState] = useState('loading');
+  const [error, setError] = useState(null);
+  const credentialsRef = useRef(credentials);
+  credentialsRef.current = credentials;
+
+  useEffect(() => {
+    let live = true;
+    let hls = null;
+    const element = video.current;
+    const tried = credentialsRef.current;
+    setState('loading');
+    setError(null);
+
+    const fail = (message) => {
+      if (!live) return;
+      setState('error');
+      setError(message);
+    };
+    const onPlaying = () => live && setState('playing');
+    const onError = () => fail(t('cameras.previewStopped'));
+    element.addEventListener('playing', onPlaying);
+
+    (async () => {
+      try {
+        const link = await apiClient.previewCamera(cameraId, tried);
+        if (!live) return;
+        hls = await playLive(
+          element,
+          apiClient.mediaUrl(link),
+          () => live,
+          () => fail(t('cameras.previewStopped')),
+          onError
+        );
+      } catch (err) {
+        fail(tried.Password ? describeError(t, err) : hint);
+      }
+    })();
+
+    return () => {
+      live = false;
+      element.removeEventListener('playing', onPlaying);
+      element.removeEventListener('error', onError);
+      if (hls) hls.destroy();
+      element.removeAttribute('src');
+      element.load();
+    };
+  }, [apiClient, cameraId, attempt, hint, t]);
+
+  return (
+    <div className="video-frame camera-preview">
+      <video ref={video} muted playsInline autoPlay aria-label={label} />
+      {state === 'loading' ? (
+        <div className="video-overlay">
+          <LoadingState compact label={t('live.connecting')} />
+        </div>
+      ) : null}
+      {state === 'error' ? (
+        <div className="video-overlay" role="status">
+          <Icon name="video" size={20} />
+          <span>{error}</span>
         </div>
       ) : null}
     </div>

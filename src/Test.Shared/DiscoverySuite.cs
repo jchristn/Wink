@@ -444,6 +444,16 @@ namespace Test.Shared
                 Check.Equal(1, status.CamerasSeen, "seen");
                 Camera camera = (await f.JsonAsync<EnumerationResult<Camera>>(HttpMethod.Get, "/api/v1/cameras", key, null, HttpStatusCode.OK, ct).ConfigureAwait(false)).Objects.Single();
                 Check.True(camera.IsNew && camera.Status == CameraStatusEnum.NeedsSignIn, "new");
+                string preview = "/api/v1/cameras/" + camera.Id + "/preview";
+                await f.ExpectAsync(HttpMethod.Post, preview, null, new CameraPreviewRequest(), HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Post, preview, key, new CameraPreviewRequest(), HttpStatusCode.BadGateway, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Post, preview, key, new CameraPreviewRequest { Username = "viewer", Password = "wrong" }, HttpStatusCode.BadGateway, ct).ConfigureAwait(false);
+
+                // The right password gets past the sign-in, then fails because this camera sends no video. Nothing is stored either way.
+                await f.ExpectAsync(HttpMethod.Post, preview, key, new CameraPreviewRequest { Username = "viewer", Password = "p@ss/word" }, HttpStatusCode.BadGateway, ct).ConfigureAwait(false);
+                Camera unchanged = await f.JsonAsync<Camera>(HttpMethod.Get, "/api/v1/cameras/" + camera.Id, key, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(unchanged.IsNew && unchanged.Username == null && !unchanged.HasPassword && unchanged.MainStreamUrl == null, "preview stores nothing");
+
                 string path = "/api/v1/cameras/" + camera.Id + "/sign-in";
                 await f.ExpectAsync(HttpMethod.Post, path, key, new CameraSignInRequest { Username = "viewer", Password = "wrong" }, HttpStatusCode.BadGateway, ct).ConfigureAwait(false);
                 camera = await f.JsonAsync<Camera>(HttpMethod.Post, path, key, new CameraSignInRequest { Name = "Porch", Username = "viewer", Password = "p@ss/word" }, HttpStatusCode.OK, ct).ConfigureAwait(false);
