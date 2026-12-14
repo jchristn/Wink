@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { AuthProvider, useAuth } from './AuthContext';
 import { STORAGE_KEYS } from '../utils/storage';
+import { announceRenewed } from '../utils/sessionShare';
 
 let valid;
 beforeEach(() => {
@@ -67,4 +68,33 @@ it('ends the session on the server at sign-out', async () => {
   await act(() => auth.current.logout());
   expect(fetch.mock.calls.some(([url, init]) => url === window.location.origin + '/v1.0/token' && init.method === 'DELETE')).toBe(true);
   expect(localStorage.getItem(STORAGE_KEYS.token)).toBeNull();
+});
+
+it('signs in a new window from an open tab, and signs both out together', async () => {
+  const first = await open();
+  await act(() => first.current.login({ ...signIn, remember: false }));
+  sessionStorage.clear();
+  const second = await open();
+  expect(second.current.isAuthenticated).toBe(true);
+  expect(second.current.principal.PrincipalName).toBe('sam');
+  expect(sessionStorage.getItem(STORAGE_KEYS.token)).toContain('secret-token');
+  await act(() => first.current.logout());
+  await waitFor(() => expect(second.current.isAuthenticated).toBe(false));
+  expect(second.current.restoreError).toBeNull();
+});
+
+it('shows the sign-in page when no other tab is signed in', async () => {
+  const auth = await open();
+  expect(auth.current.isAuthenticated).toBe(false);
+});
+
+it('follows another tab that renewed the session', async () => {
+  const auth = await open();
+  await act(() => auth.current.login({ ...signIn, remember: false }));
+  announceRenewed('renewed-token', 'other-token');
+  await new Promise((r) => setTimeout(r, 50));
+  expect(sessionStorage.getItem(STORAGE_KEYS.token)).toContain('secret-token');
+  announceRenewed('renewed-token', 'secret-token');
+  await waitFor(() => expect(sessionStorage.getItem(STORAGE_KEYS.token)).toContain('renewed-token'));
+  expect(auth.current.isAuthenticated).toBe(true);
 });

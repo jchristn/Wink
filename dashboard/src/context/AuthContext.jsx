@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ApiError, WinkClient } from '../shared/client';
 import { dashboardUrl } from '../utils/dashboardUrl';
 import { STORAGE_KEYS, readStorage, readToken, removeToken, writeToken } from '../utils/storage';
+import { announceEnded, announceRenewed, askOtherTabs, shareSession } from '../utils/sessionShare';
 import i18n from '../i18n';
 
 const AuthContext = createContext(null);
@@ -16,6 +17,8 @@ const REFRESH_CHECK_MS = 60000;
  *   server's own port can stay closed.
  * - The password is never kept. The session token is kept for this tab, or in localStorage with "Stay signed in", and is
  *   removed on sign-out and when the server rejects it.
+ * - A new tab or window without a saved session asks the open tabs for theirs, so opening a page in a new window does not
+ *   ask to sign in again. The tabs tell each other when the session is renewed or signed out.
  * - The token is renewed while the dashboard is open.
  */
 export function AuthProvider({ children }) {
@@ -26,6 +29,8 @@ export function AuthProvider({ children }) {
   const [restoreError, setRestoreError] = useState(null);
   const [hasSavedSession, setHasSavedSession] = useState(() => !!readToken());
   const remembered = useRef(readStorage(STORAGE_KEYS.token, null) !== null);
+  const tokenRef = useRef(null);
+  tokenRef.current = token;
 
   const [language, setLanguage] = useState(i18n.language);
   useEffect(() => {
@@ -50,10 +55,15 @@ export function AuthProvider({ children }) {
   );
 
   const restore = useCallback(async () => {
-    const savedToken = readToken();
+    let savedToken = readToken();
     if (!savedToken) {
-      setIsLoading(false);
-      return;
+      savedToken = await askOtherTabs();
+      if (!savedToken) {
+        setIsLoading(false);
+        return;
+      }
+      writeToken(savedToken, false);
+      setHasSavedSession(true);
     }
     setIsLoading(true);
     setRestoreError(null);
@@ -86,13 +96,35 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     const client = apiClient;
+    if (token) announceEnded(token);
     forget();
     try {
       if (client) await client.signOut();
     } catch {
       // The session expires on its own when the server cannot be reached.
     }
-  }, [apiClient, forget]);
+  }, [apiClient, forget, token]);
+
+  // Answer the other tabs, and follow them when they renew or end the session this tab uses.
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    return shareSession(
+      () => tokenRef.current,
+      async (next, previous) => {
+        if (!previous || previous !== tokenRef.current) return;
+        writeToken(next, remembered.current);
+        setToken(next);
+        try {
+          setPrincipal(await new WinkClient(serverUrl, next).whoAmI());
+        } catch {
+          // The next call shows the problem.
+        }
+      },
+      (ended) => {
+        if (ended && ended === tokenRef.current) forget();
+      }
+    );
+  }, [signedIn, serverUrl, forget]);
 
   const refreshPrincipal = useCallback(async () => {
     if (!apiClient) return null;
@@ -109,6 +141,7 @@ export function AuthProvider({ children }) {
       try {
         const next = await new WinkClient(serverUrl, token).refreshToken();
         writeToken(next.Token, remembered.current);
+        announceRenewed(next.Token, token);
         setToken(next.Token);
         setPrincipal((p) => (p ? { ...p, ExpiresUtc: next.ExpiresUtc, SessionId: next.SessionId } : p));
       } catch {
