@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>Wink.Relay.Sdk</RootNamespace>
+    <AssemblyName>Wink.Relay.Sdk</AssemblyName>
+    <PackageId>Wink.Relay.Sdk</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Client for the Wink notification relay: registration, request signing, devices, and alerts.</Description>
+    <PackageTags>wink;push;notifications;relay;expo</PackageTags>
+    <Version>0.1.0</Version>
+    <Authors>Joel Christner</Authors>
+    <PackageProjectUrl>https://github.com/jchristn/Wink</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jchristn/Wink</RepositoryUrl>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\LICENSE.md" Pack="true" PackagePath="\" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
