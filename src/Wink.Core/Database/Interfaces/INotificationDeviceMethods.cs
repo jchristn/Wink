@@ -59,5 +59,21 @@ namespace Wink.Core.Database.Interfaces
         /// <param name="token">Cancellation token.</param>
         /// <returns>Task.</returns>
         Task SetInactiveAsync(string id, NotificationInactiveReasonEnum reason, CancellationToken token = default);
+
+        /// <summary>
+        /// Store or clear a phone's identifier at the relay without touching its other columns.
+        /// </summary>
+        /// <param name="id">Phone identifier.</param>
+        /// <param name="relayDeviceId">Identifier at the relay, or null when the relay no longer knows the phone.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Task.</returns>
+        Task SetRelayDeviceIdAsync(string id, string? relayDeviceId, CancellationToken token = default);
+
+        /// <summary>
+        /// Clear every phone's identifier at the relay, as when this server leaves the relay.
+        /// </summary>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Phones changed.</returns>
+        Task<int> ClearRelayDeviceIdsAsync(CancellationToken token = default);
     }
 }

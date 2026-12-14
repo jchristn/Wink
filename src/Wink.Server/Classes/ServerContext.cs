@@ -104,6 +104,11 @@ namespace Wink.Server.Classes
         public NotificationService Notifications { get; }
 
         /// <summary>
+        /// This server's link to the Wink notification relay.
+        /// </summary>
+        public RelayConnector Relay { get; }
+
+        /// <summary>
         /// Checks and applies changes to phones and alert channels.
         /// </summary>
         public NotificationEditor NotificationEditor { get; }
@@ -157,7 +162,8 @@ namespace Wink.Server.Classes
             NotificationLinks links = new NotificationLinks(live, Tickets.CreateAlertSnapshotPath);
             NotificationSnapshotSource snapshots = new NotificationSnapshotSource(database, Cameras.Storage);
             Notifications = new NotificationService(database, Protector, live, logging, snapshots, links);
-            // RELAY-INTEGRATION: add the relay sender here with Notifications.AddSender, once the relay SDK is part of the build.
+            Relay = new RelayConnector(database, Protector, live, logging);
+            Notifications.AddSender(new RelayNotificationSender(Relay, database, live, logging));
             NotificationEditor = new NotificationEditor(database, Protector);
             Cameras.Notifications = Notifications;
         }

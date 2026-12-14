@@ -573,9 +573,8 @@ namespace Wink.Core.Notifications
             NotificationSenderTypeEnum type = SenderType(target);
             if (type == NotificationSenderTypeEnum.Relay)
             {
-                // RELAY-INTEGRATION: phones get alerts through the relay sender, which the relay SDK provides. Register it
-                // with AddSender (Sender = Relay) when the server starts. It groups phones by locale and sends up to 50 per
-                // request, and should return Gone for DeviceNotRegistered so that the phone is deactivated below.
+                // Phones get alerts through RelayNotificationSender, added with AddSender when the server starts. It returns
+                // Gone for a token the relay no longer accepts, so that the phone is deactivated in DeliverAsync.
                 if (!settings.Notifications.Relay.Enable)
                 {
                     reason = "The relay is off. Turn it on in Settings to send alerts to the Wink app.";

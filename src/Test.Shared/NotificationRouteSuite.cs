@@ -40,7 +40,7 @@ namespace Test.Shared
                 new TestCaseDescriptor(_Id, "Devices", "Phones are listed with filters, changed, given cameras, and removed", DevicesAsync),
                 new TestCaseDescriptor(_Id, "Channels", "Channels keep their secret hidden, keep it when left out, and need it again for a new ntfy server", ChannelsAsync),
                 new TestCaseDescriptor(_Id, "Deliveries", "A test alert reaches a signed webhook and is listed with names and filters", DeliveriesAsync),
-                new TestCaseDescriptor(_Id, "Relay", "The relay status comes from the settings, and registering is not available in this build", RelayAsync),
+                new TestCaseDescriptor(_Id, "Relay", "The relay status comes from the settings, registering needs the relay on, and leaving without keys is harmless", RelayAsync),
                 new TestCaseDescriptor(_Id, "Settings", "The Notifications block can be changed, and the relay secret is masked", SettingsAsync),
                 new TestCaseDescriptor(_Id, "Redaction", "Request history keeps no push token or channel secret", RedactionAsync),
                 new TestCaseDescriptor(_Id, "CameraHook", "A camera event reaches a webhook through the camera host", CameraHookAsync)
@@ -231,9 +231,10 @@ namespace Test.Shared
             string admin = await f.AdminAsync(ct).ConfigureAwait(false);
             RelayStatus status = await f.JsonAsync<RelayStatus>(HttpMethod.Get, _Relay, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
             Check.True(!status.Enabled && !status.Registered && status.Url == NotificationRelaySettings.DefaultUrl && status.ServerId == null && status.DeviceCount == 0, "status from the settings");
-            string post = await f.ExpectAsync(HttpMethod.Post, _Relay + "/register", admin, null, HttpStatusCode.ServiceUnavailable, ct).ConfigureAwait(false);
-            Check.True(post.Contains("The relay is not available in this build"), "message");
-            await f.ExpectAsync(HttpMethod.Delete, _Relay + "/register", admin, null, HttpStatusCode.ServiceUnavailable, ct).ConfigureAwait(false);
+            string post = await f.ExpectAsync(HttpMethod.Post, _Relay + "/register", admin, null, HttpStatusCode.Conflict, ct).ConfigureAwait(false);
+            Check.True(post.Contains("The relay is off"), "registering needs the relay on");
+            RelayStatus forgotten = await f.JsonAsync<RelayStatus>(HttpMethod.Delete, _Relay + "/register", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+            Check.True(!forgotten.Registered && forgotten.ServerId == null, "leaving without keys changes nothing");
             await f.ExpectAsync(HttpMethod.Get, _Relay, null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
         }
 
@@ -243,6 +244,8 @@ namespace Test.Shared
             {
                 s.Notifications.Relay.AccessKey = "relay-access-key-0001";
                 s.Notifications.Relay.SecretKey = "relay-secret-key-0002";
+                // Never the real relay: nothing listens on this port.
+                s.Notifications.Relay.Url = "http://127.0.0.1:" + FakeExpoPush.FreePort();
             }, null, ct).ConfigureAwait(false))
             {
                 string admin = await f.AdminAsync(ct).ConfigureAwait(false);
@@ -260,7 +263,7 @@ namespace Test.Shared
                 Check.Equal("relay-access-key-0001", stored.Relay.AccessKey, "access key is read-only");
                 Check.Equal("relay-secret-key-0002", stored.Relay.SecretKey, "masked secret restored");
                 RelayStatus status = await f.JsonAsync<RelayStatus>(HttpMethod.Get, _Relay, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
-                Check.True(status.Enabled && status.Registered, "status follows the settings");
+                Check.True(status.Enabled && status.Registered && status.LastError != null, "status follows the settings, and shows that the relay cannot be reached");
 
                 settings = Wink.Core.Serialization.WinkSerializer.Deserialize<SettingsResponse>(await f.ExpectAsync(HttpMethod.Get, "/v1.0/settings", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false))!.Settings;
                 settings.Notifications.Relay.Url = "http://relay.example.com";

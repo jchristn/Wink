@@ -27,7 +27,8 @@ namespace Test.Shared
                     AiSuite.Create(),
                     NotificationSenderSuite.Create(),
                     NotificationSuite.Create(),
-                    NotificationRouteSuite.Create()
+                    NotificationRouteSuite.Create(),
+                    NotificationEndToEndSuite.Create()
                 };
 
                 suites.AddRange(DatabaseSuite.Create());

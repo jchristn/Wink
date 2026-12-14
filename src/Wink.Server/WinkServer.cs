@@ -239,6 +239,7 @@ namespace Wink.Server
                 _Context?.Discovery.Dispose();
                 _Context?.Clips.Dispose();
                 _Context?.Notifications.Dispose();
+                _Context?.Relay.Dispose();
                 _Context?.Cameras.Dispose();
                 _Capture?.Dispose();
                 _Database?.Dispose();

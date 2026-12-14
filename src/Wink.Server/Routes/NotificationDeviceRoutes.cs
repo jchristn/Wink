@@ -1,15 +1,18 @@
 namespace Wink.Server.Routes
 {
     using System;
+    using System.Threading;
     using System.Threading.Tasks;
     using Wink.Core.Database.Interfaces;
     using Wink.Core.Enums;
     using Wink.Core.Models;
+    using Wink.Core.Notifications;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
     using Wink.Core.Security;
     using Wink.Server.Classes;
     using WatsonWebserver.Core;
+    using RelayException = Wink.Relay.Sdk.RelayException;
 
     /// <summary>
     /// Routes for phones that get alerts through the Wink app.
@@ -57,7 +60,7 @@ namespace Wink.Server.Routes
         {
             routes.Add(HttpMethod.POST, BasePath + "/register", RequestTypeEnum.Authenticated, RegisterAsync,
                 RouteRegistrar.Meta("registerPhone", "Register this phone for alerts", Tag,
-                    "Called by the Wink app after sign-in and whenever its push token or language changes. A phone is found by its push token: a known phone is refreshed and moves to the signed-in user, and keeps its cameras, switches, and quiet hours. Returns 201 for a new phone and 200 for a known one. The push token is encrypted and never returned.")
+                    "Called by the Wink app after sign-in and whenever its push token or language changes. A phone is found by its push token: a known phone is refreshed and moves to the signed-in user, and keeps its cameras, switches, and quiet hours. When the relay is on and this server is registered with it, the phone is registered at the relay too; if the relay cannot take it, the registration here still succeeds and the error is the phone's LastFailure. Returns 201 for a new phone and 200 for a known one. The push token is encrypted and never returned.")
                     .WithRequestBody(RouteRegistrar.Body(typeof(NotificationDeviceRegisterRequest), "Phone."))
                     .WithResponse(200, RouteRegistrar.Json("Known phone.", typeof(NotificationDevice)))
                     .WithResponse(201, RouteRegistrar.Json("New phone.", typeof(NotificationDevice)))
@@ -67,7 +70,7 @@ namespace Wink.Server.Routes
                 Describe("updatePhone", "Change a phone", "Name, cameras, motion and offline switches, quiet hours, pause, and language. CameraIds left out or null keeps the current list, and Locale left out keeps the current language.", typeof(NotificationDeviceUpdateRequest), 200, typeof(NotificationDevice))
                     .WithResponse(404, RouteRegistrar.Error("Not found.")));
             routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync,
-                DescribeDelete("Removes the phone and its camera list. The app calls it at sign-out."));
+                DescribeDelete("Removes the phone and its camera list, here and at the relay. The app calls it at sign-out."));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/test", RequestTypeEnum.Authenticated, TestAsync,
                 RouteRegistrar.Meta("testPhone", "Send a test alert to a phone", Tag, "Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived.")
                     .WithResponse(200, RouteRegistrar.Json("Delivery.", typeof(NotificationDelivery)))
@@ -114,10 +117,45 @@ namespace Wink.Server.Routes
             bool created = String.IsNullOrWhiteSpace(body.PushToken)
                 || await Server.Database.NotificationDevices.ReadByTokenHashAsync(SecretHasher.HashKey(body.PushToken.Trim()), context.Token).ConfigureAwait(false) == null;
             NotificationDevice device = await Server.NotificationEditor.RegisterAsync(request.UserId, body, context.Token).ConfigureAwait(false);
-            // RELAY-INTEGRATION: when Notifications.Relay.Enable is true and this server is registered, register or refresh
-            // the push token at the relay here, store the relay's device ID with RelayDeviceId, and update the record.
+            if (Server.Relay.Ready) device = await RegisterAtRelayAsync(context, device, body.PushToken.Trim()).ConfigureAwait(false);
             Audit(context, created ? OperationTypeEnum.Create : OperationTypeEnum.Update, device, created ? "Registered" : "Refreshed");
             await RouteHelpers.JsonAsync(context, created ? 201 : 200, await PrepareAsync(context, device).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task<NotificationDevice> RegisterAtRelayAsync(HttpContextBase context, NotificationDevice device, string pushToken)
+        {
+            // A relay that cannot take the phone does not fail the app's registration: the phone keeps the error as its
+            // last failure, and is registered at the relay when it is next needed.
+            try
+            {
+                using (CancellationTokenSource timeout = Server.Relay.CallTimeout(context.Token))
+                {
+                    await Server.Relay.RegisterDeviceAsync(device, pushToken, timeout.Token).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex) when (ex is RelayException || ex is InvalidOperationException || (ex is OperationCanceledException && !context.Token.IsCancellationRequested))
+            {
+                Exception error = ex is OperationCanceledException ? new TimeoutException("The relay did not answer in time.") : ex;
+                await Server.Relay.RecordDeviceFailureAsync(device.Id, error, context.Token).ConfigureAwait(false);
+            }
+
+            return await Store.ReadAsync(device.Id, context.Token).ConfigureAwait(false) ?? device;
+        }
+
+        private async Task ForgetAtRelayAsync(HttpContextBase context, NotificationDevice device)
+        {
+            // A failure at the relay does not stop the phone from being removed here.
+            try
+            {
+                using (CancellationTokenSource timeout = Server.Relay.CallTimeout(context.Token))
+                {
+                    await Server.Relay.DeleteDeviceAsync(device.RelayDeviceId!, timeout.Token).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex) when (ex is RelayException || (ex is OperationCanceledException && !context.Token.IsCancellationRequested))
+            {
+                Server.Logging.Warn("[Alerts] the relay could not forget phone " + device.Id + ": " + RelayConnector.Describe(ex));
+            }
         }
 
         private async Task UpdateAsync(HttpContextBase context)
@@ -132,8 +170,7 @@ namespace Wink.Server.Routes
         private async Task DeleteAsync(HttpContextBase context)
         {
             NotificationDevice device = await FindAsync(context).ConfigureAwait(false);
-            // RELAY-INTEGRATION: when the phone has a RelayDeviceId, tell the relay to forget it here. A failure at the relay
-            // must not stop the phone from being removed here.
+            if (!String.IsNullOrEmpty(device.RelayDeviceId) && Server.Relay.Registered) await ForgetAtRelayAsync(context, device).ConfigureAwait(false);
             await Store.DeleteAsync(device.Id, context.Token).ConfigureAwait(false);
             Audit(context, OperationTypeEnum.Delete, device, "Removed");
             await RouteHelpers.NoContentAsync(context).ConfigureAwait(false);
