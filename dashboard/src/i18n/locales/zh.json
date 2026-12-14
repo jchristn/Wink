@@ -62,7 +62,8 @@
     "ai": "AI",
     "timeline": "时间线",
     "general": "常规",
-    "motion": "移动侦测"
+    "motion": "移动侦测",
+    "recordings": "录像"
   },
   "status": {
     "active": "活动",
@@ -914,7 +915,8 @@
     "review": "标记为已查看",
     "unreview": "标记为未查看",
     "deleteHelp": "事件及其快照会被删除。录像会保留。",
-    "watch": "在录像中查看"
+    "watch": "在录像中查看",
+    "noVideo": "此事件没有保留视频。"
   },
   "users": {
     "summary": "可以登录的人员。",
@@ -1211,5 +1213,15 @@
     "legendNone": "无",
     "legendLess": "少",
     "legendMore": "多"
+  },
+  "timeline": {
+    "summary": "所有摄像头随时间发生的事件。选择一个标记即可观看并标记为已查看。",
+    "label": "各摄像头随时间的事件",
+    "legend": "颜色",
+    "notReviewed": "未查看",
+    "mark": "{{type}}，{{camera}}，{{time}}，{{status}}",
+    "empty": "还没有摄像头",
+    "toReview_one": "{{count}} 个待查看事件",
+    "toReview_other": "{{count}} 个待查看事件"
   }
 }

@@ -62,7 +62,8 @@
     "ai": "AI",
     "timeline": "タイムライン",
     "general": "一般",
-    "motion": "動き"
+    "motion": "動き",
+    "recordings": "録画"
   },
   "status": {
     "active": "有効",
@@ -914,7 +915,8 @@
     "review": "確認済みにする",
     "unreview": "未確認に戻す",
     "deleteHelp": "イベントとそのスナップショットは削除されます。録画は残ります。",
-    "watch": "録画で見る"
+    "watch": "録画で見る",
+    "noVideo": "このイベントの動画は保存されていません。"
   },
   "users": {
     "summary": "サインインできるユーザー。",
@@ -1211,5 +1213,15 @@
     "legendNone": "なし",
     "legendLess": "少",
     "legendMore": "多"
+  },
+  "timeline": {
+    "summary": "すべてのカメラのイベントを時系列で表示します。マークを選ぶと再生と確認済みの設定ができます。",
+    "label": "カメラごとのイベントの時系列",
+    "legend": "色",
+    "notReviewed": "未確認",
+    "mark": "{{type}}、{{camera}}、{{time}}、{{status}}",
+    "empty": "カメラはまだありません",
+    "toReview_one": "未確認のイベント {{count}} 件",
+    "toReview_other": "未確認のイベント {{count}} 件"
   }
 }

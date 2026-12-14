@@ -62,7 +62,8 @@
     "ai": "IA",
     "timeline": "Linha do tempo",
     "general": "Geral",
-    "motion": "Movimento"
+    "motion": "Movimento",
+    "recordings": "Gravações"
   },
   "status": {
     "active": "Ativo",
@@ -925,7 +926,8 @@
     "review": "Marcar como revisado",
     "unreview": "Marcar como não revisado",
     "deleteHelp": "O evento e a captura dele são excluídos. As gravações permanecem.",
-    "watch": "Ver em Gravações"
+    "watch": "Ver em Gravações",
+    "noVideo": "Nenhum vídeo foi mantido para este evento."
   },
   "users": {
     "summary": "Pessoas que podem entrar.",
@@ -1227,5 +1229,15 @@
     "legendNone": "Nenhum",
     "legendLess": "Menos",
     "legendMore": "Mais"
+  },
+  "timeline": {
+    "summary": "Eventos de todas as câmeras ao longo do tempo. Selecione uma marca para assistir e marcar como revisado.",
+    "label": "Eventos por câmera ao longo do tempo",
+    "legend": "Cores",
+    "notReviewed": "Não revisado",
+    "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
+    "empty": "Ainda não há câmeras",
+    "toReview_one": "{{count}} evento para revisar",
+    "toReview_other": "{{count}} eventos para revisar"
   }
 }

@@ -62,7 +62,8 @@
     "ai": "KI",
     "timeline": "Zeitleiste",
     "general": "Allgemein",
-    "motion": "Bewegung"
+    "motion": "Bewegung",
+    "recordings": "Aufnahmen"
   },
   "status": {
     "active": "Aktiv",
@@ -923,7 +924,8 @@
     "review": "Als geprüft markieren",
     "unreview": "Als nicht geprüft markieren",
     "deleteHelp": "Das Ereignis und sein Schnappschuss werden gelöscht. Aufnahmen bleiben erhalten.",
-    "watch": "In Aufzeichnungen ansehen"
+    "watch": "In Aufzeichnungen ansehen",
+    "noVideo": "Für dieses Ereignis wurde kein Video aufbewahrt."
   },
   "users": {
     "summary": "Personen, die sich anmelden können.",
@@ -1223,5 +1225,15 @@
     "legendNone": "Keine",
     "legendLess": "Weniger",
     "legendMore": "Mehr"
+  },
+  "timeline": {
+    "summary": "Ereignisse aller Kameras im Zeitverlauf. Wählen Sie eine Markierung, um sie anzusehen und als geprüft zu markieren.",
+    "label": "Ereignisse pro Kamera im Zeitverlauf",
+    "legend": "Farben",
+    "notReviewed": "Nicht geprüft",
+    "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
+    "empty": "Noch keine Kameras",
+    "toReview_one": "{{count}} Ereignis zu prüfen",
+    "toReview_other": "{{count}} Ereignisse zu prüfen"
   }
 }

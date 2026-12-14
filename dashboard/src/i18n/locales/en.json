@@ -62,7 +62,8 @@
     "ai": "AI",
     "timeline": "Timeline",
     "general": "General",
-    "motion": "Motion"
+    "motion": "Motion",
+    "recordings": "Recordings"
   },
   "status": {
     "active": "Active",
@@ -923,7 +924,8 @@
     "review": "Mark as reviewed",
     "unreview": "Mark as not reviewed",
     "deleteHelp": "The event and its snapshot are deleted. Recordings stay.",
-    "watch": "Watch in Footage"
+    "watch": "Watch in Footage",
+    "noVideo": "No video was kept for this event."
   },
   "users": {
     "summary": "People who can sign in.",
@@ -1223,5 +1225,15 @@
     "legendNone": "None",
     "legendLess": "Less",
     "legendMore": "More"
+  },
+  "timeline": {
+    "summary": "Events from every camera over time. Select a mark to watch it and mark it reviewed.",
+    "label": "Events per camera over time",
+    "legend": "Colours",
+    "notReviewed": "Not reviewed",
+    "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
+    "empty": "No cameras yet",
+    "toReview_one": "{{count}} event to review",
+    "toReview_other": "{{count}} events to review"
   }
 }

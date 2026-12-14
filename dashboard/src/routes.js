@@ -18,7 +18,8 @@ export const NAV_GROUPS = [
         icon: 'history',
         labelKey: 'nav.footage',
         tabs: [
-          { id: 'footage', path: '/dashboard/footage', labelKey: 'nav.timeline' },
+          { id: 'timeline', path: '/dashboard/timeline', labelKey: 'nav.timeline' },
+          { id: 'footage', path: '/dashboard/footage', labelKey: 'nav.recordings' },
           { id: 'clips', path: '/dashboard/clips', labelKey: 'nav.clips' },
           { id: 'events', path: '/dashboard/events', labelKey: 'nav.events' }
         ]

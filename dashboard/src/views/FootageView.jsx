@@ -211,7 +211,7 @@ function FootageView() {
 
   const header = (
     <PageHeader
-      title={t('nav.footage')}
+      title={t('nav.recordings')}
       summary={info ? t('storage.videoKept', { time: formatSpan(info.RecordingRetentionHours, locale) }) + ' ' + (info.ClipRetentionDays ? t('storage.clipsKept', { time: formatSpan(info.ClipRetentionDays * 24, locale) }) : t('storage.clipsKeptForGood')) : t('footage.summary')}
     />
   );

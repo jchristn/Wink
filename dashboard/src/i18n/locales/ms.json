@@ -62,7 +62,8 @@
     "ai": "AI",
     "timeline": "Garis masa",
     "general": "Umum",
-    "motion": "Pergerakan"
+    "motion": "Pergerakan",
+    "recordings": "Rakaman"
   },
   "status": {
     "active": "Aktif",
@@ -914,7 +915,8 @@
     "review": "Tandakan sebagai disemak",
     "unreview": "Tandakan sebagai belum disemak",
     "deleteHelp": "Peristiwa dan syot kilatnya dipadam. Rakaman kekal.",
-    "watch": "Tonton dalam Rakaman"
+    "watch": "Tonton dalam Rakaman",
+    "noVideo": "Tiada video disimpan untuk peristiwa ini."
   },
   "users": {
     "summary": "Orang yang boleh log masuk.",
@@ -1211,5 +1213,15 @@
     "legendNone": "Tiada",
     "legendLess": "Kurang",
     "legendMore": "Lebih"
+  },
+  "timeline": {
+    "summary": "Peristiwa daripada setiap kamera mengikut masa. Pilih tanda untuk menontonnya dan menandakannya sebagai disemak.",
+    "label": "Peristiwa setiap kamera mengikut masa",
+    "legend": "Warna",
+    "notReviewed": "Belum disemak",
+    "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
+    "empty": "Belum ada kamera",
+    "toReview_one": "{{count}} peristiwa untuk disemak",
+    "toReview_other": "{{count}} peristiwa untuk disemak"
   }
 }

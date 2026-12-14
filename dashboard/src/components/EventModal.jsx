@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatDuration } from '../i18n/formatters';
 import Modal from './Modal';
+import EventPlayer from './EventPlayer';
 import Icon from './Icon';
 import { footagePath } from '../routes';
 import { describeError } from '../utils/errors';
@@ -11,7 +12,7 @@ import { describeError } from '../utils/errors';
 // Start the video a little before the motion.
 const LEAD_MS = 5000;
 
-/** One event: picture, description, a link to the video, and review. `onReview` may reject, and the reason is shown. */
+/** One event: its video (or picture), description, a link to the footage, and review. `onReview` may reject, and the reason is shown. */
 function EventModal({ event, cameraName, onClose, onReview }) {
   const { t, locale } = useLocale();
   const { apiClient } = useAuth();
@@ -50,7 +51,11 @@ function EventModal({ event, cameraName, onClose, onReview }) {
         </>
       }
     >
-      {event.SnapshotUrl ? <img className="event-snapshot" src={apiClient.mediaUrl(event.SnapshotUrl)} alt={t('events.snapshotOf', { name: cameraName })} /> : null}
+      {event.EventType === 'Motion' ? (
+        <EventPlayer key={event.Id} event={event} label={t('footage.videoOf', { name: cameraName })} pictureLabel={t('events.snapshotOf', { name: cameraName })} />
+      ) : event.SnapshotUrl ? (
+        <img className="event-snapshot" src={apiClient.mediaUrl(event.SnapshotUrl)} alt={t('events.snapshotOf', { name: cameraName })} />
+      ) : null}
       {event.Summary ? <p className="event-summary">{event.Summary}</p> : null}
       <dl className="kv-grid">
         <div>

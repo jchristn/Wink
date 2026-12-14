@@ -62,7 +62,8 @@
     "ai": "IA",
     "timeline": "Chronologie",
     "general": "Général",
-    "motion": "Mouvement"
+    "motion": "Mouvement",
+    "recordings": "Enregistrements"
   },
   "status": {
     "active": "Actif",
@@ -925,7 +926,8 @@
     "review": "Marquer comme examiné",
     "unreview": "Marquer comme non examiné",
     "deleteHelp": "L'événement et son instantané sont supprimés. Les enregistrements sont conservés.",
-    "watch": "Voir dans Enregistrements"
+    "watch": "Voir dans Enregistrements",
+    "noVideo": "Aucune vidéo n'a été conservée pour cet événement."
   },
   "users": {
     "summary": "Personnes pouvant se connecter.",
@@ -1227,5 +1229,15 @@
     "legendNone": "Aucun",
     "legendLess": "Moins",
     "legendMore": "Plus"
+  },
+  "timeline": {
+    "summary": "Les événements de toutes les caméras dans le temps. Sélectionnez une marque pour la regarder et la marquer comme vue.",
+    "label": "Événements par caméra dans le temps",
+    "legend": "Couleurs",
+    "notReviewed": "Non vu",
+    "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
+    "empty": "Aucune caméra pour l'instant",
+    "toReview_one": "{{count}} événement à voir",
+    "toReview_other": "{{count}} événements à voir"
   }
 }

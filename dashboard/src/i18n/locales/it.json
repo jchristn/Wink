@@ -62,7 +62,8 @@
     "ai": "IA",
     "timeline": "Cronologia",
     "general": "Generale",
-    "motion": "Movimento"
+    "motion": "Movimento",
+    "recordings": "Registrazioni"
   },
   "status": {
     "active": "Attivo",
@@ -925,7 +926,8 @@
     "review": "Segna come rivisto",
     "unreview": "Segna come non rivisto",
     "deleteHelp": "L'evento e la sua istantanea vengono eliminati. Le registrazioni restano.",
-    "watch": "Guarda in Registrazioni"
+    "watch": "Guarda in Registrazioni",
+    "noVideo": "Nessun video è stato conservato per questo evento."
   },
   "users": {
     "summary": "Persone che possono accedere.",
@@ -1227,5 +1229,15 @@
     "legendNone": "Nessuno",
     "legendLess": "Meno",
     "legendMore": "Di più"
+  },
+  "timeline": {
+    "summary": "Eventi di tutte le telecamere nel tempo. Seleziona un segno per guardarlo e segnarlo come visto.",
+    "label": "Eventi per telecamera nel tempo",
+    "legend": "Colori",
+    "notReviewed": "Non visto",
+    "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
+    "empty": "Ancora nessuna telecamera",
+    "toReview_one": "{{count}} evento da vedere",
+    "toReview_other": "{{count}} eventi da vedere"
   }
 }
