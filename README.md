@@ -454,6 +454,7 @@ computer.
 - [Relay REST API](RELAY_REST_API.md), for clients of the Wink relay, and the [C# relay SDK](sdk/csharp/README.md)
 - [Privacy policy](PRIVACY.md)
 - [Testing](TESTING.md), including how to run Wink from source
+- [Benchmarks](benchmarks/README.md) of the Wink relay, and how they are run ([BENCHMARKING.md](BENCHMARKING.md))
 - [Dashboard development](dashboard/README.md)
 - [Changelog](CHANGELOG.md)
 - Website: [usewink.net](https://usewink.net)
