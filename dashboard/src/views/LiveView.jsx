@@ -83,14 +83,17 @@ function LiveView() {
       <div className={'live-grid live-grid-' + perPage}>
         {(wall ? [] : shown).map((c) => (
           <article key={c.Id} className="live-tile">
-            {c.Status === 'Offline' ? (
-              <div className="video-frame video-off">
-                <Icon name="alert" size={22} />
-                <span>{c.StatusMessage || t('enums.cameraStatus.Offline')}</span>
-              </div>
-            ) : (
-              <LivePlayer cameraId={c.Id} quality={perPage === 1 ? 'high' : 'low'} label={t('live.videoOf', { name: c.Name })} />
-            )}
+            {/* The picture opens the camera too; the name is the link for the keyboard and screen readers. */}
+            <Link to={cameraPath(c.Id)} className="live-tile-media" tabIndex={-1} aria-hidden="true">
+              {c.Status === 'Offline' ? (
+                <div className="video-frame video-off">
+                  <Icon name="alert" size={22} />
+                  <span>{c.StatusMessage || t('enums.cameraStatus.Offline')}</span>
+                </div>
+              ) : (
+                <LivePlayer cameraId={c.Id} quality={perPage === 1 ? 'high' : 'low'} label={t('live.videoOf', { name: c.Name })} />
+              )}
+            </Link>
             <div className="live-tile-bar">
               <Link to={cameraPath(c.Id)} className="live-tile-name truncate">
                 {c.Name}

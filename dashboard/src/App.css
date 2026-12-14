@@ -2585,6 +2585,13 @@ legend.panel-title + * {
   overflow: hidden;
 }
 
+.live-tile-media {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 .live-tile-bar {
   display: flex;
   align-items: center;
