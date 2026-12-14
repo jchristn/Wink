@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>v0.1.0</strong> · Alpha · <a href="https://usewink.net">usewink.net</a> · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
+<p align="center"><strong>v0.1.0</strong> · Alpha · <a href="https://usewink.net">usewink.net</a> · <a href="https://apps.apple.com/us/app/wink-base-station/id6846924989">App Store</a> · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
 
 Wink is a home security base station for PoE cameras. It runs on a computer you own, finds the cameras on your network,
 records them all day, and lets you look back at any of them from a browser or a phone. Video stays on your computer.
@@ -198,9 +198,9 @@ the Wink image, so testing such a connection reports that the program was not fo
 
 ## Mobile app
 
-The iPhone, iPad, and Android app is in [`src/Wink.Mobile`](src/Wink.Mobile). It is not in the app stores yet. See its
-[README](src/Wink.Mobile/README.md) to build it. On the sign-in screen, enter the address of the dashboard, such as
-`http://192.168.1.10:8801`.
+The app for iPhone and iPad is on the App Store as [Wink Base Station](https://apps.apple.com/us/app/wink-base-station/id6846924989), free. The Android app is on its way to
+Google Play; until then, build it from [`src/Wink.Mobile`](src/Wink.Mobile) as its [README](src/Wink.Mobile/README.md)
+describes. On the sign-in screen, enter the address of the dashboard, such as `http://192.168.1.10:8801`.
 
 ## Reach Wink from the internet
 
