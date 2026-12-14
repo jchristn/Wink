@@ -1286,5 +1286,11 @@
       "events": "Peristiwa",
       "heatmap": "Peta haba"
     }
+  },
+  "autoRefresh": {
+    "label": "Muat semula automatik",
+    "help": "Kekerapan halaman ini memuatkan semula datanya. Setiap halaman menyimpan pilihannya sendiri.",
+    "none": "Tiada",
+    "every_other": "{{count}} saat"
   }
 }

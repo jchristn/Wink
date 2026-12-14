@@ -12,11 +12,10 @@ import { EmptyState, ErrorBanner, LoadingState, Notice } from '../components/Sta
 import useCameraDialogs from '../hooks/useCameraDialogs';
 import useCameras from '../hooks/useCameras';
 import useDiscovery from '../hooks/useDiscovery';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import { cameraPath, footagePath } from '../routes';
 import { isWaiting, makeAndModel, sortCameras } from '../utils/cameras';
 
-const REFRESH_MS = 10000;
 const STATUSES = ['Online', 'Offline', 'NeedsSignIn', 'Unknown', 'Disabled'];
 
 function Facts({ camera }) {
@@ -53,7 +52,7 @@ function CamerasView() {
   }, [reload]);
   const discovery = useDiscovery(changed);
   const { dialogs, menu, setUp, move, add } = useCameraDialogs({ onChanged: changed });
-  useInterval(reload, REFRESH_MS);
+  useAutoRefreshTick(reload);
 
   useEffect(() => {
     if (params.get('add') !== '1') return;
@@ -70,6 +69,7 @@ function CamerasView() {
       <PageHeader
         title={t('nav.cameras')}
         summary={t('cameras.summary')}
+        refresh={15}
         actions={
           <button type="button" className="button button-secondary" onClick={add}>
             <Icon name="plus" />
@@ -140,7 +140,6 @@ function CamerasView() {
           title={t('cameras.yours')}
           baseQuery={{ isNew: 'false' }}
           version={version}
-          refreshMs={REFRESH_MS}
           operations={{ create: false, update: false, remove: false }}
           onOpen={(c) => navigate(cameraPath(c.Id))}
           extraActions={(c) => [

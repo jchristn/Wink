@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import type { Camera, Overview } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
+import { useAutoRefreshChoice } from './AutoRefreshContext';
 import { usePolling } from './usePolling';
 import { useQuery } from './useQuery';
 
@@ -16,11 +17,13 @@ interface HomeValue {
 }
 
 const HomeContext = createContext<HomeValue | null>(null);
-const POLL_MS = 15000;
 /** While the server is still connecting to a camera, such as one that was just set up. */
 const CHECKING_MS = 3000;
 
-/** The cameras and totals of the home, kept current and shared by every tab. */
+/**
+ * The cameras and totals of the home, kept current and shared by every tab. They refresh at the rate chosen on the Live
+ * screen, which also keeps the tab badges current.
+ */
 export function HomeProvider({ children }: { children: ReactNode }) {
   const client = useClient();
   const cameras = useQuery(useCallback(() => client.listCameras(), [client]));
@@ -30,7 +33,8 @@ export function HomeProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => void (await Promise.all([refreshCameras(), refreshOverview()])), [refreshCameras, refreshOverview]);
   const reload = useCallback(async () => void (await Promise.all([reloadCameras(), refreshOverview()])), [reloadCameras, refreshOverview]);
-  usePolling(refresh, cameras.data?.items.some((c) => c.Active && c.Status === 'Unknown') ? CHECKING_MS : POLL_MS);
+  const { seconds } = useAutoRefreshChoice('live');
+  usePolling(refresh, cameras.data?.items.some((c) => c.Active && c.Status === 'Unknown') ? CHECKING_MS : seconds ? seconds * 1000 : null);
 
   const value = useMemo(() => {
     const items = cameras.data?.items ?? [];

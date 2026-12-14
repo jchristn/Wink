@@ -288,6 +288,14 @@
   align-items: flex-start;
 }
 
+/* Auto-refresh choice in the page header */
+.auto-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
 /* Views */
 .view {
   max-width: 1400px;

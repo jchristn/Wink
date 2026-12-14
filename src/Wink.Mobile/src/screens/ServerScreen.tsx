@@ -6,6 +6,7 @@ import type { Overview } from '@dashboard/shared/types';
 import { useAuth, useClient } from '@/auth/AuthContext';
 import { InsecureUrlWarning } from '@/components/app/NotEncrypted';
 import { AppText, Banner, ErrorState, KeyValueRow, KpiCard, KpiGrid, LoadingState, Screen, Section, StatusBadge } from '@/components/ui';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { useQuery } from '@/data/useQuery';
@@ -76,6 +77,7 @@ export function ServerScreen() {
     void reload();
     void refresh();
   };
+  useAutoRefresh('server', refreshAll);
   if (!data) return <Screen>{error && !loading ? <ErrorState title={describeError(t, error)} retryLabel={t('common.retry')} onRetry={() => void reload()} /> : <LoadingState label={t('common.loading')} />}</Screen>;
 
   const { info, health } = data;

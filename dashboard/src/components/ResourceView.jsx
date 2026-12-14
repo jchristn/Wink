@@ -16,6 +16,7 @@ import CopyableId from './CopyableId';
 import Icon from './Icon';
 import useRemote from '../hooks/useRemote';
 import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import usePersistedState from '../hooks/usePersistedState';
 import { STORAGE_KEYS } from '../utils/storage';
 import { describeError } from '../utils/errors';
@@ -27,8 +28,9 @@ const ORDERINGS = ['CreatedDescending', 'CreatedAscending', 'NameAscending', 'Na
  * List page for one kind of record: server paging, search, filters, ordering, column picker, row menu, create, edit,
  * duplicate, JSON, and single or bulk delete. Pages describe their columns, filters, and form; this does the rest.
  *
- * Filters: { name, label, type: 'select' | 'datetime', options }. Form fields: see RecordForm. `refreshMs` may be a
- * function of the rows shown, to poll only while something is going on. `embedded` shows the table as a section of a
+ * Filters: { name, label, type: 'select' | 'datetime', options }. Form fields: see RecordForm. `refresh` is the page's
+ * auto-refresh in seconds until the person picks one, and `follow` may return milliseconds to poll faster while something
+ * in the rows shown is going on, or null. `embedded` shows the table as a section of a
  * page with a heading instead of the page header, and `baseQuery` adds fixed filters to every request.
  */
 function ResourceView({
@@ -55,7 +57,8 @@ function ResourceView({
   emptyTitle = null,
   emptyMessage = null,
   headerActions = null,
-  refreshMs = null,
+  refresh = 0,
+  follow = null,
   version = 0,
   rowClassName = null,
   bulkExtra = null,
@@ -89,7 +92,8 @@ function ResourceView({
   const baseKey = JSON.stringify(baseQuery);
 
   const list = useRemote(() => apiClient.list(collection, { ...baseQuery, ...query, maxResults: pageSize, skip: (pageNumber - 1) * pageSize }), [apiClient, collection, key, baseKey, pageNumber, pageSize, version]);
-  useInterval(list.reload, typeof refreshMs === 'function' ? refreshMs((list.data && list.data.items) || []) : refreshMs);
+  useAutoRefreshTick(list.reload);
+  useInterval(list.reload, follow ? follow((list.data && list.data.items) || []) : null);
   const total = (list.data && list.data.totalCount) || 0;
 
   const patch = (values) => {
@@ -285,6 +289,7 @@ function ResourceView({
         <PageHeader
           title={title}
           summary={summary}
+          refresh={refresh}
           actions={
             <>
               {headerActions}

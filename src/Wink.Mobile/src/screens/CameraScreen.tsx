@@ -10,6 +10,7 @@ import { EventRow } from '@/components/app/EventRow';
 import { AppText, Banner, Button, EmptyState, ErrorState, KeyValueRow, ListRow, LoadingState, Screen, Section } from '@/components/ui';
 import { LiveVideo } from '@/components/video/LiveVideo';
 import { VideoFrame, VideoMessage } from '@/components/video/VideoFrame';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { usePagedList } from '@/data/usePagedList';
@@ -21,7 +22,7 @@ import { spacing, useLargeText } from '@/theme/typography';
 export function CameraScreen({ id }: { id: string }) {
   const { t, i18n } = useTranslation();
   const large = useLargeText();
-  const { cameras, loading, error, reload } = useHome();
+  const { cameras, loading, error, reload, refresh } = useHome();
   const camera = cameras.find((c) => c.Id === id);
   const [sheet, setSheet] = useState<CameraSheetMode | null>(null);
   const [focused, setFocused] = useState(true);
@@ -31,7 +32,11 @@ export function CameraScreen({ id }: { id: string }) {
       return () => setFocused(false);
     }, [])
   );
-  const { items: events } = usePagedList<CameraEvent>('events', useMemo(() => ({ cameraId: id }), [id]));
+  const { items: events, refresh: refreshEvents } = usePagedList<CameraEvent>('events', useMemo(() => ({ cameraId: id }), [id]));
+  useAutoRefresh('camera', () => {
+    void refresh();
+    void refreshEvents();
+  });
 
   if (!camera) {
     return (

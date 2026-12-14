@@ -273,5 +273,9 @@
     "zoomOut": "Reduzir",
     "help": "Faça pinça para ampliar. Toque e segure um evento para mais opções.",
     "holdHint": "Toque e segure para mais ações."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "Não"
   }
 }

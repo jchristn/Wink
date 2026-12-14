@@ -12,13 +12,12 @@ import { ActionSheet, AppText, EmptyState, ErrorState, IconButton, LoadingState,
 import { usePaneWidth } from '@/components/ui/paneWidth';
 import { useHome } from '@/data/HomeContext';
 import { describeError } from '@/data/errors';
-import { usePolling } from '@/data/usePolling';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { useQuery } from '@/data/useQuery';
 import { formatDateTime, formatTime, isolate } from '@/i18n/format';
 import { useTheme } from '@/theme/ThemeContext';
 import { radius, spacing } from '@/theme/typography';
 
-const REFRESH_MS = 30000;
 const PAGE = 1000;
 const MAX_PAGES = 5;
 /** Width of the camera names beside the rows. */
@@ -76,7 +75,7 @@ export function EventTimeline({ range, onRange, onOpen, onChanged, header }: {
     return { ...window, events: events.filter((e) => e.EventType !== 'CameraDiscovered') };
   }, [client, range]);
   const query = useQuery<Loaded>(loader);
-  usePolling(query.refresh, REFRESH_MS);
+  useAutoRefresh('events', () => void query.refresh());
   const [pulling, setPulling] = useState(false);
   const pull = useCallback(async () => {
     setPulling(true);

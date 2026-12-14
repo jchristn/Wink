@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { LockProvider } from '@/auth/LockContext';
+import { AutoRefreshProvider } from '@/data/AutoRefreshContext';
 import { HomeProvider } from '@/data/HomeContext';
 import { navigationTheme } from '@/navigation/navigationTheme';
 import { SidebarPreferenceProvider } from '@/navigation/SidebarPreferenceProvider';
@@ -41,7 +42,11 @@ function Screens() {
   return (
     <NavigationThemeProvider value={navigationTheme(colors, dark)}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <LockProvider active={signedIn}>{signedIn ? <HomeProvider>{stack}</HomeProvider> : stack}</LockProvider>
+      <LockProvider active={signedIn}>{signedIn ? (
+          <AutoRefreshProvider>
+            <HomeProvider>{stack}</HomeProvider>
+          </AutoRefreshProvider>
+        ) : stack}</LockProvider>
     </NavigationThemeProvider>
   );
 }

@@ -273,5 +273,9 @@
     "zoomOut": "Zoom arrière",
     "help": "Pincez pour zoomer. Maintenez un événement appuyé pour plus d'options.",
     "holdHint": "Maintenez appuyé pour plus d'actions."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "Non"
   }
 }

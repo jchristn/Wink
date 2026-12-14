@@ -6,6 +6,7 @@ import Topbar from './Topbar';
 import PasswordPrompt from './PasswordPrompt';
 import { HealthContext } from './HealthContext';
 import { useAuth } from '../context/AuthContext';
+import { AutoRefreshProvider } from '../context/AutoRefreshContext';
 import useInterval from '../hooks/useInterval';
 import usePersistedState from '../hooks/usePersistedState';
 import { STORAGE_KEYS } from '../utils/storage';
@@ -56,7 +57,9 @@ function DashboardLayout() {
           <main className="workspace" id="main">
             <PasswordPrompt />
             <WorkspaceTabs />
-            <Outlet />
+            <AutoRefreshProvider>
+              <Outlet />
+            </AutoRefreshProvider>
           </main>
         </div>
       </div>

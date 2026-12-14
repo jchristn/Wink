@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { VideoView } from 'expo-video';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -17,15 +17,14 @@ import { DEFAULT_ZOOM, ZOOMS } from '@/components/footage/timelineMath';
 import { useFootagePlayer, videoFrom } from '@/components/footage/useFootagePlayer';
 import { AppText, Banner, Button, EmptyState, ErrorState, Icon, IconButton, LoadingState, Screen, SelectField } from '@/components/ui';
 import { VideoFrame, VideoMessage } from '@/components/video/VideoFrame';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
-import { usePolling } from '@/data/usePolling';
 import { useQuery } from '@/data/useQuery';
 import { formatTime } from '@/i18n/format';
 import { useTheme } from '@/theme/ThemeContext';
 import { MIN_TOUCH, radius, spacing } from '@/theme/typography';
 
-const REFRESH_MS = 30000;
 /** Opening the screen without a time starts this long before the newest video ends. */
 const RECENT_MS = 60000;
 /** Zoom step at which a clip is wide enough to see: one hour across the screen. */
@@ -108,14 +107,7 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
     if (next !== null && next > time + 1000) void goTo(next);
   }, [state, spans, time, goTo]);
 
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, [])
-  );
-  usePolling(timeline.refresh, focused && day === dayKey(new Date()) ? REFRESH_MS : null);
+  useAutoRefresh('footage', () => void timeline.refresh(), day === dayKey(new Date()));
 
   const changeDay = (next: string) => {
     setDay(next);

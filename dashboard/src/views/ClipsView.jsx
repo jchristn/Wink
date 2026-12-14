@@ -19,7 +19,6 @@ import { describeError } from '../utils/errors';
 const TONES = { Processing: 'info', Ready: 'success', Failed: 'danger' };
 const STATUSES = ['Ready', 'Processing', 'Failed'];
 const BUSY_MS = 2000;
-const IDLE_MS = 30000;
 
 /** Saved clips: watch, rename, download, share, and delete. */
 function ClipsView() {
@@ -50,7 +49,8 @@ function ClipsView() {
       title={t('nav.clips')}
       summary={[t('clips.summary'), kept].filter(Boolean).join(' ')}
       operations={{ update: true, remove: true }}
-      refreshMs={(clips) => (clips.some((c) => c.Status === 'Processing') ? BUSY_MS : IDLE_MS)}
+      refresh={30}
+      follow={(clips) => (clips.some((c) => c.Status === 'Processing') ? BUSY_MS : null)}
       emptyTitle={t('clips.none')}
       emptyMessage={t('clips.noneHelp')}
       editLabel={t('clips.rename')}

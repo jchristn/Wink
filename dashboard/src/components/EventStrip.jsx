@@ -6,10 +6,9 @@ import { formatRelativeTime } from '../i18n/formatters';
 import EventModal from './EventModal';
 import Icon from './Icon';
 import { ErrorBanner, LoadingState } from './States';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import useRemote from '../hooks/useRemote';
 
-const REFRESH_MS = 15000;
 const ICONS = { CameraOffline: 'alert', CameraOnline: 'check', CameraDiscovered: 'plus' };
 
 /** The latest events as pictures, of one camera or of all. */
@@ -18,7 +17,7 @@ function EventStrip({ cameraId = null, nameOf, count = 6 }) {
   const { apiClient } = useAuth();
   const [open, setOpen] = useState(null);
   const recent = useRemote(() => apiClient.list('events', { maxResults: count, cameraId }), [apiClient, cameraId, count]);
-  useInterval(recent.reload, REFRESH_MS);
+  useAutoRefreshTick(recent.reload);
   const events = (recent.data && recent.data.items) || [];
 
   return (

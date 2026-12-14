@@ -13,13 +13,12 @@ import StatusBadge from '../components/StatusBadge';
 import { LivePlayer } from '../components/VideoPlayer';
 import { EmptyState, ErrorBanner, LoadingState, Notice } from '../components/States';
 import useCameraDialogs from '../hooks/useCameraDialogs';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import usePersistedState from '../hooks/usePersistedState';
 import useRemote from '../hooks/useRemote';
 import { footagePath } from '../routes';
 import { makeAndModel } from '../utils/cameras';
 
-const REFRESH_MS = 15000;
 
 /** One camera: live video, what it is, what it recorded, and its settings. */
 function CameraView() {
@@ -31,12 +30,12 @@ function CameraView() {
   const [version, setVersion] = useState(0);
   const { data: camera, error, reload } = useRemote(() => apiClient.get('cameras', id), [apiClient, id, version]);
   const { dialogs, menu, setUp, move, edit } = useCameraDialogs({ onChanged: () => setVersion((v) => v + 1), onDeleted: () => navigate('/dashboard/cameras') });
-  useInterval(reload, REFRESH_MS);
+  useAutoRefreshTick(reload);
 
   if (!camera) {
     return (
       <div className="view">
-        <PageHeader title={t('cameras.camera')} />
+        <PageHeader title={t('cameras.camera')} refresh={15} />
         {error && error.status === 404 ? (
           <EmptyState icon="video" title={t('cameras.gone')}>
             <Link to="/dashboard/cameras" className="button button-primary">
@@ -80,6 +79,7 @@ function CameraView() {
     <div className="view">
       <PageHeader
         title={camera.Name}
+        refresh={15}
         summary={camera.Location}
         back={{ to: '/dashboard/cameras', label: t('cameras.all') }}
         actions={

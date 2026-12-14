@@ -1346,5 +1346,16 @@
       "events": "الأحداث",
       "heatmap": "خريطة حرارية"
     }
+  },
+  "autoRefresh": {
+    "label": "التحديث التلقائي",
+    "help": "عدد المرات التي تعيد فيها هذه الصفحة تحميل بياناتها. تحتفظ كل صفحة باختيارها.",
+    "none": "بلا",
+    "every_zero": "{{count}} ثانية",
+    "every_one": "ثانية واحدة ({{count}})",
+    "every_two": "ثانيتان ({{count}})",
+    "every_few": "{{count}} ثوانٍ",
+    "every_many": "{{count}} ثانية",
+    "every_other": "{{count}} ثانية"
   }
 }

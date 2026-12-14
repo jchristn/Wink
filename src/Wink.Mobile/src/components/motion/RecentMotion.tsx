@@ -9,7 +9,7 @@ import { usePaneWidth } from '@/components/ui/paneWidth';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { usePagedList } from '@/data/usePagedList';
-import { usePolling } from '@/data/usePolling';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { formatDateTime, formatLength, formatTime, joinIsolated } from '@/i18n/format';
 import { useTheme } from '@/theme/ThemeContext';
 import { radius, spacing } from '@/theme/typography';
@@ -22,7 +22,6 @@ export interface MotionFilter {
   window: { fromUtc: string; toUtc: string } | null;
 }
 
-const REFRESH_MS = 15000;
 const ALL = '__all';
 
 /** Cards side by side when the pane is wide enough for each to be at least this wide. */
@@ -93,7 +92,7 @@ export function RecentMotion({ filter, onFilter, onOpen, header }: { filter: Mot
     [filter.cameraId, filter.window, since]
   );
   const list = usePagedList<CameraEvent>('events', query);
-  usePolling(list.refresh, REFRESH_MS);
+  useAutoRefresh('events', () => void list.refresh());
   const pull = useCallback(() => {
     if (filter.window) list.reload();
     else setSince(recentStart(filter.range).toISOString());

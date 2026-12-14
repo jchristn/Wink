@@ -1286,5 +1286,11 @@
       "events": "事件",
       "heatmap": "热图"
     }
+  },
+  "autoRefresh": {
+    "label": "自动刷新",
+    "help": "此页面重新加载数据的频率。每个页面分别保存自己的选择。",
+    "none": "无",
+    "every_other": "{{count}} 秒"
   }
 }

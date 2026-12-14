@@ -634,3 +634,48 @@ describe('more', () => {
     expect(sent('DELETE', '/v1.0/token')).toHaveLength(1);
   });
 });
+
+describe('auto-refresh', () => {
+  // React draws after a press on a timer that the router's fake clock does not run, so these use the real clock.
+  const settle = () => act(async () => {
+    await new Promise((resolve) => setImmediate(resolve));
+  });
+
+  it('shows each screen its own rate, offers None to 300 seconds, and keeps the choice', async () => {
+    await open('/clips');
+    jest.useRealTimers();
+    const button = await screen.findByTestId('auto-refresh-clips');
+    expect(button).toHaveTextContent(/30 s/);
+    await press('auto-refresh-clips');
+    for (const [key, label] of [['0', 'None'], ['15', '15 seconds'], ['30', '30 seconds'], ['60', '60 seconds'], ['120', '120 seconds'], ['180', '180 seconds'], ['300', '300 seconds']]) {
+      expect(await screen.findByTestId('auto-refresh-clips-sheet-' + key)).toHaveTextContent(new RegExp('(^|\\D)' + label));
+    }
+    await press('auto-refresh-clips-sheet-0');
+    await settle();
+    await waitFor(() => expect(screen.getByTestId('auto-refresh-clips')).toHaveTextContent(/Off/));
+    expect(JSON.parse(secure.__store.get('wink.autoRefresh') ?? '{}')).toEqual({ clips: 0 });
+  });
+
+  it('asks the server again at the chosen rate while the screen is open', async () => {
+    await open('/clips');
+    jest.useRealTimers();
+    await press('auto-refresh-clips');
+    const fifteen = await screen.findByTestId('auto-refresh-clips-sheet-15');
+    // The refresh timer starts with the choice, so the clock is faked from here on.
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+    try {
+      fireEvent.press(fifteen);
+      await settle();
+      await settle();
+      const asked = () => calls.filter((c) => c.method === 'GET' && c.path.endsWith('/clips')).length;
+      const before = asked();
+      await act(async () => {
+        jest.advanceTimersByTime(15000);
+      });
+      await settle();
+      expect(asked()).toBeGreaterThan(before);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});

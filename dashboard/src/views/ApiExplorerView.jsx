@@ -150,6 +150,7 @@ function ApiExplorerView() {
   return (
     <div className="view">
       <PageHeader
+        autoRefresh={false}
         title={t('explorer.title')}
         summary={t('explorer.summary')}
         actions={

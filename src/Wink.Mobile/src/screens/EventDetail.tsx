@@ -9,6 +9,7 @@ import { ErrorBanner } from '@/components/app/ErrorBanner';
 import { AppText, Button, ErrorState, Icon, KeyValueRow, LoadingState, Screen, Section } from '@/components/ui';
 import { EventVideo } from '@/components/video/EventVideo';
 import { VideoFrame } from '@/components/video/VideoFrame';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { useAction } from '@/data/useAction';
@@ -26,7 +27,8 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
   const { t, i18n } = useTranslation();
   const client = useClient();
   const { nameOf, refresh } = useHome();
-  const { data: event, error, reload, setData } = useQuery(useCallback(() => client.get<CameraEvent>('events', id), [client, id]));
+  const { data: event, error, reload, refresh: refreshEvent, setData } = useQuery(useCallback(() => client.get<CameraEvent>('events', id), [client, id]));
+  useAutoRefresh('event', () => void refreshEvent());
   const action = useAction();
   const { colors } = useTheme();
   const [playing, setPlaying] = useState(false);

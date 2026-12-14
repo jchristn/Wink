@@ -3,14 +3,13 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatDuration, formatPercent, formatRelativeTime } from '../i18n/formatters';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import { recentStart } from '../shared/motion';
 import { describeError } from '../utils/errors';
 import EventModal from './EventModal';
 import Icon from './Icon';
 import { EmptyState, ErrorBanner, LoadingState } from './States';
 
-export const RECENT_REFRESH_MS = 15000;
 
 /** Keep the newest page, and the older pages already loaded below it, without repeats. */
 function mergePages(first, older) {
@@ -97,9 +96,7 @@ function RecentMotion({ rangeId, cameraId, fromUtc = null, toUtc = null, nameOf 
     loadFirst();
   }, [loadFirst]);
 
-  useInterval(() => {
-    if (typeof document === 'undefined' || !document.hidden) loadFirst();
-  }, RECENT_REFRESH_MS);
+  useAutoRefreshTick(loadFirst);
 
   useEffect(() => {
     const onVisible = () => {

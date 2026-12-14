@@ -11,6 +11,10 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - Drag across the timeline to select a part of the day, and share it as a public link that anyone can watch and download
   without signing in, until it is no longer shared.
 - Motion events with pictures, and optional AI descriptions.
+- Every page of the dashboard and every screen of the app with data from the server has an auto-refresh choice: None, or
+  every 15, 30, 60, 120, 180, or 300 seconds. Each page keeps its own choice, and starts at the rate it used before. A
+  hidden browser tab or a phone app in the background waits, and catches up once when it is shown again. Settings are not
+  replaced while they have changes that are not saved.
 - A page opened in a new tab or window is signed in when another tab of the dashboard is, and the tabs follow each other
   when the session is renewed or signed out.
 - A motion area per camera, painted over its picture in the dashboard and the app. Sensitivity 50 now needs 5% of the area to

@@ -273,5 +273,9 @@
     "zoomOut": "Zum keluar",
     "help": "Cubit untuk zum. Sentuh dan tahan peristiwa untuk lagi.",
     "holdHint": "Sentuh dan tahan untuk tindakan lain."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "Tiada"
   }
 }

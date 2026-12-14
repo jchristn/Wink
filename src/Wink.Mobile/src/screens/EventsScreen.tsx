@@ -15,6 +15,7 @@ import { RecentMotion, type MotionFilter } from '@/components/motion/RecentMotio
 import { EmptyState, SegmentedControl, SplitView, SwipeActions, swipeAccessibility } from '@/components/ui';
 import { useHome } from '@/data/HomeContext';
 import { useFocusRefresh } from '@/data/useFocusRefresh';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { usePagedList } from '@/data/usePagedList';
 import { useSelection } from '@/navigation/useSelection';
 import { spacing } from '@/theme/typography';
@@ -60,6 +61,7 @@ export function EventsScreen() {
   const list = usePagedList<CameraEvent>('events', useMemo(() => (filter === 'unreviewed' ? { acknowledged: false } : {}), [filter]));
   const { selectedId, select, clear, split } = useSelection(routeFor);
   useFocusRefresh(list.refresh);
+  useAutoRefresh('events', () => void list.refresh(), view === 'events');
   const { refresh: refreshList } = list;
   const changed = useCallback(
     (_event: CameraEvent | null, id: string) => {

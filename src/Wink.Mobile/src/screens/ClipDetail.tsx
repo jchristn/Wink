@@ -13,6 +13,7 @@ import { VideoFrame, VideoMessage } from '@/components/video/VideoFrame';
 import { describeError } from '@/data/errors';
 import { useAction } from '@/data/useAction';
 import { usePolling } from '@/data/usePolling';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { useQuery } from '@/data/useQuery';
 import { formatBytes, formatDateTime, formatLength } from '@/i18n/format';
 import { saveClipToPhone, shareClip } from '@/lib/saveClip';
@@ -31,6 +32,7 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
   const [renaming, setRenaming] = useState(false);
   const [linking, setLinking] = useState(false);
   usePolling(() => void refresh(), clip?.Status === 'Processing' ? 2000 : null);
+  useAutoRefresh('clip', () => void refresh());
 
   if (!clip) return <Screen>{error ? <ErrorState title={describeError(t, error)} retryLabel={t('common.retry')} onRetry={() => void reload()} /> : <LoadingState label={t('common.loading')} />}</Screen>;
 

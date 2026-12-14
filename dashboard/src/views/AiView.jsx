@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { formatDuration, formatNumber } from '../i18n/formatters';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import PageHeader from '../components/PageHeader';
 import ActionMenu from '../components/ActionMenu';
 import AiConnectionModal from '../components/AiConnectionModal';
@@ -21,6 +22,7 @@ function AiView() {
   const { apiClient } = useAuth();
   const catalog = useRemote(() => apiClient.getAiCatalog(), [apiClient]);
   const list = useRemote(() => apiClient.listAiConnections(), [apiClient]);
+  useAutoRefreshTick(list.reload);
   const [form, setForm] = useState(null);
   const [json, setJson] = useState(null);
   const [doomed, setDoomed] = useState(null);

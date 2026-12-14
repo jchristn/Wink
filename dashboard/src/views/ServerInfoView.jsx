@@ -2,6 +2,7 @@ import { useAuth } from '../context/AuthContext';
 import { useHealth } from '../components/HealthContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatDuration, formatNumber, formatSpan } from '../i18n/formatters';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import CopyButton from '../components/CopyButton';
@@ -17,6 +18,10 @@ function ServerInfoView() {
   const { apiClient, serverUrl, principal } = useAuth();
   const { health, healthError, refreshHealth } = useHealth();
   const info = useRemote(() => apiClient.getServerInfo(), [apiClient]);
+  useAutoRefreshTick(() => {
+    refreshHealth();
+    info.reload();
+  });
   const i = info.data;
 
   const urls = [

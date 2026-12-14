@@ -8,7 +8,7 @@ import { LivePlayer } from '../components/VideoPlayer';
 import LiveWall from '../components/LiveWall';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import usePersistedState from '../hooks/usePersistedState';
 import { cameraPath, footagePath } from '../routes';
 import { isWaiting } from '../utils/cameras';
@@ -22,7 +22,7 @@ function LiveView() {
   const [perPage, setPerPage] = usePersistedState('wink.live.perPage', 4);
   const [page, setPage] = useState(0);
   const [wall, setWall] = useState(false);
-  useInterval(reload, 30000);
+  useAutoRefreshTick(reload);
 
   const active = cameras.filter((c) => c.Active && !isWaiting(c));
   const pages = Math.max(1, Math.ceil(active.length / perPage));
@@ -34,6 +34,7 @@ function LiveView() {
       <PageHeader
         title={t('nav.live')}
         summary={t('live.summary')}
+        refresh={30}
         actions={
           <>
             <button type="button" className="button button-secondary" onClick={() => setWall(true)} disabled={!active.length}>

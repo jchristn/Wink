@@ -13,7 +13,7 @@ import RangePanel from '../components/RangePanel';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
 import useFootagePlayer from '../hooks/useFootagePlayer';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import usePersistedState from '../hooks/usePersistedState';
 import useRemote from '../hooks/useRemote';
 import { addDays, dayKey, dayRange, isDayKey } from '../shared/localDay';
@@ -21,7 +21,6 @@ import { adjacentEvent, mergeRanges } from '../shared/playback';
 import { describeError } from '../utils/errors';
 import { clamp, fitRange, followView, zoomView } from '../utils/timeline';
 
-const REFRESH_MS = 20000;
 const RATES = [0.5, 1, 2, 4, 8, 16];
 const STEP_MS = 10000;
 // Start the video a little before an event.
@@ -71,7 +70,9 @@ function FootageView() {
   // The answer for another day or camera stays until the new one arrives, and must not be shown for this one.
   const timeline = remote.data && remote.data.key === wanted ? remote.data : null;
   const { reload, setData } = remote;
-  useInterval(reload, isToday && cameraId ? REFRESH_MS : null);
+  useAutoRefreshTick(useCallback(() => {
+    if (isToday && cameraId) reload();
+  }, [isToday, cameraId, reload]));
   const spans = useMemo(() => mergeRanges(timeline ? timeline.Spans : [], 3000), [timeline]);
   const events = useMemo(() => (timeline ? [...timeline.Events].sort((a, b) => ms(a.StartUtc) - ms(b.StartUtc)) : []), [timeline]);
 
@@ -212,6 +213,7 @@ function FootageView() {
   const header = (
     <PageHeader
       title={t('nav.recordings')}
+      refresh={15}
       summary={info ? t('storage.videoKept', { time: formatSpan(info.RecordingRetentionHours, locale) }) + ' ' + (info.ClipRetentionDays ? t('storage.clipsKept', { time: formatSpan(info.ClipRetentionDays * 24, locale) }) : t('storage.clipsKeptForGood')) : t('footage.summary')}
     />
   );

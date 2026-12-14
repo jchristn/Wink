@@ -273,5 +273,9 @@
     "zoomOut": "Zoom out",
     "help": "Pinch to zoom. Touch and hold an event for more.",
     "holdHint": "Touch and hold for more actions."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "Off"
   }
 }

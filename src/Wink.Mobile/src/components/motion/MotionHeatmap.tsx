@@ -7,14 +7,13 @@ import { useClient } from '@/auth/AuthContext';
 import { AppText, EmptyState, ErrorState, LoadingState, SegmentedControl } from '@/components/ui';
 import { usePaneWidth } from '@/components/ui/paneWidth';
 import { describeError } from '@/data/errors';
-import { usePolling } from '@/data/usePolling';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { useQuery } from '@/data/useQuery';
 import { formatDateTime, formatTime, isolate } from '@/i18n/format';
 import { useTheme } from '@/theme/ThemeContext';
 import { radius, spacing } from '@/theme/typography';
 import { columnLabel, formatMotionTime, heatStyle, isColumnLabelled } from './motionFormat';
 
-const REFRESH_MS = 60000;
 /** Width of the camera names, which stay in place while the cells scroll. */
 const NAME_WIDTH = 104;
 const MIN_CELL = 18;
@@ -37,7 +36,7 @@ export function MotionHeatmap({ range, onRange, onCell, header }: { range: Motio
   // The window is taken again on every load, so that it moves with the clock.
   const loader = useCallback(() => client.getEventHeatmap(heatmapWindow(range)), [client, range]);
   const heatmap = useQuery<EventHeatmap>(loader);
-  usePolling(heatmap.refresh, REFRESH_MS);
+  useAutoRefresh('events', () => void heatmap.refresh());
   const [pulling, setPulling] = useState(false);
   const pull = useCallback(async () => {
     setPulling(true);

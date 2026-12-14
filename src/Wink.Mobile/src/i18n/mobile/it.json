@@ -273,5 +273,9 @@
     "zoomOut": "Riduci",
     "help": "Pizzica per lo zoom. Tieni premuto un evento per altre opzioni.",
     "holdHint": "Tieni premuto per altre azioni."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "No"
   }
 }

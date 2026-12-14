@@ -8,11 +8,10 @@ import EventModal from '../components/EventModal';
 import MotionHeatmap from '../components/MotionHeatmap';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import useRemote from '../hooks/useRemote';
 import { TIMELINE_RANGES, eventSpan, rowsByCamera, timelineRange, timelineTicks, timelineWindow } from '../shared/eventTimeline';
 
-const REFRESH_MS = 30000;
 const PAGE = 1000;
 const MAX_PAGES = 5;
 
@@ -66,7 +65,9 @@ function TimelineView() {
     { enabled: !heatmap }
   );
   const { data, error, reload, setData } = remote;
-  useInterval(reload, heatmap ? null : REFRESH_MS);
+  useAutoRefreshTick(useCallback(() => {
+    if (!heatmap) reload();
+  }, [heatmap, reload]));
 
   const rows = useMemo(() => (data ? rowsByCamera(cameras, data.events) : []), [cameras, data]);
   const ticks = useMemo(() => (data ? timelineTicks(data.from, data.to, range.tickMs) : []), [data, range.tickMs]);
@@ -92,7 +93,7 @@ function TimelineView() {
 
   return (
     <div className="view view-wide">
-      <PageHeader title={t('nav.timeline')} summary={t('timeline.summary')} />
+      <PageHeader title={t('nav.timeline')} summary={t('timeline.summary')} refresh={30} />
       <div className="timeline-controls">
         <span className="field-label" id={ids + 'range'}>
           {t('chart.range')}

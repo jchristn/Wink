@@ -59,6 +59,7 @@ export const STORAGE_KEYS = {
   token: 'wink.session',
   appearance: 'wink.appearance',
   sidebarCollapsed: 'wink.sidebarCollapsed',
+  autoRefresh: 'wink.autoRefresh',
   explorerHistory: 'wink.explorer.history',
   explorerSelected: 'wink.explorer.selected',
   columns: (table) => 'wink.columns.' + table,

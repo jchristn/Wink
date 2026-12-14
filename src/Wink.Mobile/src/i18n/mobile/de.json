@@ -273,5 +273,9 @@
     "zoomOut": "Verkleinern",
     "help": "Zum Zoomen die Finger spreizen. Ein Ereignis gedrückt halten für mehr.",
     "holdHint": "Gedrückt halten für weitere Aktionen."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "Aus"
   }
 }

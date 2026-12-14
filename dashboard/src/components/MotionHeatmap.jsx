@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatMotionLength, formatNumber, formatTime } from '../i18n/formatters';
 import useElementWidth from '../hooks/useElementWidth';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import useRemote from '../hooks/useRemote';
 import { HEAT_LEVELS, bucketWindow, heatLevel, heatmapWindow, isLabelled, labelStep, motionRange, roundSeconds } from '../shared/motion';
 import { EmptyState, ErrorBanner, LoadingState } from './States';
 
-export const HEATMAP_REFRESH_MS = 60000;
 const NAME_WIDTH = 132;
 const NAME_WIDTH_NARROW = 92;
 const TOTAL_WIDTH = 88;
@@ -66,14 +65,8 @@ function MotionHeatmap({ rangeId, cameraId, onSelect }) {
     () => apiClient.getEventHeatmap({ ...heatmapWindow(rangeId), cameraId: cameraId || null }),
     [apiClient, rangeId, cameraId, tick]
   );
-  const refresh = useCallback(() => {
-    if (typeof document === 'undefined' || !document.hidden) setTick((n) => n + 1);
-  }, []);
-  useInterval(refresh, HEATMAP_REFRESH_MS);
-  useEffect(() => {
-    document.addEventListener('visibilitychange', refresh);
-    return () => document.removeEventListener('visibilitychange', refresh);
-  }, [refresh]);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
+  useAutoRefreshTick(refresh);
 
   const data = heatmap.data;
   const buckets = (data && data.Buckets) || [];

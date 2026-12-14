@@ -7,7 +7,7 @@ function NotFoundView() {
   const { t } = useTranslation();
   return (
     <div className="view">
-      <PageHeader title={t('notFound.title')} />
+      <PageHeader title={t('notFound.title')} autoRefresh={false} />
       <EmptyState icon="alert" title={t('notFound.title')} message={t('notFound.message')}>
         <Link to="/dashboard/home" className="button button-primary">
           {t('notFound.home')}

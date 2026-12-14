@@ -10,6 +10,7 @@ import { useConfirm } from '@/components/app/useConfirm';
 import { AppText, EmptyState, SplitView, SwipeRow } from '@/components/ui';
 import { useAction } from '@/data/useAction';
 import { useFocusRefresh } from '@/data/useFocusRefresh';
+import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { usePagedList } from '@/data/usePagedList';
 import { usePolling } from '@/data/usePolling';
 import { formatDateTime, formatLength, joinIsolated } from '@/i18n/format';
@@ -29,6 +30,7 @@ export function ClipsScreen() {
   const [dialog, ask] = useConfirm();
   const [renaming, setRenaming] = useState<Clip | null>(null);
   useFocusRefresh(list.refresh);
+  useAutoRefresh('clips', () => void list.refresh());
   usePolling(list.refresh, list.items.some((c) => c.Status === 'Processing') ? PROCESSING_MS : null);
 
   const { run } = action;

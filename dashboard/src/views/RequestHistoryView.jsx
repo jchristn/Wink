@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatDuration, formatList, formatNumber, formatPercent, formatRelativeTime } from '../i18n/formatters';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import PageHeader from '../components/PageHeader';
 import DataTable from '../components/DataTable';
 import Pagination from '../components/Pagination';
@@ -63,6 +64,10 @@ function RequestHistoryView() {
     [apiClient, filterKey, pageNumber, pageSize]
   );
   const summary = useRemote(() => apiClient.getRequestHistorySummary(chartParams), [apiClient, chartParams]);
+  useAutoRefreshTick(() => {
+    list.reload();
+    summary.reload();
+  });
   const range = getRange(rangeId);
   const buckets = useMemo(() => normalizeBuckets(summary.data, chartParams, range.bucketCount), [summary.data, chartParams, range.bucketCount]);
   const s = summary.data;

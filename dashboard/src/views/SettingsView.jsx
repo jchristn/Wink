@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { useHealth } from '../components/HealthContext';
 import { useLocale } from '../i18n';
 import { formatBytes, formatDuration, formatSpan } from '../i18n/formatters';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import PageHeader from '../components/PageHeader';
 import CopyButton from '../components/CopyButton';
 import ConfirmModal from '../components/ConfirmModal';
@@ -320,6 +321,10 @@ function SettingsView() {
   const errorCount = Object.keys(errors).length;
   const dirty = useMemo(() => loaded && draft && JSON.stringify(loaded.Settings) !== JSON.stringify(draft), [loaded, draft]);
   const busy = saving || !!restartState;
+  // Auto-refresh never replaces changes that are not saved yet.
+  useAutoRefreshTick(() => {
+    if (!dirty && !busy) load();
+  });
 
   const update = (path, value) => setDraft((d) => setPath(d, path, value));
 

@@ -273,5 +273,9 @@
     "zoomOut": "Alejar",
     "help": "Pellizca para hacer zoom. Mantén pulsado un evento para ver más.",
     "holdHint": "Mantén pulsado para ver más acciones."
+  },
+  "autoRefresh": {
+    "short": "{{n}} s",
+    "off": "No"
   }
 }

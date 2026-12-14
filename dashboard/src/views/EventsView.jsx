@@ -67,7 +67,7 @@ function EventsView() {
   if (pictures) {
     return (
       <div className="view">
-        <PageHeader title={t('nav.events')} summary={t('events.picturesSummary')} actions={layout} />
+        <PageHeader title={t('nav.events')} summary={t('events.picturesSummary')} actions={layout} refresh={15} />
         <EventPictures />
       </div>
     );
@@ -80,7 +80,7 @@ function EventsView() {
       summary={t('events.summary')}
       operations={{ remove: true }}
       ordered={false}
-      refreshMs={15000}
+      refresh={15}
       headerActions={layout}
       bulkExtra={(rows) => (
         <button type="button" className="button button-secondary button-sm" disabled={!rows.some((e) => !e.Acknowledged)} onClick={() => reviewAll(rows)}>

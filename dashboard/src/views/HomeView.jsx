@@ -15,15 +15,13 @@ import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameraDialogs from '../hooks/useCameraDialogs';
 import useCameras from '../hooks/useCameras';
 import useDiscovery from '../hooks/useDiscovery';
-import useInterval from '../hooks/useInterval';
+import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import usePersistedState from '../hooks/usePersistedState';
 import useRemote from '../hooks/useRemote';
 import { cameraPath } from '../routes';
 import { isWaiting, sortCameras } from '../utils/cameras';
 import { getRange, normalizeEventBuckets, rangeToParams } from '../utils/ranges';
 
-const REFRESH_MS = 30000;
-const CAMERAS_MS = 10000;
 
 /** Things that need someone, one line each. Nothing is shown when all is well. */
 function Attention({ items }) {
@@ -66,8 +64,10 @@ function HomeView() {
     setParams(rangeToParams(rangeId));
     reloadOverview();
   }, [rangeId, reloadOverview]);
-  useInterval(refresh, REFRESH_MS);
-  useInterval(reloadCameras, CAMERAS_MS);
+  useAutoRefreshTick(useCallback(() => {
+    refresh();
+    reloadCameras();
+  }, [refresh, reloadCameras]));
 
   const range = getRange(rangeId);
   const buckets = useMemo(() => normalizeEventBuckets(summary.data, params, range.bucketCount), [summary.data, params, range.bucketCount]);
@@ -87,6 +87,7 @@ function HomeView() {
     <div className="view">
       <PageHeader
         title={t('home.title')}
+        refresh={15}
         summary={ready ? t('home.online', { online: formatNumber(online, locale), total: formatNumber(ready, locale) }) : t('home.summary')}
         actions={
           cameras.length ? (

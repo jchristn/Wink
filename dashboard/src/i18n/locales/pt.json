@@ -1302,5 +1302,13 @@
       "events": "Eventos",
       "heatmap": "Mapa de calor"
     }
+  },
+  "autoRefresh": {
+    "label": "Atualização automática",
+    "help": "Com que frequência esta página recarrega os dados. Cada página guarda a sua própria escolha.",
+    "none": "Nenhuma",
+    "every_one": "{{count}} segundo",
+    "every_many": "{{count}} segundos",
+    "every_other": "{{count}} segundos"
   }
 }

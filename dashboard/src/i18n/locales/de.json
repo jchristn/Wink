@@ -1298,5 +1298,12 @@
       "events": "Ereignisse",
       "heatmap": "Heatmap"
     }
+  },
+  "autoRefresh": {
+    "label": "Automatisch aktualisieren",
+    "help": "Wie oft diese Seite ihre Daten neu lädt. Jede Seite merkt sich ihre eigene Wahl.",
+    "none": "Nie",
+    "every_one": "{{count}} Sekunde",
+    "every_other": "{{count}} Sekunden"
   }
 }
