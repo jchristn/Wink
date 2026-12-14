@@ -20,6 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\sdk\csharp\Wink.Relay.Sdk\Wink.Relay.Sdk.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Notifications\Strings\*.json" LogicalName="Wink.Core.Notifications.Strings.%(Filename).json" />
   </ItemGroup>
 

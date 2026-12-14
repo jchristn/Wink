@@ -13,9 +13,11 @@ WORKDIR /repo
 COPY src/Directory.Build.props src/
 COPY src/Wink.Core/Wink.Core.csproj src/Wink.Core/
 COPY src/Wink.Server/Wink.Server.csproj src/Wink.Server/
+COPY sdk/csharp/Wink.Relay.Sdk/Wink.Relay.Sdk.csproj sdk/csharp/Wink.Relay.Sdk/
 RUN dotnet restore src/Wink.Server/Wink.Server.csproj
 COPY src/Wink.Core/ src/Wink.Core/
 COPY src/Wink.Server/ src/Wink.Server/
+COPY sdk/csharp/Wink.Relay.Sdk/ sdk/csharp/Wink.Relay.Sdk/
 RUN dotnet publish src/Wink.Server/Wink.Server.csproj -c Release -o /app/publish --no-restore -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
