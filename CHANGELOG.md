@@ -39,6 +39,12 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
   shows the right time. New settings `Cameras.TimeZone` and `Cameras.KeepClocksSet`, and new endpoints
   `GET/PUT /api/v1/cameras/{id}/device` and `POST /api/v1/cameras/clocks`.
 - In the app, marking an event reviewed goes back to the list or timeline it was opened from.
+- Alerts in the dashboard, under Setup: Phones lists every phone that gets alerts in the Wink app, with its cameras, quiet
+  hours, last alert, and whether it is receiving, paused, failing, or has an expired token, and edits each one (cameras,
+  motion and offline alerts, quiet hours, a pause of an hour, eight hours, or until morning), sends a test alert, or
+  removes it. Other ways adds ntfy topics and signed webhooks, with a sample of the body and of checking the signature.
+  Recent alerts shows every alert sent and its outcome, and opens its event. Settings has an Alerts section with the
+  Wink relay switch, which says what leaves the house before it turns on, and registers or forgets this server.
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.
