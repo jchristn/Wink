@@ -113,6 +113,22 @@ namespace Wink.Core.Database.Common
                 new Dictionary<string, object?> { { "@id", id }, { "@active", false }, { "@reason", reason.ToString() }, { "@now", Driver.ToDbDate(DateTime.UtcNow) } }, token).ConfigureAwait(false);
         }
 
+        /// <inheritdoc />
+        public async Task SetRelayDeviceIdAsync(string id, string? relayDeviceId, CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(id)) throw new ArgumentNullException(nameof(id));
+
+            await Driver.ExecuteNonQueryAsync("UPDATE " + _Table + " SET relaydeviceid = @relay, lastupdateutc = @now WHERE id = @id",
+                new Dictionary<string, object?> { { "@id", id }, { "@relay", String.IsNullOrEmpty(relayDeviceId) ? null : relayDeviceId }, { "@now", Driver.ToDbDate(DateTime.UtcNow) } }, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public Task<int> ClearRelayDeviceIdsAsync(CancellationToken token = default)
+        {
+            return Driver.ExecuteNonQueryAsync("UPDATE " + _Table + " SET relaydeviceid = NULL, lastupdateutc = @now WHERE relaydeviceid IS NOT NULL",
+                new Dictionary<string, object?> { { "@now", Driver.ToDbDate(DateTime.UtcNow) } }, token);
+        }
+
         #endregion
 
         #region Protected-Members-and-Methods

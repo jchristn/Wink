@@ -227,23 +227,23 @@ Every route is registered through `RouteRegistrar` with OpenAPI metadata, under 
 
 | Method and path | What it does |
 |---|---|
-| `POST /api/v1/notifications/devices/register` | Called by the app after sign-in and on every token change. Upserts by token hash for the signed-in user. Registers or refreshes the token with the relay when the relay is on. Returns the device. |
+| `POST /api/v1/notifications/devices/register` | Called by the app after sign-in and on every token change. Upserts by token hash for the signed-in user. Registers or refreshes the token with the relay when the relay is on and this server is registered. A relay failure does not fail the registration: it becomes the phone's `LastFailure`, and the phone joins the relay when it is next needed for an alert. Returns the device. |
 | `GET /api/v1/notifications/devices`, `POST .../enumerate` | Lists devices. Filters: `userId`, `platform`, `active`. |
 | `GET /api/v1/notifications/devices/{id}` | One device. |
 | `PUT /api/v1/notifications/devices/{id}` | Name, cameras, motion and offline switches, quiet hours, pause. |
-| `DELETE /api/v1/notifications/devices/{id}` | Removes the device here and at the relay. The app calls it at sign-out. |
+| `DELETE /api/v1/notifications/devices/{id}` | Removes the device here and at the relay (a 404 or any other failure at the relay does not stop it). The app calls it at sign-out. |
 | `POST /api/v1/notifications/devices/{id}/test` | Sends a test alert and returns the delivery. |
 | `GET /api/v1/notifications/devices/{id}/cameras`, `POST .../enumerate` | The device's chosen cameras, paged, so a device record never embeds an unbounded list. |
 | `GET`, `POST`, `PUT`, `DELETE /api/v1/notifications/channels[/{id}]`, `POST .../enumerate` | ntfy and webhook channels, the same shape as AI connections (secrets set or not set, never echoed). |
 | `POST /api/v1/notifications/channels/{id}/test` | Sends a test alert to the channel. |
 | `GET /api/v1/notifications/channels/{id}/cameras`, `POST .../enumerate` | The channel's chosen cameras. |
 | `GET /api/v1/notifications/deliveries`, `POST .../enumerate` | Recent alerts. Filters: `eventId`, `cameraId`, `targetId`, `outcome`, created range. |
-| `GET /api/v1/notifications/relay` | Relay status: on or off, registered or not, server ID at the relay, last contact, last error, device count. |
-| `POST /api/v1/notifications/relay/register` | Registers this server with the relay and stores the credential. Idempotent. |
-| `DELETE /api/v1/notifications/relay/register` | Tells the relay to forget this server and its devices, and clears the credential. |
+| `GET /api/v1/notifications/relay` | Relay status: on or off, registered or not, server ID at the relay, last contact, last error, device count. While the relay is on and this server is registered, the relay's record of the server is asked for at most every 30 seconds and gives `ServerId` and `DeviceCount`. A relay that cannot be reached shows in `LastError`; the route still answers 200. |
+| `POST /api/v1/notifications/relay/register` | Registers this server with the relay, stores the credential, and registers every active phone the relay does not know. Idempotent: a stored credential is kept and the status is read again. 409 while the relay is off, 429 when the relay limits registrations (with the wait), 502 when the relay cannot be reached, does not answer in time, or refuses (with the reason). |
+| `DELETE /api/v1/notifications/relay/register` | Tells the relay to forget this server and its devices (401 and 404 from the relay are not errors), clears the credential, and clears every phone's relay link. Idempotent. 502 when the relay cannot be reached, with the credential kept so the call can be repeated. |
 
-Audit records (`AuditService`) are written for device and channel changes, relay registration and removal, and test
-alerts, with a new `ResourceTypeEnum` value `Notification`. Request history redacts the `PushToken` and `Secret` fields
+Audit records (`AuditService`) are written for device and channel changes, relay registration and removal (successes and
+failures), relay status reads that reach the relay (not cached ones), and test alerts, with a new `ResourceTypeEnum` value `Notification`. Request history redacts the `PushToken` and `Secret` fields
 of request bodies, not only headers. `RequestHistoryCaptureService` gets a field-name list for that.
 
 ### 4.6 Telemetry
