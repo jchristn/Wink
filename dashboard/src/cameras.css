@@ -732,6 +732,12 @@ a.camera-tile:hover {
   color: #8b939e;
 }
 
+/* In a full-size window the picture would be taller than the screen at full width, so its height sets the limit. */
+.modal-full .motion-area-frame {
+  width: min(100%, calc(60vh * 16 / 9));
+  margin-inline: auto;
+}
+
 .motion-area-frame img {
   position: absolute;
   inset: 0;

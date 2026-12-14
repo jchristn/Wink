@@ -167,7 +167,7 @@ function CameraModal({ camera, onClose, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      size="lg"
+      size="full"
       title={isNew ? t('cameras.addByHand') : t('form.editTitle', { name: camera.Name })}
       footer={
         <>
