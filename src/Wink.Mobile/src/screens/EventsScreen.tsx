@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { isMotionRangeId, type MotionRangeId } from '@dashboard/shared/motion';
 import type { TimelineRangeId } from '@dashboard/shared/eventTimeline';
 import type { CameraEvent } from '@dashboard/shared/types';
+import { ErrorBanner } from '@/components/app/ErrorBanner';
 import { EventRow } from '@/components/app/EventRow';
+import { useEventActions } from '@/components/app/useEventActions';
 import { PagedList } from '@/components/app/PagedList';
 import { EventTimeline } from '@/components/motion/EventTimeline';
 import { MotionHeatmap } from '@/components/motion/MotionHeatmap';
 import { RecentMotion, type MotionFilter } from '@/components/motion/RecentMotion';
-import { EmptyState, SegmentedControl, SplitView } from '@/components/ui';
+import { EmptyState, SegmentedControl, SplitView, SwipeActions, swipeAccessibility } from '@/components/ui';
 import { useHome } from '@/data/HomeContext';
 import { useFocusRefresh } from '@/data/useFocusRefresh';
 import { usePagedList } from '@/data/usePagedList';
@@ -58,9 +60,36 @@ export function EventsScreen() {
   const list = usePagedList<CameraEvent>('events', useMemo(() => (filter === 'unreviewed' ? { acknowledged: false } : {}), [filter]));
   const { selectedId, select, clear, split } = useSelection(routeFor);
   useFocusRefresh(list.refresh);
+  const { refresh: refreshList } = list;
+  const changed = useCallback(
+    (_event: CameraEvent | null, id: string) => {
+      if (!_event && id === selectedId) clear();
+      refreshList();
+    },
+    [selectedId, clear, refreshList]
+  );
+  const actions = useEventActions(select, changed);
+  const { swipe } = actions;
 
   const switcher = <ViewSwitch value={view} onChange={(next) => { clear(); setView(next); }} />;
-  const renderEvent = useCallback(({ item }: { item: CameraEvent }) => <EventRow event={item} title={nameOf(item.CameraId)} selected={split && item.Id === selectedId} onPress={() => select(item.Id)} />, [nameOf, split, selectedId, select]);
+  const renderEvent = useCallback(
+    ({ item }: { item: CameraEvent }) => {
+      const buttons = swipe(item);
+      return (
+        <SwipeActions actions={buttons}>
+          <EventRow event={item} title={nameOf(item.CameraId)} selected={split && item.Id === selectedId} onPress={() => select(item.Id)} {...swipeAccessibility(buttons)} />
+        </SwipeActions>
+      );
+    },
+    [nameOf, split, selectedId, select, swipe]
+  );
+
+  const extras = (
+    <>
+      <ErrorBanner error={actions.error} onDismiss={actions.clearError} />
+      {actions.dialog}
+    </>
+  );
 
   if (view === 'heatmap') {
     return (
@@ -80,7 +109,7 @@ export function EventsScreen() {
 
   const master =
     view === 'timeline' ? (
-      <EventTimeline range={timelineRange} onRange={setTimelineRange} onOpen={select} header={switcher} />
+      <EventTimeline range={timelineRange} onRange={setTimelineRange} onOpen={select} onChanged={changed} header={switcher} />
     ) : view === 'motion' ? (
       <RecentMotion
         filter={motion}
@@ -115,6 +144,8 @@ export function EventsScreen() {
     );
 
   return (
+    <>
+    {extras}
     <SplitView
       testID="events"
       backLabel={t('nav.events')}
@@ -122,6 +153,7 @@ export function EventsScreen() {
       detail={selectedId ? <EventDetail key={selectedId} id={selectedId} onChanged={list.refresh} /> : split ? <EmptyState icon="pulse-outline" title={t('mobile.events.choose')} /> : null}
       master={master}
     />
+    </>
   );
 }
 

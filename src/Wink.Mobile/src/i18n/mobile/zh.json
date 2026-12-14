@@ -180,8 +180,12 @@
     "allReviewed": "全部已查看",
     "noneHelp": "移动和摄像头变化会显示在这里。",
     "choose": "选择一个事件",
-    "watch": "观看视频",
-    "unreviewed": "待查看"
+    "unreviewed": "待查看",
+    "deleteTitle": "删除此事件？",
+    "review": "标记已查看",
+    "unreview": "未查看",
+    "play": "播放视频",
+    "openFootage": "在录像中打开"
   },
   "more": {
     "home": "你的家",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} 秒",
     "minutes": "{{value}} 分钟",
     "hours": "{{value}} 小时"
+  },
+  "timeline": {
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "help": "双指缩放。长按事件可执行更多操作。",
+    "holdHint": "长按可执行更多操作。"
   }
 }

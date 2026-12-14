@@ -180,8 +180,12 @@
     "allReviewed": "Everything is reviewed",
     "noneHelp": "Motion and camera changes appear here.",
     "choose": "Select an event",
-    "watch": "Watch the video",
-    "unreviewed": "To review"
+    "unreviewed": "To review",
+    "deleteTitle": "Delete this event?",
+    "review": "Mark reviewed",
+    "unreview": "Not reviewed",
+    "play": "Play the video",
+    "openFootage": "Open in Footage"
   },
   "more": {
     "home": "Your home",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} s",
     "minutes": "{{value}} min",
     "hours": "{{value}} h"
+  },
+  "timeline": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "help": "Pinch to zoom. Touch and hold an event for more.",
+    "holdHint": "Touch and hold for more actions."
   }
 }

@@ -180,8 +180,12 @@
     "allReviewed": "Alles ist gesichtet",
     "noneHelp": "Bewegungen und Änderungen an Kameras erscheinen hier.",
     "choose": "Wähle ein Ereignis",
-    "watch": "Video ansehen",
-    "unreviewed": "Ungesehen"
+    "unreviewed": "Ungesehen",
+    "deleteTitle": "Dieses Ereignis löschen?",
+    "review": "Als geprüft",
+    "unreview": "Nicht geprüft",
+    "play": "Video abspielen",
+    "openFootage": "In Aufnahmen öffnen"
   },
   "more": {
     "home": "Dein Zuhause",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} Sek.",
     "minutes": "{{value}} Min.",
     "hours": "{{value}} Std."
+  },
+  "timeline": {
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "help": "Zum Zoomen die Finger spreizen. Ein Ereignis gedrückt halten für mehr.",
+    "holdHint": "Gedrückt halten für weitere Aktionen."
   }
 }

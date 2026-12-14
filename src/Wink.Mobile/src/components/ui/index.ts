@@ -15,7 +15,7 @@ export { Section } from './Section';
 export { SegmentedControl } from './SegmentedControl';
 export { SelectField, type SelectOption } from './SelectField';
 export { SplitView } from './SplitView';
-export { SwipeRow, type SwipeAction } from './SwipeRow';
+export { SwipeActions, SwipeRow, swipeAccessibility, type SwipeAction } from './SwipeRow';
 export { EmptyState, ErrorState, LoadingState } from './States';
 export { StatusBadge, type StatusTone } from './StatusBadge';
 export { FormActions, StickyFooter } from './StickyFooter';

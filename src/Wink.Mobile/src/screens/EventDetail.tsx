@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { useCallback } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { EVENT_ICONS } from '@/components/app/badges';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
 import { AppText, Button, ErrorState, Icon, KeyValueRow, LoadingState, Screen, Section } from '@/components/ui';
+import { EventVideo } from '@/components/video/EventVideo';
 import { VideoFrame } from '@/components/video/VideoFrame';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
@@ -14,18 +15,21 @@ import { useAction } from '@/data/useAction';
 import { useQuery } from '@/data/useQuery';
 import { formatDateTime, formatLength, joinIsolated } from '@/i18n/format';
 import { openFootage } from '@/navigation/openFootage';
+import { useTheme } from '@/theme/ThemeContext';
 import { spacing } from '@/theme/typography';
 
 /** Footage opens this long before the event, to show what led up to it. */
 const LEAD_MS = 5000;
 
-/** One event: its picture and description, the way to its video, and the review mark. */
+/** One event: its picture, which plays its video when tapped, its description, and the review mark. */
 export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => void }) {
   const { t, i18n } = useTranslation();
   const client = useClient();
   const { nameOf, refresh } = useHome();
   const { data: event, error, reload, setData } = useQuery(useCallback(() => client.get<CameraEvent>('events', id), [client, id]));
   const action = useAction();
+  const { colors } = useTheme();
+  const [playing, setPlaying] = useState(false);
 
   if (!event) return <Screen>{error ? <ErrorState title={describeError(t, error)} retryLabel={t('common.retry')} onRetry={() => void reload()} /> : <LoadingState label={t('common.loading')} />}</Screen>;
 
@@ -42,7 +46,24 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
 
   return (
     <Screen testID="event">
-      {event.SnapshotUrl ? (
+      {event.EventType === 'Motion' ? (
+        <View style={styles.picture}>
+          <VideoFrame testID="event-video">
+            {playing ? (
+              <EventVideo event={event} label={t('footage.videoOf', { name })} />
+            ) : (
+              <Pressable testID="event-play" accessibilityRole="button" accessibilityLabel={t('mobile.events.play')} accessibilityHint={t('events.snapshotOf', { name })} onPress={() => setPlaying(true)} style={StyleSheet.absoluteFill}>
+                {event.SnapshotUrl ? <Image source={{ uri: client.mediaUrl(event.SnapshotUrl) }} style={StyleSheet.absoluteFill} resizeMode="contain" accessible={false} /> : null}
+                <View style={styles.playWrap} pointerEvents="none">
+                  <View style={[styles.play, { backgroundColor: colors.overlay }]}>
+                    <Icon name="play" size={34} color="videoText" />
+                  </View>
+                </View>
+              </Pressable>
+            )}
+          </VideoFrame>
+        </View>
+      ) : event.SnapshotUrl ? (
         <View style={styles.picture}>
           <VideoFrame>
             <Image source={{ uri: client.mediaUrl(event.SnapshotUrl) }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel={t('events.snapshotOf', { name })} />
@@ -63,7 +84,7 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
       </View>
       <ErrorBanner error={action.error} onDismiss={action.clear} />
       <View style={styles.actions}>
-        {event.EventType === 'Motion' ? <Button testID="watch-event" label={t('mobile.events.watch')} icon="play" onPress={watch} /> : null}
+        {event.EventType === 'Motion' ? <Button testID="watch-event" label={t('mobile.events.openFootage')} icon="time-outline" variant="secondary" onPress={watch} /> : null}
         <Button testID="review-event" label={t(event.Acknowledged ? 'events.unreview' : 'events.review')} icon={event.Acknowledged ? 'arrow-undo-outline' : 'checkmark'} variant="secondary" onPress={() => void review()} busy={action.busy} />
       </View>
       <Section>
@@ -80,5 +101,7 @@ const styles = StyleSheet.create({
   picture: { marginTop: -spacing.lg },
   head: { padding: spacing.lg, gap: spacing.xs },
   type: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  actions: { paddingHorizontal: spacing.lg, marginBottom: spacing.lg },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: spacing.lg, marginBottom: spacing.lg },
+  playWrap: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
+  play: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', paddingLeft: 4 },
 });

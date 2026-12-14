@@ -180,8 +180,12 @@
     "allReviewed": "Semua telah disemak",
     "noneHelp": "Pergerakan dan perubahan kamera muncul di sini.",
     "choose": "Pilih peristiwa",
-    "watch": "Tonton video",
-    "unreviewed": "Belum disemak"
+    "unreviewed": "Belum disemak",
+    "deleteTitle": "Padam peristiwa ini?",
+    "review": "Tanda disemak",
+    "unreview": "Belum disemak",
+    "play": "Main video",
+    "openFootage": "Buka dalam Rakaman"
   },
   "more": {
     "home": "Rumah anda",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} saat",
     "minutes": "{{value}} min",
     "hours": "{{value}} jam"
+  },
+  "timeline": {
+    "zoomIn": "Zum masuk",
+    "zoomOut": "Zum keluar",
+    "help": "Cubit untuk zum. Sentuh dan tahan peristiwa untuk lagi.",
+    "holdHint": "Sentuh dan tahan untuk tindakan lain."
   }
 }

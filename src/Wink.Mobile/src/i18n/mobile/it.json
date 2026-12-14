@@ -180,8 +180,12 @@
     "allReviewed": "Hai visto tutto",
     "noneHelp": "Qui compaiono i movimenti e i cambi delle telecamere.",
     "choose": "Seleziona un evento",
-    "watch": "Guarda il video",
-    "unreviewed": "Da vedere"
+    "unreviewed": "Da vedere",
+    "deleteTitle": "Eliminare questo evento?",
+    "review": "Segna visto",
+    "unreview": "Non visto",
+    "play": "Riproduci il video",
+    "openFootage": "Apri nelle registrazioni"
   },
   "more": {
     "home": "La tua casa",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} s",
     "minutes": "{{value}} min",
     "hours": "{{value}} h"
+  },
+  "timeline": {
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "help": "Pizzica per lo zoom. Tieni premuto un evento per altre opzioni.",
+    "holdHint": "Tieni premuto per altre azioni."
   }
 }

@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type AccessibilityActionEvent, type AccessibilityActionInfo } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
@@ -9,7 +9,15 @@ import { radius, spacing, useLargeText } from '@/theme/typography';
 import { EVENT_ICONS } from './badges';
 
 /** One event in a list. `title` is the camera, or left out on the camera's own page. */
-export function EventRow({ event, title, selected = false, onPress }: { event: CameraEvent; title?: string; selected?: boolean; onPress: () => void }) {
+export function EventRow({ event, title, selected = false, onPress, accessibilityActions, onAccessibilityAction }: {
+  event: CameraEvent;
+  title?: string;
+  selected?: boolean;
+  onPress: () => void;
+  /** More screen-reader actions (the swipe actions of the row). */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const client = useClient();
@@ -24,6 +32,8 @@ export function EventRow({ event, title, selected = false, onPress }: { event: C
       accessibilityRole="button"
       accessibilityLabel={[title, type, event.Summary, when, unread ? t('mobile.events.unreviewed') : t('events.reviewed')].filter(Boolean).join(', ')}
       accessibilityState={{ selected }}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       onPress={onPress}
       style={({ pressed }) => [styles.row, large ? styles.stacked : null, { borderBottomColor: colors.border, backgroundColor: selected || pressed ? colors.background : colors.surface, borderLeftColor: selected ? colors.primary : 'transparent' }]}
     >

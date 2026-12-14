@@ -180,8 +180,12 @@
     "allReviewed": "Tudo foi revisado",
     "noneHelp": "Movimentos e mudanças nas câmeras aparecem aqui.",
     "choose": "Selecione um evento",
-    "watch": "Ver o vídeo",
-    "unreviewed": "Para rever"
+    "unreviewed": "Para rever",
+    "deleteTitle": "Excluir este evento?",
+    "review": "Marcar revisado",
+    "unreview": "Não revisado",
+    "play": "Reproduzir o vídeo",
+    "openFootage": "Abrir nas gravações"
   },
   "more": {
     "home": "Sua casa",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} s",
     "minutes": "{{value}} min",
     "hours": "{{value}} h"
+  },
+  "timeline": {
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir",
+    "help": "Faça pinça para ampliar. Toque e segure um evento para mais opções.",
+    "holdHint": "Toque e segure para mais ações."
   }
 }

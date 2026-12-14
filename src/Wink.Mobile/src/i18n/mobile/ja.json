@@ -180,8 +180,12 @@
     "allReviewed": "すべて確認済みです",
     "noneHelp": "動きやカメラの状態の変化がここに表示されます。",
     "choose": "イベントを選択",
-    "watch": "映像を見る",
-    "unreviewed": "未確認"
+    "unreviewed": "未確認",
+    "deleteTitle": "このイベントを削除しますか?",
+    "review": "確認済みにする",
+    "unreview": "未確認",
+    "play": "動画を再生",
+    "openFootage": "映像で開く"
   },
   "more": {
     "home": "あなたの家",
@@ -261,5 +265,11 @@
     "seconds": "{{value}} 秒",
     "minutes": "{{value}} 分",
     "hours": "{{value}} 時間"
+  },
+  "timeline": {
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "help": "ピンチで拡大・縮小。イベントを長押しするとその他の操作ができます。",
+    "holdHint": "長押しでその他の操作。"
   }
 }

@@ -37,7 +37,7 @@ const heatmapFor = (from: number, minutes: number) => {
   return { FromUtc: Buckets[0].BucketStartUtc, ToUtc: Buckets[count - 1].BucketEndUtc, BucketMinutes: minutes, MaxMotionSeconds: 95, TotalCount: 2, Buckets, Cameras: [{ CameraId: 'cam_1', CameraName: 'Front door', TotalCount: 2, TotalMotionSeconds: 95, Cells }] };
 };
 
-let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; needsNetwork: boolean; overview: Record<string, unknown> };
+let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; needsNetwork: boolean; overview: Record<string, unknown> };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
 
 function answer(call: Call): [number, unknown] {
@@ -77,7 +77,8 @@ function answer(call: Call): [number, unknown] {
     if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
   }
   if (path === '/api/v1/events/heatmap') return [200, heatmapFor(new Date(String(call.query?.get('fromUtc'))).getTime(), Number(call.query?.get('bucketMinutes')))];
-  if (path === '/api/v1/events') return [200, page([s.event])];
+  if (path === '/api/v1/events') return [200, page(s.eventGone ? [] : [s.event])];
+  if (path === '/api/v1/events/evt_1' && method === 'DELETE') return [204, (s.eventGone = true) && null];
   if (path === '/api/v1/events/evt_1') return [200, s.event];
   if (path === '/api/v1/events/evt_1/acknowledged') return [200, Object.assign(s.event, { Acknowledged: body?.Acknowledged, AcknowledgedBy: 'admin@wink', AcknowledgedUtc: iso(NOW) })];
   if (path === '/api/v1/clips' && method === 'POST') {
@@ -418,6 +419,47 @@ describe('clips', () => {
   });
 });
 
+describe('event actions', () => {
+  it('swipes an event in the list to view it, review it, and delete it', async () => {
+    await open('/events');
+    const row = await screen.findByTestId('event-row');
+    expect(row.props.accessibilityActions.map((a: { name: string }) => a.name)).toEqual(['view', 'review', 'delete']);
+    await press('event-row-review');
+    await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[0].body).toEqual({ Acknowledged: true }));
+    await press('event-row-view');
+    expect(await screen.findByText('A person at the door.')).toBeTruthy();
+  });
+
+  it('deletes an event from the list after asking', async () => {
+    await open('/events');
+    await press('event-row-delete');
+    await press('confirm-confirm');
+    await waitFor(() => expect(sent('DELETE', '/api/v1/events/evt_1')).toHaveLength(1));
+    expect(await screen.findByText('No events yet.')).toBeTruthy();
+  });
+
+  it('offers view, review, and delete when an event on the timeline is held', async () => {
+    await open('/events');
+    await press('events-view-timeline');
+    await fireEvent(await screen.findByTestId('timeline-mark-evt_1'), 'longPress');
+    expect(await screen.findByTestId('timeline-actions')).toBeTruthy();
+    await press('timeline-actions-review');
+    await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[0].body).toEqual({ Acknowledged: true }));
+    await waitFor(() => expect(screen.getByTestId('timeline-to-review')).toHaveTextContent(/^0 events to review/));
+    expect(screen.getByTestId('timeline-mark-evt_1').props.accessibilityLabel).toMatch(/Reviewed/);
+    expect(screen.getByTestId('timeline-zoom-in')).toBeTruthy();
+  });
+
+  it('plays the video of an event when its picture is tapped', async () => {
+    await open('/event/evt_1');
+    await press('event-play');
+    await waitFor(() => expect(sent('POST', '/api/v1/cameras/cam_1/playback')).toHaveLength(1));
+    const asked = sent('POST', '/api/v1/cameras/cam_1/playback')[0].body as { FromUtc: string; ToUtc: string };
+    expect(new Date(asked.FromUtc).getTime()).toBe(NOW - 90 * MINUTE - 5000);
+    expect(new Date(asked.ToUtc).getTime()).toBe(NOW - 89 * MINUTE + 5000);
+  });
+});
+
 it('reviews an event', async () => {
   await open('/event/evt_1');
   expect(await screen.findByText('A person at the door.')).toBeTruthy();
@@ -446,7 +488,7 @@ describe('motion', () => {
     await press('events-view-timeline');
     const mark = await screen.findByTestId('timeline-mark-evt_1');
     expect(mark.props.accessibilityLabel).toMatch(/Not reviewed/);
-    expect(screen.getByTestId('timeline-to-review')).toHaveTextContent('1 event to review');
+    expect(screen.getByTestId('timeline-to-review')).toHaveTextContent(/^1 event to review\./);
     const asked = sent('GET', '/api/v1/events').find((c) => c.query?.get('fromUtc'))!.query!;
     expect(new Date(String(asked.get('toUtc'))).getTime() - new Date(String(asked.get('fromUtc'))).getTime()).toBe(24 * 60 * MINUTE);
     await press('timeline-range-week');
