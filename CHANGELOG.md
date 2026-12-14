@@ -16,6 +16,8 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
   leaves, and light.
 - Video without motion can be deleted sooner than the rest, per camera (`StillRetentionHours`), and the storage estimate
   counts it. Schema migration 3 adds the motion area, the hours, and `MotionWatched` on recordings.
+- The storage estimate measures a camera that records only with motion over the last 24 hours, counting only video with
+  motion, so short bursts of motion are not mistaken for a constant stream.
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.

@@ -13,6 +13,7 @@ namespace Test.Shared
     using Wink.Core.Models;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
+    using Wink.Core.Settings;
 
     /// <summary>
     /// Storage tests, run once for each database provider.
@@ -42,6 +43,7 @@ namespace Test.Shared
                 new TestCaseDescriptor(id, "Events", "Events are closed, acknowledged, matched to recordings, and summarized", ct => EventsAsync(type, ct)),
                 new TestCaseDescriptor(id, "Cascades", "Deleting a user removes its credentials and sessions; deleting a camera removes its recordings and events", ct => CascadesAsync(type, ct)),
                 new TestCaseDescriptor(id, "Video", "Recordings are read by range, and clips outlive their camera", ct => VideoAsync(type, ct)),
+                new TestCaseDescriptor(id, "MotionEstimate", "A camera that records only with motion is measured over a whole day, not between its bursts", ct => MotionEstimateAsync(type, ct)),
                 new TestCaseDescriptor(id, "AiConnections", "AI connections survive and are filtered", ct => AiConnectionsAsync(type, ct)),
                 new TestCaseDescriptor(id, "RequestHistory", "Requests are summarized, filtered, pruned, and deleted", ct => RequestHistoryAsync(type, ct))
             });
@@ -245,6 +247,35 @@ namespace Test.Shared
                 await db.Cameras.DeleteAsync(camera.Id, ct).ConfigureAwait(false);
                 Check.Equal(1L, await db.Clips.CountAsync(new ClipQuery { CameraId = camera.Id, Status = ClipStatusEnum.Processing }, ct).ConfigureAwait(false), "clip kept");
                 Check.Equal(3000000000L, await db.Clips.TotalBytesAsync(ct).ConfigureAwait(false), "clip bytes");
+            }
+        }
+
+        private static async Task MotionEstimateAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
+            {
+                DateTime now = new DateTime(2026, 3, 4, 12, 0, 0, DateTimeKind.Utc);
+                Camera bursts = NewCamera("Bursts");
+                bursts.RecordingMode = RecordingModeEnum.Motion;
+                bursts = await db.Cameras.CreateAsync(bursts, ct).ConfigureAwait(false);
+                Camera newer = NewCamera("Newer");
+                newer.RecordingMode = RecordingModeEnum.Motion;
+                newer = await db.Cameras.CreateAsync(newer, ct).ConfigureAwait(false);
+                Camera always = await db.Cameras.CreateAsync(NewCamera("Always"), ct).ConfigureAwait(false);
+
+                // Video from two days ago, an hour of video without motion from before the switch, and two short bursts.
+                await db.Recordings.CreateAsync(new Recording { CameraId = bursts.Id, FilePath = "old.mp4", StartUtc = now.AddHours(-48), EndUtc = now.AddHours(-47), SizeBytes = 5000, HasMotion = true }, ct).ConfigureAwait(false);
+                await db.Recordings.CreateAsync(new Recording { CameraId = bursts.Id, FilePath = "still.mp4", StartUtc = now.AddHours(-23), EndUtc = now.AddHours(-22), SizeBytes = 100000 }, ct).ConfigureAwait(false);
+                await db.Recordings.CreateAsync(new Recording { CameraId = bursts.Id, FilePath = "a.mp4", StartUtc = now.AddHours(-3), EndUtc = now.AddHours(-3).AddMinutes(5), SizeBytes = 300, HasMotion = true }, ct).ConfigureAwait(false);
+                await db.Recordings.CreateAsync(new Recording { CameraId = bursts.Id, FilePath = "b.mp4", StartUtc = now.AddHours(-3).AddMinutes(10), EndUtc = now.AddHours(-3).AddMinutes(15), SizeBytes = 300, HasMotion = true }, ct).ConfigureAwait(false);
+                await db.Recordings.CreateAsync(new Recording { CameraId = newer.Id, FilePath = "n.mp4", StartUtc = now.AddHours(-2), EndUtc = now.AddHours(-2).AddMinutes(1), SizeBytes = 120, HasMotion = true }, ct).ConfigureAwait(false);
+                await db.Recordings.CreateAsync(new Recording { CameraId = always.Id, FilePath = "c.mp4", StartUtc = now.AddHours(-2), EndUtc = now.AddHours(-1), SizeBytes = 3600 }, ct).ConfigureAwait(false);
+
+                StorageEstimate estimate = await StorageEstimate.MeasureAsync(db, new WinkSettings(), now, ct).ConfigureAwait(false);
+                Dictionary<string, long> rates = estimate.Cameras.ToDictionary(c => c.CameraId, c => c.BytesPerHour);
+                Check.Equal(25L, rates.GetValueOrDefault(bursts.Id, -1), "600 bytes with motion over a whole day, not over the 15 minutes between the bursts, and without the video from before the switch");
+                Check.Equal(60L, rates.GetValueOrDefault(newer.Id, -1), "a camera with 2 hours of history is measured over those 2 hours");
+                Check.Equal(3600L, rates.GetValueOrDefault(always.Id, -1), "a camera recording all the time is measured as before");
             }
         }
 

@@ -26,6 +26,12 @@ namespace Wink.Core.Cameras
         public const int SampleHours = 6;
 
         /// <summary>
+        /// Hours of recent video that the rate of a camera recording only with motion comes from. 24, so that a quiet night
+        /// or a busy evening does not decide the estimate.
+        /// </summary>
+        public const int MotionSampleHours = 24;
+
+        /// <summary>
         /// Least time a camera's recent video must cover for its rate to count. 10 minutes.
         /// </summary>
         public static readonly TimeSpan MinimumSample = TimeSpan.FromMinutes(10);
@@ -80,8 +86,9 @@ namespace Wink.Core.Cameras
             DateTime fromUtc = nowUtc.AddHours(-SampleHours);
             foreach (CameraIntake intake in await database.Recordings.IntakeByCameraAsync(fromUtc, token).ConfigureAwait(false))
             {
-                if (intake.Covered < MinimumSample) continue;
                 cameras.TryGetValue(intake.CameraId, out Camera? camera);
+                if (camera != null && camera.RecordingMode == RecordingModeEnum.Motion) continue;
+                if (intake.Covered < MinimumSample) continue;
                 int? still = StillHours(camera, settings);
                 CameraIntake full = intake;
                 TimeSpan motionCovered = intake.Covered;
@@ -116,6 +123,21 @@ namespace Wink.Core.Cameras
                     MotionBytesPerHour = (long)(intake.MotionBytes / motionCovered.TotalHours),
                     StillHours = still
                 });
+            }
+
+            // A camera that records only with motion keeps its video in bursts, so its rate is the video with motion over the
+            // whole sample, or since its oldest video when that is newer. Video without motion is left out: it is deleted
+            // as it is recorded, and it is still there from before the camera was switched to recording only with motion.
+            DateTime motionFromUtc = nowUtc.AddHours(-MotionSampleHours);
+            foreach (CameraIntake intake in await database.Recordings.IntakeByCameraAsync(motionFromUtc, token).ConfigureAwait(false))
+            {
+                if (!cameras.TryGetValue(intake.CameraId, out Camera? camera) || camera.RecordingMode != RecordingModeEnum.Motion) continue;
+                TimeSpanRange? extent = await database.Recordings.ExtentAsync(intake.CameraId, token).ConfigureAwait(false);
+                DateTime since = extent == null || extent.StartUtc < motionFromUtc ? motionFromUtc : extent.StartUtc;
+                TimeSpan window = nowUtc - since;
+                if (window < MinimumSample) continue;
+                long rate = (long)(intake.MotionBytes / window.TotalHours);
+                estimate.Cameras.Add(new CameraVideoRate { CameraId = intake.CameraId, BytesPerHour = rate, MotionBytesPerHour = rate, StillHours = null });
             }
 
             return estimate;
