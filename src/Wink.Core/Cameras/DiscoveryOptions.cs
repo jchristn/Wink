@@ -27,6 +27,11 @@ namespace Wink.Core.Cameras
         public int WsDiscoveryPort { get; set; } = 3702;
 
         /// <summary>
+        /// Port of the cameras' web pages and manufacturer interfaces.
+        /// </summary>
+        public int WebPort { get; set; } = 80;
+
+        /// <summary>
         /// Whether to also ask with multicast on every interface.
         /// </summary>
         public bool UseMulticast { get; set; } = true;

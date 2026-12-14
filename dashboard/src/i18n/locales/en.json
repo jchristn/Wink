@@ -517,6 +517,10 @@
       "storage": {
         "title": "Storage and retention",
         "help": "How long video and clips are kept, and where. When space runs out, the oldest video is deleted first."
+      },
+      "cameras": {
+        "title": "Camera clocks",
+        "help": "Wink sets the time zone of every camera, so the time on the picture is right."
       }
     },
     "fields": {
@@ -621,6 +625,10 @@
       "Clips": {
         "RetentionDays": "Keep clips (days)",
         "MaxMinutes": "Longest clip (minutes)"
+      },
+      "Cameras": {
+        "TimeZone": "Time zone of the household",
+        "KeepClocksSet": "Keep camera clocks set"
       }
     },
     "readOnly": "Set in the settings file on the server. It cannot be changed here.",
@@ -637,7 +645,9 @@
       "scanAddresses": "Tries every address of the network, for cameras that do not announce themselves.",
       "learnFromRequests": "Looks for cameras on the network you use Wink from.",
       "subnets": "One network per line. Leave empty to choose automatically.",
-      "analysisModel": "Leave empty to use the model of the connection."
+      "analysisModel": "Leave empty to use the model of the connection.",
+      "cameraTimeZone": "Such as America/Los_Angeles. Leave empty to leave the camera clocks alone.",
+      "keepClocksSet": "Checks every few hours, and sets any camera that shows another time zone."
     }
   },
   "server": {
@@ -906,6 +916,53 @@
       "help": "Video with motion is kept for {{time}}. Older video without motion is deleted sooner, which saves space.",
       "helpPlain": "Video with motion is kept for as long as video is kept. Older video without motion is deleted sooner, which saves space.",
       "needsMotion": "Needs motion detection. While it is off, all video is kept."
+    },
+    "device": {
+      "title": "On the camera",
+      "askAgain": "Ask again",
+      "asking": "Asking the camera...",
+      "readAt": "Read from the camera at {{time}}.",
+      "webPage": "Web page",
+      "maker": "Make and model",
+      "deviceName": "Name on the camera",
+      "hardware": "Hardware version",
+      "mac": "Network address (MAC)",
+      "services": "ONVIF services",
+      "about": "Details",
+      "interfaces": "How Wink talks to it",
+      "canLabel": "can change the text",
+      "canClock": "can set the clock",
+      "signInHelp": "Some of these need the camera's own user name and password.",
+      "label": "Text on the picture",
+      "labelHelp": "The name that the camera writes on its video.",
+      "labelUnknown": "Wink cannot read it",
+      "useName": "Use \"{{name}}\"",
+      "labelSaved": "The camera shows the new text.",
+      "labelNeedsSignIn": "Sign in to the camera to change its text.",
+      "labelCannot": "This camera does not let Wink change its text. Use its web page.",
+      "clock": "Clock",
+      "cameraTime": "Time on the camera",
+      "correct": "Right",
+      "wrong": "Wrong time",
+      "cameraZone": "Camera time zone",
+      "ntp": "set from the network",
+      "manual": "set by hand",
+      "householdZone": "Time zone of the household",
+      "noZone": "Not chosen",
+      "setClock": "Set to {{zone}}",
+      "setting": "Setting...",
+      "clockSet": "The camera clock shows the time of the household.",
+      "clockNeedsSignIn": "Sign in to the camera to set its clock.",
+      "clockCannot": "This camera does not let Wink set its clock. Use its web page.",
+      "setAll": "Set every camera",
+      "setAllHelp": "Saves this time zone and sets every camera to it. Wink then checks the clocks every few hours.",
+      "allClocks": "Camera clocks set: {{count}}.",
+      "someClocks": "Not set on {{count}}: {{names}}.",
+      "state": {
+        "works": "Works",
+        "signIn": "Needs sign-in",
+        "none": "No answer"
+      }
     }
   },
   "events": {

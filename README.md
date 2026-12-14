@@ -94,6 +94,20 @@ Paint the parts of the picture to watch, and leave out trees, a busy street, or 
 of the area you paint, so a smaller area makes movement in it count for more. A higher sensitivity notices smaller or farther
 movement, and also more leaves, rain, and changes of light. Motion has to last about a second before Wink records an event.
 
+### The name and time on the picture
+
+Most cameras write a name and the time on their own video. The camera page in the dashboard and the app shows what the
+camera says about itself, a link to its own web page, and what Wink can change on it:
+
+- **Text on the picture.** Wink changes it over ONVIF, or over the manufacturer's interface: Hikvision ISAPI (also HiLook,
+  Annke, LTS), the Dahua HTTP API (also Amcrest, Lorex, and older FLIR), or Axis VAPIX. These need the camera's own user
+  name and password, so sign in to the camera in Wink first.
+- **Clock.** Choose the time zone of the household on a camera page, or in Settings under Camera clocks. Wink sets every
+  camera to it, tries the ways cameras write a time zone until the camera shows the right time, and puts back what it had
+  when none works. It then checks the clocks every few hours. Cameras that set their clock from the network keep doing so.
+
+When a camera allows neither, open its web page from the camera page and change it there.
+
 ### Keep video without motion for less time
 
 Recording all day fills a disk fast. Under Keep video without motion, a camera can delete its video without motion after a

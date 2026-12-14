@@ -138,6 +138,7 @@ namespace Wink.Server
             await _Context.Cameras.StartAsync(token).ConfigureAwait(false);
             await _Context.Clips.StartAsync(token).ConfigureAwait(false);
             _Context.Discovery.Start();
+            _Context.Devices.Start();
 
             _Server = BuildWebserver(settings);
             _Routes = new RouteRegistrar(_Server, _Context);
@@ -181,6 +182,7 @@ namespace Wink.Server
             if (_Maintenance != null) await _Maintenance.StopAsync().ConfigureAwait(false);
             if (_Context != null)
             {
+                await _Context.Devices.StopAsync().ConfigureAwait(false);
                 await _Context.Discovery.StopAsync().ConfigureAwait(false);
                 await _Context.Clips.StopAsync().ConfigureAwait(false);
                 await _Context.Cameras.StopAsync().ConfigureAwait(false);
@@ -227,6 +229,7 @@ namespace Wink.Server
             {
                 _Server?.Dispose();
                 _Maintenance?.Dispose();
+                _Context?.Devices.Dispose();
                 _Context?.Discovery.Dispose();
                 _Context?.Clips.Dispose();
                 _Context?.Cameras.Dispose();

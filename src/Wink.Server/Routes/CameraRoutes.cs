@@ -7,11 +7,13 @@ namespace Wink.Server.Routes
     using System.Linq;
     using System.Threading.Tasks;
     using Wink.Core.Cameras;
+    using Wink.Core.Cameras.Devices;
     using Wink.Core.Database.Interfaces;
     using Wink.Core.Enums;
     using Wink.Core.Models;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
+    using Wink.Core.Settings;
     using Wink.Server.Classes;
     using WatsonWebserver.Core;
     using WatsonWebserver.Core.OpenApi;
@@ -57,6 +59,10 @@ namespace Wink.Server.Routes
             routes.Add(HttpMethod.POST, BasePath + "/test", RequestTypeEnum.Authenticated, TestAsync,
                 Describe("testStream", "Open a stream", "Returns the codec and picture size, or why the stream could not be opened.", typeof(StreamTestRequest), 200, typeof(StreamTestResult)));
             RegisterRead(routes, RequestTypeEnum.Authenticated);
+            routes.Add(HttpMethod.POST, BasePath + "/clocks", RequestTypeEnum.Authenticated, ClocksAsync,
+                RouteRegistrar.Meta("setCameraClocks", "Set every camera clock", Tag, "Saves the time zone of the household in settings, and sets the clock of every active camera to it. Wink then keeps them set when Cameras.KeepClocksSet is on.")
+                    .WithRequestBody(RouteRegistrar.Body(typeof(CameraClocksRequest), "Time zone."))
+                    .WithResponse(200, RouteRegistrar.Json("One result per camera.", typeof(List<CameraClockResult>))));
             routes.Add(HttpMethod.POST, BasePath, RequestTypeEnum.Authenticated, CreateAsync, Describe("createCamera", "Create a camera", "Recording starts at once when the camera is active.", typeof(Camera), 201, typeof(Camera)));
             routes.Add(HttpMethod.PUT, BasePath + "/{id}", RequestTypeEnum.Authenticated, UpdateAsync, Describe("updateCamera", "Change a camera", "Replaces the editable fields and restarts the camera. Leave Password null to keep it.", typeof(Camera), 200, typeof(Camera)));
             routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync, DescribeDelete("Deletes the camera with its recordings, events, and snapshots. Saved clips are kept. A camera that is still on the network is found again: turn it off instead to hide it."));
@@ -68,6 +74,14 @@ namespace Wink.Server.Routes
             routes.Add(HttpMethod.POST, BasePath + "/{id}/playback", RequestTypeEnum.Authenticated, PlaybackAsync,
                 Describe("startPlayback", "Play recorded video", "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time.", typeof(PlaybackRequest), 200, typeof(PlaybackLink))
                     .WithResponse(404, RouteRegistrar.Error("Nothing was recorded in this range.")));
+            routes.Add(HttpMethod.GET, BasePath + "/{id}/device", RequestTypeEnum.Authenticated, DeviceAsync,
+                RouteRegistrar.Meta("getCameraDevice", "Read the camera itself", Tag, "Asks the camera now, over ONVIF and its manufacturer's interface (Hikvision, Dahua, or Axis), for its details, the text on its picture, and its clock, and says what Wink can change.")
+                    .WithResponse(200, RouteRegistrar.Json("Device.", typeof(CameraDevice))));
+            routes.Add(HttpMethod.PUT, BasePath + "/{id}/device", RequestTypeEnum.Authenticated, ChangeDeviceAsync,
+                RouteRegistrar.Meta("changeCameraDevice", "Change the camera itself", Tag, "Changes the text on the picture, and sets the clock to the time zone of the household. Leave Label null to keep it.")
+                    .WithRequestBody(RouteRegistrar.Body(typeof(CameraDeviceRequest), "Changes."))
+                    .WithResponse(200, RouteRegistrar.Json("Device afterwards.", typeof(CameraDevice)))
+                    .WithResponse(502, RouteRegistrar.Error("The camera did not answer, refused, or cannot make the change.")));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/sign-in", RequestTypeEnum.Authenticated, SignInAsync,
                 Describe("signInToCamera", "Sign in to a camera", "Reads the manufacturer, model, and streams of the camera over ONVIF, saves them with the name and password, and starts recording.", typeof(CameraSignInRequest), 200, typeof(Camera))
                     .WithResponse(502, RouteRegistrar.Error("The camera did not answer or refused the sign-in.")));
@@ -195,6 +209,32 @@ namespace Wink.Server.Routes
             await Server.Cameras.ApplyAsync(camera, context.Token).ConfigureAwait(false);
             Server.Logging.Info("[Cameras] " + RouteHelpers.Context(context).PrincipalName + " signed in to " + camera.Name);
             await RouteHelpers.JsonAsync(context, 200, await FindAsync(context).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task DeviceAsync(HttpContextBase context)
+        {
+            Camera camera = await FindAsync(context).ConfigureAwait(false);
+            await RouteHelpers.JsonAsync(context, 200, await Server.Devices.ReadAsync(camera, context.Token).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task ChangeDeviceAsync(HttpContextBase context)
+        {
+            Camera camera = await FindAsync(context).ConfigureAwait(false);
+            CameraDeviceRequest request = RouteHelpers.Body<CameraDeviceRequest>(context);
+            CameraDevice device = await Server.Devices.ChangeAsync(camera, request, context.Token).ConfigureAwait(false);
+            Server.Logging.Info("[Cameras] " + RouteHelpers.Context(context).PrincipalName + " changed " + camera.Name + " on the camera itself");
+            await RouteHelpers.JsonAsync(context, 200, device).ConfigureAwait(false);
+        }
+
+        private async Task ClocksAsync(HttpContextBase context)
+        {
+            CameraClocksRequest request = RouteHelpers.Body<CameraClocksRequest>(context);
+            if (PosixTimeZone.Find(request.TimeZone) == null) throw new ArgumentException("'" + request.TimeZone + "' is not a time zone such as America/Los_Angeles.");
+            WinkSettings settings = Server.SettingsManager.GetMasked().Settings;
+            settings.Cameras.TimeZone = request.TimeZone;
+            await Server.SettingsManager.UpdateAsync(settings, context.Token).ConfigureAwait(false);
+            Server.Logging.Info("[Cameras] " + RouteHelpers.Context(context).PrincipalName + " set the time zone of the cameras to " + request.TimeZone);
+            await RouteHelpers.JsonAsync(context, 200, await Server.Devices.SetClocksAsync(context.Token).ConfigureAwait(false)).ConfigureAwait(false);
         }
 
         private async Task TimelineAsync(HttpContextBase context)

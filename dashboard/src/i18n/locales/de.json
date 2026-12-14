@@ -517,6 +517,10 @@
       "storage": {
         "title": "Speicher und Aufbewahrung",
         "help": "Wie lange Video und Clips aufbewahrt werden und wo. Wenn der Platz ausgeht, wird das älteste Video zuerst gelöscht."
+      },
+      "cameras": {
+        "title": "Kamerauhren",
+        "help": "Wink stellt die Zeitzone jeder Kamera, damit die Zeit im Bild stimmt."
       }
     },
     "fields": {
@@ -621,6 +625,10 @@
       "Clips": {
         "RetentionDays": "Clips aufbewahren (Tage)",
         "MaxMinutes": "Längster Clip (Minuten)"
+      },
+      "Cameras": {
+        "TimeZone": "Zeitzone des Haushalts",
+        "KeepClocksSet": "Kamerauhren gestellt halten"
       }
     },
     "readOnly": "In der Einstellungsdatei auf dem Server festgelegt. Hier kann es nicht geändert werden.",
@@ -637,7 +645,9 @@
       "scanAddresses": "Probiert jede Adresse des Netzwerks, für Kameras, die sich nicht selbst melden.",
       "learnFromRequests": "Sucht Kameras in dem Netzwerk, aus dem Sie Wink benutzen.",
       "subnets": "Ein Netzwerk pro Zeile. Leer lassen, um automatisch zu wählen.",
-      "analysisModel": "Leer lassen, um das Modell der Verbindung zu verwenden."
+      "analysisModel": "Leer lassen, um das Modell der Verbindung zu verwenden.",
+      "cameraTimeZone": "Zum Beispiel Europe/Berlin. Leer lassen, um die Kamerauhren nicht zu ändern.",
+      "keepClocksSet": "Prüft alle paar Stunden und stellt jede Kamera, die eine andere Zeitzone zeigt."
     }
   },
   "server": {
@@ -906,6 +916,53 @@
       "help": "Video mit Bewegung wird {{time}} lang behalten. Älteres Video ohne Bewegung wird früher gelöscht, das spart Platz.",
       "helpPlain": "Video mit Bewegung wird so lange behalten wie Video überhaupt. Älteres Video ohne Bewegung wird früher gelöscht, das spart Platz.",
       "needsMotion": "Braucht die Bewegungserkennung. Solange sie aus ist, wird alles Video behalten."
+    },
+    "device": {
+      "title": "Auf der Kamera",
+      "askAgain": "Erneut fragen",
+      "asking": "Kamera wird gefragt...",
+      "readAt": "Von der Kamera gelesen um {{time}}.",
+      "webPage": "Webseite",
+      "maker": "Marke und Modell",
+      "deviceName": "Name auf der Kamera",
+      "hardware": "Hardwareversion",
+      "mac": "Netzwerkadresse (MAC)",
+      "services": "ONVIF-Dienste",
+      "about": "Details",
+      "interfaces": "Wie Wink mit ihr spricht",
+      "canLabel": "kann den Text ändern",
+      "canClock": "kann die Uhr stellen",
+      "signInHelp": "Einige davon brauchen Benutzername und Passwort der Kamera.",
+      "label": "Text im Bild",
+      "labelHelp": "Der Name, den die Kamera in ihr Video schreibt.",
+      "labelUnknown": "Wink kann ihn nicht lesen",
+      "useName": "„{{name}}“ verwenden",
+      "labelSaved": "Die Kamera zeigt den neuen Text.",
+      "labelNeedsSignIn": "Melden Sie sich an der Kamera an, um ihren Text zu ändern.",
+      "labelCannot": "Diese Kamera lässt Wink ihren Text nicht ändern. Nutzen Sie ihre Webseite.",
+      "clock": "Uhr",
+      "cameraTime": "Zeit auf der Kamera",
+      "correct": "Richtig",
+      "wrong": "Falsche Zeit",
+      "cameraZone": "Zeitzone der Kamera",
+      "ntp": "aus dem Netzwerk",
+      "manual": "von Hand",
+      "householdZone": "Zeitzone des Haushalts",
+      "noZone": "Nicht gewählt",
+      "setClock": "Auf {{zone}} stellen",
+      "setting": "Wird gestellt...",
+      "clockSet": "Die Kamerauhr zeigt die Zeit des Haushalts.",
+      "clockNeedsSignIn": "Melden Sie sich an der Kamera an, um ihre Uhr zu stellen.",
+      "clockCannot": "Diese Kamera lässt Wink ihre Uhr nicht stellen. Nutzen Sie ihre Webseite.",
+      "setAll": "Alle Kameras stellen",
+      "setAllHelp": "Speichert diese Zeitzone und stellt alle Kameras darauf. Wink prüft die Uhren danach alle paar Stunden.",
+      "allClocks": "Kamerauhren gestellt: {{count}}.",
+      "someClocks": "Nicht gestellt bei {{count}}: {{names}}.",
+      "state": {
+        "works": "Funktioniert",
+        "signIn": "Anmeldung nötig",
+        "none": "Keine Antwort"
+      }
     }
   },
   "events": {

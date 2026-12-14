@@ -35,9 +35,12 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
 
   const review = () =>
     action.run(async () => {
-      setData(await client.acknowledgeEvent(event.Id, !event.Acknowledged));
+      const done = !event.Acknowledged;
+      setData(await client.acknowledgeEvent(event.Id, done));
       onChanged?.();
       void refresh();
+      // Reviewed means seen: go back to the list or timeline it was opened from.
+      if (done && router.canGoBack()) router.back();
     });
   const watch = () => openFootage(event.CameraId, new Date(new Date(event.StartUtc).getTime() - LEAD_MS));
   const look = EVENT_ICONS[event.EventType] ?? EVENT_ICONS.Motion;

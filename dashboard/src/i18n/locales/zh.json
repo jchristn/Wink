@@ -510,6 +510,10 @@
       "storage": {
         "title": "存储与保留",
         "help": "视频和片段保留多久以及保存在哪里。空间不足时，会先删除最旧的视频。"
+      },
+      "cameras": {
+        "title": "摄像头时钟",
+        "help": "Wink 设置每个摄像头的时区，使画面上的时间正确。"
       }
     },
     "fields": {
@@ -614,6 +618,10 @@
       "Clips": {
         "RetentionDays": "保留片段（天）",
         "MaxMinutes": "片段最长时长（分钟）"
+      },
+      "Cameras": {
+        "TimeZone": "家庭时区",
+        "KeepClocksSet": "保持摄像头时钟正确"
       }
     },
     "readOnly": "在服务器的设置文件中设置，无法在此修改。",
@@ -630,7 +638,9 @@
       "scanAddresses": "尝试网络中的每个地址，以找到不会主动响应的摄像头。",
       "learnFromRequests": "在您使用 Wink 的网络中查找摄像头。",
       "subnets": "每行一个网络。留空则自动选择。",
-      "analysisModel": "留空则使用该连接的模型。"
+      "analysisModel": "留空则使用该连接的模型。",
+      "cameraTimeZone": "例如 Asia/Shanghai。留空则不更改摄像头时钟。",
+      "keepClocksSet": "每隔几小时检查一次，并设置显示其他时区的摄像头。"
     }
   },
   "server": {
@@ -897,6 +907,53 @@
       "help": "有移动的视频保留 {{time}}。较早的无移动视频会更早删除，以节省空间。",
       "helpPlain": "有移动的视频按视频保留时间保留。较早的无移动视频会更早删除，以节省空间。",
       "needsMotion": "需要开启移动侦测。关闭期间会保留全部视频。"
+    },
+    "device": {
+      "title": "摄像头本身",
+      "askAgain": "再次询问",
+      "asking": "正在询问摄像头...",
+      "readAt": "于 {{time}} 从摄像头读取。",
+      "webPage": "网页",
+      "maker": "品牌和型号",
+      "deviceName": "摄像头上的名称",
+      "hardware": "硬件版本",
+      "mac": "网络地址 (MAC)",
+      "services": "ONVIF 服务",
+      "about": "详情",
+      "interfaces": "Wink 如何与它通信",
+      "canLabel": "可以更改文字",
+      "canClock": "可以设置时钟",
+      "signInHelp": "部分方式需要摄像头自己的用户名和密码。",
+      "label": "画面上的文字",
+      "labelHelp": "摄像头写在视频上的名称。",
+      "labelUnknown": "Wink 无法读取",
+      "useName": "使用“{{name}}”",
+      "labelSaved": "摄像头已显示新文字。",
+      "labelNeedsSignIn": "登录摄像头后才能更改文字。",
+      "labelCannot": "此摄像头不允许 Wink 更改文字。请使用它的网页。",
+      "clock": "时钟",
+      "cameraTime": "摄像头上的时间",
+      "correct": "正确",
+      "wrong": "时间错误",
+      "cameraZone": "摄像头时区",
+      "ntp": "来自网络",
+      "manual": "手动",
+      "householdZone": "家庭时区",
+      "noZone": "未选择",
+      "setClock": "设为 {{zone}}",
+      "setting": "正在设置...",
+      "clockSet": "摄像头时钟显示家庭时间。",
+      "clockNeedsSignIn": "登录摄像头后才能设置时钟。",
+      "clockCannot": "此摄像头不允许 Wink 设置时钟。请使用它的网页。",
+      "setAll": "设置所有摄像头",
+      "setAllHelp": "保存此时区并将所有摄像头设为该时区。之后 Wink 每隔几小时检查一次时钟。",
+      "allClocks": "已设置时钟: {{count}}。",
+      "someClocks": "{{count}} 台未设置: {{names}}。",
+      "state": {
+        "works": "正常",
+        "signIn": "需要登录",
+        "none": "无响应"
+      }
     }
   },
   "events": {

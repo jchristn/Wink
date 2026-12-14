@@ -23,6 +23,8 @@ const RESTART_GIVE_UP_MS = 90000;
 // Settings that a label alone does not explain.
 const HELP = {
   'Clips.RetentionDays': 'settings.help.clipRetention',
+  'Cameras.TimeZone': 'settings.help.cameraTimeZone',
+  'Cameras.KeepClocksSet': 'settings.help.keepClocksSet',
   'Recording.MaxStorageGigabytes': 'settings.help.maxStorage',
   'Recording.MinimumFreeGigabytes': 'settings.help.minimumFree',
   'Media.StorageDirectory': 'settings.help.storageDirectory',
@@ -31,6 +33,17 @@ const HELP = {
   'Discovery.Subnets': 'settings.help.subnets',
   'Analysis.Model': 'settings.help.analysisModel'
 };
+
+/** Time zones this browser knows, with the saved one first when the browser does not know it. */
+function timeZones(value) {
+  let list = [];
+  try {
+    list = Intl.supportedValuesOf('timeZone');
+  } catch {
+    list = [];
+  }
+  return value && !list.includes(value) ? [value, ...list] : list;
+}
 
 function metaKey(path) {
   // Settings metadata uses "[]" for array items: Inference.Endpoints[].ApiKey
@@ -175,6 +188,18 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
           spellCheck={false}
           aria-invalid={!!error || undefined}
         />
+      );
+      break;
+    case 'timeZone':
+      control = (
+        <select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} disabled={locked} aria-invalid={!!error || undefined}>
+          <option value="">{t('settings.unset')}</option>
+          {timeZones(value).map((z) => (
+            <option key={z} value={z}>
+              {z}
+            </option>
+          ))}
+        </select>
       );
       break;
     case 'connection':

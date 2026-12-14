@@ -510,6 +510,10 @@
       "storage": {
         "title": "Storan dan tempoh simpanan",
         "help": "Berapa lama video dan klip disimpan, dan di mana. Apabila ruang habis, video paling lama dipadam dahulu."
+      },
+      "cameras": {
+        "title": "Jam kamera",
+        "help": "Wink menetapkan zon waktu setiap kamera supaya masa pada gambar betul."
       }
     },
     "fields": {
@@ -614,6 +618,10 @@
       "Clips": {
         "RetentionDays": "Simpan klip (hari)",
         "MaxMinutes": "Klip paling panjang (minit)"
+      },
+      "Cameras": {
+        "TimeZone": "Zon waktu rumah",
+        "KeepClocksSet": "Pastikan jam kamera tepat"
       }
     },
     "readOnly": "Ditetapkan dalam fail tetapan pada pelayan. Ia tidak boleh diubah di sini.",
@@ -630,7 +638,9 @@
       "scanAddresses": "Mencuba setiap alamat rangkaian, untuk kamera yang tidak mengumumkan dirinya.",
       "learnFromRequests": "Mencari kamera pada rangkaian yang anda gunakan untuk Wink.",
       "subnets": "Satu rangkaian setiap baris. Biarkan kosong untuk pilihan automatik.",
-      "analysisModel": "Biarkan kosong untuk menggunakan model sambungan."
+      "analysisModel": "Biarkan kosong untuk menggunakan model sambungan.",
+      "cameraTimeZone": "Contohnya Asia/Kuala_Lumpur. Biarkan kosong untuk tidak mengubah jam kamera.",
+      "keepClocksSet": "Menyemak setiap beberapa jam dan menetapkan kamera yang menunjukkan zon waktu lain."
     }
   },
   "server": {
@@ -897,6 +907,53 @@
       "help": "Video dengan gerakan disimpan selama {{time}}. Video lama tanpa gerakan dipadam lebih awal, yang menjimatkan ruang.",
       "helpPlain": "Video dengan gerakan disimpan selagi video disimpan. Video lama tanpa gerakan dipadam lebih awal, yang menjimatkan ruang.",
       "needsMotion": "Memerlukan pengesanan gerakan. Selagi ia dimatikan, semua video disimpan."
+    },
+    "device": {
+      "title": "Pada kamera",
+      "askAgain": "Tanya lagi",
+      "asking": "Bertanya kepada kamera...",
+      "readAt": "Dibaca daripada kamera pada {{time}}.",
+      "webPage": "Halaman web",
+      "maker": "Jenama dan model",
+      "deviceName": "Nama pada kamera",
+      "hardware": "Versi perkakasan",
+      "mac": "Alamat rangkaian (MAC)",
+      "services": "Perkhidmatan ONVIF",
+      "about": "Butiran",
+      "interfaces": "Cara Wink bercakap dengannya",
+      "canLabel": "boleh menukar teks",
+      "canClock": "boleh menetapkan jam",
+      "signInHelp": "Sesetengahnya perlukan nama pengguna dan kata laluan kamera.",
+      "label": "Teks pada gambar",
+      "labelHelp": "Nama yang ditulis kamera pada videonya.",
+      "labelUnknown": "Wink tidak dapat membacanya",
+      "useName": "Guna \"{{name}}\"",
+      "labelSaved": "Kamera menunjukkan teks baharu.",
+      "labelNeedsSignIn": "Log masuk ke kamera untuk menukar teksnya.",
+      "labelCannot": "Kamera ini tidak membenarkan Wink menukar teksnya. Gunakan halaman webnya.",
+      "clock": "Jam",
+      "cameraTime": "Masa pada kamera",
+      "correct": "Betul",
+      "wrong": "Masa salah",
+      "cameraZone": "Zon waktu kamera",
+      "ntp": "daripada rangkaian",
+      "manual": "secara manual",
+      "householdZone": "Zon waktu rumah",
+      "noZone": "Belum dipilih",
+      "setClock": "Tetapkan ke {{zone}}",
+      "setting": "Menetapkan...",
+      "clockSet": "Jam kamera menunjukkan masa rumah.",
+      "clockNeedsSignIn": "Log masuk ke kamera untuk menetapkan jamnya.",
+      "clockCannot": "Kamera ini tidak membenarkan Wink menetapkan jamnya. Gunakan halaman webnya.",
+      "setAll": "Tetapkan semua kamera",
+      "setAllHelp": "Menyimpan zon waktu ini dan menetapkan semua kamera kepadanya. Wink kemudian menyemak jam setiap beberapa jam.",
+      "allClocks": "Jam ditetapkan: {{count}}.",
+      "someClocks": "Tidak ditetapkan pada {{count}}: {{names}}.",
+      "state": {
+        "works": "Berfungsi",
+        "signIn": "Perlu log masuk",
+        "none": "Tiada jawapan"
+      }
     }
   },
   "events": {

@@ -66,6 +66,8 @@ export interface Camera {
   /** Sent only. Null or absent keeps the stored password, and an empty string clears it. */
   Password?: string | null;
   HasPassword: boolean;
+  /** Address of the camera's own web page. */
+  WebUrl?: string | null;
   MainStreamUrl: string | null;
   SubStreamUrl: string | null;
   RecordingMode: RecordingMode;
@@ -343,6 +345,60 @@ export interface AiTestResult {
   Success: boolean;
   Message: string | null;
   DurationMs: number;
+}
+
+/** A way to talk to a camera, such as ONVIF or Hikvision ISAPI, and what it can do on this camera. */
+export interface CameraInterface {
+  Name: string;
+  Answered: boolean;
+  NeedsSignIn: boolean;
+  CanSetLabel: boolean;
+  CanSetClock: boolean;
+  Message: string | null;
+}
+
+/** What a camera says about itself, read now, and what Wink can change on it. */
+export interface CameraDevice {
+  CameraId: string;
+  WebUrl: string | null;
+  Manufacturer: string | null;
+  Model: string | null;
+  FirmwareVersion: string | null;
+  SerialNumber: string | null;
+  HardwareId: string | null;
+  MacAddress: string | null;
+  DeviceName: string | null;
+  OnvifServices: string[];
+  Interfaces: CameraInterface[];
+  Label: string | null;
+  LabelInterface: string | null;
+  ClockMode: string | null;
+  ClockTimeZone: string | null;
+  /** Time on the camera clock, without a zone, such as 2026-12-14T09:26:29. */
+  CameraTime: string | null;
+  ClockInterface: string | null;
+  /** Time zone of the household, from settings. */
+  TimeZone: string | null;
+  LocalTime: string | null;
+  ClockCorrect: boolean | null;
+  Message: string | null;
+  ReadUtc: string;
+}
+
+/** Changes to make on the camera itself. */
+export interface CameraDeviceChange {
+  Label?: string | null;
+  SetClock?: boolean;
+}
+
+/** What happened to the clock of one camera. */
+export interface CameraClockResult {
+  CameraId: string;
+  CameraName: string;
+  Success: boolean;
+  Changed: boolean;
+  CameraTime: string | null;
+  Message: string | null;
 }
 
 export interface MediaLink {

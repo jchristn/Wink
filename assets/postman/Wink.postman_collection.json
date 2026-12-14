@@ -577,6 +577,43 @@
           "response": []
         },
         {
+          "name": "Set every camera clock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Saves the time zone of the household in settings, and sets the clock of every active camera to it. Wink then keeps them set when Cameras.KeepClocksSet is on.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/clocks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "clocks"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"TimeZone\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Get the camera search status",
           "request": {
             "method": "GET",
@@ -831,6 +868,78 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"FromUtc\": \"2026-01-31T08:00:00Z\",\n  \"ToUtc\": \"2026-01-31T09:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read the camera itself",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Asks the camera now, over ONVIF and its manufacturer's interface (Hikvision, Dahua, or Axis), for its details, the text on its picture, and its clock, and says what Wink can change.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "device"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change the camera itself",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Changes the text on the picture, and sets the clock to the time zone of the household. Leave Label null to keep it.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/cameras/:id/device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                ":id",
+                "device"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Label\": null,\n  \"SetClock\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

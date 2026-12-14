@@ -240,6 +240,18 @@ namespace Wink.Core.Models
         public string? Password { get; set; } = null;
 
         /// <summary>
+        /// Address of the camera's own web page, where its own settings are, or null when the address is unknown.
+        /// </summary>
+        public string? WebUrl
+        {
+            get
+            {
+                if (String.IsNullOrWhiteSpace(Hostname)) return null;
+                return "http://" + (Hostname.Contains(':') ? "[" + Hostname.Trim('[', ']') + "]" : Hostname) + "/";
+            }
+        }
+
+        /// <summary>
         /// True when a password is stored.
         /// </summary>
         public bool HasPassword

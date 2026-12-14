@@ -59,6 +59,10 @@
     "ScanAddresses": true,
     "LearnFromRequests": true
   },
+  "Cameras": {
+    "TimeZone": null,
+    "KeepClocksSet": true
+  },
   "Analysis": {
     "Enable": false,
     "ConnectionId": null,

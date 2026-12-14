@@ -22,7 +22,7 @@ namespace Wink.Server.Routes
         private static readonly HashSet<string> _ServerManaged = new HashSet<string>(StringComparer.Ordinal)
         {
             "Id", "PasswordIsDefault", "IsNew", "DiscoveredUtc", "ExpiresUtc", "DetectedHostname", "EndpointId", "CreatedUtc", "LastUpdateUtc", "LastSeenUtc", "LastUsedUtc", "Status", "StatusMessage",
-            "HasPassword", "IsProtected", "IsBuiltIn", "AccessKey", "SecretLastFour", "SecretNames"
+            "HasPassword", "WebUrl", "IsProtected", "IsBuiltIn", "AccessKey", "SecretLastFour", "SecretNames"
         };
 
         #endregion

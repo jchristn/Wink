@@ -151,6 +151,21 @@ namespace Wink.Core.Settings
         }
 
         /// <summary>
+        /// Settings applied to the cameras themselves.
+        /// </summary>
+        public CameraSettings Cameras
+        {
+            get
+            {
+                return _Cameras;
+            }
+            set
+            {
+                _Cameras = value ?? new CameraSettings();
+            }
+        }
+
+        /// <summary>
         /// AI descriptions.
         /// </summary>
         public AnalysisSettings Analysis
@@ -223,6 +238,7 @@ namespace Wink.Core.Settings
         private MotionSettings _Motion = new MotionSettings();
         private LiveViewSettings _LiveView = new LiveViewSettings();
         private DiscoverySettings _Discovery = new DiscoverySettings();
+        private CameraSettings _Cameras = new CameraSettings();
         private AnalysisSettings _Analysis = new AnalysisSettings();
         private RequestHistorySettings _RequestHistory = new RequestHistorySettings();
         private LoggingSettings _Logging = new LoggingSettings();

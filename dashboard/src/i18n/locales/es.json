@@ -517,6 +517,10 @@
       "storage": {
         "title": "Almacenamiento y conservación",
         "help": "Cuánto tiempo se conservan el video y los clips, y dónde. Si falta espacio, se elimina primero el video más antiguo."
+      },
+      "cameras": {
+        "title": "Relojes de las cámaras",
+        "help": "Wink pone la zona horaria de cada cámara para que la hora en la imagen sea correcta."
       }
     },
     "fields": {
@@ -621,6 +625,10 @@
       "Clips": {
         "RetentionDays": "Conservar clips (días)",
         "MaxMinutes": "Clip más largo (minutos)"
+      },
+      "Cameras": {
+        "TimeZone": "Zona horaria del hogar",
+        "KeepClocksSet": "Mantener los relojes en hora"
       }
     },
     "readOnly": "Se define en el archivo de configuración del servidor. No se puede cambiar aquí.",
@@ -637,7 +645,9 @@
       "scanAddresses": "Prueba todas las direcciones de la red, para cámaras que no se anuncian.",
       "learnFromRequests": "Busca cámaras en la red desde la que usa Wink.",
       "subnets": "Una red por línea. Déjelo vacío para elegir automáticamente.",
-      "analysisModel": "Déjelo vacío para usar el modelo de la conexión."
+      "analysisModel": "Déjelo vacío para usar el modelo de la conexión.",
+      "cameraTimeZone": "Por ejemplo America/Mexico_City. Déjalo vacío para no tocar los relojes.",
+      "keepClocksSet": "Revisa cada pocas horas y corrige cualquier cámara con otra zona horaria."
     }
   },
   "server": {
@@ -908,6 +918,53 @@
       "help": "El vídeo con movimiento se conserva durante {{time}}. El vídeo antiguo sin movimiento se borra antes, lo que ahorra espacio.",
       "helpPlain": "El vídeo con movimiento se conserva mientras se conserve el vídeo. El vídeo antiguo sin movimiento se borra antes, lo que ahorra espacio.",
       "needsMotion": "Necesita la detección de movimiento. Mientras esté desactivada, se conserva todo el vídeo."
+    },
+    "device": {
+      "title": "En la cámara",
+      "askAgain": "Preguntar de nuevo",
+      "asking": "Preguntando a la cámara...",
+      "readAt": "Leído de la cámara a las {{time}}.",
+      "webPage": "Página web",
+      "maker": "Marca y modelo",
+      "deviceName": "Nombre en la cámara",
+      "hardware": "Versión de hardware",
+      "mac": "Dirección de red (MAC)",
+      "services": "Servicios ONVIF",
+      "about": "Detalles",
+      "interfaces": "Cómo habla Wink con ella",
+      "canLabel": "puede cambiar el texto",
+      "canClock": "puede poner la hora",
+      "signInHelp": "Algunos necesitan el usuario y la contraseña de la cámara.",
+      "label": "Texto en la imagen",
+      "labelHelp": "El nombre que la cámara escribe en su vídeo.",
+      "labelUnknown": "Wink no puede leerlo",
+      "useName": "Usar «{{name}}»",
+      "labelSaved": "La cámara muestra el texto nuevo.",
+      "labelNeedsSignIn": "Inicia sesión en la cámara para cambiar su texto.",
+      "labelCannot": "Esta cámara no deja que Wink cambie su texto. Usa su página web.",
+      "clock": "Reloj",
+      "cameraTime": "Hora en la cámara",
+      "correct": "Correcta",
+      "wrong": "Hora incorrecta",
+      "cameraZone": "Zona horaria de la cámara",
+      "ntp": "desde la red",
+      "manual": "a mano",
+      "householdZone": "Zona horaria del hogar",
+      "noZone": "Sin elegir",
+      "setClock": "Poner en {{zone}}",
+      "setting": "Poniendo...",
+      "clockSet": "El reloj de la cámara muestra la hora del hogar.",
+      "clockNeedsSignIn": "Inicia sesión en la cámara para poner su reloj.",
+      "clockCannot": "Esta cámara no deja que Wink ponga su reloj. Usa su página web.",
+      "setAll": "Poner todas las cámaras",
+      "setAllHelp": "Guarda esta zona horaria y pone todas las cámaras en ella. Después Wink revisa los relojes cada pocas horas.",
+      "allClocks": "Relojes puestos: {{count}}.",
+      "someClocks": "Sin poner en {{count}}: {{names}}.",
+      "state": {
+        "works": "Funciona",
+        "signIn": "Requiere inicio de sesión",
+        "none": "Sin respuesta"
+      }
     }
   },
   "events": {

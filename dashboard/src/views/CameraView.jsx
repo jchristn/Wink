@@ -5,6 +5,7 @@ import { useLocale } from '../i18n';
 import { formatDateTime, formatRelativeTime } from '../i18n/formatters';
 import PageHeader from '../components/PageHeader';
 import ActionMenu from '../components/ActionMenu';
+import CameraDevicePanel from '../components/CameraDevicePanel';
 import CopyableId from '../components/CopyableId';
 import EventStrip from '../components/EventStrip';
 import Icon from '../components/Icon';
@@ -57,6 +58,16 @@ function CameraView() {
   const facts = [
     [t('cameras.model'), makeAndModel(camera) || unknown],
     [t('cameras.address'), camera.Hostname ? <bdi className="mono">{camera.Hostname}</bdi> : unknown],
+    [
+      t('cameras.device.webPage'),
+      camera.WebUrl ? (
+        <a href={camera.WebUrl} target="_blank" rel="noopener noreferrer" className="mono">
+          {camera.WebUrl}
+        </a>
+      ) : (
+        unknown
+      )
+    ],
     [t('cameras.firmware'), camera.FirmwareVersion || unknown],
     [t('cameras.serial'), camera.SerialNumber ? <CopyableId value={camera.SerialNumber} label={t('common.copy')} /> : unknown],
     [t('cameras.recordingMode'), t('enums.recordingMode.' + camera.RecordingMode)],
@@ -153,6 +164,7 @@ function CameraView() {
           </dl>
         </section>
       </div>
+      {signIn ? null : <CameraDevicePanel camera={camera} onSignIn={() => setUp(camera)} />}
       <EventStrip cameraId={camera.Id} nameOf={() => camera.Name} />
       {dialogs}
     </div>

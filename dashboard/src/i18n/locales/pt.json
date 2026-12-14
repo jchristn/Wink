@@ -517,6 +517,10 @@
       "storage": {
         "title": "Armazenamento e retenção",
         "help": "Por quanto tempo o vídeo e os clipes são mantidos, e onde. Quando falta espaço, o vídeo mais antigo é excluído primeiro."
+      },
+      "cameras": {
+        "title": "Relógios das câmeras",
+        "help": "O Wink acerta o fuso horário de cada câmera, para a hora na imagem ficar certa."
       }
     },
     "fields": {
@@ -621,6 +625,10 @@
       "Clips": {
         "RetentionDays": "Manter clipes (dias)",
         "MaxMinutes": "Clipe mais longo (minutos)"
+      },
+      "Cameras": {
+        "TimeZone": "Fuso horário da casa",
+        "KeepClocksSet": "Manter os relógios certos"
       }
     },
     "readOnly": "Definido no arquivo de configurações do servidor. Não pode ser alterado aqui.",
@@ -637,7 +645,9 @@
       "scanAddresses": "Tenta cada endereço da rede, para câmeras que não se anunciam.",
       "learnFromRequests": "Procura câmeras na rede de onde você usa o Wink.",
       "subnets": "Uma rede por linha. Deixe vazio para escolher automaticamente.",
-      "analysisModel": "Deixe vazio para usar o modelo da conexão."
+      "analysisModel": "Deixe vazio para usar o modelo da conexão.",
+      "cameraTimeZone": "Por exemplo America/Sao_Paulo. Deixe vazio para não mexer nos relógios.",
+      "keepClocksSet": "Confere a cada poucas horas e acerta qualquer câmera com outro fuso."
     }
   },
   "server": {
@@ -908,6 +918,53 @@
       "help": "O vídeo com movimento é mantido por {{time}}. O vídeo mais antigo sem movimento é apagado antes, o que economiza espaço.",
       "helpPlain": "O vídeo com movimento é mantido enquanto o vídeo for mantido. O vídeo mais antigo sem movimento é apagado antes, o que economiza espaço.",
       "needsMotion": "Precisa da detecção de movimento. Enquanto estiver desligada, todo o vídeo é mantido."
+    },
+    "device": {
+      "title": "Na câmera",
+      "askAgain": "Perguntar de novo",
+      "asking": "Perguntando à câmera...",
+      "readAt": "Lido da câmera às {{time}}.",
+      "webPage": "Página web",
+      "maker": "Marca e modelo",
+      "deviceName": "Nome na câmera",
+      "hardware": "Versão do hardware",
+      "mac": "Endereço de rede (MAC)",
+      "services": "Serviços ONVIF",
+      "about": "Detalhes",
+      "interfaces": "Como o Wink fala com ela",
+      "canLabel": "pode mudar o texto",
+      "canClock": "pode acertar o relógio",
+      "signInHelp": "Alguns precisam do usuário e da senha da câmera.",
+      "label": "Texto na imagem",
+      "labelHelp": "O nome que a câmera escreve no vídeo.",
+      "labelUnknown": "O Wink não consegue ler",
+      "useName": "Usar \"{{name}}\"",
+      "labelSaved": "A câmera mostra o novo texto.",
+      "labelNeedsSignIn": "Entre na câmera para mudar o texto.",
+      "labelCannot": "Esta câmera não deixa o Wink mudar o texto. Use a página web dela.",
+      "clock": "Relógio",
+      "cameraTime": "Hora na câmera",
+      "correct": "Certa",
+      "wrong": "Hora errada",
+      "cameraZone": "Fuso da câmera",
+      "ntp": "pela rede",
+      "manual": "à mão",
+      "householdZone": "Fuso horário da casa",
+      "noZone": "Não escolhido",
+      "setClock": "Acertar para {{zone}}",
+      "setting": "Acertando...",
+      "clockSet": "O relógio da câmera mostra a hora da casa.",
+      "clockNeedsSignIn": "Entre na câmera para acertar o relógio.",
+      "clockCannot": "Esta câmera não deixa o Wink acertar o relógio. Use a página web dela.",
+      "setAll": "Acertar todas as câmeras",
+      "setAllHelp": "Salva este fuso e acerta todas as câmeras. Depois o Wink confere os relógios a cada poucas horas.",
+      "allClocks": "Relógios acertados: {{count}}.",
+      "someClocks": "Não acertados em {{count}}: {{names}}.",
+      "state": {
+        "works": "Funciona",
+        "signIn": "Precisa de login",
+        "none": "Sem resposta"
+      }
     }
   },
   "events": {

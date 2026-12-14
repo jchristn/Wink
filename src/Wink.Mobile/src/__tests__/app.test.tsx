@@ -25,7 +25,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const NOW = new Date(2026, 11, 12, 12).getTime();
 
 const camera = (over: Partial<Camera>) =>
-  ({ Id: 'cam_1', Name: 'Front door', Location: 'Porch', Manufacturer: 'Hikvision', Model: 'DS-2CD', Hostname: '192.168.1.20', DetectedHostname: null, Status: 'Online', RecordingMode: 'Continuous', LastSeenUtc: iso(NOW), IsNew: false, Active: true, Username: null, StatusMessage: null, MainStreamUrl: null, ...over }) as Camera;
+  ({ Id: 'cam_1', Name: 'Front door', Location: 'Porch', Manufacturer: 'Hikvision', Model: 'DS-2CD', Hostname: '192.168.1.20', WebUrl: 'http://192.168.1.20/', DetectedHostname: null, Status: 'Online', RecordingMode: 'Continuous', LastSeenUtc: iso(NOW), IsNew: false, Active: true, Username: null, StatusMessage: null, MainStreamUrl: null, ...over }) as Camera;
 const event = { Id: 'evt_1', CameraId: 'cam_1', EventType: 'Motion', StartUtc: iso(NOW - 90 * MINUTE), EndUtc: iso(NOW - 89 * MINUTE), Score: 40, Message: null, Summary: 'A person at the door.', SnapshotUrl: '/media/s.jpg', Acknowledged: false, AcknowledgedBy: null, AcknowledgedUtc: null };
 const clip: Clip = { Id: 'clp_1', CameraId: 'cam_1', CameraName: 'Front door', Name: 'Parcel', StartUtc: iso(NOW - 60 * MINUTE), EndUtc: iso(NOW - 59 * MINUTE), DurationMs: MINUTE, SizeBytes: 2300000, Status: 'Ready', StatusMessage: null, CreatedBy: null, ExpiresUtc: null, CreatedUtc: iso(NOW) };
 
@@ -36,6 +36,32 @@ const heatmapFor = (from: number, minutes: number) => {
   const Cells = Buckets.map((_, i) => (i === 1 ? { Count: 2, MotionSeconds: 95, PeakScore: 0.7 } : { Count: 0, MotionSeconds: 0, PeakScore: 0 }));
   return { FromUtc: Buckets[0].BucketStartUtc, ToUtc: Buckets[count - 1].BucketEndUtc, BucketMinutes: minutes, MaxMotionSeconds: 95, TotalCount: 2, Buckets, Cameras: [{ CameraId: 'cam_1', CameraName: 'Front door', TotalCount: 2, TotalMotionSeconds: 95, Cells }] };
 };
+
+/** What the camera says about itself: ONVIF works and changes the text; the clock shows Eastern time until it is set. */
+const deviceOf = (c: Camera & { DeviceLabel?: string; DeviceZone?: string }) => ({
+  CameraId: c.Id,
+  WebUrl: 'http://' + c.Hostname + '/',
+  Manufacturer: 'Hikvision',
+  Model: 'DS-2CD',
+  FirmwareVersion: 'V5.5',
+  SerialNumber: 'SN-1',
+  HardwareId: null,
+  MacAddress: '00:40:7F:00:00:01',
+  DeviceName: null,
+  OnvifServices: ['Device 2.6'],
+  Interfaces: [{ Name: 'ONVIF', Answered: true, NeedsSignIn: false, CanSetLabel: true, CanSetClock: true, Message: null }],
+  Label: c.DeviceLabel ?? 'DRIVEWAY',
+  LabelInterface: 'ONVIF',
+  ClockMode: 'NTP',
+  ClockTimeZone: c.DeviceZone ?? 'GMT-05:00',
+  CameraTime: '2026-12-12T12:00:00',
+  ClockInterface: 'ONVIF',
+  TimeZone: 'America/Los_Angeles',
+  LocalTime: '2026-12-12T09:00:00',
+  ClockCorrect: c.DeviceZone !== undefined,
+  Message: null,
+  ReadUtc: iso(NOW),
+});
 
 let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; needsNetwork: boolean; overview: Record<string, unknown> };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
@@ -60,18 +86,25 @@ function answer(call: Call): [number, unknown] {
   if (path === '/api/v1/overview') return [200, { CamerasTotal: s.cameras.length, CamerasOnline: 1, CamerasNew: 0, EventsUnacknowledged: s.event.Acknowledged ? 0 : 1, FreeBytes: 1e12, RecordingBytes: 5e9, ClipBytes: 0, RecordingBytesPerHour: 1e9, RecordingRetentionHours: 168, RecordingBytesNeeded: 168e9, RecordingBytesAvailable: 100e9, ...s.overview }];
   if (path === '/api/v1/discovery') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: s.needsNetwork, Networks: [] }];
   if (path === '/api/v1/discovery/networks') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: (s.needsNetwork = false), Networks: body?.Networks }];
+  if (path === '/api/v1/cameras/clocks') return [200, s.cameras.map((c) => ({ CameraId: c.Id, CameraName: c.Name, Success: true, Changed: true, CameraTime: null, Message: null }))];
   if (path === '/api/v1/cameras') return [200, page(s.cameras)];
   const edited = /^\/api\/v1\/cameras\/(\w+)$/.exec(path);
   if (edited && method === 'PUT') return [200, Object.assign(s.cameras.find((c) => c.Id === edited[1])!, body, { Password: undefined })];
   const one = /^\/api\/v1\/cameras\/(\w+)\/([\w-]+)$/.exec(path);
   if (one) {
-    const found = s.cameras.find((c) => c.Id === one[1]);
+    const found = s.cameras.find((c) => c.Id === one[1]) as (Camera & { DeviceLabel?: string; DeviceZone?: string }) | undefined;
     if (one[2] === 'sign-in') {
       if (body?.Password !== 'camera-secret') return [502, { Message: 'The camera did not accept the user name and password.' }];
       Object.assign(found!, { Name: body.Name, Status: 'Online', IsNew: false });
       return [200, found];
     }
     if (one[2] === 'preview') return body?.Password === 'camera-secret' ? [200, { Url: '/preview/' + one[1] + '.m3u8', ContentType: 'x', ExpiresUtc: iso(NOW + 1e7) }] : [502, { Message: 'The camera did not accept the user name and password.' }];
+    if (one[2] === 'device' && method === 'GET') return [200, deviceOf(found!)];
+    if (one[2] === 'device' && method === 'PUT') {
+      if (body?.Label !== undefined && body?.Label !== null) found!.DeviceLabel = String(body.Label);
+      if (body?.SetClock) found!.DeviceZone = 'GMT-08:00';
+      return [200, deviceOf(found!)];
+    }
     if (one[2] === 'live') return [200, { Url: '/live/' + one[1] + '.m3u8', ContentType: 'x', ExpiresUtc: iso(NOW + 1e7) }];
     if (one[2] === 'timeline') return [200, { CameraId: one[1], FromUtc: iso(new Date(2026, 11, 12).getTime()), ToUtc: iso(new Date(2026, 11, 13).getTime()), OldestUtc: iso(NOW - 180 * MINUTE), NewestUtc: iso(NOW - MINUTE), SizeBytes: 1, Spans: [{ StartUtc: iso(NOW - 180 * MINUTE), EndUtc: iso(NOW - MINUTE) }], Events: [s.event] }];
     if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
@@ -240,6 +273,20 @@ describe('cameras', () => {
     await waitFor(() => expect(players.some((p) => p.source?.uri === 'http://10.0.0.5:8801/live/cam_1.m3u8')).toBe(true));
     await press('see-footage');
     expect(await screen.findByTestId('footage')).toBeTruthy();
+  });
+
+  it('shows the web page of the camera, what it says about itself, and changes its text and clock', async () => {
+    await open('/camera/cam_1');
+    expect(await screen.findByTestId('camera-web-page-value')).toHaveTextContent('http://192.168.1.20/');
+    expect(await screen.findByTestId('device-label-value')).toHaveTextContent('DRIVEWAY');
+    expect(screen.getByText('00:40:7F:00:00:01')).toBeTruthy();
+    expect(screen.getByText('Wrong time')).toBeTruthy();
+    await press('device-label-name');
+    await waitFor(() => expect(sent('PUT', '/api/v1/cameras/cam_1/device')[0].body).toEqual({ Label: 'Front door' }));
+    expect(await screen.findByText('The camera shows the new text.')).toBeTruthy();
+    await press('device-set-clock');
+    await waitFor(() => expect(sent('PUT', '/api/v1/cameras/cam_1/device')[1].body).toEqual({ SetClock: true }));
+    expect(await screen.findByText('Right')).toBeTruthy();
   });
 });
 
@@ -460,12 +507,18 @@ describe('event actions', () => {
   });
 });
 
-it('reviews an event', async () => {
+it('reviews an event and goes back, and can take the review back', async () => {
   await open('/event/evt_1');
   expect(await screen.findByText('A person at the door.')).toBeTruthy();
   await press('review-event');
   await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[0]).toMatchObject({ auth: 'Bearer saved', body: { Acknowledged: true } }));
-  expect(await screen.findByRole('button', { name: 'Mark as not reviewed' })).toBeTruthy();
+  await waitFor(() => expect(screen.queryByTestId('event')).toBeNull());
+
+  server.event = { ...server.event, Acknowledged: true };
+  await open('/event/evt_1');
+  await press('review-event');
+  await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[1].body).toEqual({ Acknowledged: false }));
+  expect(await screen.findByRole('button', { name: 'Mark as reviewed' })).toBeTruthy();
 });
 
 describe('motion', () => {
@@ -495,6 +548,10 @@ describe('motion', () => {
     await waitFor(() => expect(sent('GET', '/api/v1/events').some((c) => c.query?.get('fromUtc') && new Date(String(c.query.get('toUtc'))).getTime() - new Date(String(c.query.get('fromUtc'))).getTime() === 7 * 24 * 60 * MINUTE)).toBe(true));
     await fireEvent.press(await screen.findByTestId('timeline-mark-evt_1'));
     expect(await screen.findByTestId('event')).toBeTruthy();
+    await press('review-event');
+    await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[0].body).toEqual({ Acknowledged: true }));
+    expect(await screen.findByTestId('timeline-chart')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('event')).toBeNull());
   });
 
   it('shows motion per camera, and a cell leads to the motion of that camera at that time', async () => {

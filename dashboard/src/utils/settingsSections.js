@@ -46,6 +46,14 @@ export const SETTINGS_SECTIONS = [
     ]
   },
   {
+    id: 'cameras',
+    key: 'Cameras',
+    fields: [
+      { path: 'Cameras.TimeZone', type: 'timeZone' },
+      { path: 'Cameras.KeepClocksSet', type: 'bool' }
+    ]
+  },
+  {
     id: 'analysis',
     key: 'Analysis',
     fields: [

@@ -23,6 +23,7 @@ namespace Test.Shared
                     AccessSuite.Create(),
                     CameraSuite.Create(),
                     DiscoverySuite.Create(),
+                    DeviceSuite.Create(),
                     AiSuite.Create()
                 };
 

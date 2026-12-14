@@ -300,7 +300,7 @@ List cameras. Returns one page.
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `WebUrl`, `HasPassword`.
 
 Errors: `400`.
 
@@ -331,7 +331,7 @@ Create a camera. Recording starts at once when the camera is active.
 | `Active` | boolean |
 | `Password` | string |
 
-Returns `201` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `201` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `WebUrl`, `HasPassword`.
 
 Errors: `400`.
 
@@ -341,9 +341,19 @@ List cameras with a query in the body. Returns one page. Takes the same filters 
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `WebUrl`, `HasPassword`.
 
 Errors: `400`.
+
+### `POST /api/v1/cameras/clocks`
+
+Set every camera clock. Saves the time zone of the household in settings, and sets the clock of every active camera to it. Wink then keeps them set when Cameras.KeepClocksSet is on.
+
+| Body field | Type |
+|---|---|
+| `TimeZone` | string |
+
+Returns `200`.
 
 ### `GET /api/v1/discovery`
 
@@ -373,7 +383,7 @@ Errors: `400`.
 
 Get a camera. Returns one record.
 
-Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `WebUrl`, `HasPassword`.
 
 Errors: `404`.
 
@@ -404,7 +414,7 @@ Change a camera. Replaces the editable fields and restarts the camera. Leave Pas
 | `Active` | boolean |
 | `Password` | string |
 
-Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `WebUrl`, `HasPassword`.
 
 Errors: `400`.
 
@@ -440,6 +450,25 @@ Returns `200` with `Url`, `ExpiresUtc`, `ContentType`, `FromUtc`, `ToUtc`, `Span
 
 Errors: `400`, `404`.
 
+### `GET /api/v1/cameras/{id}/device`
+
+Read the camera itself. Asks the camera now, over ONVIF and its manufacturer's interface (Hikvision, Dahua, or Axis), for its details, the text on its picture, and its clock, and says what Wink can change.
+
+Returns `200` with `CameraId`, `WebUrl`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `HardwareId`, `MacAddress`, `DeviceName`, `OnvifServices`, `Interfaces`, `Label`, `LabelInterface`, `ClockMode`, `ClockTimeZone`, `CameraTime`, `ClockInterface`, `TimeZone`, `LocalTime`, `ClockCorrect`, `Message`, `ReadUtc`.
+
+### `PUT /api/v1/cameras/{id}/device`
+
+Change the camera itself. Changes the text on the picture, and sets the clock to the time zone of the household. Leave Label null to keep it.
+
+| Body field | Type |
+|---|---|
+| `Label` | string |
+| `SetClock` | boolean |
+
+Returns `200` with `CameraId`, `WebUrl`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `HardwareId`, `MacAddress`, `DeviceName`, `OnvifServices`, `Interfaces`, `Label`, `LabelInterface`, `ClockMode`, `ClockTimeZone`, `CameraTime`, `ClockInterface`, `TimeZone`, `LocalTime`, `ClockCorrect`, `Message`, `ReadUtc`.
+
+Errors: `502`.
+
 ### `POST /api/v1/cameras/{id}/sign-in`
 
 Sign in to a camera. Reads the manufacturer, model, and streams of the camera over ONVIF, saves them with the name and password, and starts recording.
@@ -450,7 +479,7 @@ Sign in to a camera. Reads the manufacturer, model, and streams of the camera ov
 | `Username` | string |
 | `Password` | string |
 
-Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `WebUrl`, `HasPassword`.
 
 Errors: `400`, `502`.
 

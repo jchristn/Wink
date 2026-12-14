@@ -1,0 +1,67 @@
+/* The camera itself, on the camera page: details, interfaces, the text on the picture, and the clock. */
+.device-panel {
+  margin-top: var(--space-4, 16px);
+}
+
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px 28px;
+  margin-top: 8px;
+}
+
+.device-heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
+
+.device-interfaces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.device-interfaces li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.device-interface-name {
+  font-weight: 600;
+}
+
+.device-value,
+.device-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.device-form input,
+.device-form select {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.device-label {
+  font-family: var(--font-mono, monospace);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-2, rgba(127, 127, 127, 0.12));
+}
+
+.device-panel .fact-list dd .badge {
+  margin-inline-start: 8px;
+}

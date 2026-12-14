@@ -23,6 +23,13 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
   selecting a heatmap cell shows the motion in it. Events is a table, or motion as pictures, newest first. An event's
   window plays its video. The app's Events tab has the same views. New endpoint `GET /api/v1/events/heatmap`. The
   address `/dashboard/motion` leads to the matching view.
+- The camera page in the dashboard and the app reads the camera itself: make, model, firmware, serial number, hardware
+  version, network address, ONVIF services, the interfaces Wink can use, the text on its picture, and its clock, with a
+  link to the camera's own web page (`WebUrl` on cameras). Wink changes the text over ONVIF, Hikvision ISAPI, the Dahua
+  HTTP API, or Axis VAPIX, and sets the time zone of every camera to the one of the household, checking that the camera
+  shows the right time. New settings `Cameras.TimeZone` and `Cameras.KeepClocksSet`, and new endpoints
+  `GET/PUT /api/v1/cameras/{id}/device` and `POST /api/v1/cameras/clocks`.
+- In the app, marking an event reviewed goes back to the list or timeline it was opened from.
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.

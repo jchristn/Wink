@@ -4,6 +4,9 @@ import type {
   AiConnection,
   AiTestResult,
   Camera,
+  CameraClockResult,
+  CameraDevice,
+  CameraDeviceChange,
   CameraEvent,
   CameraSignIn,
   Clip,
@@ -267,6 +270,21 @@ export class WinkClient {
   /** Name a camera and give its user name and password. The server reads make, model, and streams, then records. */
   signInCamera(cameraId: string, details: CameraSignIn): Promise<Camera> {
     return this.request('POST', cameraPath(cameraId) + '/sign-in', { body: details });
+  }
+
+  /** Ask the camera itself, now, for its details, the text on its picture, and its clock. Takes a few seconds. */
+  getCameraDevice(cameraId: string): Promise<CameraDevice> {
+    return this.request('GET', cameraPath(cameraId) + '/device');
+  }
+
+  /** Change the text on the camera picture, or set its clock to the time zone of the household. */
+  changeCameraDevice(cameraId: string, change: CameraDeviceChange): Promise<CameraDevice> {
+    return this.request('PUT', cameraPath(cameraId) + '/device', { body: change });
+  }
+
+  /** Save the time zone of the household, and set every camera clock to it. */
+  setCameraClocks(timeZone: string): Promise<CameraClockResult[]> {
+    return this.request('POST', '/api/v1/cameras/clocks', { body: { TimeZone: timeZone } });
   }
 
   /** See a camera before it is set up. The user name and password are tried but not saved; empty ones use the stored ones. */

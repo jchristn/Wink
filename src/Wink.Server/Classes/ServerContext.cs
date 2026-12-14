@@ -3,6 +3,7 @@ namespace Wink.Server.Classes
     using System;
     using SyslogLogging;
     using Wink.Core.Cameras;
+    using Wink.Core.Cameras.Devices;
     using Wink.Core.Database;
     using Wink.Core.Security;
     using Wink.Core.Settings;
@@ -77,6 +78,11 @@ namespace Wink.Server.Classes
         public DiscoveryService Discovery { get; }
 
         /// <summary>
+        /// Reads and changes the cameras themselves: their details, the text on their picture, and their clocks.
+        /// </summary>
+        public CameraDeviceService Devices { get; }
+
+        /// <summary>
         /// Audit trail.
         /// </summary>
         public AuditService Audit { get; }
@@ -135,6 +141,7 @@ namespace Wink.Server.Classes
             Clips = new ClipService(database, Cameras.Storage, Cameras.Inspector, live, logging);
             Setup = new CameraSetup(Protector, live, discovery);
             Discovery = new DiscoveryService(database, Protector, live, logging, Cameras.ApplyAsync, discovery);
+            Devices = new CameraDeviceService(database, Protector, live, logging, null, discovery?.WebPort ?? 80);
         }
 
         #endregion

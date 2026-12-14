@@ -517,6 +517,10 @@
       "storage": {
         "title": "Spazio e conservazione",
         "help": "Per quanto tempo video e clip vengono conservati, e dove. Quando lo spazio finisce, si elimina prima il video più vecchio."
+      },
+      "cameras": {
+        "title": "Orologi delle telecamere",
+        "help": "Wink imposta il fuso orario di ogni telecamera, così l'ora sull'immagine è giusta."
       }
     },
     "fields": {
@@ -621,6 +625,10 @@
       "Clips": {
         "RetentionDays": "Conserva le clip (giorni)",
         "MaxMinutes": "Clip più lunga (minuti)"
+      },
+      "Cameras": {
+        "TimeZone": "Fuso orario di casa",
+        "KeepClocksSet": "Mantieni gli orologi impostati"
       }
     },
     "readOnly": "Impostato nel file delle impostazioni sul server. Non può essere modificato qui.",
@@ -637,7 +645,9 @@
       "scanAddresses": "Prova ogni indirizzo della rete, per le telecamere che non si annunciano.",
       "learnFromRequests": "Cerca telecamere sulla rete da cui usi Wink.",
       "subnets": "Una rete per riga. Lascia vuoto per la scelta automatica.",
-      "analysisModel": "Lascia vuoto per usare il modello della connessione."
+      "analysisModel": "Lascia vuoto per usare il modello della connessione.",
+      "cameraTimeZone": "Per esempio Europe/Rome. Lascia vuoto per non toccare gli orologi.",
+      "keepClocksSet": "Controlla ogni poche ore e imposta ogni telecamera che mostra un altro fuso."
     }
   },
   "server": {
@@ -908,6 +918,53 @@
       "help": "Il video con movimento viene conservato per {{time}}. Il video più vecchio senza movimento viene eliminato prima, risparmiando spazio.",
       "helpPlain": "Il video con movimento viene conservato finché si conserva il video. Il video più vecchio senza movimento viene eliminato prima, risparmiando spazio.",
       "needsMotion": "Richiede il rilevamento del movimento. Finché è disattivato, tutto il video viene conservato."
+    },
+    "device": {
+      "title": "Sulla telecamera",
+      "askAgain": "Chiedi di nuovo",
+      "asking": "Interrogo la telecamera...",
+      "readAt": "Letto dalla telecamera alle {{time}}.",
+      "webPage": "Pagina web",
+      "maker": "Marca e modello",
+      "deviceName": "Nome sulla telecamera",
+      "hardware": "Versione hardware",
+      "mac": "Indirizzo di rete (MAC)",
+      "services": "Servizi ONVIF",
+      "about": "Dettagli",
+      "interfaces": "Come Wink le parla",
+      "canLabel": "può cambiare il testo",
+      "canClock": "può impostare l'orologio",
+      "signInHelp": "Alcuni richiedono nome utente e password della telecamera.",
+      "label": "Testo sull'immagine",
+      "labelHelp": "Il nome che la telecamera scrive sul video.",
+      "labelUnknown": "Wink non riesce a leggerlo",
+      "useName": "Usa \"{{name}}\"",
+      "labelSaved": "La telecamera mostra il nuovo testo.",
+      "labelNeedsSignIn": "Accedi alla telecamera per cambiarne il testo.",
+      "labelCannot": "Questa telecamera non permette a Wink di cambiarne il testo. Usa la sua pagina web.",
+      "clock": "Orologio",
+      "cameraTime": "Ora sulla telecamera",
+      "correct": "Giusta",
+      "wrong": "Ora sbagliata",
+      "cameraZone": "Fuso della telecamera",
+      "ntp": "dalla rete",
+      "manual": "a mano",
+      "householdZone": "Fuso orario di casa",
+      "noZone": "Non scelto",
+      "setClock": "Imposta su {{zone}}",
+      "setting": "Impostazione...",
+      "clockSet": "L'orologio della telecamera mostra l'ora di casa.",
+      "clockNeedsSignIn": "Accedi alla telecamera per impostarne l'orologio.",
+      "clockCannot": "Questa telecamera non permette a Wink di impostarne l'orologio. Usa la sua pagina web.",
+      "setAll": "Imposta tutte le telecamere",
+      "setAllHelp": "Salva questo fuso e vi imposta tutte le telecamere. Poi Wink controlla gli orologi ogni poche ore.",
+      "allClocks": "Orologi impostati: {{count}}.",
+      "someClocks": "Non impostati su {{count}}: {{names}}.",
+      "state": {
+        "works": "Funziona",
+        "signIn": "Serve l'accesso",
+        "none": "Nessuna risposta"
+      }
     }
   },
   "events": {

@@ -517,6 +517,10 @@
       "storage": {
         "title": "Stockage et conservation",
         "help": "Combien de temps la vidéo et les clips sont conservés, et où. Quand la place manque, la vidéo la plus ancienne est supprimée en premier."
+      },
+      "cameras": {
+        "title": "Horloges des caméras",
+        "help": "Wink règle le fuseau horaire de chaque caméra pour que l'heure sur l'image soit juste."
       }
     },
     "fields": {
@@ -621,6 +625,10 @@
       "Clips": {
         "RetentionDays": "Conserver les clips (jours)",
         "MaxMinutes": "Clip le plus long (minutes)"
+      },
+      "Cameras": {
+        "TimeZone": "Fuseau horaire du foyer",
+        "KeepClocksSet": "Garder les horloges à l'heure"
       }
     },
     "readOnly": "Défini dans le fichier de paramètres du serveur. Ne peut pas être modifié ici.",
@@ -637,7 +645,9 @@
       "scanAddresses": "Essaie chaque adresse du réseau, pour les caméras qui ne s'annoncent pas.",
       "learnFromRequests": "Cherche des caméras sur le réseau d'où vous utilisez Wink.",
       "subnets": "Un réseau par ligne. Laissez vide pour un choix automatique.",
-      "analysisModel": "Laissez vide pour utiliser le modèle de la connexion."
+      "analysisModel": "Laissez vide pour utiliser le modèle de la connexion.",
+      "cameraTimeZone": "Par exemple Europe/Paris. Laissez vide pour ne pas toucher aux horloges.",
+      "keepClocksSet": "Vérifie toutes les quelques heures et règle toute caméra affichant un autre fuseau."
     }
   },
   "server": {
@@ -908,6 +918,53 @@
       "help": "La vidéo avec mouvement est gardée pendant {{time}}. La vidéo plus ancienne sans mouvement est supprimée plus tôt, ce qui libère de la place.",
       "helpPlain": "La vidéo avec mouvement est gardée aussi longtemps que la vidéo. La vidéo plus ancienne sans mouvement est supprimée plus tôt, ce qui libère de la place.",
       "needsMotion": "Nécessite la détection de mouvement. Tant qu’elle est désactivée, toute la vidéo est gardée."
+    },
+    "device": {
+      "title": "Sur la caméra",
+      "askAgain": "Redemander",
+      "asking": "Interrogation de la caméra...",
+      "readAt": "Lu sur la caméra à {{time}}.",
+      "webPage": "Page web",
+      "maker": "Marque et modèle",
+      "deviceName": "Nom sur la caméra",
+      "hardware": "Version matérielle",
+      "mac": "Adresse réseau (MAC)",
+      "services": "Services ONVIF",
+      "about": "Détails",
+      "interfaces": "Comment Wink lui parle",
+      "canLabel": "peut changer le texte",
+      "canClock": "peut régler l'horloge",
+      "signInHelp": "Certains demandent le nom d'utilisateur et le mot de passe de la caméra.",
+      "label": "Texte sur l'image",
+      "labelHelp": "Le nom que la caméra écrit sur sa vidéo.",
+      "labelUnknown": "Wink ne peut pas le lire",
+      "useName": "Utiliser « {{name}} »",
+      "labelSaved": "La caméra affiche le nouveau texte.",
+      "labelNeedsSignIn": "Connectez-vous à la caméra pour changer son texte.",
+      "labelCannot": "Cette caméra ne laisse pas Wink changer son texte. Utilisez sa page web.",
+      "clock": "Horloge",
+      "cameraTime": "Heure sur la caméra",
+      "correct": "Juste",
+      "wrong": "Heure fausse",
+      "cameraZone": "Fuseau de la caméra",
+      "ntp": "réglée par le réseau",
+      "manual": "réglée à la main",
+      "householdZone": "Fuseau horaire du foyer",
+      "noZone": "Non choisi",
+      "setClock": "Régler sur {{zone}}",
+      "setting": "Réglage...",
+      "clockSet": "L'horloge de la caméra affiche l'heure du foyer.",
+      "clockNeedsSignIn": "Connectez-vous à la caméra pour régler son horloge.",
+      "clockCannot": "Cette caméra ne laisse pas Wink régler son horloge. Utilisez sa page web.",
+      "setAll": "Régler toutes les caméras",
+      "setAllHelp": "Enregistre ce fuseau et y règle toutes les caméras. Wink vérifie ensuite les horloges toutes les quelques heures.",
+      "allClocks": "Horloges réglées : {{count}}.",
+      "someClocks": "Non réglées sur {{count}} : {{names}}.",
+      "state": {
+        "works": "Fonctionne",
+        "signIn": "Connexion requise",
+        "none": "Pas de réponse"
+      }
     }
   },
   "events": {

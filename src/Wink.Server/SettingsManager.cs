@@ -10,6 +10,7 @@ namespace Wink.Server
     using System.Threading;
     using System.Threading.Tasks;
     using Wink.Core.Cameras;
+    using Wink.Core.Cameras.Devices;
     using Wink.Core.Responses;
     using Wink.Core.Security;
     using Wink.Core.Serialization;
@@ -286,6 +287,8 @@ namespace Wink.Server
             {
                 if (NetworkRange.TryParse(subnet) == null) errors.Add("Discovery.Subnets: '" + subnet + "' is not a network such as 192.168.1.0/24.");
             }
+
+            if (settings.Cameras.TimeZone != null && PosixTimeZone.Find(settings.Cameras.TimeZone) == null) errors.Add("Cameras.TimeZone: '" + settings.Cameras.TimeZone + "' is not a time zone such as America/Los_Angeles.");
             return errors;
         }
 

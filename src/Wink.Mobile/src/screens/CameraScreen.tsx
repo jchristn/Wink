@@ -1,9 +1,10 @@
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { CameraBadge } from '@/components/app/badges';
+import { CameraDeviceSection } from '@/components/app/CameraDeviceSection';
 import { CameraSheet, type CameraSheetMode } from '@/components/app/CameraSheet';
 import { EventRow } from '@/components/app/EventRow';
 import { AppText, Banner, Button, EmptyState, ErrorState, KeyValueRow, ListRow, LoadingState, Screen, Section } from '@/components/ui';
@@ -84,6 +85,7 @@ export function CameraScreen({ id }: { id: string }) {
       <Section title={t('mobile.camera.about')}>
         <KeyValueRow label={t('cameras.model')} value={[camera.Manufacturer, camera.Model].filter(Boolean).join(' ')} />
         <KeyValueRow label={t('cameras.address')} value={camera.Hostname} mono />
+        {camera.WebUrl ? <KeyValueRow testID="camera-web-page" label={t('cameras.device.webPage')} value={camera.WebUrl} mono onPress={() => void Linking.openURL(camera.WebUrl!).catch(() => undefined)} /> : null}
         <KeyValueRow label={t('mobile.camera.firmware')} value={camera.FirmwareVersion} />
         <KeyValueRow label={t('cameras.recording')} value={t('enums.recordingMode.' + camera.RecordingMode)} />
         <KeyValueRow label={t('cameras.lastSeen')} value={camera.LastSeenUtc ? formatDateTime(camera.LastSeenUtc, i18n.language) : t('common.never')} />
@@ -91,6 +93,7 @@ export function CameraScreen({ id }: { id: string }) {
         <ListRow testID="camera-edit" icon="create-outline" title={t('mobile.camera.edit')} onPress={() => setSheet('rename')} />
         <ListRow testID="camera-sign-in" icon="key-outline" title={t('mobile.camera.signInAgain')} onPress={() => setSheet('signIn')} />
       </Section>
+      {signIn || camera.IsNew ? null : <CameraDeviceSection camera={camera} />}
       <CameraSheet camera={camera} mode={sheet} onClose={() => setSheet(null)} />
     </Screen>
   );

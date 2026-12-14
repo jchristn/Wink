@@ -78,7 +78,7 @@ export function normalizeForSave(settings) {
       if (f.type === 'number' || f.type === 'nullableNumber') out = setPath(out, f.path, clamp(f, getPath(out, f.path)));
       if (f.type === 'select' && typeof f.options[0] === 'number') out = setPath(out, f.path, Number(getPath(out, f.path)));
       if (f.type === 'networks') out = setPath(out, f.path, (getPath(out, f.path) || []).map((n) => n.trim()).filter(Boolean));
-      if (f.type === 'nullableText' || f.type === 'connection' || (f.type === 'secret' && f.nullable)) {
+      if (f.type === 'nullableText' || f.type === 'timeZone' || f.type === 'connection' || (f.type === 'secret' && f.nullable)) {
         const v = getPath(out, f.path);
         if (v === '') out = setPath(out, f.path, null);
       }

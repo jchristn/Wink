@@ -54,7 +54,7 @@ export const DYNAMIC = {
   'enums.health': ['Healthy', 'Degraded'],
   eventChart: ['success', 'failure', 'noData', 'ariaSummary', 'tooltip.success', 'tooltip.failure'],
   'chart.ranges': ['hour', 'day', 'week', 'month'],
-  'settings.groups': ['storage', 'rest', 'media', 'recording', 'motion', 'liveView', 'discovery', 'analysis', 'security', 'database', 'requestHistory', 'logging', 'telemetry'].flatMap((g) => [g + '.title', g + '.help']),
+  'settings.groups': ['storage', 'rest', 'media', 'recording', 'motion', 'liveView', 'discovery', 'cameras', 'analysis', 'security', 'database', 'requestHistory', 'logging', 'telemetry'].flatMap((g) => [g + '.title', g + '.help']),
   'settings.options': ['Sqlite', 'Mysql', 'Postgresql', 'SqlServer', 'grpc', 'httpprotobuf'],
   // Fields of the AI catalog. The server also sends an English label, which is the fallback for a field added later.
   'ai.fields': ['ApiKey', 'Endpoint', 'AuthPlacement', 'AuthName', 'ImageUrlStyle', 'Auth', 'Token', 'AnthropicVersion', 'WorkspaceId', 'Project', 'Region', 'ServiceAccountJson', 'AccessKeyId', 'SecretAccessKey', 'SessionToken', 'Executable', 'WorkingDirectory', 'PermissionMode', 'MuxEndpoint'],

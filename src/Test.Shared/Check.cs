@@ -2,6 +2,7 @@ namespace Test.Shared
 {
     using System;
     using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Minimal assertion helpers. Failures throw InvalidOperationException with context.
@@ -49,6 +50,32 @@ namespace Test.Shared
             catch (TException)
             {
                 return;
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(what + ": expected " + typeof(TException).Name + " but got " + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            throw new InvalidOperationException(what + ": expected " + typeof(TException).Name + " but nothing was thrown.");
+        }
+
+        /// <summary>
+        /// Require that an asynchronous action throws a specific exception type.
+        /// </summary>
+        /// <typeparam name="TException">Expected exception type.</typeparam>
+        /// <param name="action">Action.</param>
+        /// <param name="what">Description.</param>
+        /// <returns>The exception.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when no exception or a different exception is thrown.</exception>
+        public static async Task<TException> ThrowsAsync<TException>(Func<Task> action, string what) where TException : Exception
+        {
+            try
+            {
+                await action().ConfigureAwait(false);
+            }
+            catch (TException ex)
+            {
+                return ex;
             }
             catch (Exception ex)
             {
