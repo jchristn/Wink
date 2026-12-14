@@ -30,6 +30,8 @@ namespace Wink.Core.Database.Common
         {
             "DELETE FROM cameraevents WHERE cameraid = @id",
             "DELETE FROM recordings WHERE cameraid = @id",
+            "DELETE FROM notificationdevicecameras WHERE cameraid = @id",
+            "DELETE FROM notificationchannelcameras WHERE cameraid = @id",
         };
 
         #endregion

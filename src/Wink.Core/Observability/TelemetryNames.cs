@@ -84,5 +84,30 @@ namespace Wink.Core.Observability
         /// Authorization outcomes.
         /// </summary>
         public const string AuthzRequests = "wink.authz.requests";
+
+        /// <summary>
+        /// Alerts by sender, outcome, and event type.
+        /// </summary>
+        public const string NotificationsTotal = "wink.notifications.total";
+
+        /// <summary>
+        /// Time to send one alert, over every attempt, by sender.
+        /// </summary>
+        public const string NotificationsDuration = "wink.notifications.duration";
+
+        /// <summary>
+        /// Alerts dropped because the queue was full.
+        /// </summary>
+        public const string NotificationsDropped = "wink.notifications.dropped";
+
+        /// <summary>
+        /// Time in each stage of an alert: queued, rules, and send.
+        /// </summary>
+        public const string NotificationsStageDuration = "wink.notifications.stage.duration";
+
+        /// <summary>
+        /// Active phones that get alerts, by platform.
+        /// </summary>
+        public const string NotificationsDevices = "wink.notifications.devices";
     }
 }

@@ -47,5 +47,12 @@ namespace Wink.Core.Cameras
         /// <param name="camera">Camera.</param>
         /// <param name="cameraEvent">Event.</param>
         void OnMotionStarted(Camera camera, CameraEvent cameraEvent);
+
+        /// <summary>
+        /// A camera event was stored: motion started, or the camera went offline or came back. Queues alerts and returns at once.
+        /// </summary>
+        /// <param name="camera">Camera.</param>
+        /// <param name="cameraEvent">Event.</param>
+        void OnCameraEvent(Camera camera, CameraEvent cameraEvent);
     }
 }

@@ -63,6 +63,11 @@ namespace Wink.Core.Enums
         /// <summary>
         /// An unexpected server error occurred.
         /// </summary>
-        InternalError
+        InternalError,
+
+        /// <summary>
+        /// A service the request needs is not available.
+        /// </summary>
+        ServiceUnavailable
     }
 }

@@ -1,0 +1,10 @@
+{
+  "appName": "Wink",
+  "motion": "حركة عند {camera}",
+  "motionGeneric": "تم رصد حركة",
+  "offline": "انقطع اتصال {camera}",
+  "offlineGeneric": "انقطع اتصال إحدى الكاميرات",
+  "online": "عادت {camera} إلى الاتصال",
+  "onlineGeneric": "عادت إحدى الكاميرات إلى الاتصال",
+  "test": "تنبيه تجريبي. تصل التنبيهات إلى هذا الهاتف."
+}

@@ -46,7 +46,10 @@ namespace Test.Shared
                 new TestCaseDescriptor(id, "Video", "Recordings are read by range, and clips outlive their camera", ct => VideoAsync(type, ct)),
                 new TestCaseDescriptor(id, "MotionEstimate", "A camera that records only with motion is measured over a whole day, not between its bursts", ct => MotionEstimateAsync(type, ct)),
                 new TestCaseDescriptor(id, "AiConnections", "AI connections survive and are filtered", ct => AiConnectionsAsync(type, ct)),
-                new TestCaseDescriptor(id, "RequestHistory", "Requests are summarized, filtered, pruned, and deleted", ct => RequestHistoryAsync(type, ct))
+                new TestCaseDescriptor(id, "RequestHistory", "Requests are summarized, filtered, pruned, and deleted", ct => RequestHistoryAsync(type, ct)),
+                new TestCaseDescriptor(id, "AlertsMigration", "A database from before alerts gets the alert tables, and its data is kept", ct => AlertsMigrationAsync(type, ct)),
+                new TestCaseDescriptor(id, "AlertDevices", "Phones survive, are found by token, filtered by camera, paged, and removed with their user", ct => AlertDevicesAsync(type, ct)),
+                new TestCaseDescriptor(id, "AlertChannels", "Channels and deliveries survive, are filtered, pruned, and lose deleted cameras", ct => AlertChannelsAsync(type, ct))
             });
         }
 
@@ -368,6 +371,146 @@ namespace Test.Shared
                 Check.True(summary.TotalCount == 3 && summary.TotalFailure == 1 && summary.Buckets.Count == 2 && Math.Abs(summary.AverageDurationMs - 10) < 0.01, "summary");
                 Check.Equal(1, await db.RequestHistory.DeleteManyAsync(new RequestHistoryQuery { StatusCode = 500 }, ct).ConfigureAwait(false), "deleted only matches");
                 Check.Equal(2, await db.RequestHistory.PruneAsync(DateTime.UtcNow, ct).ConfigureAwait(false), "pruned");
+            }
+        }
+
+        private static async Task AlertsMigrationAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            DatabaseSettings settings = DatabaseTargets.Settings(type);
+            int latest;
+            using (DatabaseDriverBase db = await DatabaseDriverFactory.CreateAndInitializeAsync(settings, ct).ConfigureAwait(false))
+            {
+                latest = db.SchemaVersion;
+                Check.True(latest >= 4, "alerts are migration 4 or later");
+                await db.Cameras.CreateAsync(NewCamera("Kept"), ct).ConfigureAwait(false);
+
+                // Take the database back to version 3, as an older Wink left it.
+                foreach (string table in new string[] { "notificationdeliveries", "notificationchannelcameras", "notificationchannels", "notificationdevicecameras", "notificationdevices" })
+                {
+                    await db.ExecuteNonQueryAsync("DROP TABLE " + table, null, ct).ConfigureAwait(false);
+                }
+
+                await db.ExecuteNonQueryAsync("DELETE FROM schema_migrations WHERE version >= 4", null, ct).ConfigureAwait(false);
+            }
+
+            using (DatabaseDriverBase db = await DatabaseDriverFactory.CreateAndInitializeAsync(settings, ct).ConfigureAwait(false))
+            {
+                Check.Equal(latest, db.SchemaVersion, "upgraded");
+                Check.Equal(1L, await db.Cameras.CountAsync(new CameraQuery(), ct).ConfigureAwait(false), "cameras kept");
+                Check.Equal(0L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery(), ct).ConfigureAwait(false), "phones table");
+                Check.Equal(0L, await db.NotificationChannels.CountAsync(new NotificationChannelQuery(), ct).ConfigureAwait(false), "channels table");
+                Check.Equal(0L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery(), ct).ConfigureAwait(false), "deliveries table");
+            }
+        }
+
+        private static async Task AlertDevicesAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
+            {
+                UserAccount user = await db.Users.CreateAsync(new UserAccount { Email = "alerts@example.com", PasswordHash = "x" }, ct).ConfigureAwait(false);
+                Camera a = await db.Cameras.CreateAsync(NewCamera("A"), ct).ConfigureAwait(false);
+                Camera b = await db.Cameras.CreateAsync(NewCamera("B"), ct).ConfigureAwait(false);
+                DateTime when = new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc);
+                List<NotificationDevice> devices = new List<NotificationDevice>();
+                for (int i = 0; i < 7; i++)
+                {
+                    NotificationDevice device = new NotificationDevice
+                    {
+                        UserId = user.Id,
+                        Name = "Phone " + (i / 3),
+                        Platform = i % 2 == 0 ? NotificationPlatformEnum.Ios : NotificationPlatformEnum.Android,
+                        PushTokenEncrypted = "enc-" + i,
+                        PushTokenHash = "hash-" + i,
+                        TokenLastFour = "000" + i,
+                        Locale = "pt-BR",
+                        AllCameras = i != 3,
+                        QuietStartMinute = 1320,
+                        QuietEndMinute = 420,
+                        PausedUntilUtc = when,
+                        CreatedUtc = when.AddSeconds(i / 4)
+                    };
+                    devices.Add(await db.NotificationDevices.CreateAsync(device, ct).ConfigureAwait(false));
+                }
+
+                await db.NotificationDevices.SetCamerasAsync(devices[3].Id, new string[] { a.Id }, ct).ConfigureAwait(false);
+                NotificationDevice read = (await db.NotificationDevices.ReadByTokenHashAsync("hash-3", ct).ConfigureAwait(false))!;
+                Check.True(read.Id == devices[3].Id && !read.AllCameras && read.CameraCount == 1 && read.QuietStartMinute == 1320 && read.PausedUntilUtc == when && read.Locale == "pt-BR" && read.TokenLastFour == "0003", "fields");
+                Check.True(await db.NotificationDevices.ReadByTokenHashAsync("hash-none", ct).ConfigureAwait(false) == null, "unknown token");
+
+                Check.Equal(7L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { CameraId = a.Id }, ct).ConfigureAwait(false), "every phone wants A");
+                Check.Equal(6L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { CameraId = b.Id }, ct).ConfigureAwait(false), "one phone chose only A");
+                Check.Equal(4L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { Platform = NotificationPlatformEnum.Ios }, ct).ConfigureAwait(false), "platform");
+
+                await db.NotificationDevices.SetResultAsync(devices[0].Id, false, "boom", when, ct).ConfigureAwait(false);
+                await db.NotificationDevices.SetInactiveAsync(devices[0].Id, NotificationInactiveReasonEnum.TokenExpired, ct).ConfigureAwait(false);
+                NotificationDevice inactive = (await db.NotificationDevices.ReadAsync(devices[0].Id, ct).ConfigureAwait(false))!;
+                Check.True(!inactive.Active && inactive.InactiveReason == NotificationInactiveReasonEnum.TokenExpired && inactive.LastFailure == "boom" && inactive.LastFailureUtc == when, "result and inactive");
+                Check.Equal(6L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { Active = true }, ct).ConfigureAwait(false), "active filter");
+                devices[1].RelayDeviceId = "rd_1";
+                await db.NotificationDevices.UpdateAsync(devices[1], ct).ConfigureAwait(false);
+                Check.Equal(1L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { RelayRegistered = true }, ct).ConfigureAwait(false), "relay filter");
+
+                foreach (EnumerationOrderEnum ordering in Enum.GetValues<EnumerationOrderEnum>())
+                {
+                    NotificationDeviceQuery query = new NotificationDeviceQuery { MaxResults = 3, Ordering = ordering };
+                    List<string> seen = new List<string>();
+                    EnumerationResult<NotificationDevice> page;
+                    int pages = 0;
+                    do
+                    {
+                        page = await db.NotificationDevices.EnumerateAsync(query, ct).ConfigureAwait(false);
+                        seen.AddRange(page.Objects.Select(d => d.Id));
+                        query.ContinuationToken = page.ContinuationToken;
+                        pages++;
+                    }
+                    while (!page.EndOfResults && pages < 10);
+                    Check.True(seen.Count == 7 && seen.Distinct().Count() == 7, ordering + " pages without gaps or repeats");
+                }
+
+                await db.NotificationDevices.SetCamerasAsync(devices[3].Id, new string[] { a.Id, b.Id }, ct).ConfigureAwait(false);
+                EnumerationResult<NotificationCamera> cameras = await db.NotificationDevices.EnumerateCamerasAsync(devices[3].Id, new EnumerationQuery { MaxResults = 1, Ordering = EnumerationOrderEnum.NameAscending }, ct).ConfigureAwait(false);
+                Check.True(cameras.Objects.Count == 1 && cameras.Objects[0].CameraName == "A" && !cameras.EndOfResults && cameras.TotalRecords == 2, "first camera page");
+                cameras = await db.NotificationDevices.EnumerateCamerasAsync(devices[3].Id, new EnumerationQuery { MaxResults = 1, Ordering = EnumerationOrderEnum.NameAscending, ContinuationToken = cameras.ContinuationToken }, ct).ConfigureAwait(false);
+                Check.True(cameras.Objects.Count == 1 && cameras.Objects[0].CameraName == "B" && cameras.EndOfResults, "second camera page");
+
+                await db.Cameras.DeleteAsync(b.Id, ct).ConfigureAwait(false);
+                Check.Equal(1, (await db.NotificationDevices.ReadAsync(devices[3].Id, ct).ConfigureAwait(false))!.CameraCount, "deleted camera leaves the list");
+                await db.Users.DeleteAsync(user.Id, ct).ConfigureAwait(false);
+                Check.Equal(0L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery(), ct).ConfigureAwait(false), "phones removed with their user");
+                Check.Equal(0L, Convert.ToInt64(await db.ExecuteScalarAsync("SELECT COUNT(*) FROM notificationdevicecameras", null, ct).ConfigureAwait(false)), "camera lists removed with their phone");
+            }
+        }
+
+        private static async Task AlertChannelsAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
+            {
+                Camera a = await db.Cameras.CreateAsync(NewCamera("A"), ct).ConfigureAwait(false);
+                NotificationChannel ntfy = await db.NotificationChannels.CreateAsync(new NotificationChannel { Name = "ntfy", Type = NotificationChannelTypeEnum.Ntfy, Url = "https://ntfy.example.com", Topic = "wink", SecretEncrypted = "enc", SecretLastFour = "abcd", AllCameras = false, AttachSnapshot = true }, ct).ConfigureAwait(false);
+                NotificationChannel hook = await db.NotificationChannels.CreateAsync(new NotificationChannel { Name = "hook", Type = NotificationChannelTypeEnum.Webhook, Url = "https://hooks.example.com/x", Active = false }, ct).ConfigureAwait(false);
+                await db.NotificationChannels.SetCamerasAsync(ntfy.Id, new string[] { a.Id }, ct).ConfigureAwait(false);
+
+                NotificationChannel read = (await db.NotificationChannels.ReadAsync(ntfy.Id, ct).ConfigureAwait(false))!;
+                Check.True(read.Topic == "wink" && read.SecretSet && read.SecretLastFour == "abcd" && read.AttachSnapshot && read.CameraCount == 1, "fields");
+                Check.Equal(1L, await db.NotificationChannels.CountAsync(new NotificationChannelQuery { Type = NotificationChannelTypeEnum.Webhook }, ct).ConfigureAwait(false), "type");
+                Check.Equal(1L, await db.NotificationChannels.CountAsync(new NotificationChannelQuery { Active = true, CameraId = a.Id }, ct).ConfigureAwait(false), "active for camera");
+                await db.NotificationChannels.SetResultAsync(hook.Id, true, null, DateTime.UtcNow, ct).ConfigureAwait(false);
+                Check.True((await db.NotificationChannels.ReadAsync(hook.Id, ct).ConfigureAwait(false))!.LastDeliveredUtc != null, "result");
+
+                DateTime old = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                await db.NotificationDeliveries.CreateAsync(new NotificationDelivery { EventId = "evt_1", CameraId = a.Id, EventType = NotificationEventTypeEnum.Motion, TargetType = NotificationTargetTypeEnum.Channel, TargetId = ntfy.Id, Sender = NotificationSenderTypeEnum.Ntfy, Outcome = NotificationOutcomeEnum.Failed, StatusCode = 503, Error = "busy", Attempts = 3, DurationMs = 12345, CreatedUtc = old }, ct).ConfigureAwait(false);
+                await db.NotificationDeliveries.CreateAsync(new NotificationDelivery { EventType = NotificationEventTypeEnum.Test, TargetType = NotificationTargetTypeEnum.Channel, TargetId = hook.Id, Sender = NotificationSenderTypeEnum.Webhook, Outcome = NotificationOutcomeEnum.Delivered, Attempts = 1 }, ct).ConfigureAwait(false);
+                EnumerationResult<NotificationDelivery> failed = await db.NotificationDeliveries.EnumerateAsync(new NotificationDeliveryQuery { Outcome = NotificationOutcomeEnum.Failed }, ct).ConfigureAwait(false);
+                NotificationDelivery row = failed.Objects.Single();
+                Check.True(row.StatusCode == 503 && row.Attempts == 3 && row.DurationMs == 12345 && row.EventId == "evt_1" && row.Sender == NotificationSenderTypeEnum.Ntfy, "delivery fields");
+                Check.Equal(1L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery { CameraId = a.Id }, ct).ConfigureAwait(false), "camera filter");
+                Check.Equal(1L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery { EventType = NotificationEventTypeEnum.Test }, ct).ConfigureAwait(false), "event type filter");
+                Check.Equal(1L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery { CreatedAfterUtc = old.AddDays(1) }, ct).ConfigureAwait(false), "created filter");
+                Check.Equal(1, await db.NotificationDeliveries.PruneAsync(old.AddDays(1), ct).ConfigureAwait(false), "pruned");
+
+                await db.Cameras.DeleteAsync(a.Id, ct).ConfigureAwait(false);
+                Check.Equal(0, (await db.NotificationChannels.ReadAsync(ntfy.Id, ct).ConfigureAwait(false))!.CameraCount, "deleted camera leaves the list");
+                Check.True(await db.NotificationChannels.DeleteAsync(ntfy.Id, ct).ConfigureAwait(false), "deleted");
             }
         }
 

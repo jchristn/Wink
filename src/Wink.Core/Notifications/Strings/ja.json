@@ -1,0 +1,10 @@
+{
+  "appName": "Wink",
+  "motion": "{camera}で動きを検知しました",
+  "motionGeneric": "動きを検知しました",
+  "offline": "{camera}がオフラインになりました",
+  "offlineGeneric": "カメラがオフラインになりました",
+  "online": "{camera}がオンラインに戻りました",
+  "onlineGeneric": "カメラがオンラインに戻りました",
+  "test": "テスト通知です。このスマートフォンに通知が届きます。"
+}

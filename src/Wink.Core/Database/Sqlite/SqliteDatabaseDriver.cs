@@ -64,6 +64,9 @@ namespace Wink.Core.Database.Sqlite
             AiConnections = new AiConnectionMethods(this);
             Clips = new ClipMethods(this);
             Events = new CameraEventMethods(this);
+            NotificationDevices = new NotificationDeviceMethods(this);
+            NotificationChannels = new NotificationChannelMethods(this);
+            NotificationDeliveries = new NotificationDeliveryMethods(this);
         }
 
         #endregion

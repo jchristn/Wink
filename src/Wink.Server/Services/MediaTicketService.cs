@@ -88,6 +88,29 @@ namespace Wink.Server.Services
         }
 
         /// <summary>
+        /// Make the path of a picture link for a webhook alert. The receiver is not signed in to Wink, so the link works
+        /// without a session until it expires, and opens only the picture of that one event.
+        /// </summary>
+        /// <param name="cameraId">Camera identifier.</param>
+        /// <param name="eventId">Event identifier.</param>
+        /// <param name="minutes">Minutes the link works, 5 to 1440.</param>
+        /// <returns>Path, starting with /api/v1/media/.</returns>
+        public string CreateAlertSnapshotPath(string cameraId, string eventId, int minutes)
+        {
+            if (String.IsNullOrWhiteSpace(cameraId)) throw new ArgumentNullException(nameof(cameraId));
+            if (String.IsNullOrWhiteSpace(eventId)) throw new ArgumentNullException(nameof(eventId));
+            MediaTicket ticket = new MediaTicket
+            {
+                Kind = MediaTicketKindEnum.Snapshot,
+                CameraId = cameraId,
+                ResourceId = eventId,
+                Alert = true,
+                ExpiresUtc = DateTime.UtcNow.AddMinutes(Math.Clamp(minutes, 5, 1440))
+            };
+            return BasePath + _Protector.Protect(_Purpose, WinkSerializer.Serialize(ticket)) + "/snapshot.jpg";
+        }
+
+        /// <summary>
         /// Check a ticket.
         /// </summary>
         /// <param name="value">Ticket from the link.</param>
@@ -142,6 +165,8 @@ namespace Wink.Server.Services
 
         private async Task<bool> StillAllowedAsync(MediaTicket ticket, CancellationToken token)
         {
+            if (ticket.Alert) return ticket.Kind == MediaTicketKindEnum.Snapshot;
+
             RequestContext context = new RequestContext();
             string? error;
             if (ticket.SessionId != null) error = await _Authentication.ResumeSessionAsync(context, ticket.SessionId, token).ConfigureAwait(false);

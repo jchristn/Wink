@@ -46,6 +46,21 @@ namespace Wink.Server
         public const string DiscoverySubnetsVariable = "WINK_DISCOVERY_SUBNETS";
 
         /// <summary>
+        /// Environment variable that overrides Notifications.Relay.Url.
+        /// </summary>
+        public const string RelayUrlVariable = "WINK_RELAY_URL";
+
+        /// <summary>
+        /// Environment variable that overrides Notifications.Relay.AccessKey.
+        /// </summary>
+        public const string RelayAccessKeyVariable = "WINK_RELAY_ACCESS_KEY";
+
+        /// <summary>
+        /// Environment variable that overrides Notifications.Relay.SecretKey.
+        /// </summary>
+        public const string RelaySecretKeyVariable = "WINK_RELAY_SECRET_KEY";
+
+        /// <summary>
         /// Prefix of masked secret values.
         /// </summary>
         public const string MaskPrefix = "****";
@@ -78,19 +93,22 @@ namespace Wink.Server
         private static readonly string[] _RestartSections = new string[] { "Rest", "Database", "Telemetry", "Logging" };
         private static readonly HashSet<string> _SecretPaths = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Security.EncryptionKey", "Database.Password"
+            "Security.EncryptionKey", "Database.Password", "Notifications.Relay.SecretKey"
         };
 
         // These decide which programs the server runs and whether stored passwords can be read, so the API cannot change them.
         private static readonly HashSet<string> _ReadOnlyPaths = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Security.EncryptionKey", "Media.FfmpegPath", "Media.FfprobePath"
+            "Security.EncryptionKey", "Media.FfmpegPath", "Media.FfprobePath", "Notifications.Relay.AccessKey"
         };
 
         private static readonly Dictionary<string, string> _OverrideVariables = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Security.EncryptionKey", EncryptionKeyVariable },
-            { "Database.Password", DatabasePasswordVariable }
+            { "Database.Password", DatabasePasswordVariable },
+            { "Notifications.Relay.Url", RelayUrlVariable },
+            { "Notifications.Relay.AccessKey", RelayAccessKeyVariable },
+            { "Notifications.Relay.SecretKey", RelaySecretKeyVariable }
         };
 
         private readonly Func<string, string?> _Environment;
@@ -178,6 +196,7 @@ namespace Wink.Server
             WinkSettings masked = Clone(Settings);
             masked.Security.EncryptionKey = Mask(masked.Security.EncryptionKey);
             masked.Database.Password = Mask(masked.Database.Password);
+            masked.Notifications.Relay.SecretKey = Mask(masked.Notifications.Relay.SecretKey);
 
             return new SettingsResponse
             {
@@ -211,6 +230,8 @@ namespace Wink.Server
                 next.Media.FfmpegPath = current.Media.FfmpegPath;
                 next.Media.FfprobePath = current.Media.FfprobePath;
                 next.Database.Password = Restore(next.Database.Password, current.Database.Password);
+                next.Notifications.Relay.AccessKey = current.Notifications.Relay.AccessKey;
+                next.Notifications.Relay.SecretKey = Restore(next.Notifications.Relay.SecretKey, current.Notifications.Relay.SecretKey);
 
                 // Networks that come only from the environment stay out of the file.
                 string[] fromEnvironment = EnvironmentSubnets();
@@ -227,24 +248,32 @@ namespace Wink.Server
 
                 if (!String.Equals(current.Media.StorageDirectory, next.Media.StorageDirectory, StringComparison.Ordinal)) restart = true;
 
-                string json = WinkSerializer.Serialize(next, true);
-                string temp = SettingsFile + ".tmp";
-                WriteFile(temp, json);
-                try
-                {
-                    File.Move(temp, SettingsFile, true);
-                }
-                catch (IOException)
-                {
-                    // A bind-mounted single file (Docker) cannot be replaced by a rename; overwrite it in place.
-                    File.Copy(temp, SettingsFile, true);
-                    File.Delete(temp);
-                }
-
-                _File = next;
-                Volatile.Write(ref _Effective, ApplyOverrides(Clone(next)));
+                Save(next);
                 if (restart) RestartRequired = true;
                 return GetMasked();
+            }
+            finally
+            {
+                _WriteLock.Release();
+            }
+        }
+
+        /// <summary>
+        /// Store the credential this server got from the relay, or clear it. Registration is the only way to set the access key.
+        /// </summary>
+        /// <param name="accessKey">Access key, or null to clear it.</param>
+        /// <param name="secretKey">Secret key, or null to clear it.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Task.</returns>
+        public async Task SetRelayCredentialAsync(string? accessKey, string? secretKey, CancellationToken token = default)
+        {
+            await _WriteLock.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                WinkSettings next = Clone(_File);
+                next.Notifications.Relay.AccessKey = String.IsNullOrWhiteSpace(accessKey) ? null : accessKey;
+                next.Notifications.Relay.SecretKey = String.IsNullOrWhiteSpace(secretKey) ? null : secretKey;
+                Save(next);
             }
             finally
             {
@@ -278,7 +307,7 @@ namespace Wink.Server
                 return errors;
             }
 
-            foreach (string? secret in new string?[] { settings.Database.Password })
+            foreach (string? secret in new string?[] { settings.Database.Password, settings.Notifications.Relay.SecretKey })
             {
                 if (secret != null && secret.StartsWith(MaskPrefix, StringComparison.Ordinal)) errors.Add("A secret must not start with '" + MaskPrefix + "'.");
             }
@@ -289,6 +318,8 @@ namespace Wink.Server
             }
 
             if (settings.Cameras.TimeZone != null && PosixTimeZone.Find(settings.Cameras.TimeZone) == null) errors.Add("Cameras.TimeZone: '" + settings.Cameras.TimeZone + "' is not a time zone such as America/Los_Angeles.");
+            if (!IsRelayUrl(settings.Notifications.Relay.Url)) errors.Add("Notifications.Relay.Url: '" + settings.Notifications.Relay.Url + "' must be an https address, such as " + NotificationRelaySettings.DefaultUrl + ".");
+            if (settings.Notifications.PublicUrl != null && !IsWebUrl(settings.Notifications.PublicUrl)) errors.Add("Notifications.PublicUrl: '" + settings.Notifications.PublicUrl + "' must be an http or https address, such as https://wink.example.com.");
             return errors;
         }
 
@@ -300,12 +331,50 @@ namespace Wink.Server
         {
             settings.Security.EncryptionKey = Override("Security.EncryptionKey") ?? settings.Security.EncryptionKey;
             settings.Database.Password = Override("Database.Password") ?? settings.Database.Password;
+            settings.Notifications.Relay.Url = Override("Notifications.Relay.Url") ?? settings.Notifications.Relay.Url;
+            settings.Notifications.Relay.AccessKey = Override("Notifications.Relay.AccessKey") ?? settings.Notifications.Relay.AccessKey;
+            settings.Notifications.Relay.SecretKey = Override("Notifications.Relay.SecretKey") ?? settings.Notifications.Relay.SecretKey;
             foreach (string subnet in EnvironmentSubnets())
             {
                 if (NetworkRange.TryParse(subnet) != null && !settings.Discovery.Subnets.Contains(subnet)) settings.Discovery.Subnets.Add(subnet);
             }
 
             return settings;
+        }
+
+        private void Save(WinkSettings next)
+        {
+            string json = WinkSerializer.Serialize(next, true);
+            string temp = SettingsFile + ".tmp";
+            WriteFile(temp, json);
+            try
+            {
+                File.Move(temp, SettingsFile, true);
+            }
+            catch (IOException)
+            {
+                // A bind-mounted single file (Docker) cannot be replaced by a rename; overwrite it in place.
+                File.Copy(temp, SettingsFile, true);
+                File.Delete(temp);
+            }
+
+            _File = next;
+            Volatile.Write(ref _Effective, ApplyOverrides(Clone(next)));
+        }
+
+        private static bool IsWebUrl(string value)
+        {
+            Uri? uri;
+            if (!Uri.TryCreate(value, UriKind.Absolute, out uri)) return false;
+            return (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) && String.IsNullOrEmpty(uri.UserInfo) && String.IsNullOrEmpty(uri.Query);
+        }
+
+        private static bool IsRelayUrl(string value)
+        {
+            if (!IsWebUrl(value)) return false;
+            Uri uri = new Uri(value);
+            // Plain http is only for a relay on this computer, which tests use.
+            return uri.Scheme == Uri.UriSchemeHttps || uri.Host == "127.0.0.1";
         }
 
         private string? Override(string path)

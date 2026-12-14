@@ -48,6 +48,11 @@ namespace Wink.Core.Enums
         /// <summary>
         /// Settings and the server itself.
         /// </summary>
-        System
+        System,
+
+        /// <summary>
+        /// Phones that get alerts, alert channels, and the relay.
+        /// </summary>
+        Notification
     }
 }

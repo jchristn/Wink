@@ -302,6 +302,7 @@ namespace Wink.Core.Cameras
                             WinkMetrics.RecordEvent(current.EventType.ToString());
                             _Host.Logging.Info(_Header + "motion started");
                             _Host.OnMotionStarted(Camera, current);
+                            _Host.OnCameraEvent(Camera, current);
                             continue;
                         }
 
@@ -517,6 +518,7 @@ namespace Wink.Core.Cameras
                 await _Host.Database.Events.CreateAsync(record, CancellationToken.None).ConfigureAwait(false);
                 WinkMetrics.RecordEvent(record.EventType.ToString());
                 _Host.Logging.Info(_Header + (lost ? "offline: " + detail : "online"));
+                _Host.OnCameraEvent(Camera, record);
             }
             catch (Exception ex)
             {
