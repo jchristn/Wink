@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import type { Camera, Clip } from '@dashboard/shared/types';
+import type { Camera, Clip, NotificationDevice, RelayStatus } from '@dashboard/shared/types';
+import i18n from '@/i18n';
 
 const secure = jest.requireMock('expo-secure-store') as { __store: Map<string, string> };
 const players = (jest.requireMock('expo-video') as { __players: { source: { uri: string } | null; currentTime: number; playing: boolean; emit: (name: string, event: object) => void }[] }).__players;
@@ -8,6 +9,19 @@ const sharing = jest.requireMock('expo-sharing') as { shareAsync: jest.Mock };
 const media = jest.requireMock('expo-media-library') as { requestPermissionsAsync: jest.Mock; Asset: { create: jest.Mock } };
 const auth = jest.requireMock('expo-local-authentication') as { authenticateAsync: jest.Mock };
 const downloads = jest.requireMock('expo-file-system/legacy') as { createDownloadResumable: jest.Mock };
+interface PhoneState {
+  permission: { status: string; granted: boolean; canAskAgain: boolean };
+  answer: 'granted' | 'denied';
+  token: string;
+  tokenError: boolean;
+  lastResponse: unknown;
+}
+const notifications = jest.requireMock('expo-notifications') as {
+  __state: PhoneState;
+  __emit: { response: (response: unknown) => void; received: (notification: unknown) => void; token: (token: unknown) => void };
+  requestPermissionsAsync: jest.Mock;
+  clearLastNotificationResponseAsync: jest.Mock;
+};
 
 interface Call {
   method: string;
@@ -63,7 +77,19 @@ const deviceOf = (c: Camera & { DeviceLabel?: string; DeviceZone?: string }) => 
   ReadUtc: iso(NOW),
 });
 
-let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; needsNetwork: boolean; overview: Record<string, unknown> };
+/** What the server knows about alerts: this phone once it registered, its cameras, the relay, and other channels. */
+interface AlertsServer {
+  device: NotificationDevice | null;
+  cameraIds: string[];
+  relay: RelayStatus;
+  channels: { Id: string; Active: boolean }[];
+}
+const device = (over: Partial<NotificationDevice>): NotificationDevice => ({
+  Id: 'ntd_1', UserId: 'usr_1', UserName: 'admin@wink', Name: 'iPhone', Platform: 'Ios', TokenLastFour: 'ne-1', AppVersion: '0.1.0', Locale: 'en', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: true,
+  QuietStartMinute: null, QuietEndMinute: null, PausedUntilUtc: null, RelayRegistered: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, Active: true, InactiveReason: null, CreatedUtc: iso(NOW), LastUpdateUtc: iso(NOW), ...over,
+});
+
+let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; needsNetwork: boolean; overview: Record<string, unknown>; alerts: AlertsServer };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
 
 function answer(call: Call): [number, unknown] {
@@ -109,6 +135,21 @@ function answer(call: Call): [number, unknown] {
     if (one[2] === 'timeline') return [200, { CameraId: one[1], FromUtc: iso(new Date(2026, 11, 12).getTime()), ToUtc: iso(new Date(2026, 11, 13).getTime()), OldestUtc: iso(NOW - 180 * MINUTE), NewestUtc: iso(NOW - MINUTE), SizeBytes: 1, Spans: [{ StartUtc: iso(NOW - 180 * MINUTE), EndUtc: iso(NOW - MINUTE) }], Events: [s.event] }];
     if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
   }
+  if (path === '/api/v1/notifications/devices/register') {
+    s.alerts.device = device({ ...s.alerts.device, Platform: body?.Platform as 'Ios', Locale: String(body?.Locale), TokenLastFour: String(body?.PushToken).slice(-4) });
+    return [200, s.alerts.device];
+  }
+  if (path === '/api/v1/notifications/devices/ntd_1') {
+    if (method === 'DELETE') return [204, (s.alerts.device = null)];
+    const { CameraIds, ...rest } = (body ?? {}) as Record<string, unknown>;
+    if (Array.isArray(CameraIds)) s.alerts.cameraIds = CameraIds as string[];
+    s.alerts.device = device({ ...s.alerts.device, ...(rest as Partial<NotificationDevice>), CameraCount: s.alerts.cameraIds.length });
+    return [200, s.alerts.device];
+  }
+  if (path === '/api/v1/notifications/devices/ntd_1/cameras') return [200, page(s.alerts.cameraIds.map((id) => ({ CameraId: id, CameraName: s.cameras.find((c) => c.Id === id)?.Name })))];
+  if (path === '/api/v1/notifications/devices/ntd_1/test') return [200, { Id: 'ntf_1', EventId: null, CameraId: null, CameraName: null, EventType: 'Test', TargetType: 'Device', TargetId: 'ntd_1', TargetName: 'iPhone', Sender: 'Relay', Outcome: s.alerts.relay.Enabled ? 'Delivered' : 'Skipped', StatusCode: null, Error: null, Attempts: 1, DurationMs: 40, CreatedUtc: iso(NOW) }];
+  if (path === '/api/v1/notifications/relay') return [200, s.alerts.relay];
+  if (path === '/api/v1/notifications/channels') return [200, page(s.alerts.channels)];
   if (path === '/api/v1/events/heatmap') return [200, heatmapFor(new Date(String(call.query?.get('fromUtc'))).getTime(), Number(call.query?.get('bucketMinutes')))];
   if (path === '/api/v1/events') return [200, page(s.eventGone ? [] : [s.event])];
   if (path === '/api/v1/events/evt_1' && method === 'DELETE') return [204, (s.eventGone = true) && null];
@@ -139,7 +180,9 @@ beforeEach(() => {
   secure.__store.clear();
   calls.length = 0;
   players.length = 0;
-  server = { online: true, tokens: ['saved'], password: 'a-long-password', cameras: [camera({})], clips: [{ ...clip }], event: { ...event }, needsNetwork: false, overview: {} };
+  server = { online: true, tokens: ['saved'], password: 'a-long-password', cameras: [camera({})], clips: [{ ...clip }], event: { ...event }, needsNetwork: false, overview: {},
+    alerts: { device: null, cameraIds: [], relay: { Enabled: true, Url: 'https://relay.usewink.net', Registered: true, ServerId: 'srv_1', LastContactUtc: iso(NOW), LastError: null, DeviceCount: 1 }, channels: [] } };
+  Object.assign(notifications.__state, { permission: { status: 'undetermined', granted: false, canAskAgain: true }, answer: 'granted', token: 'ExponentPushToken[phone-1]', tokenError: false, lastResponse: null });
   global.fetch = jest.fn(async (url: string, init: RequestInit) => {
     if (!server.online) throw new TypeError('Network request failed');
     const call = { method: String(init.method), path: new URL(url).pathname, query: new URL(url).searchParams, auth: (init.headers as Record<string, string>).Authorization, body: init.body ? JSON.parse(String(init.body)) : undefined };
@@ -632,6 +675,176 @@ describe('more', () => {
     expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
     expect(secure.__store.has('wink.token')).toBe(false);
     expect(sent('DELETE', '/v1.0/token')).toHaveLength(1);
+  });
+});
+
+describe('alerts', () => {
+  // React draws after a press on a timer that the router's fake clock does not run, so these use the real clock.
+  const settle = () => act(async () => {
+    await new Promise((resolve) => setImmediate(resolve));
+  });
+  const allowed = () => Object.assign(notifications.__state, { permission: { status: 'granted', granted: true, canAskAgain: true } });
+  const tap = (identifier: string, data: Record<string, unknown>) => ({ actionIdentifier: 'expo.modules.notifications.actions.DEFAULT', notification: { request: { identifier, content: { data } } } });
+  const registered = () => sent('POST', '/api/v1/notifications/devices/register');
+  const saves = () => sent('PUT', '/api/v1/notifications/devices/ntd_1');
+  // Each request the screen makes answers in its own turn.
+  const begin = async (url: string) => {
+    await open(url);
+    jest.useRealTimers();
+    for (let i = 0; i < 4; i++) await settle();
+  };
+
+  it('asks only on the Alerts screen, and leads to the settings when the phone refuses', async () => {
+    notifications.__state.answer = 'denied';
+    const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    await begin('/more');
+    await press('more-alerts');
+    expect(await screen.findByTestId('alerts-enable')).toBeTruthy();
+    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+    await press('alerts-enable');
+    await settle();
+    expect(await screen.findByTestId('alerts-refused')).toBeTruthy();
+    await press('alerts-refused-action');
+    expect(settings).toHaveBeenCalled();
+    expect(registered()).toHaveLength(0);
+  });
+
+  it('registers this phone in the app language once allowed, and keeps its ID', async () => {
+    await begin('/alerts');
+    await press('alerts-enable');
+    await settle();
+    await waitFor(() => expect(registered()).toHaveLength(1));
+    expect(registered()[0].body).toEqual({ PushToken: 'ExponentPushToken[phone-1]', Platform: 'Ios', Name: expect.any(String), AppVersion: expect.anything(), Locale: 'en' });
+    expect(JSON.parse(secure.__store.get('wink.alertDevice') ?? '{}')).toEqual({ url: 'http://10.0.0.5:8801', id: 'ntd_1' });
+    expect(await screen.findByTestId('alerts-test')).toBeTruthy();
+  });
+
+  it('registers again when the push token changes, and sends a new language', async () => {
+    allowed();
+    await begin('/more');
+    await waitFor(() => expect(registered()).toHaveLength(1));
+    notifications.__state.token = 'ExponentPushToken[phone-2]';
+    await act(async () => notifications.__emit.token({ type: 'ios', data: 'new' }));
+    await settle();
+    await waitFor(() => expect(registered()).toHaveLength(2));
+    expect(registered()[1].body?.PushToken).toBe('ExponentPushToken[phone-2]');
+    try {
+      await act(async () => {
+        await i18n.changeLanguage('es');
+      });
+      await settle();
+      await waitFor(() => expect(saves()).toHaveLength(1));
+      expect(saves()[0].body).toMatchObject({ Locale: 'es', AllCameras: true, MotionAlerts: true });
+      expect(saves()[0].body).not.toHaveProperty('CameraIds');
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('en');
+      });
+    }
+  });
+
+  it('says when this copy of the app cannot get a push token', async () => {
+    allowed();
+    notifications.__state.tokenError = true;
+    await begin('/alerts');
+    expect(await screen.findByTestId('alerts-unavailable')).toBeTruthy();
+    expect(registered()).toHaveLength(0);
+  });
+
+  it('removes this phone at sign-out while the session still works', async () => {
+    allowed();
+    await begin('/more');
+    await waitFor(() => expect(registered()).toHaveLength(1));
+    await press('sign-out');
+    await press('confirm-confirm');
+    await settle();
+    expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
+    const removed = calls.findIndex((c) => c.method === 'DELETE' && c.path === '/api/v1/notifications/devices/ntd_1');
+    const ended = calls.findIndex((c) => c.method === 'DELETE' && c.path === '/v1.0/token');
+    expect(removed).toBeGreaterThanOrEqual(0);
+    expect(removed).toBeLessThan(ended);
+    expect(calls[removed].auth).toBe('Bearer saved');
+    expect(secure.__store.has('wink.alertDevice')).toBe(false);
+  });
+
+  it('opens the event of an alert that started the app', async () => {
+    notifications.__state.lastResponse = tap('n-1', { EventId: 'evt_1', CameraId: 'cam_1', EventType: 'Motion' });
+    await begin('/');
+    expect(await screen.findByTestId('event')).toBeTruthy();
+    expect(notifications.clearLastNotificationResponseAsync).toHaveBeenCalled();
+  });
+
+  it('opens the event of an alert tapped while the app runs, and Alerts for a test alert', async () => {
+    await begin('/');
+    await act(async () => notifications.__emit.response(tap('n-2', { EventId: 'evt_1', CameraId: 'cam_1', EventType: 'Motion' })));
+    await settle();
+    expect(await screen.findByTestId('event')).toBeTruthy();
+    await act(async () => notifications.__emit.response(tap('n-3', { EventId: null, CameraId: null, EventType: 'Test' })));
+    await settle();
+    expect(await screen.findByTestId('alerts')).toBeTruthy();
+  });
+
+  it('refreshes the events when an alert arrives while the app is in front', async () => {
+    await begin('/events');
+    await screen.findByText('A person at the door.');
+    const before = sent('GET', '/api/v1/events').length;
+    await act(async () => notifications.__emit.received({ request: { identifier: 'n-4', content: { data: { EventId: 'evt_1' } } } }));
+    await settle();
+    await waitFor(() => expect(sent('GET', '/api/v1/events').length).toBeGreaterThan(before));
+  });
+
+  it('saves the switches, the chosen cameras, and quiet hours, pauses, and sends a test alert', async () => {
+    allowed();
+    await begin('/alerts');
+    const offline = await screen.findByTestId('alerts-offline');
+    await fireEvent(offline, 'valueChange', false);
+    await fireEvent(screen.getByTestId('alerts-all-cameras'), 'valueChange', false);
+    await settle();
+    await press('alerts-save');
+    await settle();
+    expect(await screen.findByTestId('alerts-problem')).toBeTruthy();
+    expect(saves()).toHaveLength(0);
+    await fireEvent(await screen.findByTestId('alerts-camera-cam_1'), 'valueChange', true);
+    await fireEvent(screen.getByTestId('alerts-quiet'), 'valueChange', true);
+    await settle();
+    expect(await screen.findByText('1 camera chosen')).toBeTruthy();
+    await press('alerts-quiet-start');
+    await settle();
+    await fireEvent(await screen.findByTestId('alerts-quiet-start-picker'), 'change', { type: 'set' }, new Date(2026, 11, 12, 23, 30));
+    await press('alerts-quiet-start-set');
+    await settle();
+    await press('alerts-save');
+    await settle();
+    await waitFor(() => expect(saves()).toHaveLength(1));
+    expect(saves()[0].body).toMatchObject({ AllCameras: false, CameraIds: ['cam_1'], MotionAlerts: true, OfflineAlerts: false, QuietStartMinute: 23 * 60 + 30, QuietEndMinute: 7 * 60, PausedUntilUtc: null });
+    expect(await screen.findByTestId('alerts-saved')).toBeTruthy();
+
+    await press('alerts-pause-1');
+    await settle();
+    await waitFor(() => expect(saves()).toHaveLength(2));
+    expect(saves()[1].body).toMatchObject({ PausedUntilUtc: iso(NOW + 60 * MINUTE), OfflineAlerts: false, QuietStartMinute: 23 * 60 + 30 });
+    expect(await screen.findByTestId('alerts-paused')).toBeTruthy();
+    await press('alerts-resume');
+    await settle();
+    await waitFor(() => expect(saves()[2]?.body?.PausedUntilUtc).toBeNull());
+
+    await press('alerts-test');
+    await settle();
+    expect(await screen.findByTestId('alerts-test-result')).toHaveTextContent(/Test alert sent/);
+    expect(sent('POST', '/api/v1/notifications/devices/ntd_1/test')).toHaveLength(1);
+  });
+
+  it('says that the household admin must turn on the relay', async () => {
+    allowed();
+    server.alerts.relay = { ...server.alerts.relay, Enabled: false, Registered: false };
+    server.alerts.channels = [{ Id: 'nch_1', Active: true }];
+    await begin('/alerts');
+    const banner = await screen.findByTestId('alerts-relay-off');
+    expect(banner.props.accessibilityLabel).toMatch(/Ask the household admin to turn on the Wink relay/);
+    expect(banner.props.accessibilityLabel).toMatch(/1 ntfy or webhook channel\./);
+    await press('alerts-test');
+    await settle();
+    expect(await screen.findByTestId('alerts-test-result')).toHaveTextContent(/did not go out/);
   });
 });
 

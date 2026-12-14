@@ -46,6 +46,42 @@ jest.mock('expo-local-authentication', () => ({
   authenticateAsync: jest.fn(async () => ({ success: true })),
 }));
 jest.mock('expo-media-library', () => ({ requestPermissionsAsync: jest.fn(async () => ({ granted: true })), Asset: { create: jest.fn(async () => ({})) } }));
+// Notifications: tests set what the phone allows and answers through `__state`, and deliver taps and alerts through `__emit`.
+jest.mock('expo-notifications', () => {
+  const listeners = { response: new Set(), received: new Set(), token: new Set() };
+  const subscribe = (set) => (fn) => {
+    set.add(fn);
+    return { remove: () => set.delete(fn) };
+  };
+  const emit = (set) => (value) => [...set].forEach((fn) => fn(value));
+  const state = { permission: { status: 'undetermined', granted: false, canAskAgain: true }, answer: 'granted', token: 'ExponentPushToken[phone-1]', tokenError: false, lastResponse: null };
+  return {
+    __state: state,
+    __emit: { response: emit(listeners.response), received: emit(listeners.received), token: emit(listeners.token) },
+    DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+    AndroidImportance: { DEFAULT: 3, HIGH: 4 },
+    IosAuthorizationStatus: { NOT_DETERMINED: 0, DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3, EPHEMERAL: 4 },
+    setNotificationHandler: jest.fn(),
+    setNotificationChannelAsync: jest.fn(async () => null),
+    getPermissionsAsync: jest.fn(async () => ({ ...state.permission })),
+    requestPermissionsAsync: jest.fn(async () => {
+      const granted = state.answer === 'granted';
+      state.permission = { status: granted ? 'granted' : 'denied', granted, canAskAgain: granted };
+      return { ...state.permission };
+    }),
+    getExpoPushTokenAsync: jest.fn(async () => {
+      if (state.tokenError) throw new Error('No push on this device');
+      return { type: 'expo', data: state.token };
+    }),
+    addPushTokenListener: subscribe(listeners.token),
+    addNotificationResponseReceivedListener: subscribe(listeners.response),
+    addNotificationReceivedListener: subscribe(listeners.received),
+    getLastNotificationResponseAsync: jest.fn(async () => state.lastResponse),
+    clearLastNotificationResponseAsync: jest.fn(async () => {
+      state.lastResponse = null;
+    }),
+  };
+});
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(async () => undefined) }));
 jest.mock('expo-file-system', () => {
   class File {
@@ -83,6 +119,13 @@ jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, d
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+
+// The parts of app.config.ts that the app reads while it runs. Push tokens belong to the Expo project.
+jest.mock('expo-constants', () => {
+  const actual = jest.requireActual('expo-constants');
+  const expoConfig = { name: 'Wink', slug: 'wink-mobile', version: '0.1.0', extra: { pushAvailable: true, eas: { projectId: 'test-project' } } };
+  return { ...actual, __esModule: true, default: { ...actual.default, expoConfig } };
+});
 
 // A phone. Tests that need a tablet set their own size.
 require('react-native').Dimensions.set({ window: { width: 390, height: 844, scale: 3, fontScale: 1 }, screen: { width: 390, height: 844, scale: 3, fontScale: 1 } });

@@ -6,7 +6,7 @@ const OPTIONS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStor
 const KEYS = { url: 'wink.server', token: 'wink.token', email: 'wink.email' } as const;
 
 /** Settings that are not secret. */
-export const PREF_KEYS = { locale: 'wink.locale', theme: 'wink.theme', sidebar: 'wink.sidebar', lock: 'wink.lock', wallRows: 'wink.wallRows', wallColumns: 'wink.wallColumns', wallRotate: 'wink.wallRotate', autoRefresh: 'wink.autoRefresh' } as const;
+export const PREF_KEYS = { locale: 'wink.locale', theme: 'wink.theme', sidebar: 'wink.sidebar', lock: 'wink.lock', wallRows: 'wink.wallRows', wallColumns: 'wink.wallColumns', wallRotate: 'wink.wallRotate', autoRefresh: 'wink.autoRefresh', alertDevice: 'wink.alertDevice' } as const;
 
 async function read(key: string): Promise<string | null> {
   try {
@@ -46,5 +46,14 @@ export async function writePref(key: string, value: string): Promise<void> {
     await SecureStore.setItemAsync(key, value, OPTIONS);
   } catch {
     // Kept in memory only.
+  }
+}
+
+/** Forget a setting. */
+export async function removePref(key: string): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(key, OPTIONS);
+  } catch {
+    // Already absent.
   }
 }

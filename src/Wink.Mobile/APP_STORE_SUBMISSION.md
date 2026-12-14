@@ -34,12 +34,14 @@ Apple, in this order (see `~/Code/Agents/requirements/INSTALLERS.md`, "Apple App
 
 - [x] App ID `ai.latticetech.wink` registered under team `U34NDPAH3K` through the App Store Connect API (2026-12-13).
       No capabilities: the app has no push notifications, no Sign in with Apple, and no associated domains.
+- [ ] **[HUMAN]** Phone alerts need the Push Notifications capability on that App ID. EAS turns it on during the next
+      interactive build when asked; the team's APNs key is already in EAS (`NOTIFICATION_RELAY_PLAN.md`, D4).
 - [ ] **[HUMAN]** Create the app in App Store Connect: platform iOS, the store name from section 1, primary language
       English (U.S.), bundle ID `ai.latticetech.wink`, SKU `wink-ios`. Copy its Apple ID (about ten digits).
 - [ ] **[AGENT]** Put that Apple ID in `eas.json` as `ascAppId` in both submit profiles.
 - [ ] **[HUMAN]** First iOS build, interactively, so EAS can sign in to Apple: `npx eas-cli build -p ios --profile production`.
-      Choose the team's existing distribution certificate (serial `30ECAA9EC04010E10F9E817EB43D4F65`). Answer no to push
-      notifications.
+      Choose the team's existing distribution certificate (serial `30ECAA9EC04010E10F9E817EB43D4F65`). When asked about
+      push notifications, answer yes and use the team's existing APNs key.
 - [ ] **[HUMAN]** First submission, interactively: `npx eas-cli submit -p ios --profile production --latest`. Let EAS
       use the team's existing App Store Connect API key, or generate one with the Admin role.
 - [ ] **[HUMAN]** TestFlight: add yourself as an internal tester and try the build on an iPhone and an iPad against the
@@ -53,6 +55,9 @@ Apple, in this order (see `~/Code/Agents/requirements/INSTALLERS.md`, "Apple App
 Google, in this order:
 
 - [ ] **[HUMAN]** Create the app in Play Console: the store name, default language English (United States), App, Free.
+- [ ] **[HUMAN]** For phone alerts: `google-services.json` from the Wink Firebase project as the EAS file environment
+      variable `GOOGLE_SERVICES_JSON` (preview and production), and the FCM V1 service account key in EAS credentials
+      (`NOTIFICATION_RELAY_PLAN.md`, M0). Without the file the app builds but cannot get alerts on Android.
 - [ ] **[AGENT]** Build: `npx eas-cli build -p android --profile production`.
 - [ ] **[HUMAN]** Upload that first `.aab` by hand to Internal testing (Google refuses API uploads before the first manual
       one).
@@ -162,11 +167,17 @@ To try it:
 3. Tap a camera, then Watch recordings, to play the recording of today. Tap Save a clip, or touch and hold the timeline
    and drag to select a part, then Save clip or Share link.
 4. Clips and Events show what was saved and what moved. More shows the account, the server, and the settings.
+5. More, then Alerts: tap Turn on alerts and allow notifications. Tap Send a test alert. A notification arrives within a
+   few seconds; tapping it opens Alerts again. A real alert, when a camera sees motion, opens that event.
 
 The app has no in-app purchases and no sign-up: accounts are created on the user's own server, and the app only signs in.
-The app asks to add to the photos only when the person saves a clip there, and cannot read the photos. It allows plain
+The app asks to show notifications only on the Alerts screen, never at launch. The app asks to add to the photos only
+when the person saves a clip there, and cannot read the photos. It allows plain
 HTTP because home servers often have no certificate, and it warns the user each time it connects over HTTP.
 ```
+
+**[HUMAN]** Before each submission, make sure the reviewer server has the relay on (dashboard, Settings, then Alerts), and
+send a test alert from a phone, so that step 5 works for the reviewer.
 
 ## 3. Age rating
 
@@ -181,20 +192,39 @@ and no purchases.
 
 ## 4. Apple App Privacy (nutrition label)
 
-**Data Not Collected.** Apple counts data as collected when it is sent off the device to the developer or its partners.
-Wink sends data only to the server the user enters, which the user owns and runs, and Lattice AI cannot see it. The app
-contains no advertising, analytics, or crash-reporting SDK. Tracking: **No**.
+Apple counts data as collected when it is sent off the device to the developer or its partners. Wink sends the user's
+data (video, pictures, events, the account) only to the server the user enters, which the user owns and runs, and Lattice
+AI cannot see it. The app contains no advertising, analytics, or crash-reporting SDK.
+
+Phone alerts are the one exception. When the person turns on alerts and the household has turned on the Wink relay, this
+phone's push token goes from the household's server to the Wink relay that Lattice AI runs, and through Expo's push
+service to Apple. The relay keeps the token until the phone is removed (sign-out removes it), and does not keep the alert
+text.
+
+| Data type | Collected | Use | Linked to the user's identity | Used for tracking |
+|---|---|---|---|---|
+| Identifiers, Device ID (the push token) | Yes | App Functionality | No | No |
+
+Everything else: not collected. Tracking: **No**.
 
 ## 5. Google Play Data safety
 
 | Question | Answer |
 |---|---|
-| Does the app collect or share any of the required user data types? | **No** |
-| Is all of the user data collected by the app encrypted in transit? | Not asked when nothing is collected |
+| Does the app collect or share any of the required user data types? | **Yes** |
+| Data types | **Device or other IDs** (the push token for alerts). Nothing else. |
+| Collected or shared | Collected. Not shared (Expo, Apple, and Google deliver the alert as service providers). |
+| Processed ephemerally | No: the relay keeps the token until the phone is removed |
+| Required or optional | Optional: only when the person turns on alerts and the household turns on the relay |
+| Purpose | App functionality |
+| Is all of the user data collected by the app encrypted in transit? | Yes: the relay accepts only HTTPS |
+| Can users ask for their data to be deleted? | Yes: signing out removes the phone, and the household can remove a phone or turn the relay off in the dashboard |
 | Account creation | The app does not let users create an account (they sign in to their own server) |
 
-Reason, for the free-text notes if asked: the app sends data only to a server that the user runs on their own computer,
-at an address the user enters; the developer receives nothing. Google counts data as collected when it is sent off the
+Reason, for the free-text notes if asked: the app sends video, pictures, events, and the account only to a server that
+the user runs on their own computer, at an address the user enters; the developer receives none of it. For alerts, the
+household's server registers the phone's push token with the Wink relay so that the relay can deliver alerts through
+Expo to Google; the relay keeps the token and not the alert text. Google counts data as collected when it is sent off the
 device to the developer or a third party. **[HUMAN]** Read Google's current Data safety help page once before answering,
 because its definitions change.
 

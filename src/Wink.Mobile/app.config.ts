@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withEntitlementsPlist, type ConfigPlugin } from 'expo/config-plugins';
 
@@ -26,15 +28,23 @@ const withoutPersonalTeamEntitlements: ConfigPlugin = (cfg) =>
     return mod;
   });
 
+// Firebase settings for Android push (google-services.json, never committed). EAS builds get the file from the
+// GOOGLE_SERVICES_JSON file variable; local builds use secrets/google-services.json when it is there. Without either the
+// app still builds, and the Alerts screen says that this copy cannot get alerts.
+const LOCAL_GOOGLE_SERVICES = './secrets/google-services.json';
+const googleServicesFile = (projectRoot: string): string | undefined =>
+  process.env.GOOGLE_SERVICES_JSON || (fs.existsSync(path.join(projectRoot, LOCAL_GOOGLE_SERVICES)) ? LOCAL_GOOGLE_SERVICES : undefined);
+
 // Kept in step with the Wink release. Build numbers come from EAS (appVersionSource remote, autoIncrement).
 const VERSION = '0.1.0';
 // Chalk and Ink from the brand guide.
 const CHALK = '#F4F6F2';
 const INK = '#1D2722';
+const FOREST = '#2D6048';
 const FACE_ID = 'Wink can ask for Face ID before it shows your cameras.';
 const SAVE_PHOTOS = 'Wink saves the clips you choose to your photos.';
 
-const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
+const buildConfig = ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Wink',
   slug: 'wink-mobile',
@@ -61,6 +71,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: BUNDLE_ID,
+    ...(googleServicesFile(projectRoot) ? { googleServicesFile: googleServicesFile(projectRoot) } : null),
     adaptiveIcon: { backgroundColor: CHALK, foregroundImage: './assets/images/adaptive-foreground.png', monochromeImage: './assets/images/adaptive-monochrome.png' },
     predictiveBackGestureEnabled: false,
     // Clips are added to the photos. The app never reads them, so it does not ask to.
@@ -80,9 +91,22 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-video', { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
     // Android blocks plain HTTP by default and cannot scope an exception to home network addresses.
     ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
+    // Alerts from the home's Wink server. Android posts them on the motion channel, which the app creates with a high
+    // importance so that they show as a banner. Store builds use Apple's production push service.
+    [
+      'expo-notifications',
+      {
+        icon: './assets/images/notification-icon.png',
+        color: FOREST,
+        defaultChannel: 'motion',
+        enableBackgroundRemoteNotifications: false,
+        mode: APP_VARIANT === 'development' ? 'development' : 'production',
+      },
+    ],
   ],
   experiments: { reactCompiler: true, tsconfigPaths: false },
-  extra: { appVariant: APP_VARIANT, eas: EAS_PROJECT_ID ? { projectId: EAS_PROJECT_ID } : undefined },
+  // pushAvailable is false for personal-team builds, which cannot receive pushes; the Alerts screen says so.
+  extra: { appVariant: APP_VARIANT, pushAvailable: !LOCAL_TEAM_ID, eas: EAS_PROJECT_ID ? { projectId: EAS_PROJECT_ID } : undefined },
 });
 
 export default (context: ConfigContext): ExpoConfig => {

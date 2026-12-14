@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import { useHome } from '@/data/HomeContext';
 import { useFocusRefresh } from '@/data/useFocusRefresh';
 import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { usePagedList } from '@/data/usePagedList';
+import { useNotifications } from '@/notifications/NotificationsProvider';
 import { useSelection } from '@/navigation/useSelection';
 import { spacing } from '@/theme/typography';
 import { EventDetail } from './EventDetail';
@@ -63,6 +64,11 @@ export function EventsScreen() {
   useFocusRefresh(list.refresh);
   useAutoRefresh('events', () => void list.refresh(), view === 'events');
   const { refresh: refreshList } = list;
+  // An alert that arrived while Wink is in front is about a new event.
+  const { received } = useNotifications();
+  useEffect(() => {
+    if (received) void refreshList();
+  }, [received, refreshList]);
   const changed = useCallback(
     (_event: CameraEvent | null, id: string) => {
       if (!_event && id === selectedId) clear();
