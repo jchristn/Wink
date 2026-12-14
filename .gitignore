@@ -60,3 +60,6 @@ coverage/
 /docker/demo/https/
 /docker/demo/logs/
 /docker/demo/media/
+
+# Written by a relay started from the repository root without --settings; it holds an encryption key
+/relay.json
