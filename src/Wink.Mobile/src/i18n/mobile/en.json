@@ -282,7 +282,7 @@
     "title": "Alerts",
     "summary": "Motion, offline cameras, and quiet hours",
     "channel": "Camera alerts",
-    "explain": "Wink can tell this phone when a camera sees motion or goes offline, even while the app is closed. Your phone asks once whether Wink may send notifications.",
+    "explain": "Wink can tell this device when a camera sees motion or goes offline, even while the app is closed.",
     "turnOn": "Turn on alerts",
     "refused": "Notifications are off for Wink",
     "refusedHelp": "Allow notifications for Wink in this phone's settings, then come back here.",
@@ -331,6 +331,15 @@
       "skipped": "The server did not send it, usually because the relay is off."
     },
     "privacyTitle": "What leaves your home",
-    "privacy": "Pictures and video stay at home. An alert is a short text, such as “Motion at Driveway”, with the IDs of the event and the camera. It goes from your Wink server through the Wink relay and Expo's push service to Apple or Google, and then to this phone. The relay keeps this phone's push token until you sign out, and does not keep the text. The admin can leave camera names out of alerts in the dashboard."
+    "privacy": "Pictures and video stay at home. An alert is a short text, such as “Motion at Driveway”, with the IDs of the event and the camera. It goes from your Wink server through the Wink relay and Expo's push service to Apple or Google, and then to this phone. The relay keeps this phone's push token until you sign out, and does not keep the text. The admin can leave camera names out of alerts in the dashboard.",
+    "beforeAsk": "Next, your device will ask whether Wink may send notifications. Tap Allow to get alerts when a camera sees motion or goes offline. If you tap Don't Allow, you can change it later in your device's Settings.",
+    "offHere": "Alerts are off on this device. Turn them on to hear when a camera sees motion or goes offline.",
+    "turnOff": "Turn off alerts on this device",
+    "turnOffHelp": "The home stops sending alerts here. If you turn them on again, choose your cameras and quiet hours again too.",
+    "turnOffConfirmTitle": "Turn off alerts?",
+    "turnOffConfirm": "This device will get no more alerts from this home until you turn them on again here.",
+    "hintTitle": "Get alerts on this device",
+    "hintMessage": "Wink can tell you when a camera sees motion or goes offline, even while the app is closed.",
+    "hintAction": "Set up alerts"
   }
 }

@@ -5,6 +5,7 @@ import type { NotificationDelivery, NotificationDevice, NotificationOutcome } fr
 import { useClient } from '@/auth/AuthContext';
 import { ClockTimeRow, formatMinute } from '@/components/app/ClockTimeRow';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
+import { useConfirm } from '@/components/app/useConfirm';
 import { AppText, Banner, Button, FormActions, LoadingState, Screen, Section, SwitchRow } from '@/components/ui';
 import { useHome } from '@/data/HomeContext';
 import { useAction } from '@/data/useAction';
@@ -75,7 +76,7 @@ export function AlertsScreen() {
 /** Whether this phone can show alerts, and the way to allow them. */
 function PhoneState() {
   const { t } = useTranslation();
-  const { permission, state, error, enable, retry } = useNotifications();
+  const { permission, state, error, off, enable, retry } = useNotifications();
   const { busy, run } = useAction();
   if (state === 'unavailable') return <Banner testID="alerts-unavailable" tone="warning" title={t('mobile.alerts.unavailable')} message={t('mobile.alerts.unavailableHelp')} />;
   if (permission === 'refused') {
@@ -95,6 +96,19 @@ function PhoneState() {
       <Section title={t('mobile.alerts.title')}>
         <View style={styles.inset}>
           <AppText>{t('mobile.alerts.explain')}</AppText>
+          <AppText testID="alerts-before-ask" muted>
+            {t('mobile.alerts.beforeAsk')}
+          </AppText>
+          <Button testID="alerts-enable" icon="notifications-outline" label={t('mobile.alerts.turnOn')} busy={busy} onPress={() => void run(enable)} />
+        </View>
+      </Section>
+    );
+  }
+  if (permission === 'granted' && off) {
+    return (
+      <Section title={t('mobile.alerts.title')}>
+        <View style={styles.inset}>
+          <AppText testID="alerts-off">{t('mobile.alerts.offHere')}</AppText>
           <Button testID="alerts-enable" icon="notifications-outline" label={t('mobile.alerts.turnOn')} busy={busy} onPress={() => void run(enable)} />
         </View>
       </Section>
@@ -110,7 +124,9 @@ function DeviceForm({ device }: { device: NotificationDevice }) {
   const { t, i18n } = useTranslation();
   const client = useClient();
   const { cameras } = useHome();
-  const { setDevice } = useNotifications();
+  const { setDevice, disable } = useNotifications();
+  const turnOff = useAction();
+  const [dialog, ask] = useConfirm();
   const chosenCameras = useQuery(useCallback(() => client.listNotificationDeviceCameras(device.Id), [client, device.Id]));
   const save = useAction();
   const pause = useAction();
@@ -235,6 +251,27 @@ function DeviceForm({ device }: { device: NotificationDevice }) {
           <Button testID="alerts-test" icon="paper-plane-outline" label={t('mobile.alerts.test')} busy={test.busy} onPress={sendTest} />
         </View>
       </Section>
+      <Section title={t('mobile.alerts.turnOff')} footer={t('mobile.alerts.turnOffHelp')}>
+        <View style={styles.inset}>
+          <ErrorBanner error={turnOff.error} onDismiss={turnOff.clear} />
+          <Button
+            testID="alerts-disable"
+            variant="secondary"
+            icon="notifications-off-outline"
+            label={t('mobile.alerts.turnOff')}
+            busy={turnOff.busy}
+            onPress={() =>
+              ask({
+                title: t('mobile.alerts.turnOffConfirmTitle'),
+                message: t('mobile.alerts.turnOffConfirm'),
+                confirmLabel: t('mobile.alerts.turnOff'),
+                onConfirm: () => void turnOff.run(disable),
+              })
+            }
+          />
+        </View>
+      </Section>
+      {dialog}
     </>
   );
 }

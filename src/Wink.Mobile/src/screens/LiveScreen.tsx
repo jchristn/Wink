@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Camera, DiscoveryStatus } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
+import { AlertsHint } from '@/components/app/AlertsHint';
 import { CameraBadge } from '@/components/app/badges';
 import { CameraSheet, cameraModel } from '@/components/app/CameraSheet';
 import { DefaultPasswordBanner } from '@/components/app/DefaultPasswordBanner';
@@ -58,6 +59,7 @@ export function LiveScreen() {
   const header = (
     <View>
       <DefaultPasswordBanner />
+      <AlertsHint />
       {error && cameras.length ? <ErrorBanner error={error} onRetry={() => void reload()} /> : null}
       {waiting.length ? (
         <Section title={t('mobile.live.found')} footer={t('mobile.live.foundHelp')}>

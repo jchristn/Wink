@@ -282,7 +282,7 @@
     "title": "Amaran",
     "summary": "Pergerakan, kamera luar talian dan waktu senyap",
     "channel": "Amaran kamera",
-    "explain": "Wink boleh memberitahu telefon ini apabila kamera mengesan pergerakan atau menjadi luar talian, walaupun apl ditutup. Telefon anda akan bertanya sekali sama ada Wink boleh menghantar pemberitahuan.",
+    "explain": "Wink boleh memberitahu peranti ini apabila kamera mengesan pergerakan atau putus talian, walaupun apl ditutup.",
     "turnOn": "Hidupkan amaran",
     "refused": "Pemberitahuan untuk Wink dimatikan",
     "refusedHelp": "Benarkan pemberitahuan untuk Wink dalam tetapan telefon ini, kemudian kembali ke sini.",
@@ -328,6 +328,15 @@
       "skipped": "Pelayan tidak menghantarnya, biasanya kerana geganti dimatikan."
     },
     "privacyTitle": "Apa yang keluar dari rumah anda",
-    "privacy": "Gambar dan video kekal di rumah. Amaran ialah teks pendek, seperti \"Pergerakan di Laluan Masuk\", bersama ID peristiwa dan kamera. Ia bergerak dari pelayan Wink anda melalui geganti Wink dan perkhidmatan tolak Expo ke Apple atau Google, kemudian ke telefon ini. Geganti menyimpan token tolak telefon ini sehingga anda log keluar, dan tidak menyimpan teks itu. Pentadbir boleh membuang nama kamera daripada amaran dalam papan pemuka web."
+    "privacy": "Gambar dan video kekal di rumah. Amaran ialah teks pendek, seperti \"Pergerakan di Laluan Masuk\", bersama ID peristiwa dan kamera. Ia bergerak dari pelayan Wink anda melalui geganti Wink dan perkhidmatan tolak Expo ke Apple atau Google, kemudian ke telefon ini. Geganti menyimpan token tolak telefon ini sehingga anda log keluar, dan tidak menyimpan teks itu. Pentadbir boleh membuang nama kamera daripada amaran dalam papan pemuka web.",
+    "beforeAsk": "Seterusnya, peranti anda akan bertanya sama ada Wink boleh menghantar pemberitahuan. Ketik Benarkan untuk menerima amaran apabila kamera mengesan pergerakan atau putus talian. Jika anda mengetik Jangan Benarkan, anda boleh menukarnya kemudian dalam Seting peranti anda.",
+    "offHere": "Amaran dimatikan pada peranti ini. Hidupkannya untuk tahu apabila kamera mengesan pergerakan atau putus talian.",
+    "turnOff": "Matikan amaran pada peranti ini",
+    "turnOffHelp": "Rumah berhenti menghantar amaran ke sini. Jika anda menghidupkannya semula, pilih kamera dan waktu senyap sekali lagi.",
+    "turnOffConfirmTitle": "Matikan amaran?",
+    "turnOffConfirm": "Peranti ini tidak akan menerima amaran lagi daripada rumah ini sehingga anda menghidupkannya semula di sini.",
+    "hintTitle": "Terima amaran pada peranti ini",
+    "hintMessage": "Wink boleh memberitahu anda apabila kamera mengesan pergerakan atau putus talian, walaupun apl ditutup.",
+    "hintAction": "Sediakan amaran"
   }
 }

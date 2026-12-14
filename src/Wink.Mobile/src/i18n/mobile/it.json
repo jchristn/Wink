@@ -282,7 +282,7 @@
     "title": "Avvisi",
     "summary": "Movimento, telecamere offline e ore di silenzio",
     "channel": "Avvisi delle telecamere",
-    "explain": "Wink può avvisare questo telefono quando una telecamera rileva un movimento o va offline, anche con l'app chiusa. Il telefono chiede una volta se Wink può inviare notifiche.",
+    "explain": "Wink può avvisare questo dispositivo quando una telecamera rileva un movimento o va offline, anche con l’app chiusa.",
     "turnOn": "Attiva gli avvisi",
     "refused": "Le notifiche di Wink sono disattivate",
     "refusedHelp": "Consenti le notifiche di Wink nelle impostazioni di questo telefono, poi torna qui.",
@@ -331,6 +331,15 @@
       "skipped": "Il server non l'ha inviato, di solito perché il relay è disattivato."
     },
     "privacyTitle": "Cosa esce da casa tua",
-    "privacy": "Immagini e video restano a casa. Un avviso è un breve testo, come «Movimento in Vialetto», con gli ID dell'evento e della telecamera. Va dal tuo server Wink, attraverso il relay di Wink e il servizio push di Expo, ad Apple o Google, e poi a questo telefono. Il relay conserva il token push di questo telefono finché non esci e non conserva il testo. L'amministratore può togliere i nomi delle telecamere dagli avvisi nella dashboard web."
+    "privacy": "Immagini e video restano a casa. Un avviso è un breve testo, come «Movimento in Vialetto», con gli ID dell'evento e della telecamera. Va dal tuo server Wink, attraverso il relay di Wink e il servizio push di Expo, ad Apple o Google, e poi a questo telefono. Il relay conserva il token push di questo telefono finché non esci e non conserva il testo. L'amministratore può togliere i nomi delle telecamere dagli avvisi nella dashboard web.",
+    "beforeAsk": "Subito dopo, il dispositivo ti chiederà se Wink può inviare notifiche. Tocca Consenti per ricevere avvisi quando una telecamera rileva un movimento o va offline. Se tocchi Non consentire, puoi cambiare idea più tardi nelle Impostazioni del dispositivo.",
+    "offHere": "Gli avvisi sono disattivati su questo dispositivo. Attivali per sapere quando una telecamera rileva un movimento o va offline.",
+    "turnOff": "Disattiva gli avvisi su questo dispositivo",
+    "turnOffHelp": "La casa smette di inviare avvisi qui. Se li riattivi, scegli di nuovo le telecamere e le ore di silenzio.",
+    "turnOffConfirmTitle": "Disattivare gli avvisi?",
+    "turnOffConfirm": "Questo dispositivo non riceverà più avvisi da questa casa finché non li riattivi qui.",
+    "hintTitle": "Ricevi avvisi su questo dispositivo",
+    "hintMessage": "Wink può avvisarti quando una telecamera rileva un movimento o va offline, anche con l’app chiusa.",
+    "hintAction": "Configura gli avvisi"
   }
 }

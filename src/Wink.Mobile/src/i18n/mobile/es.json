@@ -282,7 +282,7 @@
     "title": "Alertas",
     "summary": "Movimiento, cámaras sin conexión y horas de silencio",
     "channel": "Alertas de las cámaras",
-    "explain": "Wink puede avisar a este teléfono cuando una cámara detecta movimiento o se queda sin conexión, incluso con la app cerrada. El teléfono te preguntará una vez si Wink puede enviar notificaciones.",
+    "explain": "Wink puede avisar a este dispositivo cuando una cámara detecta movimiento o se desconecta, incluso con la app cerrada.",
     "turnOn": "Activar alertas",
     "refused": "Las notificaciones de Wink están desactivadas",
     "refusedHelp": "Permite las notificaciones de Wink en los ajustes de este teléfono y vuelve aquí.",
@@ -331,6 +331,15 @@
       "skipped": "El servidor no la envió, normalmente porque el relé está desactivado."
     },
     "privacyTitle": "Qué sale de tu hogar",
-    "privacy": "Las imágenes y el video se quedan en casa. Una alerta es un texto corto, como «Movimiento en Entrada», con los ID del evento y de la cámara. Va de tu servidor Wink, a través del relé de Wink y del servicio push de Expo, a Apple o Google, y de ahí a este teléfono. El relé guarda el token push de este teléfono hasta que cierras sesión y no guarda el texto. El administrador puede quitar los nombres de las cámaras de las alertas en el panel web."
+    "privacy": "Las imágenes y el video se quedan en casa. Una alerta es un texto corto, como «Movimiento en Entrada», con los ID del evento y de la cámara. Va de tu servidor Wink, a través del relé de Wink y del servicio push de Expo, a Apple o Google, y de ahí a este teléfono. El relé guarda el token push de este teléfono hasta que cierras sesión y no guarda el texto. El administrador puede quitar los nombres de las cámaras de las alertas en el panel web.",
+    "beforeAsk": "A continuación, tu dispositivo preguntará si Wink puede enviar notificaciones. Toca Permitir para recibir alertas cuando una cámara detecte movimiento o se desconecte. Si tocas No permitir, puedes cambiarlo más tarde en los Ajustes del dispositivo.",
+    "offHere": "Las alertas están desactivadas en este dispositivo. Actívalas para saber cuándo una cámara detecta movimiento o se desconecta.",
+    "turnOff": "Desactivar las alertas en este dispositivo",
+    "turnOffHelp": "La casa deja de enviar alertas aquí. Si las vuelves a activar, elige de nuevo las cámaras y las horas de silencio.",
+    "turnOffConfirmTitle": "¿Desactivar las alertas?",
+    "turnOffConfirm": "Este dispositivo no recibirá más alertas de esta casa hasta que las vuelvas a activar aquí.",
+    "hintTitle": "Recibe alertas en este dispositivo",
+    "hintMessage": "Wink puede avisarte cuando una cámara detecta movimiento o se desconecta, incluso con la app cerrada.",
+    "hintAction": "Configurar alertas"
   }
 }

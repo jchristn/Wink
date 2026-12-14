@@ -282,7 +282,7 @@
     "title": "Benachrichtigungen",
     "summary": "Bewegung, Kameras offline und Ruhezeiten",
     "channel": "Kamera-Benachrichtigungen",
-    "explain": "Wink kann dieses Handy benachrichtigen, wenn eine Kamera Bewegung sieht oder offline geht, auch wenn die App geschlossen ist. Dein Handy fragt einmal, ob Wink Mitteilungen senden darf.",
+    "explain": "Wink kann dieses Gerät benachrichtigen, wenn eine Kamera Bewegung sieht oder offline geht, auch wenn die App geschlossen ist.",
     "turnOn": "Benachrichtigungen einschalten",
     "refused": "Mitteilungen für Wink sind aus",
     "refusedHelp": "Erlaube Mitteilungen für Wink in den Einstellungen dieses Handys und komm dann hierher zurück.",
@@ -331,6 +331,15 @@
       "skipped": "Der Server hat sie nicht gesendet, meist weil das Relay aus ist."
     },
     "privacyTitle": "Was dein Zuhause verlässt",
-    "privacy": "Bilder und Videos bleiben zu Hause. Eine Benachrichtigung ist ein kurzer Text wie „Bewegung bei Einfahrt“, mit den IDs des Ereignisses und der Kamera. Sie geht von deinem Wink-Server über das Wink-Relay und den Push-Dienst von Expo zu Apple oder Google und dann auf dieses Handy. Das Relay behält das Push-Token dieses Handys, bis du dich abmeldest, und speichert den Text nicht. Im Web-Dashboard lassen sich die Kameranamen aus Benachrichtigungen weglassen."
+    "privacy": "Bilder und Videos bleiben zu Hause. Eine Benachrichtigung ist ein kurzer Text wie „Bewegung bei Einfahrt“, mit den IDs des Ereignisses und der Kamera. Sie geht von deinem Wink-Server über das Wink-Relay und den Push-Dienst von Expo zu Apple oder Google und dann auf dieses Handy. Das Relay behält das Push-Token dieses Handys, bis du dich abmeldest, und speichert den Text nicht. Im Web-Dashboard lassen sich die Kameranamen aus Benachrichtigungen weglassen.",
+    "beforeAsk": "Als Nächstes fragt dein Gerät, ob Wink Mitteilungen senden darf. Tippe auf „Erlauben“, um Benachrichtigungen zu bekommen, wenn eine Kamera Bewegung sieht oder offline geht. Wenn du auf „Nicht erlauben“ tippst, kannst du das später in den Einstellungen deines Geräts ändern.",
+    "offHere": "Benachrichtigungen sind auf diesem Gerät ausgeschaltet. Schalte sie ein, um zu erfahren, wenn eine Kamera Bewegung sieht oder offline geht.",
+    "turnOff": "Benachrichtigungen auf diesem Gerät ausschalten",
+    "turnOffHelp": "Das Zuhause sendet keine Benachrichtigungen mehr hierher. Wenn du sie wieder einschaltest, wähle auch Kameras und Ruhezeiten neu.",
+    "turnOffConfirmTitle": "Benachrichtigungen ausschalten?",
+    "turnOffConfirm": "Dieses Gerät bekommt keine Benachrichtigungen mehr von diesem Zuhause, bis du sie hier wieder einschaltest.",
+    "hintTitle": "Benachrichtigungen auf diesem Gerät",
+    "hintMessage": "Wink kann dir sagen, wenn eine Kamera Bewegung sieht oder offline geht, auch wenn die App geschlossen ist.",
+    "hintAction": "Benachrichtigungen einrichten"
   }
 }

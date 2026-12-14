@@ -20,7 +20,7 @@ records them all day, and lets you look back at any of them from a browser or a 
   and video without motion can go sooner, per camera.
 - Shows any camera at any time of a recorded day, and saves a part of it as a clip that you can download or share with a
   public link.
-- Notices motion in the parts of the picture you choose, and keeps a picture of each event.
+- Notices motion in the parts of the picture you choose, and keeps a video of each event.
 - Shows the events of every camera on a timeline or a heatmap of the last hour, day, or week, and motion as pictures,
   each playing its video and marked reviewed when you have seen it.
 - Shows which cameras are online, and shows live video in the browser and in the mobile app.

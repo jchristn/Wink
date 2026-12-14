@@ -700,6 +700,7 @@ describe('alerts', () => {
     await begin('/more');
     await press('more-alerts');
     expect(await screen.findByTestId('alerts-enable')).toBeTruthy();
+    expect(screen.getByTestId('alerts-before-ask')).toHaveTextContent(/Next, your device will ask.*Tap Allow.*Don't Allow/);
     expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
     await press('alerts-enable');
     await settle();
@@ -765,6 +766,60 @@ describe('alerts', () => {
     expect(removed).toBeLessThan(ended);
     expect(calls[removed].auth).toBe('Bearer saved');
     expect(secure.__store.has('wink.alertDevice')).toBe(false);
+  });
+
+  it('turns alerts off on this device, keeps them off, and turns them on again', async () => {
+    allowed();
+    await begin('/alerts');
+    await waitFor(() => expect(registered()).toHaveLength(1));
+    await press('alerts-disable');
+    await press('confirm-confirm');
+    await settle();
+    await waitFor(() => expect(sent('DELETE', '/api/v1/notifications/devices/ntd_1')).toHaveLength(1));
+    expect(await screen.findByTestId('alerts-off')).toBeTruthy();
+    expect(secure.__store.has('wink.alertDevice')).toBe(false);
+    expect(secure.__store.get('wink.alertsOff')).toBe('http://10.0.0.5:8801');
+    await press('alerts-enable');
+    await settle();
+    await waitFor(() => expect(registered()).toHaveLength(2));
+    expect(secure.__store.has('wink.alertsOff')).toBe(false);
+    expect(await screen.findByTestId('alerts-test')).toBeTruthy();
+  });
+
+  it('does not register at launch after alerts were turned off on this device', async () => {
+    allowed();
+    secure.__store.set('wink.alertsOff', 'http://10.0.0.5:8801');
+    await begin('/alerts');
+    expect(await screen.findByTestId('alerts-off')).toBeTruthy();
+    expect(registered()).toHaveLength(0);
+  });
+
+  it('removes this device from the server when notifications were turned off in the system settings', async () => {
+    notifications.__state.permission = { status: 'denied', granted: false, canAskAgain: false };
+    secure.__store.set('wink.alertDevice', JSON.stringify({ url: 'http://10.0.0.5:8801', id: 'ntd_1' }));
+    await begin('/alerts');
+    await waitFor(() => expect(sent('DELETE', '/api/v1/notifications/devices/ntd_1')).toHaveLength(1));
+    expect(secure.__store.has('wink.alertDevice')).toBe(false);
+    expect(await screen.findByTestId('alerts-refused')).toBeTruthy();
+    expect(registered()).toHaveLength(0);
+  });
+
+  it('points to Alerts once on the home screen, without asking by itself', async () => {
+    await begin('/');
+    expect(await screen.findByTestId('alerts-hint')).toBeTruthy();
+    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+    await press('alerts-hint-action');
+    await settle();
+    expect(await screen.findByTestId('alerts-before-ask')).toBeTruthy();
+    expect(secure.__store.get('wink.alertsHint')).toBe('hidden');
+    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not show the home screen card once alerts are allowed or it was closed', async () => {
+    secure.__store.set('wink.alertsHint', 'hidden');
+    await begin('/');
+    await screen.findByTestId('live');
+    expect(screen.queryByTestId('alerts-hint')).toBeNull();
   });
 
   it('opens the event of an alert that started the app', async () => {

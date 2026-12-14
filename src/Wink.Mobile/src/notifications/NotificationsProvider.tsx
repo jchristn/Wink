@@ -3,9 +3,11 @@ import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { ApiError } from '@dashboard/shared/client';
 import type { NotificationDevice } from '@dashboard/shared/types';
 import { useAuth, useClient } from '@/auth/AuthContext';
 import { useHome } from '@/data/HomeContext';
+import { PREF_KEYS, readPref, removePref, writePref } from '@/storage/session';
 import {
   alertTarget,
   askPermission,
@@ -35,8 +37,12 @@ interface NotificationsValue {
   /** This phone's record at the server, once registered. */
   device: NotificationDevice | null;
   error: unknown;
-  /** Ask for permission when it may be asked, then register. */
+  /** True when the person turned alerts off on this device, for the server it is signed in to. Null until read. */
+  off: boolean | null;
+  /** Ask for permission when it may be asked, then register. Also undoes `disable`. */
   enable: () => Promise<void>;
+  /** Remove this device from the server's phones and keep it off, until `enable`. */
+  disable: () => Promise<void>;
   /** Register again, such as after a failure. */
   retry: () => Promise<void>;
   /** Keep the record the server returned after a change. */
@@ -67,13 +73,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [device, setDevice] = useState<NotificationDevice | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [received, setReceived] = useState(0);
+  const [off, setOff] = useState<boolean | null>(null);
   const language = i18n.language;
   const channelName = t('mobile.alerts.channel');
 
   // The latest values, for listeners that live as long as the provider.
-  const latest = useRef({ client, serverUrl, language, channelName, device });
+  const latest = useRef({ client, serverUrl, language, channelName, device, off });
   useEffect(() => {
-    latest.current = { client, serverUrl, language, channelName, device };
+    latest.current = { client, serverUrl, language, channelName, device, off };
   });
 
   const registering = useRef(false);
@@ -107,19 +114,50 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Read what the phone allows, and register when it allows alerts. Again when the app returns to the front, because
-  // the person may have changed it in the system settings.
+  // Removes this device from the server's phones. `strict` reports a failure; otherwise the ID is kept and the removal is
+  // tried again the next time the app comes to the front. A device the server no longer has counts as removed.
+  const unregister = useCallback(async (strict: boolean) => {
+    const { client: c, serverUrl: url, device: known } = latest.current;
+    const id = known?.Id ?? (await readDeviceId(url));
+    if (id) {
+      try {
+        await c.removeNotificationDevice(id);
+      } catch (err) {
+        if (!(err instanceof ApiError && err.status === 404)) {
+          if (strict) throw err;
+          return;
+        }
+      }
+    }
+    await forgetDeviceId();
+    setDevice(null);
+    setState(pushAvailable() ? 'idle' : 'unavailable');
+  }, []);
+
+  // Read what the device allows, and register when it allows alerts and the person has not turned them off here. Again
+  // when the app returns to the front, because the person may have changed it in the system settings. When they have
+  // taken the permission away, the server stops sending to this device.
   const allows = useCallback(
     async (now: AlertPermission | null) => {
       if (!now) return setState('unavailable');
       setPermission(now);
-      if (now === 'granted' && !latest.current.device) await register();
+      if (now !== 'granted') {
+        if (latest.current.device || (await readDeviceId(latest.current.serverUrl))) await unregister(false);
+        return;
+      }
+      if (!latest.current.off && !latest.current.device) await register();
     },
-    [register]
+    [register, unregister]
   );
 
   useEffect(() => {
-    const check = () => readPermission().catch(() => null).then(allows);
+    const check = async () => {
+      const stored = await readPref(PREF_KEYS.alertsOff).catch(() => null);
+      const isOff = stored !== null && stored === (latest.current.serverUrl ?? '');
+      latest.current.off = isOff;
+      setOff(isOff);
+      await allows(await readPermission().catch(() => null));
+    };
     void check();
     const subscription = AppState.addEventListener('change', (next) => {
       if (next === 'active') void check();
@@ -129,6 +167,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const enable = useCallback(async () => {
     if (!pushAvailable()) return setState('unavailable');
+    await removePref(PREF_KEYS.alertsOff).catch(() => undefined);
+    latest.current.off = false;
+    setOff(false);
     let now: AlertPermission;
     try {
       now = permission === 'ask' || permission === null ? await askPermission(latest.current.channelName) : await readPermission();
@@ -138,6 +179,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setPermission(now);
     if (now === 'granted') await register();
   }, [permission, register]);
+
+  const disable = useCallback(async () => {
+    await unregister(true);
+    await writePref(PREF_KEYS.alertsOff, latest.current.serverUrl ?? '');
+    latest.current.off = true;
+    setOff(true);
+  }, [unregister]);
 
   // Apple or Google can replace the token at any time. The server needs the new one.
   useEffect(() => {
@@ -211,8 +259,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   }, [refreshHome]);
 
   const value = useMemo<NotificationsValue>(
-    () => ({ permission, state, device, error, enable, retry: register, setDevice, received }),
-    [permission, state, device, error, enable, register, received]
+    () => ({ permission, state, device, error, off, enable, disable, retry: register, setDevice, received }),
+    [permission, state, device, error, off, enable, disable, register, received]
   );
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }
