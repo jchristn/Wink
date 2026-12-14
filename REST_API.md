@@ -1415,3 +1415,286 @@ Delete a request. Deletes one captured request.
 Returns `204`.
 
 Errors: `404`.
+
+## Alerts
+
+Phones, ntfy and webhook channels, alert deliveries, and the relay.
+
+### `POST /api/v1/notifications/devices/register`
+
+Register this phone for alerts. Called by the Wink app after sign-in and whenever its push token or language changes. A phone is found by its push token: a known phone is refreshed and moves to the signed-in user, and keeps its cameras, switches, and quiet hours. When the relay is on and this server is registered with it, the phone is registered at the relay too; if the relay cannot take it, the registration here still succeeds and the error is the phone's LastFailure. Returns 201 for a new phone and 200 for a known one. The push token is encrypted and never returned.
+
+| Body field | Type |
+|---|---|
+| `PushToken` | string |
+| `Platform` | `Ios`, `Android` |
+| `Name` | string |
+| `AppVersion` | string |
+| `Locale` | string |
+
+Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+
+Returns `201` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`.
+
+### `GET /api/v1/notifications/devices`
+
+List devices. Returns one page.
+
+| Query parameter | Type |
+|---|---|
+| `userId` | string |
+| `platform` | `Ios`, `Android` |
+| `cameraId` | string |
+| `active` | boolean |
+| `relayRegistered` | boolean |
+
+Also takes the [paging parameters](#lists).
+
+Returns `200` and a [page](#lists) of records with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`.
+
+### `POST /api/v1/notifications/devices/enumerate`
+
+List devices with a query in the body. Returns one page. Takes the same filters as the GET route.
+
+Body: the query parameters of the `GET` route, with their names in PascalCase.
+
+Returns `200` and a [page](#lists) of records with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`.
+
+### `GET /api/v1/notifications/channels`
+
+List channels. Returns one page.
+
+| Query parameter | Type |
+|---|---|
+| `type` | `Ntfy`, `Webhook` |
+| `cameraId` | string |
+| `active` | boolean |
+
+Also takes the [paging parameters](#lists).
+
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`.
+
+### `POST /api/v1/notifications/channels`
+
+Create a channel. An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret. It is encrypted and never returned.
+
+| Body field | Type |
+|---|---|
+| `Name` | string |
+| `Type` | `Ntfy`, `Webhook` |
+| `Url` | string |
+| `Topic` | string |
+| `AllCameras` | boolean |
+| `CameraIds` | array of string |
+| `MotionAlerts` | boolean |
+| `OfflineAlerts` | boolean |
+| `AttachSnapshot` | boolean |
+| `Active` | boolean |
+
+Returns `201` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`.
+
+### `POST /api/v1/notifications/channels/enumerate`
+
+List channels with a query in the body. Returns one page. Takes the same filters as the GET route.
+
+Body: the query parameters of the `GET` route, with their names in PascalCase.
+
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`.
+
+### `GET /api/v1/notifications/deliveries`
+
+List deliveries. Returns one page.
+
+| Query parameter | Type |
+|---|---|
+| `eventId` | string |
+| `cameraId` | string |
+| `targetId` | string |
+| `outcome` | `Delivered`, `Failed`, `Gone`, `RateLimited`, `Skipped` |
+| `eventType` | `Motion`, `CameraOffline`, `CameraOnline`, `Test` |
+
+Also takes the [paging parameters](#lists).
+
+Returns `200` and a [page](#lists) of records with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+
+Errors: `400`.
+
+### `POST /api/v1/notifications/deliveries/enumerate`
+
+List deliveries with a query in the body. Returns one page. Takes the same filters as the GET route.
+
+Body: the query parameters of the `GET` route, with their names in PascalCase.
+
+Returns `200` and a [page](#lists) of records with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+
+Errors: `400`.
+
+### `GET /api/v1/notifications/relay`
+
+Get the relay status. Whether the relay is on and this server is registered with it, this server's identifier at the relay, when the relay last answered, the last error, and how many phones the relay knows. While the relay is on and this server is registered, the relay's record is asked for at most every 30 seconds. A relay that cannot be reached is shown in LastError, not as an error status.
+
+Returns `200` with `Enabled`, `Url`, `Registered`, `ServerId`, `LastContactUtc`, `LastError`, `DeviceCount`.
+
+### `POST /api/v1/notifications/relay/register`
+
+Register with the relay. Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, and the status is read again. The relay must be on.
+
+Returns `200` with `Enabled`, `Url`, `Registered`, `ServerId`, `LastContactUtc`, `LastError`, `DeviceCount`.
+
+Errors: `502`.
+
+### `DELETE /api/v1/notifications/relay/register`
+
+Leave the relay. Tells the relay to forget this server and its phones, then clears the keys and every phone's link to the relay. Keys the relay no longer accepts and a server it no longer knows are not errors. Idempotent.
+
+Returns `200` with `Enabled`, `Url`, `Registered`, `ServerId`, `LastContactUtc`, `LastError`, `DeviceCount`.
+
+Errors: `502`.
+
+### `GET /api/v1/notifications/devices/{id}`
+
+Get a phone. Returns one record.
+
+Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `404`.
+
+### `PUT /api/v1/notifications/devices/{id}`
+
+Change a phone. Name, cameras, motion and offline switches, quiet hours, pause, and language. CameraIds left out or null keeps the current list, and Locale left out keeps the current language.
+
+| Body field | Type |
+|---|---|
+| `Name` | string |
+| `AllCameras` | boolean |
+| `CameraIds` | array of string |
+| `MotionAlerts` | boolean |
+| `OfflineAlerts` | boolean |
+| `QuietStartMinute` | integer |
+| `QuietEndMinute` | integer |
+| `PausedUntilUtc` | date-time |
+
+Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`, `404`.
+
+### `DELETE /api/v1/notifications/devices/{id}`
+
+Delete a phone. Removes the phone and its camera list, here and at the relay. The app calls it at sign-out.
+
+Returns `204`.
+
+Errors: `404`.
+
+### `POST /api/v1/notifications/devices/{id}/test`
+
+Send a test alert to a phone. Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived.
+
+Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+
+Errors: `404`.
+
+### `GET /api/v1/notifications/devices/{id}/cameras`
+
+List a phone's cameras. The cameras chosen for the phone, used when AllCameras is false. Returns one page.
+
+Also takes the [paging parameters](#lists).
+
+Returns `200` and a [page](#lists) of records with `CameraId`, `CameraName`.
+
+Errors: `404`.
+
+### `POST /api/v1/notifications/devices/{id}/cameras/enumerate`
+
+List a phone's cameras with a query in the body. Returns one page.
+
+Body: the query parameters of the `GET` route, with their names in PascalCase.
+
+Returns `200` and a [page](#lists) of records with `CameraId`, `CameraName`.
+
+Errors: `404`.
+
+### `GET /api/v1/notifications/channels/{id}`
+
+Get a channel. Returns one record.
+
+Returns `200` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `404`.
+
+### `PUT /api/v1/notifications/channels/{id}`
+
+Change a channel. Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. CameraIds left out or null keeps the current list.
+
+| Body field | Type |
+|---|---|
+| `Name` | string |
+| `Type` | `Ntfy`, `Webhook` |
+| `Url` | string |
+| `Topic` | string |
+| `AllCameras` | boolean |
+| `CameraIds` | array of string |
+| `MotionAlerts` | boolean |
+| `OfflineAlerts` | boolean |
+| `AttachSnapshot` | boolean |
+| `Active` | boolean |
+
+Returns `200` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`, `404`.
+
+### `DELETE /api/v1/notifications/channels/{id}`
+
+Delete a channel. Deletes the channel with its secret and camera list.
+
+Returns `204`.
+
+Errors: `404`.
+
+### `POST /api/v1/notifications/channels/{id}/test`
+
+Send a test alert to a channel. Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived.
+
+Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+
+Errors: `404`.
+
+### `GET /api/v1/notifications/channels/{id}/cameras`
+
+List a channel's cameras. The cameras chosen for the channel, used when AllCameras is false. Returns one page.
+
+Also takes the [paging parameters](#lists).
+
+Returns `200` and a [page](#lists) of records with `CameraId`, `CameraName`.
+
+Errors: `404`.
+
+### `POST /api/v1/notifications/channels/{id}/cameras/enumerate`
+
+List a channel's cameras with a query in the body. Returns one page.
+
+Body: the query parameters of the `GET` route, with their names in PascalCase.
+
+Returns `200` and a [page](#lists) of records with `CameraId`, `CameraName`.
+
+Errors: `404`.
+
+### `GET /api/v1/notifications/deliveries/{id}`
+
+Get a delivery. Returns one record.
+
+Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+
+Errors: `404`.
