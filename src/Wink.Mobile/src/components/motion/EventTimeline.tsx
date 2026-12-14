@@ -20,7 +20,7 @@ const MAX_PAGES = 5;
 /** Width of the camera names beside the rows. */
 const NAME_WIDTH = 96;
 const ROW_HEIGHT = 36;
-const LABEL_WIDTH = 48;
+const LABEL_WIDTH = 64;
 
 interface Loaded {
   from: number;
@@ -70,7 +70,9 @@ export function EventTimeline({ range, onRange, onOpen, header }: { range: Timel
   const track = Math.max(120, paneWidth - NAME_WIDTH - spacing.md * 3);
   const every = Math.max(1, Math.ceil((ticks.length * (LABEL_WIDTH + 4)) / track));
   const toReview = data ? data.events.filter((e) => !e.Acknowledged).length : 0;
-  const tickLabel = (at: number) => (range === 'week' ? new Date(at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' }) : formatTime(at, locale, false));
+  // Whole hours need no minutes: "6 PM" fits where "6:00 PM" does not.
+  const tickLabel = (at: number) =>
+    range === 'week' ? new Date(at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' }) : range === 'day' ? new Date(at).toLocaleTimeString(locale, { hour: 'numeric' }) : formatTime(at, locale, false);
   const markLabel = (e: CameraEvent, name: string) =>
     t('timeline.mark', { type: t('enums.eventType.' + e.EventType), camera: isolate(name), time: formatDateTime(e.StartUtc, locale), status: e.Acknowledged ? t('events.reviewed') : t('timeline.notReviewed') });
 
