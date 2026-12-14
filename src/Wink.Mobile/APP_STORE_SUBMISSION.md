@@ -146,9 +146,16 @@ camera,security,nvr,poe,onvif,rtsp,surveillance,selfhosted,cctv,motion,recording
 
 (91 characters.)
 
-### 2.5 What's new (first release)
+### 2.5 What's new
+
+First release:
 
 > First release of Wink for iPhone, iPad, and Android.
+
+The release with phone alerts:
+
+> Alerts on your phone. When a camera sees motion or goes offline, Wink can tell you within seconds, and a tap opens the
+> event. Choose the cameras, set quiet hours, pause alerts, and send a test alert under More, then Alerts.
 
 ### 2.6 Review notes (App Store Connect "Notes"; Play Console "App access")
 
