@@ -386,6 +386,23 @@
   gap: var(--space-3);
 }
 
+.range-fields .form-field {
+  min-width: 0;
+}
+
+/* Safari on iPhone gives a time field its own width and ignores the column, so the fields ran over each other and the
+   card. Without the native look the field takes the width of its column. */
+.range-fields input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  max-width: 100%;
+}
+
+.range-fields input[type='time']::-webkit-date-and-time-value {
+  text-align: start;
+}
+
 .range-delete {
   margin-inline-start: auto;
 }
