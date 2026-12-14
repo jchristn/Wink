@@ -1,0 +1,29 @@
+# Caddy in front of the Wink relay: HTTPS with an automatic certificate for RELAY_DOMAIN, and the admin routes kept off
+# the internet. Admin calls are made over SSH, straight to the relay inside its container (see README.md).
+#
+# compose.yaml carries this same text inline (configs: caddyfile), so the stack needs no other file. Keep the two identical,
+# except that compose.yaml writes each $ as $$.
+
+{$RELAY_DOMAIN} {
+	encode gzip
+
+	# Admin routes answer only on this host, never from outside.
+	@admin {
+		path /api/v1/* /v1.0/settings* /v1.0/restart /v1.0/api/request-history* /swagger*
+		not remote_ip 127.0.0.1
+	}
+	respond @admin 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	request_body {
+		max_size 64KB
+	}
+
+	reverse_proxy wink-relay:8900
+}

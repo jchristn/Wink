@@ -285,7 +285,7 @@ nullable reference types on.
 
 | Table | Prefix | Columns (besides `id`, `createdutc`, `lastupdateutc`) |
 |---|---|---|
-| `servers` | `srv_` | `accesskey` (`access_` plus 32 alphanumerics, unique), `secrethash` (PBKDF2), `secretlastfour`, `name` (sent by the server, for example "Wink 0.1.0"), `version`, `sourceip` at registration, `lastusedutc`, `lastsourceip`, `active`, `disabledreason` |
+| `servers` | `srv_` | `accesskey` (`access_` plus 32 alphanumerics, unique), `secretencrypted` (AES-GCM with the relay's key; see 5.3), `secretlastfour`, `previoussecretencrypted` and `previoussecretexpiresutc` (the secret before the last rotation, accepted until then), `name` (sent by the server, for example "Wink 0.1.0"), `version`, `sourceip` at registration, `lastusedutc`, `lastsourceip`, `active`, `disabledreason` |
 | `devices` | `rdv_` | `serverid`, `platform`, `tokenencrypted` (AES-GCM with the relay's key; an Expo push token), `tokenhash` (unique per server), `lastpushutc`, `lastfailureutc`, `lastfailure`, `active` |
 | `pushes` | `psh_` | `serverid`, `deviceid`, `platform`, `outcome`, `providerstatus`, `providerreason`, `ticketid` (Expo's), `receiptcheckedutc`, `durationms` (no alert text, no event ID, no camera name) |
 | `nonces` | none | `accesskey`, `nonce`, `expiresutc` (replay protection, pruned every minute) |
@@ -306,8 +306,10 @@ Three kinds of caller, each with one scheme:
   `x-access-key`, `x-date` (RFC 3339 UTC), `x-nonce` (at least 16 random bytes, base64url), and `x-signature`, the
   base64url HMAC-SHA256 of `METHOD\nPATH\nCANONICAL_QUERY\nx-date\nx-nonce\nSHA256_HEX(BODY)` with the secret key. Skew is
   limited to 300 seconds (`ClockSkewSeconds`), nonces are unique per key within that window, and the comparison is
-  constant time. The secret is returned once at registration; the relay keeps only a PBKDF2 hash and the last four
-  characters. Sending the secret directly (`x-secret-key`) is not accepted.
+  constant time. The secret is returned once at registration. Checking an HMAC needs the secret itself, so the relay
+  keeps it encrypted (AES-GCM with the relay's key, as for push tokens) with its last four characters, not a one-way
+  hash. After a rotation the previous secret is accepted for `RotationGraceSeconds` (default 300). Sending the secret
+  directly (`x-secret-key`) is not accepted.
 - **The publisher**, `x-api-key` on `/api/v1/...` admin routes only, compared in constant time, never accepted on data
   routes, and every use audited. The key comes from `WINK_RELAY_ADMIN_KEY` and is rotated by changing the variable and
   restarting.
@@ -642,7 +644,7 @@ roles, and the report says so. The report goes in `user-testing/<date>-alerts.md
 | BACKEND_ARCHITECTURE, Request capture | Request history on | On the relay it exists but `Enabled` is `false` by default | Captured bodies would hold push tokens and alert text, which the relay promises not to keep. The standard allows turning it off. |
 | AUTHENTICATION, Multi-tenant model, RBAC | Tenants, users, roles, permissions | The relay's tenant is a registered server; there are no users or roles. The publisher is one admin key. | The relay has one operator and many machine callers. Isolation by server ID keeps the isolation rules that matter. |
 | AUTHENTICATION, Lockout | No rule given | Registration is rate limited per IP; bad signatures are rate limited per access key (20 a minute, then 429 for 10 minutes) | Fills the gap the standard leaves for machine callers. |
-| AUTHENTICATION, Passwords | SHA-256 | PBKDF2 for the relay's server secrets, as Wink does for passwords | Matches Wink and is the stronger choice. |
+| AUTHENTICATION, Passwords | SHA-256 | Server secrets are stored encrypted (AES-GCM with the relay's key), not hashed | Signed requests need the secret to check the HMAC, so a one-way hash cannot work. The encryption key is only in the environment, never in the database or the image. |
 | FRONTEND_ARCHITECTURE | A dashboard per service | The relay has none | Admin work is rare and done over SSH with the API and Grafana. A public admin page would be one more thing to attack. |
 | INSTALLERS, GitHub Releases | Native installers for daemons | None for the relay | It is a Docker service run only by the publisher. |
 | BACKEND_ARCHITECTURE, CORS | Preflight and PostRouting handlers | Registered, with no allowed origins | No browser ever calls the relay. |

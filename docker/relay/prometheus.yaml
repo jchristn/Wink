@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # The relay's in-process Prometheus endpoint (Radiant). Carries the wink_relay_* application metrics, Watson's HTTP
+  # metrics, outbound HTTP client metrics (calls to Expo), and .NET runtime metrics.
+  - job_name: 'wink-relay'
+    metrics_path: '/metrics'
+    # Scrape the classic text format. With OpenMetrics negotiation Prometheus 3 receives dotted UTF-8 names and
+    # rejects the scrape because "# UNIT" is not a suffix of the dotted name.
+    scrape_protocols: ['PrometheusText0.0.4']
+    static_configs:
+      - targets: ['wink-relay:9466']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['127.0.0.1:9090']

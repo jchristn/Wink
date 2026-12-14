@@ -73,3 +73,10 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - Privacy policy in `PRIVACY.md`, linked from the mobile app.
 - Runs in Docker with SQLite. Settings, database, video, and logs are in folders next to `compose.yaml`. Prometheus, Tempo, Loki,
   and Grafana are optional.
+- The Wink notification relay (`src/Wink.Relay.Server`, image `jchristn77/wink-relay`), run only by the publisher at
+  `relay.usewink.net`, sends phone alerts through Expo's push service. A Wink server registers anonymously, signs every
+  request with HMAC-SHA256, registers its phones' Expo push tokens (stored encrypted), and sends alerts whose title and
+  body are never stored, logged, or traced. Limits per server, per device, and per registering address; lockout after
+  repeated bad signatures; Expo receipts mark gone phones; admin routes for the publisher; Docker Compose with Caddy, a
+  runbook, and three Grafana dashboards in `docker/relay`. The C# client `Wink.Relay.Sdk` is in `sdk/csharp`, with the
+  signing scheme documented for other languages.
