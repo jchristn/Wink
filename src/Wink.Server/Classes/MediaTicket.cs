@@ -39,6 +39,11 @@ namespace Wink.Server.Classes
         public string? SessionId { get; set; } = null;
 
         /// <summary>
+        /// True for a picture link in a webhook alert. It works without a session until it expires.
+        /// </summary>
+        public bool Alert { get; set; } = false;
+
+        /// <summary>
         /// Expiry.
         /// </summary>
         public DateTime ExpiresUtc { get; set; } = DateTime.UtcNow;

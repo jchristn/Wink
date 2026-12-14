@@ -24,7 +24,10 @@ namespace Test.Shared
                     CameraSuite.Create(),
                     DiscoverySuite.Create(),
                     DeviceSuite.Create(),
-                    AiSuite.Create()
+                    AiSuite.Create(),
+                    NotificationSenderSuite.Create(),
+                    NotificationSuite.Create(),
+                    NotificationRouteSuite.Create()
                 };
 
                 suites.AddRange(DatabaseSuite.Create());

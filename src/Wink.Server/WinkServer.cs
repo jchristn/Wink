@@ -136,6 +136,7 @@ namespace Wink.Server
             _Maintenance = new MaintenanceService(_Database, _Context.Retention, _Context.Authentication, _Context.Tickets, () => _SettingsManager.Settings, _Logging);
             _Maintenance.Start();
             await _Context.Cameras.StartAsync(token).ConfigureAwait(false);
+            _Context.Notifications.Start();
             await _Context.Clips.StartAsync(token).ConfigureAwait(false);
             _Context.Discovery.Start();
             _Context.Devices.Start();
@@ -158,6 +159,10 @@ namespace Wink.Server
             new ShareRoutes(_Context).Register(_Routes);
             new SettingsRoutes(_Context).Register(_Routes);
             new RequestHistoryRoutes(_Context).Register(_Routes);
+            new NotificationDeviceRoutes(_Context).Register(_Routes);
+            new NotificationChannelRoutes(_Context).Register(_Routes);
+            new NotificationDeliveryRoutes(_Context).Register(_Routes);
+            new RelayRoutes(_Context).Register(_Routes);
 
             _Server.Start(token);
             _Logging.Info(_Header + "listening on " + BaseUrl);
@@ -185,6 +190,7 @@ namespace Wink.Server
                 await _Context.Devices.StopAsync().ConfigureAwait(false);
                 await _Context.Discovery.StopAsync().ConfigureAwait(false);
                 await _Context.Clips.StopAsync().ConfigureAwait(false);
+                await _Context.Notifications.StopAsync(token).ConfigureAwait(false);
                 await _Context.Cameras.StopAsync().ConfigureAwait(false);
                 await _Context.Audit.StopAsync().ConfigureAwait(false);
             }
@@ -232,6 +238,7 @@ namespace Wink.Server
                 _Context?.Devices.Dispose();
                 _Context?.Discovery.Dispose();
                 _Context?.Clips.Dispose();
+                _Context?.Notifications.Dispose();
                 _Context?.Cameras.Dispose();
                 _Capture?.Dispose();
                 _Database?.Dispose();
@@ -287,6 +294,7 @@ namespace Wink.Server
                 AddTag(openApi, "Audit", "Security events.");
                 AddTag(openApi, "Settings", "Server settings and restart.");
                 AddTag(openApi, "Request History", "Captured requests.");
+                AddTag(openApi, "Alerts", "Phones, ntfy and webhook channels, alert deliveries, and the relay.");
             });
 
             return server;

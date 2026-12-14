@@ -84,8 +84,10 @@ namespace Wink.Server.Services
             int requests = await _Database.RequestHistory.PruneAsync(now.AddDays(-settings.RequestHistory.RetentionDays), token).ConfigureAwait(false);
             int sessions = await _Database.Sessions.PruneAsync(now.AddDays(-7), token).ConfigureAwait(false);
             int audits = await _Database.AuditRecords.PruneAsync(now.AddDays(-settings.Security.AuditRetentionDays), token).ConfigureAwait(false);
-            if (requests + sessions + audits > 0) _Logging.Info(_Header + "removed " + requests + " request(s), " + sessions + " session(s), and " + audits + " audit record(s)");
-            return requests + sessions + audits;
+            int alerts = await _Database.NotificationDeliveries.PruneAsync(now.AddDays(-settings.Notifications.DeliveryRetentionDays), token).ConfigureAwait(false);
+            if (requests + sessions + audits + alerts > 0)
+                _Logging.Info(_Header + "removed " + requests + " request(s), " + sessions + " session(s), " + audits + " audit record(s), and " + alerts + " alert delivery record(s)");
+            return requests + sessions + audits + alerts;
         }
 
         /// <summary>

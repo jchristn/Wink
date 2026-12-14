@@ -104,6 +104,39 @@ namespace Wink.Core.Database.Sqlite.Queries
                     "ALTER TABLE cameras ADD COLUMN motionzones TEXT NULL",
                     "ALTER TABLE cameras ADD COLUMN stillretentionhours INTEGER NULL",
                     "ALTER TABLE recordings ADD COLUMN motionwatched INTEGER NOT NULL DEFAULT 0"
+                }),
+                new SchemaMigration(4, "Alerts to phones, ntfy, and webhooks", new List<string>
+                {
+                    "CREATE TABLE IF NOT EXISTS notificationdevices (id TEXT NOT NULL PRIMARY KEY, userid TEXT NOT NULL, name TEXT NOT NULL, "
+                    + "platform TEXT NOT NULL, pushtokenencrypted TEXT NULL, pushtokenhash TEXT NOT NULL, tokenlastfour TEXT NULL, appversion TEXT "
+                    + "NULL, locale TEXT NULL, allcameras INTEGER NOT NULL, motionalerts INTEGER NOT NULL, offlinealerts INTEGER NOT NULL, "
+                    + "quietstartminute INTEGER NULL, quietendminute INTEGER NULL, pauseduntilutc TEXT NULL, relaydeviceid TEXT NULL, "
+                    + "lastdeliveredutc TEXT NULL, lastfailureutc TEXT NULL, lastfailure TEXT NULL, active INTEGER NOT NULL, inactivereason TEXT "
+                    + "NULL, createdutc TEXT NOT NULL, lastupdateutc TEXT NOT NULL)",
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_notificationdevices_pushtokenhash ON notificationdevices (pushtokenhash)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevices_userid ON notificationdevices (userid)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevices_name ON notificationdevices (name)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevices_createdutc ON notificationdevices (createdutc)",
+                    "CREATE TABLE IF NOT EXISTS notificationdevicecameras (deviceid TEXT NOT NULL, cameraid TEXT NOT NULL, PRIMARY KEY (deviceid, "
+                    + "cameraid))",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevicecameras_cameraid ON notificationdevicecameras (cameraid)",
+                    "CREATE TABLE IF NOT EXISTS notificationchannels (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, url "
+                    + "TEXT NOT NULL, topic TEXT NULL, secretencrypted TEXT NULL, secretlastfour TEXT NULL, allcameras INTEGER NOT NULL, motionalerts"
+                    + " INTEGER NOT NULL, offlinealerts INTEGER NOT NULL, attachsnapshot INTEGER NOT NULL, lastdeliveredutc TEXT NULL, lastfailureutc"
+                    + " TEXT NULL, lastfailure TEXT NULL, active INTEGER NOT NULL, createdutc TEXT NOT NULL, lastupdateutc TEXT NOT NULL)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationchannels_name ON notificationchannels (name)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationchannels_createdutc ON notificationchannels (createdutc)",
+                    "CREATE TABLE IF NOT EXISTS notificationchannelcameras (channelid TEXT NOT NULL, cameraid TEXT NOT NULL, PRIMARY KEY "
+                    + "(channelid, cameraid))",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationchannelcameras_cameraid ON notificationchannelcameras (cameraid)",
+                    "CREATE TABLE IF NOT EXISTS notificationdeliveries (id TEXT NOT NULL PRIMARY KEY, eventid TEXT NULL, cameraid TEXT NULL, "
+                    + "eventtype TEXT NOT NULL, targettype TEXT NOT NULL, targetid TEXT NOT NULL, sender TEXT NOT NULL, outcome TEXT NOT NULL, "
+                    + "statuscode INTEGER NULL, error TEXT NULL, attempts INTEGER NOT NULL, durationms INTEGER NOT NULL, createdutc TEXT NOT NULL, "
+                    + "lastupdateutc TEXT NOT NULL)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_createdutc ON notificationdeliveries (createdutc)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_eventid ON notificationdeliveries (eventid)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_cameraid ON notificationdeliveries (cameraid)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_targetid ON notificationdeliveries (targetid)"
                 })
             };
         }

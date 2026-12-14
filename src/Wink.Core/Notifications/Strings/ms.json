@@ -1,0 +1,10 @@
+{
+  "appName": "Wink",
+  "motion": "Gerakan di {camera}",
+  "motionGeneric": "Gerakan dikesan",
+  "offline": "{camera} di luar talian",
+  "offlineGeneric": "Sebuah kamera di luar talian",
+  "online": "{camera} dalam talian semula",
+  "onlineGeneric": "Sebuah kamera dalam talian semula",
+  "test": "Amaran ujian. Amaran sampai ke telefon ini."
+}

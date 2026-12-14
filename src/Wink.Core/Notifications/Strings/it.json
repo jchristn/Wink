@@ -1,0 +1,10 @@
+{
+  "appName": "Wink",
+  "motion": "Movimento su {camera}",
+  "motionGeneric": "Movimento rilevato",
+  "offline": "{camera} è offline",
+  "offlineGeneric": "Una telecamera è offline",
+  "online": "{camera} è di nuovo online",
+  "onlineGeneric": "Una telecamera è di nuovo online",
+  "test": "Avviso di prova. Gli avvisi arrivano su questo telefono."
+}

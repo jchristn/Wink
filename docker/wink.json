@@ -71,6 +71,23 @@
     "TimeoutMs": 120000,
     "MaxOutputTokens": 512
   },
+  "Notifications": {
+    "Enable": true,
+    "CooldownSeconds": 120,
+    "IncludeCameraNames": true,
+    "SendTimeoutMs": 10000,
+    "MaxAttempts": 3,
+    "SnapshotWaitSeconds": 5,
+    "WebhookLinkMinutes": 60,
+    "DeliveryRetentionDays": 30,
+    "PublicUrl": null,
+    "Relay": {
+      "Enable": false,
+      "Url": "https://relay.usewink.net",
+      "AccessKey": null,
+      "SecretKey": null
+    }
+  },
   "RequestHistory": {
     "Enable": true,
     "MaxRequestBodyBytes": 65536,

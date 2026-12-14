@@ -27,7 +27,9 @@ namespace Wink.Core.Database.Common
         private static readonly string[] _CascadeStatements = new string[]
         {
             "DELETE FROM authsessions WHERE userid = @id",
-            "DELETE FROM credentials WHERE userid = @id"
+            "DELETE FROM credentials WHERE userid = @id",
+            "DELETE FROM notificationdevicecameras WHERE deviceid IN (SELECT id FROM notificationdevices WHERE userid = @id)",
+            "DELETE FROM notificationdevices WHERE userid = @id"
         };
 
         #endregion

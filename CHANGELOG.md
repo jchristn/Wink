@@ -4,6 +4,17 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 
 ## v0.1.0 (alpha, not released)
 
+- Alerts. Motion, a camera going offline, and a camera coming back can send an alert to phones with the Wink app, to an
+  ntfy topic, and to a webhook. Each phone and channel chooses its cameras and whether it wants motion or offline alerts;
+  phones also have quiet hours in the household time zone and a pause. Alerts for the same camera and kind wait
+  `Notifications.CooldownSeconds` (120 by default), are retried when the failure may pass, and are listed with their
+  outcome under deliveries for `Notifications.DeliveryRetentionDays`. Phones get the text in their own language (12
+  languages). Webhooks are signed: `X-Wink-Timestamp` holds the Unix time in seconds, and `X-Wink-Signature` the lowercase
+  hexadecimal HMAC-SHA256, keyed with the channel secret, of the timestamp, a period, and the body. ntfy alerts can carry
+  the event's picture. New settings block `Notifications` (with `PublicUrl` for links, and `Relay` for the Wink
+  notification relay, which is not part of this build yet), the variables `WINK_RELAY_URL`, `WINK_RELAY_ACCESS_KEY`, and
+  `WINK_RELAY_SECRET_KEY`, endpoints under `/api/v1/notifications`, schema migration 4, and the Grafana dashboard
+  "Wink Alerts".
 - Finds ONVIF cameras on the network, reads their make and model, and shows which are online.
 - Records all day or on motion, and deletes recordings after `Recording.RetentionHours` (7 days by default).
 - Playback of any camera at any recorded time, saved clips with their own retention, downloads, and deleting video by camera

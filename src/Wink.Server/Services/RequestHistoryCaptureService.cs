@@ -3,7 +3,10 @@ namespace Wink.Server.Services
     using System;
     using System.Collections.Generic;
     using System.Collections.Specialized;
+    using System.Linq;
     using System.Text;
+    using System.Text.Json;
+    using System.Text.Json.Nodes;
     using System.Threading;
     using System.Threading.Channels;
     using System.Threading.Tasks;
@@ -60,6 +63,12 @@ namespace Wink.Server.Services
         private static readonly HashSet<string> _SecretHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "authorization", "proxy-authorization", "cookie", "set-cookie", "x-email"
+        };
+
+        // Body fields that hold secrets on paths whose bodies are otherwise kept, such as push tokens and channel secrets.
+        private static readonly HashSet<string> _SecretFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "PushToken", "Secret"
         };
 
         private const string HistoryPrefix = "/v1.0/api/request-history";
@@ -233,7 +242,7 @@ namespace Wink.Server.Services
             else
             {
                 bool truncated;
-                entry.RequestBody = Clip(requestBody, settings.MaxRequestBodyBytes, out truncated);
+                entry.RequestBody = Clip(RedactFields(requestBody), settings.MaxRequestBodyBytes, out truncated);
                 entry.RequestBodyTruncated = truncated;
             }
 
@@ -263,6 +272,43 @@ namespace Wink.Server.Services
             if (_SecretHeaders.Contains(name)) return true;
             string lower = name.ToLowerInvariant();
             return lower.Contains("api-key") || lower.Contains("apikey") || lower.Contains("token") || lower.Contains("secret") || lower.Contains("password");
+        }
+
+        /// <summary>
+        /// Replace the values of secret fields in a JSON body, such as PushToken and Secret, at any depth. A body that is
+        /// not JSON, or has no such field, is returned unchanged.
+        /// </summary>
+        /// <param name="body">Request body.</param>
+        /// <returns>Body with secret fields redacted.</returns>
+        public static string RedactFields(string body)
+        {
+            if (String.IsNullOrEmpty(body)) return body;
+            bool mentions = false;
+            foreach (string field in _SecretFields)
+            {
+                if (body.IndexOf(field, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    mentions = true;
+                    break;
+                }
+            }
+
+            if (!mentions) return body;
+
+            JsonNode? node;
+            try
+            {
+                node = JsonNode.Parse(body);
+            }
+            catch (JsonException)
+            {
+                // JSON that does not parse could still hold a token, so nothing is kept. Other text is kept as it is.
+                string trimmed = body.TrimStart();
+                return trimmed.StartsWith('{') || trimmed.StartsWith('[') ? Redacted : body;
+            }
+
+            if (node == null || !RedactNode(node)) return body;
+            return node.ToJsonString();
         }
 
         /// <summary>
@@ -332,6 +378,39 @@ namespace Wink.Server.Services
             catch (OperationCanceledException)
             {
             }
+        }
+
+        private static bool RedactNode(JsonNode node)
+        {
+            bool changed = false;
+            if (node is JsonObject obj)
+            {
+                foreach (string key in obj.Select(kvp => kvp.Key).ToList())
+                {
+                    JsonNode? child = obj[key];
+                    if (_SecretFields.Contains(key))
+                    {
+                        if (child != null)
+                        {
+                            obj[key] = Redacted;
+                            changed = true;
+                        }
+                    }
+                    else if (child != null && RedactNode(child))
+                    {
+                        changed = true;
+                    }
+                }
+            }
+            else if (node is JsonArray array)
+            {
+                foreach (JsonNode? child in array)
+                {
+                    if (child != null && RedactNode(child)) changed = true;
+                }
+            }
+
+            return changed;
         }
 
         private static void CopyHeaders(NameValueCollection? source, Dictionary<string, string> target)

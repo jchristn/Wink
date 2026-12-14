@@ -21,6 +21,11 @@ namespace Wink.Core.Observability
         /// </summary>
         public static Func<int>? LiveStreamsProvider { get; set; } = null;
 
+        /// <summary>
+        /// Supplies the number of active phones that get alerts, for each platform.
+        /// </summary>
+        public static Func<IReadOnlyDictionary<string, int>>? NotificationDevicesProvider { get; set; } = null;
+
         #endregion
 
         #region Private-Members
@@ -37,6 +42,10 @@ namespace Wink.Core.Observability
         private static readonly Histogram<double> _AnalysisDuration = _Meter.CreateHistogram<double>(TelemetryNames.AnalysisDuration, "s", "AI description duration.");
         private static readonly Counter<long> _Auth = _Meter.CreateCounter<long>(TelemetryNames.AuthRequests, "{request}", "Authentication outcomes.");
         private static readonly Counter<long> _Authz = _Meter.CreateCounter<long>(TelemetryNames.AuthzRequests, "{request}", "Authorization outcomes.");
+        private static readonly Counter<long> _Notifications = _Meter.CreateCounter<long>(TelemetryNames.NotificationsTotal, "{alert}", "Alerts by sender, outcome, and event type.");
+        private static readonly Histogram<double> _NotificationDuration = _Meter.CreateHistogram<double>(TelemetryNames.NotificationsDuration, "s", "Time to send one alert, over every attempt.");
+        private static readonly Counter<long> _NotificationsDropped = _Meter.CreateCounter<long>(TelemetryNames.NotificationsDropped, "{alert}", "Alerts dropped because the queue was full.");
+        private static readonly Histogram<double> _NotificationStage = _Meter.CreateHistogram<double>(TelemetryNames.NotificationsStageDuration, "s", "Time in each stage of an alert.");
 
         #endregion
 
@@ -46,6 +55,7 @@ namespace Wink.Core.Observability
         {
             _Meter.CreateObservableGauge<int>(TelemetryNames.CameraStatus, ObserveCameras, "{camera}", "Cameras by status.");
             _Meter.CreateObservableGauge<int>(TelemetryNames.LiveStreams, () => LiveStreamsProvider?.Invoke() ?? 0, "{stream}", "Live streams running.");
+            _Meter.CreateObservableGauge<int>(TelemetryNames.NotificationsDevices, ObserveNotificationDevices, "{device}", "Active phones that get alerts, by platform.");
         }
 
         #endregion
@@ -123,6 +133,37 @@ namespace Wink.Core.Observability
             _Auth.Add(1, Tag("scheme", scheme), Tag("outcome", outcome));
         }
 
+        /// <summary>
+        /// Record one alert to one phone or channel.
+        /// </summary>
+        /// <param name="sender">Relay, Ntfy, or Webhook.</param>
+        /// <param name="outcome">Outcome.</param>
+        /// <param name="eventType">Event type.</param>
+        /// <param name="seconds">Time spent sending, or null when it was not sent.</param>
+        public static void RecordNotification(string sender, string outcome, string eventType, double? seconds)
+        {
+            _Notifications.Add(1, Tag("sender", sender), Tag("outcome", outcome), Tag("event_type", eventType));
+            if (seconds != null) _NotificationDuration.Record(seconds.Value, Tag("sender", sender));
+        }
+
+        /// <summary>
+        /// Record an alert dropped because the queue was full.
+        /// </summary>
+        public static void RecordNotificationDropped()
+        {
+            _NotificationsDropped.Add(1);
+        }
+
+        /// <summary>
+        /// Record the time an alert spent in one stage.
+        /// </summary>
+        /// <param name="stage">queued, rules, or send.</param>
+        /// <param name="seconds">Duration.</param>
+        public static void RecordNotificationStage(string stage, double seconds)
+        {
+            _NotificationStage.Record(Math.Max(0, seconds), Tag("stage", stage));
+        }
+
         #endregion
 
         #region Private-Methods
@@ -130,6 +171,16 @@ namespace Wink.Core.Observability
         private static KeyValuePair<string, object?> Tag(string name, string value)
         {
             return new KeyValuePair<string, object?>(name, value);
+        }
+
+        private static IEnumerable<Measurement<int>> ObserveNotificationDevices()
+        {
+            IReadOnlyDictionary<string, int>? counts = NotificationDevicesProvider?.Invoke();
+            if (counts == null) yield break;
+            foreach (KeyValuePair<string, int> kvp in counts)
+            {
+                yield return new Measurement<int>(kvp.Value, Tag("platform", kvp.Key));
+            }
         }
 
         private static IEnumerable<Measurement<int>> ObserveCameras()

@@ -14,6 +14,7 @@ namespace Wink.Core.Cameras
     using Wink.Core.Enums;
     using Wink.Core.Exceptions;
     using Wink.Core.Models;
+    using Wink.Core.Notifications;
     using Wink.Core.Observability;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
@@ -55,6 +56,11 @@ namespace Wink.Core.Cameras
         /// Live streams.
         /// </summary>
         public LiveStreamManager Live { get; }
+
+        /// <summary>
+        /// Sends alerts for camera events, or null for none.
+        /// </summary>
+        public INotificationService? Notifications { get; set; } = null;
 
         #endregion
 
@@ -227,6 +233,21 @@ namespace Wink.Core.Cameras
         public void OnMotionStarted(Camera camera, CameraEvent cameraEvent)
         {
             _ = Task.Run(() => SnapshotAsync(camera, cameraEvent, _Stopping.Token));
+        }
+
+        /// <inheritdoc />
+        public void OnCameraEvent(Camera camera, CameraEvent cameraEvent)
+        {
+            INotificationService? notifications = Notifications;
+            if (notifications == null) return;
+            try
+            {
+                notifications.Enqueue(camera, cameraEvent);
+            }
+            catch (Exception ex)
+            {
+                Logging.Warn(_Header + "could not queue an alert: " + ex.Message);
+            }
         }
 
         /// <summary>

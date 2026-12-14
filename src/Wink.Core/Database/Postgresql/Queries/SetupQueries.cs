@@ -109,6 +109,41 @@ namespace Wink.Core.Database.Postgresql.Queries
                     "ALTER TABLE cameras ADD COLUMN IF NOT EXISTS motionzones VARCHAR(256) NULL",
                     "ALTER TABLE cameras ADD COLUMN IF NOT EXISTS stillretentionhours INTEGER NULL",
                     "ALTER TABLE recordings ADD COLUMN IF NOT EXISTS motionwatched BOOLEAN NOT NULL DEFAULT FALSE"
+                }),
+                new SchemaMigration(4, "Alerts to phones, ntfy, and webhooks", new List<string>
+                {
+                    "CREATE TABLE IF NOT EXISTS notificationdevices (id VARCHAR(64) NOT NULL PRIMARY KEY, userid VARCHAR(64) NOT NULL, name "
+                    + "VARCHAR(128) NOT NULL, platform VARCHAR(32) NOT NULL, pushtokenencrypted TEXT NULL, pushtokenhash VARCHAR(64) NOT NULL, "
+                    + "tokenlastfour VARCHAR(8) NULL, appversion VARCHAR(64) NULL, locale VARCHAR(35) NULL, allcameras BOOLEAN NOT NULL, motionalerts"
+                    + " BOOLEAN NOT NULL, offlinealerts BOOLEAN NOT NULL, quietstartminute INTEGER NULL, quietendminute INTEGER NULL, pauseduntilutc "
+                    + "TIMESTAMPTZ NULL, relaydeviceid VARCHAR(64) NULL, lastdeliveredutc TIMESTAMPTZ NULL, lastfailureutc TIMESTAMPTZ NULL, "
+                    + "lastfailure VARCHAR(512) NULL, active BOOLEAN NOT NULL, inactivereason VARCHAR(32) NULL, createdutc TIMESTAMPTZ NOT NULL, "
+                    + "lastupdateutc TIMESTAMPTZ NOT NULL)",
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_notificationdevices_pushtokenhash ON notificationdevices (pushtokenhash)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevices_userid ON notificationdevices (userid)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevices_name ON notificationdevices (name)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevices_createdutc ON notificationdevices (createdutc)",
+                    "CREATE TABLE IF NOT EXISTS notificationdevicecameras (deviceid VARCHAR(64) NOT NULL, cameraid VARCHAR(64) NOT NULL, PRIMARY "
+                    + "KEY (deviceid, cameraid))",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdevicecameras_cameraid ON notificationdevicecameras (cameraid)",
+                    "CREATE TABLE IF NOT EXISTS notificationchannels (id VARCHAR(64) NOT NULL PRIMARY KEY, name VARCHAR(128) NOT NULL, type "
+                    + "VARCHAR(32) NOT NULL, url VARCHAR(2048) NOT NULL, topic VARCHAR(64) NULL, secretencrypted TEXT NULL, secretlastfour VARCHAR(8)"
+                    + " NULL, allcameras BOOLEAN NOT NULL, motionalerts BOOLEAN NOT NULL, offlinealerts BOOLEAN NOT NULL, attachsnapshot BOOLEAN NOT "
+                    + "NULL, lastdeliveredutc TIMESTAMPTZ NULL, lastfailureutc TIMESTAMPTZ NULL, lastfailure VARCHAR(512) NULL, active BOOLEAN NOT "
+                    + "NULL, createdutc TIMESTAMPTZ NOT NULL, lastupdateutc TIMESTAMPTZ NOT NULL)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationchannels_name ON notificationchannels (name)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationchannels_createdutc ON notificationchannels (createdutc)",
+                    "CREATE TABLE IF NOT EXISTS notificationchannelcameras (channelid VARCHAR(64) NOT NULL, cameraid VARCHAR(64) NOT NULL, PRIMARY "
+                    + "KEY (channelid, cameraid))",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationchannelcameras_cameraid ON notificationchannelcameras (cameraid)",
+                    "CREATE TABLE IF NOT EXISTS notificationdeliveries (id VARCHAR(64) NOT NULL PRIMARY KEY, eventid VARCHAR(64) NULL, cameraid "
+                    + "VARCHAR(64) NULL, eventtype VARCHAR(32) NOT NULL, targettype VARCHAR(32) NOT NULL, targetid VARCHAR(64) NOT NULL, sender "
+                    + "VARCHAR(32) NOT NULL, outcome VARCHAR(32) NOT NULL, statuscode INTEGER NULL, error VARCHAR(512) NULL, attempts INTEGER NOT "
+                    + "NULL, durationms BIGINT NOT NULL, createdutc TIMESTAMPTZ NOT NULL, lastupdateutc TIMESTAMPTZ NOT NULL)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_createdutc ON notificationdeliveries (createdutc)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_eventid ON notificationdeliveries (eventid)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_cameraid ON notificationdeliveries (cameraid)",
+                    "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_targetid ON notificationdeliveries (targetid)"
                 })
             };
         }

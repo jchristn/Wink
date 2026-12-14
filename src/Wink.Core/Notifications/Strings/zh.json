@@ -1,0 +1,10 @@
+{
+  "appName": "Wink",
+  "motion": "{camera}检测到移动",
+  "motionGeneric": "检测到移动",
+  "offline": "{camera}已离线",
+  "offlineGeneric": "有摄像头离线",
+  "online": "{camera}已恢复在线",
+  "onlineGeneric": "有摄像头恢复在线",
+  "test": "测试提醒。提醒可以送达这部手机。"
+}

@@ -5,6 +5,7 @@ namespace Wink.Server.Classes
     using Wink.Core.Cameras;
     using Wink.Core.Cameras.Devices;
     using Wink.Core.Database;
+    using Wink.Core.Notifications;
     using Wink.Core.Security;
     using Wink.Core.Settings;
     using Wink.Server.Services;
@@ -98,6 +99,16 @@ namespace Wink.Server.Classes
         public MediaTicketService Tickets { get; }
 
         /// <summary>
+        /// Alerts to phones, ntfy, and webhooks.
+        /// </summary>
+        public NotificationService Notifications { get; }
+
+        /// <summary>
+        /// Checks and applies changes to phones and alert channels.
+        /// </summary>
+        public NotificationEditor NotificationEditor { get; }
+
+        /// <summary>
         /// When the server started.
         /// </summary>
         public DateTime StartedUtc { get; } = DateTime.UtcNow;
@@ -142,6 +153,13 @@ namespace Wink.Server.Classes
             Setup = new CameraSetup(Protector, live, discovery);
             Discovery = new DiscoveryService(database, Protector, live, logging, Cameras.ApplyAsync, discovery);
             Devices = new CameraDeviceService(database, Protector, live, logging, null, discovery?.WebPort ?? 80);
+
+            NotificationLinks links = new NotificationLinks(live, Tickets.CreateAlertSnapshotPath);
+            NotificationSnapshotSource snapshots = new NotificationSnapshotSource(database, Cameras.Storage);
+            Notifications = new NotificationService(database, Protector, live, logging, snapshots, links);
+            // RELAY-INTEGRATION: add the relay sender here with Notifications.AddSender, once the relay SDK is part of the build.
+            NotificationEditor = new NotificationEditor(database, Protector);
+            Cameras.Notifications = Notifications;
         }
 
         #endregion

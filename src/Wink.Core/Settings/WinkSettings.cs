@@ -181,6 +181,21 @@ namespace Wink.Core.Settings
         }
 
         /// <summary>
+        /// Alerts to phones, ntfy, and webhooks.
+        /// </summary>
+        public NotificationSettings Notifications
+        {
+            get
+            {
+                return _Notifications;
+            }
+            set
+            {
+                _Notifications = value ?? new NotificationSettings();
+            }
+        }
+
+        /// <summary>
         /// Request history.
         /// </summary>
         public RequestHistorySettings RequestHistory
@@ -240,6 +255,7 @@ namespace Wink.Core.Settings
         private DiscoverySettings _Discovery = new DiscoverySettings();
         private CameraSettings _Cameras = new CameraSettings();
         private AnalysisSettings _Analysis = new AnalysisSettings();
+        private NotificationSettings _Notifications = new NotificationSettings();
         private RequestHistorySettings _RequestHistory = new RequestHistorySettings();
         private LoggingSettings _Logging = new LoggingSettings();
         private TelemetrySettings _Telemetry = new TelemetrySettings();

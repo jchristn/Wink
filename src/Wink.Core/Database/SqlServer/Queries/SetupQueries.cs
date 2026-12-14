@@ -141,6 +141,54 @@ namespace Wink.Core.Database.SqlServer.Queries
                 {
                     "IF COL_LENGTH(N'dbo.cameras', N'motionzones') IS NULL ALTER TABLE dbo.cameras ADD motionzones NVARCHAR(256) NULL, stillretentionhours INT NULL",
                     "IF COL_LENGTH(N'dbo.recordings', N'motionwatched') IS NULL ALTER TABLE dbo.recordings ADD motionwatched BIT NOT NULL CONSTRAINT df_recordings_motionwatched DEFAULT 0"
+                }),
+                new SchemaMigration(4, "Alerts to phones, ntfy, and webhooks", new List<string>
+                {
+                    "IF OBJECT_ID(N'dbo.notificationdevices', N'U') IS NULL CREATE TABLE dbo.notificationdevices (id NVARCHAR(64) NOT NULL PRIMARY "
+                    + "KEY, userid NVARCHAR(64) NOT NULL, name NVARCHAR(128) NOT NULL, platform NVARCHAR(32) NOT NULL, pushtokenencrypted "
+                    + "NVARCHAR(MAX) NULL, pushtokenhash NVARCHAR(64) NOT NULL, tokenlastfour NVARCHAR(8) NULL, appversion NVARCHAR(64) NULL, locale "
+                    + "NVARCHAR(35) NULL, allcameras BIT NOT NULL, motionalerts BIT NOT NULL, offlinealerts BIT NOT NULL, quietstartminute INT NULL, "
+                    + "quietendminute INT NULL, pauseduntilutc DATETIME2(7) NULL, relaydeviceid NVARCHAR(64) NULL, lastdeliveredutc DATETIME2(7) "
+                    + "NULL, lastfailureutc DATETIME2(7) NULL, lastfailure NVARCHAR(512) NULL, active BIT NOT NULL, inactivereason NVARCHAR(32) NULL,"
+                    + " createdutc DATETIME2(7) NOT NULL, lastupdateutc DATETIME2(7) NOT NULL)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'uq_notificationdevices_pushtokenhash') CREATE UNIQUE INDEX "
+                    + "uq_notificationdevices_pushtokenhash ON dbo.notificationdevices (pushtokenhash)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdevices_userid') CREATE INDEX "
+                    + "idx_notificationdevices_userid ON dbo.notificationdevices (userid)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdevices_name') CREATE INDEX "
+                    + "idx_notificationdevices_name ON dbo.notificationdevices (name)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdevices_createdutc') CREATE INDEX "
+                    + "idx_notificationdevices_createdutc ON dbo.notificationdevices (createdutc)",
+                    "IF OBJECT_ID(N'dbo.notificationdevicecameras', N'U') IS NULL CREATE TABLE dbo.notificationdevicecameras (deviceid NVARCHAR(64)"
+                    + " NOT NULL, cameraid NVARCHAR(64) NOT NULL, PRIMARY KEY (deviceid, cameraid))",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdevicecameras_cameraid') CREATE INDEX "
+                    + "idx_notificationdevicecameras_cameraid ON dbo.notificationdevicecameras (cameraid)",
+                    "IF OBJECT_ID(N'dbo.notificationchannels', N'U') IS NULL CREATE TABLE dbo.notificationchannels (id NVARCHAR(64) NOT NULL "
+                    + "PRIMARY KEY, name NVARCHAR(128) NOT NULL, type NVARCHAR(32) NOT NULL, url NVARCHAR(2048) NOT NULL, topic NVARCHAR(64) NULL, "
+                    + "secretencrypted NVARCHAR(MAX) NULL, secretlastfour NVARCHAR(8) NULL, allcameras BIT NOT NULL, motionalerts BIT NOT NULL, "
+                    + "offlinealerts BIT NOT NULL, attachsnapshot BIT NOT NULL, lastdeliveredutc DATETIME2(7) NULL, lastfailureutc DATETIME2(7) NULL,"
+                    + " lastfailure NVARCHAR(512) NULL, active BIT NOT NULL, createdutc DATETIME2(7) NOT NULL, lastupdateutc DATETIME2(7) NOT NULL)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationchannels_name') CREATE INDEX "
+                    + "idx_notificationchannels_name ON dbo.notificationchannels (name)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationchannels_createdutc') CREATE INDEX "
+                    + "idx_notificationchannels_createdutc ON dbo.notificationchannels (createdutc)",
+                    "IF OBJECT_ID(N'dbo.notificationchannelcameras', N'U') IS NULL CREATE TABLE dbo.notificationchannelcameras (channelid "
+                    + "NVARCHAR(64) NOT NULL, cameraid NVARCHAR(64) NOT NULL, PRIMARY KEY (channelid, cameraid))",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationchannelcameras_cameraid') CREATE INDEX "
+                    + "idx_notificationchannelcameras_cameraid ON dbo.notificationchannelcameras (cameraid)",
+                    "IF OBJECT_ID(N'dbo.notificationdeliveries', N'U') IS NULL CREATE TABLE dbo.notificationdeliveries (id NVARCHAR(64) NOT NULL "
+                    + "PRIMARY KEY, eventid NVARCHAR(64) NULL, cameraid NVARCHAR(64) NULL, eventtype NVARCHAR(32) NOT NULL, targettype NVARCHAR(32) "
+                    + "NOT NULL, targetid NVARCHAR(64) NOT NULL, sender NVARCHAR(32) NOT NULL, outcome NVARCHAR(32) NOT NULL, statuscode INT NULL, "
+                    + "error NVARCHAR(512) NULL, attempts INT NOT NULL, durationms BIGINT NOT NULL, createdutc DATETIME2(7) NOT NULL, lastupdateutc "
+                    + "DATETIME2(7) NOT NULL)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdeliveries_createdutc') CREATE INDEX "
+                    + "idx_notificationdeliveries_createdutc ON dbo.notificationdeliveries (createdutc)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdeliveries_eventid') CREATE INDEX "
+                    + "idx_notificationdeliveries_eventid ON dbo.notificationdeliveries (eventid)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdeliveries_cameraid') CREATE INDEX "
+                    + "idx_notificationdeliveries_cameraid ON dbo.notificationdeliveries (cameraid)",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdeliveries_targetid') CREATE INDEX "
+                    + "idx_notificationdeliveries_targetid ON dbo.notificationdeliveries (targetid)"
                 })
             };
         }

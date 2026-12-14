@@ -80,6 +80,21 @@ namespace Wink.Core.Database
         public ICameraEventMethods Events { get; protected set; } = null!;
 
         /// <summary>
+        /// Storage methods for phones that get alerts.
+        /// </summary>
+        public INotificationDeviceMethods NotificationDevices { get; protected set; } = null!;
+
+        /// <summary>
+        /// Storage methods for alert channels.
+        /// </summary>
+        public INotificationChannelMethods NotificationChannels { get; protected set; } = null!;
+
+        /// <summary>
+        /// Storage methods for alerts sent.
+        /// </summary>
+        public INotificationDeliveryMethods NotificationDeliveries { get; protected set; } = null!;
+
+        /// <summary>
         /// Highest schema version applied, available after <see cref="InitializeAsync"/>.
         /// </summary>
         public int SchemaVersion { get; private set; } = 0;
