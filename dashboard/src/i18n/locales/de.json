@@ -62,7 +62,11 @@
     "ai": "KI",
     "timeline": "Zeitleiste",
     "general": "Allgemein",
-    "recordings": "Aufnahmen"
+    "recordings": "Aufnahmen",
+    "alerts": "Benachrichtigungen",
+    "phones": "Telefone",
+    "otherWays": "Andere Wege",
+    "recentAlerts": "Letzte Benachrichtigungen"
   },
   "status": {
     "active": "Aktiv",
@@ -435,7 +439,9 @@
       "number": "Geben Sie eine Zahl ein.",
       "duplicateName": "Namen müssen eindeutig sein.",
       "summary_one": "{{count}} Feld erfordert Aufmerksamkeit.",
-      "summary_other": "{{count}} Felder erfordern Aufmerksamkeit."
+      "summary_other": "{{count}} Felder erfordern Aufmerksamkeit.",
+      "url": "Geben Sie eine Adresse ein, die mit http:// oder https:// beginnt.",
+      "httpsUrl": "Geben Sie eine Adresse ein, die mit https:// beginnt."
     },
     "toast": {
       "savedLive": "Einstellungen gespeichert und angewendet.",
@@ -521,6 +527,10 @@
       "cameras": {
         "title": "Kamerauhren",
         "help": "Wink stellt die Zeitzone jeder Kamera, damit die Zeit im Bild stimmt."
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "help": "Benachrichtigungen an Telefone, ntfy und Webhooks, wenn eine Kamera Bewegung erkennt oder offline geht."
       }
     },
     "fields": {
@@ -629,6 +639,22 @@
       "Cameras": {
         "TimeZone": "Zeitzone des Haushalts",
         "KeepClocksSet": "Kamerauhren gestellt halten"
+      },
+      "Notifications": {
+        "Enable": "Benachrichtigungen",
+        "IncludeCameraNames": "Kameranamen in Benachrichtigungen",
+        "CooldownSeconds": "Abstand zwischen Benachrichtigungen einer Kamera (Sekunden)",
+        "DeliveryRetentionDays": "Letzte Benachrichtigungen aufbewahren (Tage)",
+        "PublicUrl": "Adresse dieses Dashboards, für Links in Benachrichtigungen",
+        "SendTimeoutMs": "Wartezeit pro Sendung (ms)",
+        "MaxAttempts": "Versuche pro Benachrichtigung",
+        "SnapshotWaitSeconds": "Auf das Bild warten (Sekunden)",
+        "WebhookLinkMinutes": "Gültigkeit der Bildlinks in Webhooks (Minuten)",
+        "Relay": {
+          "Url": "Adresse des Relays",
+          "AccessKey": "Zugriffsschlüssel beim Relay",
+          "SecretKey": "Geheimer Schlüssel beim Relay"
+        }
       }
     },
     "readOnly": "In der Einstellungsdatei auf dem Server festgelegt. Hier kann es nicht geändert werden.",
@@ -647,7 +673,21 @@
       "subnets": "Ein Netzwerk pro Zeile. Leer lassen, um automatisch zu wählen.",
       "analysisModel": "Leer lassen, um das Modell der Verbindung zu verwenden.",
       "cameraTimeZone": "Zum Beispiel Europe/Berlin. Leer lassen, um die Kamerauhren nicht zu ändern.",
-      "keepClocksSet": "Prüft alle paar Stunden und stellt jede Kamera, die eine andere Zeitzone zeigt."
+      "keepClocksSet": "Prüft alle paar Stunden und stellt jede Kamera, die eine andere Zeitzone zeigt.",
+      "alertsEnable": "Aus: Es werden keine Benachrichtigungen gesendet.",
+      "alertCameraNames": "Aus: Benachrichtigungen lauten „Bewegung erkannt“ statt des Kameranamens.",
+      "alertCooldown": "Eine Benachrichtigung pro Kamera in dieser Zeit. 0 sendet jede.",
+      "alertPublicUrl": "Zum Beispiel https://wink.example.net. Benachrichtigungen per ntfy und Webhook verlinken damit auf Ereignisse.",
+      "alertSnapshotWait": "Wie lange ntfy auf das Bild wartet, bevor die Benachrichtigung ohne Bild gesendet wird.",
+      "alertWebhookLink": "Wie lange der Bildlink in einem Webhook funktioniert.",
+      "relayAccessKey": "Wird gesetzt, wenn sich dieser Server beim Relay registriert."
+    },
+    "alertsLink": "Telefone und andere Wege für Benachrichtigungen",
+    "subgroups": {
+      "relay": {
+        "title": "Wink-Relay",
+        "help": "Bringt Benachrichtigungen zur Wink-App auf Telefonen. Aus, bis Sie es einschalten."
+      }
     }
   },
   "server": {
@@ -1305,5 +1345,177 @@
     "none": "Nie",
     "every_one": "{{count}} Sekunde",
     "every_other": "{{count}} Sekunden"
+  },
+  "alerts": {
+    "cameras": "Kameras",
+    "all": "Alle",
+    "allCamerasLong": "Alle Kameras, auch später hinzugefügte",
+    "chosenCameras": "Nur die Kameras, die ich auswähle",
+    "noCameras": "Es gibt noch keine Kameras.",
+    "chooseCamera": "Wählen Sie mindestens eine Kamera.",
+    "cameraCount_one": "{{value}} Kamera",
+    "cameraCount_other": "{{value}} Kameras",
+    "cameraNames": "Kameras: {{names}}",
+    "when": "Benachrichtigen, wenn",
+    "motion": "eine Kamera Bewegung erkennt",
+    "offline": "eine Kamera offline geht",
+    "lastAlert": "Letzte Benachrichtigung",
+    "quietRange": "{{from}} bis {{to}}",
+    "test": "Testbenachrichtigung senden",
+    "testing": "Wird gesendet...",
+    "testSent": "Testbenachrichtigung an {{name}} gesendet.",
+    "testNotSent": "Die Testbenachrichtigung an {{name}} ist nicht angekommen: {{outcome}}.",
+    "testFailed": "Die Testbenachrichtigung an {{name}} konnte nicht gesendet werden.",
+    "status": {
+      "title": "Status",
+      "receiving": "Empfängt",
+      "pausedUntil": "Pausiert bis {{time}}",
+      "failing": "Fehlgeschlagen",
+      "expired": "Token abgelaufen",
+      "inactive": "Inaktiv",
+      "off": "Aus",
+      "working": "Funktioniert"
+    },
+    "platforms": {
+      "Ios": "iPhone oder iPad",
+      "Android": "Android"
+    },
+    "outcomes": {
+      "Delivered": "Zugestellt",
+      "Failed": "Fehlgeschlagen",
+      "Gone": "Telefon nicht mehr da",
+      "RateLimited": "Zu viele",
+      "Skipped": "Übersprungen"
+    },
+    "eventTypes": {
+      "Motion": "Bewegung",
+      "CameraOffline": "Kamera offline",
+      "CameraOnline": "Kamera wieder online",
+      "Test": "Testbenachrichtigung"
+    },
+    "senders": {
+      "Relay": "Wink-Relay",
+      "Ntfy": "ntfy",
+      "Webhook": "Webhook"
+    },
+    "phones": {
+      "title": "Telefone",
+      "summary": "Telefone, die in der Wink-App benachrichtigt werden. Wählen Sie für jedes die Kameras, Ruhezeiten oder eine Pause.",
+      "person": "Person",
+      "platform": "Plattform",
+      "appVersion": "App-Version",
+      "token": "Push-Token",
+      "tokenEnds": "Endet auf {{last4}}",
+      "remove": "Entfernen",
+      "removed": "{{name}} entfernt.",
+      "removeHelp": "Dieses Telefon bekommt keine Benachrichtigungen mehr. Es kommt zurück, wenn jemand in der Wink-App auf diesem Telefon die Benachrichtigungen wieder einschaltet.",
+      "emptyTitle": "Noch kein Telefon bekommt Benachrichtigungen",
+      "emptyMessage": "Öffnen Sie die Wink-App auf einem Telefon, melden Sie sich an und schalten Sie unter Mehr die Benachrichtigungen ein.",
+      "nameHelp": "Angemeldet als {{person}}.",
+      "quietHours": "Ruhezeiten",
+      "quietHelp": "Keine Benachrichtigungen zwischen diesen Zeiten, in der Zeitzone der Kameras. Lassen Sie beide leer für keine.",
+      "quietStart": "Von",
+      "quietEnd": "Bis",
+      "noQuiet": "Keine Ruhezeiten",
+      "quietBoth": "Geben Sie beide Zeiten an oder keine.",
+      "quietSame": "Beginn und Ende müssen sich unterscheiden.",
+      "pause": "Benachrichtigungen pausieren",
+      "pausedUntil": "Pausiert lassen bis {{time}}",
+      "pauseNone": "Nicht pausiert",
+      "pauseHour": "Für 1 Stunde",
+      "pauseEight": "Für 8 Stunden",
+      "pauseMorning": "Bis morgen früh ({{time}})"
+    },
+    "channels": {
+      "title": "Andere Wege",
+      "summary": "Senden Sie Benachrichtigungen an die App ntfy oder per Webhook an Ihren eigenen Dienst. Diese Wege nutzen das Wink-Relay nicht.",
+      "add": "Weg für Benachrichtigungen hinzufügen",
+      "type": "Art",
+      "types": {
+        "Ntfy": "ntfy",
+        "Webhook": "Webhook"
+      },
+      "destination": "Sendet an",
+      "ntfyHelp": "ntfy ist eine kostenlose App für Telefone und Computer. Abonnieren Sie darin das Thema, um die Benachrichtigungen zu bekommen.",
+      "ntfyLink": "Über ntfy",
+      "webhookHelp": "Wink sendet eine signierte POST-Anfrage mit dem Ereignis als JSON an diese Adresse.",
+      "webhookUrl": "Adresse",
+      "ntfyNamePlaceholder": "Mein Telefon über ntfy",
+      "webhookNamePlaceholder": "Hausautomation",
+      "server": "Server",
+      "topic": "Thema",
+      "randomTopic": "Zufälliges Thema erstellen",
+      "topicHelp": "Wer ein Thema auf ntfy.sh kennt, kann es lesen. Nehmen Sie also eines, das schwer zu erraten ist.",
+      "accessToken": "Zugriffstoken",
+      "accessTokenHelp": "Nur für einen Server oder ein Thema, das eines verlangt.",
+      "secret": "Signaturgeheimnis",
+      "makeSecret": "Eines erstellen",
+      "copySecret": "Geheimnis kopieren",
+      "secretHelp": "Wink signiert damit jede Anfrage, damit Ihr Dienst prüfen kann, dass sie von Wink kommt.",
+      "secretMadeHelp": "Kopieren Sie dieses Geheimnis jetzt in Ihren Dienst. Nach dem Speichern zeigt Wink nur noch die letzten vier Zeichen.",
+      "storedKeep": "Gespeichert, endet auf {{last4}}. Leer lassen, um es zu behalten.",
+      "needSecret": "Ein Webhook braucht ein Signaturgeheimnis.",
+      "badUrl": "Geben Sie eine Adresse ein, die mit http:// oder https:// beginnt.",
+      "badTopic": "Verwenden Sie bis zu 64 Buchstaben, Ziffern, Bindestriche und Unterstriche.",
+      "attach": "Bild anhängen, wenn es innerhalb weniger Sekunden bereit ist",
+      "active": "Ein",
+      "samples": "Was Ihr Dienst bekommt",
+      "samplesHelp": "Jede Anfrage hat die Header X-Wink-Timestamp und X-Wink-Signature. Die Signatur ist ein HMAC-SHA256, hexadezimal, aus dem Zeitstempel, einem Punkt und dem Inhalt, gebildet mit dem Signaturgeheimnis.",
+      "sampleBody": "Inhalt",
+      "sampleCheck": "Signatur prüfen (Python)",
+      "sampleCamera": "Einfahrt",
+      "copyBody": "Inhalt kopieren",
+      "copyCheck": "Prüfung kopieren",
+      "deleteHelp": "Hierher gehen keine Benachrichtigungen mehr. Letzte Benachrichtigungen behält den Verlauf.",
+      "emptyTitle": "Noch keine anderen Wege",
+      "emptyMessage": "ntfy ist eine kostenlose App, die Benachrichtigungen an ein Thema anzeigt, ganz ohne Konto. Fügen Sie hier ein Thema hinzu und abonnieren Sie es in der App, oder senden Sie Benachrichtigungen per Webhook an Ihren eigenen Dienst."
+    },
+    "history": {
+      "title": "Letzte Benachrichtigungen",
+      "summary": "Jede Benachrichtigung an ein Telefon oder einen anderen Weg, und ob sie angekommen ist.",
+      "emptyTitle": "Noch keine Benachrichtigungen",
+      "emptyMessage": "Benachrichtigungen erscheinen hier, wenn eine Kamera Bewegung erkennt oder offline geht, und wenn Sie eine Testbenachrichtigung senden.",
+      "outcome": "Ergebnis",
+      "what": "Was",
+      "sentTo": "Gesendet an",
+      "via": "Über",
+      "error": "Grund",
+      "attempts": "Versuche",
+      "duration": "Dauer",
+      "statusCode": "Statuscode",
+      "openEvent": "Ereignis öffnen",
+      "eventGone": "Dieses Ereignis konnte nicht geöffnet werden."
+    },
+    "relay": {
+      "switch": "Benachrichtigungen über das Wink-Relay an die Wink-App senden",
+      "states": {
+        "off": "Aus",
+        "connected": "Verbunden",
+        "notRegistered": "Nicht registriert",
+        "trouble": "Relay nicht erreichbar"
+      },
+      "explain": "Wenn dies eingeschaltet ist, geht jede Benachrichtigung von diesem Computer an das Wink-Relay, das sie an Apple oder Google weitergibt. Das Relay sieht die Push-Adresse des Telefons und den Text der Benachrichtigung („Bewegung bei Einfahrt“), ebenso der Push-Dienst von Expo auf dem Weg zu Apple oder Google.",
+      "explainNot": "Keiner von beiden sieht Bilder, Videos oder Ihre Adresse. ntfy und Webhooks funktionieren ohne das Relay.",
+      "statusFailed": "Der Status des Relays konnte nicht abgerufen werden. {{message}}",
+      "lastError": "Letzter Fehler vom Relay: {{message}}",
+      "address": "Adresse des Relays",
+      "serverId": "Dieser Server beim Relay",
+      "notRegistered": "Nicht registriert",
+      "phones": "Telefone beim Relay",
+      "lastContact": "Letzter Kontakt",
+      "registerAgain": "Erneut registrieren",
+      "forget": "Diesen Server beim Relay vergessen lassen",
+      "forgetTitle": "Diesen Server vergessen lassen?",
+      "forgetMessage": "Das Relay löscht diesen Server und seine Telefone. Telefone bekommen über das Relay keine Benachrichtigungen, bis Sie sich erneut registrieren.",
+      "registered": "Beim Wink-Relay registriert.",
+      "turnedOff": "Benachrichtigungen gehen nicht mehr über das Relay.",
+      "forgotten": "Das Relay hat diesen Server vergessen.",
+      "confirmTitle": "Wink-Relay einschalten?",
+      "confirmMessage": "Telefone brauchen das Relay, um in der Wink-App benachrichtigt zu werden.",
+      "includeNames": "Kameranamen in Benachrichtigungen verwenden",
+      "includeNamesOn": "Benachrichtigungen lauten „Bewegung bei Einfahrt“.",
+      "includeNamesOff": "Benachrichtigungen lauten „Bewegung erkannt“, damit Kameranamen das Haus nicht verlassen.",
+      "turnOn": "Einschalten"
+    }
   }
 }
