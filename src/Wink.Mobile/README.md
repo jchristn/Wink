@@ -1,6 +1,7 @@
 # Wink Mobile
 
-The Wink app for iPhone, iPad, and Android, built with React Native and Expo SDK 57. In the app you can:
+The Wink app for iPhone, iPad, and Android, built with React Native and Expo SDK 57. The iPhone and iPad app is on the
+App Store as [Wink Base Station](https://apps.apple.com/us/app/wink-base-station/id6846924989). In the app you can:
 
 - watch all cameras live, and see which ones are offline, or fill the whole screen with them, a page at a time
 - name a camera that Wink found on your network, look at its video, and sign in to it
