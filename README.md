@@ -24,9 +24,11 @@ records them all day, and lets you look back at any of them from a browser or a 
 - Shows the events of every camera on a timeline or a heatmap of the last hour, day, or week, and motion as pictures,
   each playing its video and marked reviewed when you have seen it.
 - Shows which cameras are online, and shows live video in the browser and in the mobile app.
+- Tells your phone when a camera sees motion or goes offline: in the Wink app, in the ntfy app, or by a webhook to your own
+  service.
 - Has a REST API for everything the dashboard does.
 
-Not included yet: arming and disarming, push notifications, moving PTZ cameras, and two-way audio.
+Not included yet: arming and disarming, moving PTZ cameras, and two-way audio.
 
 ## Start
 
@@ -202,6 +204,69 @@ The app for iPhone and iPad is on the App Store as [Wink Base Station](https://a
 Google Play; until then, build it from [`src/Wink.Mobile`](src/Wink.Mobile) as its [README](src/Wink.Mobile/README.md)
 describes. On the sign-in screen, enter the address of the dashboard, such as `http://192.168.1.10:8801`.
 
+## Alerts on your phone
+
+When the driveway camera sees someone at 2:14 a.m., Wink can make your phone buzz with "Motion at Driveway". Tap the alert
+and the Wink app opens that event, with the picture and the video loaded from your own Wink server. Wink can also tell you
+when a camera goes offline and when it comes back. The alert goes out as soon as the event starts. It does not wait for the
+picture or an AI description.
+
+An iPhone does not let an app keep a connection open in the background, so an alert in the Wink app has to come through
+Apple, and on Android through Google. Only the publisher of the app can send those, which is why the Wink app gets its
+alerts through the Wink relay, a small service we run at `relay.usewink.net`. **The relay is off until you turn it on.** If
+you would rather nothing leave your home but the alert itself, use ntfy or a webhook instead, which need no relay. Both are
+described below.
+
+### In the Wink app
+
+1. In the dashboard, open **Settings**, then **Alerts**, and turn on the switch for the Wink relay. Before it turns on, the
+   dashboard says what will leave your home and asks whether alerts may name the camera. Wink then registers with the relay.
+2. On each phone, open the Wink app, then **More**, then **Alerts**, and turn on alerts. The phone asks once whether Wink may
+   show notifications. The app never asks anywhere else.
+3. Choose the cameras, and whether motion, a camera going offline, or both send an alert. Then **Send a test alert**. It
+   takes the same path as a real one and should arrive within a few seconds.
+
+Each phone keeps its own choices. **Quiet hours** hold alerts between two times, such as 22:00 to 07:00, in the time zone
+of the household (`Cameras.TimeZone`), and **Pause alerts** stops them for an hour, eight hours, or until 07:00. A burst of
+motion at one camera sends one alert, and the next comes two minutes later at the earliest (`Notifications.CooldownSeconds`).
+The alert is in the language of the app, one of the 12 that Wink speaks.
+
+The dashboard shows all of this under **Alerts**. **Phones** lists every phone that gets alerts, whose it is, its cameras,
+its last alert, and whether it is receiving, paused, failing, or has a token that Apple or Google no longer accept, and lets
+you change or remove any of them. **Recent alerts** lists what was sent, what was skipped, and why. Signing out of the app
+removes the phone. A phone removed in the dashboard comes back the next time the app opens on it, unless notifications for
+Wink are turned off in the phone's settings.
+
+Alerts need a copy of the app built with them. An older copy has no Alerts screen until it is updated from the store. A copy
+built with a personal Apple team, or run in a simulator, shows the screen but says that it cannot get alerts.
+
+### ntfy and webhooks, without the relay
+
+Under **Alerts**, then **Other ways**, Wink can send the same alerts to [ntfy](https://ntfy.sh), a free app for phones and
+computers, or to any service of your own with a webhook. Neither uses the relay, and both work while it is off.
+
+- **ntfy.** Pick a topic (the dashboard can make a random one), subscribe to it in the ntfy app, and Wink publishes each
+  alert to it. ntfy can carry the event's picture. Anyone who knows a topic on `ntfy.sh` can read it, and the alert passes
+  through ntfy.sh's servers, so keep the topic hard to guess, or point Wink at an ntfy server you run yourself.
+- **Webhook.** Wink sends a signed `POST` with the event as JSON, for example to Home Assistant. The body and how to check
+  the signature are in [REST_API.md](REST_API.md#webhooks).
+
+Set `Notifications.PublicUrl` to the address where you open the dashboard, such as `https://wink.example.com`, and ntfy
+alerts link to the event, and webhooks get a link to its picture.
+
+### What leaves your home
+
+With the relay on, an alert goes from your Wink server to the relay, then to Expo's push service, then to Apple or Google,
+and then to the phone. Each of them sees the phone's push token, the text of the alert ("Motion at Driveway"), and the
+IDs of the event and the camera. The relay also sees the address your server calls from, and the name and version it sends
+when it registers. Nobody on that path sees pictures, video, recordings, your cameras' addresses or passwords, your account,
+or your street address. To keep camera names out of it too, turn off **Camera names in alerts**, and alerts say "Motion
+detected".
+
+The relay keeps each phone's push token, encrypted, until the phone is removed or you tell the relay to forget your server.
+It keeps a record of each push (which phone, and whether it arrived) for 7 days, and never the text. [PRIVACY.md](PRIVACY.md)
+says the same for the apps, and the relay's code is in this repository, in `src/Wink.Relay.Core` and `src/Wink.Relay.Server`.
+
 ## Reach Wink from the internet
 
 Everything goes through the dashboard: pages, the API, live video, and downloads. Only the dashboard needs to be reachable.
@@ -342,6 +407,23 @@ WINK_TRUSTED_PROXIES=wink-dashboard,192.168.1.5
 - While a camera records, its password is visible in the process list of the computer that runs Docker.
 - Video files are not encrypted.
 
+### The Wink relay
+
+The relay is off by default, and while it is off Wink never contacts it. Anyone who can sign in can turn it on, because Wink
+has no roles. When it is turned on, Wink registers with the relay and gets an access key and a secret key, which it keeps in
+`wink.json` (`Notifications.Relay`). The API shows the secret key masked. Every request to the relay is signed with
+HMAC-SHA256 over the request, the time, and a nonce used once, so the secret key itself never crosses the network, and a
+request recorded on the way cannot be sent again.
+
+Whoever has the secret key can act as your server at the relay: send alerts to your household's phones, and add or remove
+phones there. The relay never lets one server reach another's phones. Keep `wink.json` as private as the rest of
+`docker/data`. If it gets out, use **Forget this server at the relay** in Settings, then **Register again** for new keys.
+Forgetting also deletes your phones at the relay, and registering again puts them back.
+
+Push tokens are encrypted in Wink's database and at the relay, and neither ever returns one. The keys can also come from the
+environment, as `WINK_RELAY_ACCESS_KEY` and `WINK_RELAY_SECRET_KEY`, and `WINK_RELAY_URL` points Wink at another relay. The
+relay's API is in [RELAY_REST_API.md](RELAY_REST_API.md).
+
 ## Start over
 
 `docker/factory/reset.sh` (`reset.bat` on Windows) deletes all video, clips, cameras, users, and logs after asking. It keeps
@@ -357,16 +439,21 @@ computer.
 
 | Folder | Contents |
 |---|---|
-| `src/Wink.Core` | Models, database, ONVIF, ffmpeg, recording, clips, and motion |
+| `src/Wink.Core` | Models, database, ONVIF, ffmpeg, recording, clips, motion, and alerts |
 | `src/Wink.Server` | REST server (C#, Watson) |
 | `src/Wink.Mobile` | Mobile app (React Native, Expo) |
-| `src/Test.*` | Tests (Touchstone) with console, xUnit, and NUnit hosts |
+| `src/Wink.Relay.Core`, `src/Wink.Relay.Server` | The Wink relay, which carries alerts to the app. Run by the publisher only |
+| `src/Test.*` | Tests (Touchstone) with console, xUnit, and NUnit hosts, for Wink and the relay |
+| `sdk/csharp` | `Wink.Relay.Sdk`, the C# client of the relay, and its test harness |
 | `dashboard` | Web dashboard (React, Vite) |
 | `docker` | Compose files, update script, and factory reset |
+| `docker/relay` | The relay's compose file, Caddy, monitoring, and the publisher's runbook |
 
 ## More
 
 - [REST API](REST_API.md) and the [Postman collection](assets/postman/Wink.postman_collection.json)
+- [Relay REST API](RELAY_REST_API.md), for clients of the Wink relay, and the [C# relay SDK](sdk/csharp/README.md)
+- [Privacy policy](PRIVACY.md)
 - [Testing](TESTING.md), including how to run Wink from source
 - [Dashboard development](dashboard/README.md)
 - [Changelog](CHANGELOG.md)
@@ -375,7 +462,8 @@ computer.
 
 ## AOT support
 
-Not supported. The server uses reflection for JSON, settings, and the OpenAPI document.
+Not supported, for the server, the relay, or the relay SDK. The server and the relay use reflection for JSON, settings, and
+the OpenAPI document, and the SDK uses reflection for JSON. None of them is tested as a native AOT binary.
 
 ## License
 

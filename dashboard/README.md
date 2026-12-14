@@ -28,12 +28,21 @@ npm run dev      # http://127.0.0.1:8801, expects the server on http://127.0.0.1
 | `/dashboard/cameras` | Cameras, search status, and sign-in for new cameras |
 | `/dashboard/cameras/{id}` | One camera with live video |
 | `/dashboard/ai` | AI services and AI programs (harnesses) |
-| `/dashboard/settings` | Server settings, restart, and dashboard preferences |
+| `/dashboard/alerts` | Phones: every phone that gets alerts in the Wink app, with its cameras, quiet hours, pause, and test alert |
+| `/dashboard/alerts/channels` | Other ways: ntfy topics and signed webhooks, with a sample body and signature check |
+| `/dashboard/alerts/history` | Recent alerts: what was sent or skipped, to whom, and why. A row opens its event |
+| `/dashboard/settings` | Server settings, restart, and dashboard preferences. Settings > Alerts holds the Wink relay switch |
 | `/dashboard/server` | Version, health, storage, and addresses |
 | `/dashboard/users`, `/credentials`, `/sessions` | People, access keys, and open sessions |
 | `/dashboard/audit`, `/request-history`, `/api-explorer` | Security events, captured requests, and every API route |
 
 Everyone who can sign in can use every page.
+
+The Wink relay is a panel in Settings > Alerts (`src/components/RelayPanel.jsx`), not plain fields. It shows the relay's
+status from `GET /api/v1/notifications/relay`. Turning it on opens a confirmation that says what leaves the house and offers
+to leave camera names out, saves the setting, and then registers this server with the relay. The panel can also register
+again, or forget this server at the relay after a confirmation. The Alerts pages keep their status rules and the webhook
+signature sample in `src/utils/alerts.js`. Keep that sample in step with REST_API.md.
 
 Footage links can carry `?camera=`, `&day=YYYY-MM-DD`, and `&at=` (a UTC time). Days follow the time zone of the browser,
 so a day can have 23 or 25 hours. Keys: space or K plays, J and L move 10 seconds, P and N go to the previous and next

@@ -11,6 +11,10 @@ This is an alpha release (v0.1.0). It has been tested with simulated cameras onl
 
 - Recording ONVIF and RTSP cameras all day or on motion, without a cloud subscription.
 - Finding what happened at a certain time, and saving it as a clip.
+- An alert on your phone when a camera sees motion or goes offline: in the Wink app, in the ntfy app, or by a signed
+  webhook to your own service. Alerts in the Wink app go through the Wink relay, which is off until you turn it on in the
+  dashboard, under Settings, then Alerts. It carries the alert text, never pictures or video. ntfy and webhooks do not use
+  it.
 
 ## Images
 
@@ -18,6 +22,11 @@ This is an alpha release (v0.1.0). It has been tested with simulated cameras onl
 |---|---|---|
 | `jchristn77/wink-server` | 8800 | REST server, camera search, recorder, and motion detection |
 | `jchristn77/wink-dashboard` | 8801 | Web dashboard. Also passes the API on port 8801 to the server. |
+| `jchristn77/wink-relay` | 8900 | The Wink notification relay, which passes alerts on to Expo, Apple, and Google. Not for households. |
+
+You need the first two. `jchristn77/wink-relay` is the service the publisher of the Wink app runs at `relay.usewink.net`.
+Your Wink server talks to that one when you turn on alerts for the app, so you do not run it yourself. Its runbook is
+[`docker/relay/README.md`](https://github.com/jchristn/Wink/blob/main/docker/relay/README.md).
 
 ## Start
 

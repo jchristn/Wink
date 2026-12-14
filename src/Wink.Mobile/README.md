@@ -11,6 +11,7 @@ App Store as [Wink Base Station](https://apps.apple.com/us/app/wink-base-station
   without signing in
 - see how much space the video needs for the days it is kept
 - look through events and mark them as reviewed
+- get an alert when a camera sees motion or goes offline, and open the event from it
 - change your password, language, and appearance, and lock the app with your face, finger, or passcode
 
 Server settings, people, and AI connections are in the web dashboard.
@@ -30,6 +31,27 @@ per language.
 
 Icons, the splash screen, and the store graphics are made from `assets/brand` by
 [`assets/mobile/generate.sh`](../../assets/mobile/generate.sh). Run it again when the logo changes.
+
+## Alerts
+
+More > Alerts (`src/screens/AlertsScreen.tsx`) is the only place the app asks for permission to show notifications. Once
+the phone allows them, the app gets an Expo push token and registers the phone with the Wink server
+(`src/notifications/registration.ts`), and does so again when it opens, when the token changes, and when the app's language
+changes, because the server writes the alerts in that language. Sign-out removes the phone while the session still works.
+The screen sets the cameras, motion and offline alerts, quiet hours, and a pause (1 hour, 8 hours, or until 07:00), and
+sends a test alert.
+
+`src/notifications/NotificationsProvider.tsx` opens what a tapped alert is about: the event, or the Alerts screen for a test
+alert, both while the app runs and when the tap starts it. An alert that arrives while the app is in front shows as a banner
+and refreshes the events.
+
+The app does not send alerts itself. The Wink server sends them through the Wink relay, which the household turns on in the
+dashboard under Settings > Alerts. While it is off, the screen says so. The alert texts are written by the server, so the
+app has none of them in `src/i18n/mobile`.
+
+Push needs `expo-notifications`, which is native code, so it reaches phones only in a build made after alerts were added,
+never through an over-the-air update. A simulator, and a build signed with a personal Apple team (which drops the push
+entitlement), show the screen but say that they cannot get alerts.
 
 ## Set up
 
@@ -64,6 +86,10 @@ maestro --device DEVICE_ID test -e APP_ID=ai.latticetech.wink -e SERVER_URL=http
   -e EMAIL=admin@wink -e PASSWORD=YOUR_PASSWORD e2e/01-sign-in.yaml
 ```
 
+`e2e/05-alerts.yaml` takes the same variables. It signs in, opens More > Alerts, allows notifications, changes the
+settings, pauses, sends a test alert, and signs out. On a simulator or a build without push, it checks the message that
+says so, and the notice about the relay, instead.
+
 ## Settings for builds
 
 | Variable | Purpose |
@@ -71,6 +97,10 @@ maestro --device DEVICE_ID test -e APP_ID=ai.latticetech.wink -e SERVER_URL=http
 | `WINK_MOBILE_BUNDLE_ID` | Bundle identifier. Default `ai.latticetech.wink`. It cannot change after the first store upload. |
 | `WINK_MOBILE_EAS_OWNER`, `WINK_MOBILE_EAS_PROJECT_ID` | Expo account (default `joel-christner`) and project, from `npx eas-cli init`. |
 | `WINK_MOBILE_LOCAL_TEAM_ID` | Apple team for running on your own phone. The build then uses `ai.latticetech.wink.dev`. Never set it for store builds. |
+| `GOOGLE_SERVICES_JSON` | Path to the Firebase `google-services.json` for Android push. On EAS it is a file environment variable, so the file is never committed. |
+
+A local Android build reads `secrets/google-services.json` when `GOOGLE_SERVICES_JSON` is not set. Git ignores it. Without
+either, the app still builds, and the Alerts screen says that this copy cannot get alerts.
 
 ## Release
 

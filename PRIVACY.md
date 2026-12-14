@@ -1,14 +1,18 @@
 # Privacy policy
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
-This policy covers Wink: the Wink server and dashboard, and the Wink apps for iPhone, iPad, and Android. Wink is made by
-Lattice AI, LLC ("we").
+This policy covers Wink: the Wink server and dashboard, the Wink apps for iPhone, iPad, and Android, and the Wink
+notification relay. Wink is made by Lattice AI, LLC ("we").
 
 ## The short version
 
-Wink runs on a computer that you own. Your video, your recordings, and your account stay on that computer. We do not run a
-service that the apps or the server send your data to, and we cannot see your cameras, your video, or your account.
+Wink runs on a computer that you own. Your video, your recordings, and your account stay on that computer, and we cannot
+see your cameras, your video, or your account.
+
+There is one service of ours that your Wink server can use: the Wink relay, which delivers alerts to the Wink app on your
+phone. It is off until someone in your household turns it on in the dashboard. When it is on, each alert passes through it
+as a short text, such as "Motion at Driveway". The relay never receives pictures or video, and it does not keep the text.
 
 ## What the apps keep on your phone
 
@@ -16,6 +20,7 @@ service that the apps or the server send your data to, and we cannot see your ca
   Keychain or the Android Keystore). They are used to connect to your server and are removed when you sign out.
 - Your choices in the app, such as the language, the theme, the screen lock, and the layout of the full-screen camera
   view.
+- When alerts are on, the ID that your Wink server gave this phone, so that the app can change its alert settings.
 
 The apps do not contain advertising, analytics, or crash-reporting software, and they do not track you.
 
@@ -25,12 +30,70 @@ The apps send data only to the Wink server whose address you enter: your email a
 and the requests that show your cameras, recordings, clips, and events. That server is yours. What it stores is described
 in the README of the Wink project, and you control it.
 
+When you turn on alerts in the app, it also gets a push token for this phone from Expo's push service, and sends that token
+to your Wink server with the phone's name, the app's version, and the app's language. Your server writes the alerts in that
+language.
+
 When you choose to, the apps also:
 
 - save a clip to your photos. The apps can add to your photos but cannot read them.
 - share a clip, or a link to it, with the people and apps you pick in the phone's share sheet.
 - open a link to the Wink project on GitHub or to its Discord community in your browser. Those sites have their own
   privacy policies.
+
+## Alerts and the Wink relay
+
+An iPhone or an Android phone shows an alert from an app only when it comes through Apple's or Google's push service, and
+only the publisher of the app can send through them for the Wink app. That is why alerts in the Wink app go through the
+Wink relay, which we run at `relay.usewink.net`. The relay is off by default. Until someone who can sign in to your
+dashboard turns it on, your Wink server sends it nothing.
+
+When the relay is on, it receives from your Wink server:
+
+- the push token of each phone that turned on alerts
+- the text of each alert, such as "Motion at Driveway"
+- the IDs of the event and the camera that the alert is about, and whether it is about motion, a camera going offline or
+  coming back, or a test
+- the internet address your server calls from
+- a name and version number for your server, such as "Wink 0.1.0"
+
+The relay keeps the push tokens, encrypted, until the phone is removed or your server tells the relay to forget it. It keeps
+the address and the name and version with your server's record until then too. It keeps a record of each alert it passed on
+(which phone, and whether Apple or Google accepted it) for 7 days. It never stores the text of an alert or the IDs in it:
+not in its database, not in its logs.
+
+From the relay, the alert goes to Expo's push service, run by 650 Industries, Inc., and from there to Apple (Apple Push
+Notification service) or Google (Firebase Cloud Messaging), which deliver it to the phone. Expo, Apple, and Google see the
+push token, the text of the alert, and the IDs in it, as they do for any app's notifications, and their own privacy
+policies apply. None of them, and not the relay, receive pictures, video, recordings, your cameras' addresses or passwords,
+your email address or password, or your street address. Like any internet address, the one your server calls from can
+show roughly where it is.
+
+Your household can keep camera names out of alerts, so they say "Motion detected" instead of "Motion at Driveway". That
+setting is in the dashboard, under Settings, then Alerts.
+
+Wink can also send alerts to ntfy, a separate notification app, or to a web address of your own (a webhook). Those go
+straight from your Wink server to the place you set up, and do not pass through the relay or through us. An ntfy server
+that you do not run yourself, such as ntfy.sh, receives the alert under its own privacy policy.
+
+The code of the relay is public, in the Wink project on GitHub, so anyone can check what it keeps.
+
+## Notifications permission
+
+The app asks for permission to show notifications only when you turn on alerts, in More, then Alerts. It never asks when it
+starts. If you say no, the app works as before and gets no alerts. You can change your answer at any time in the
+phone's settings, and the Alerts screen has a button that opens them.
+
+## Removing a phone, and signing out
+
+When you sign out of the app, it first asks your Wink server to remove this phone from alerts, and the server tells the
+relay to delete its push token. Someone who can sign in to the dashboard can also remove a phone, under Alerts, then Phones,
+with the same effect. The app registers the phone again whenever it is signed in and the phone allows notifications from
+Wink, so to stop alerts on a phone for good, sign out or turn off notifications for Wink in the phone's settings.
+
+If your household turns the relay off, the relay gets no more alerts, but it keeps the push tokens until your household
+uses "Forget this server at the relay" in the dashboard. That deletes your server's record and every push token of your
+household at the relay at once. Records of past alerts are deleted after 7 days in any case.
 
 ## Face ID, Touch ID, and fingerprints
 
@@ -49,7 +112,7 @@ that access only to connect to the server address you enter.
 
 ## Children
 
-Wink is not directed to children, and we do not knowingly collect any data from anyone.
+Wink is not directed to children, and we do not knowingly collect any data from children.
 
 ## Changes
 

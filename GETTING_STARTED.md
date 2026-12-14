@@ -71,7 +71,7 @@ Wink copies the video as the camera sends it and does not convert it, so it need
 
 - It must let you **reserve addresses** (often called DHCP reservation or static lease), so that the cameras and the Wink
   computer keep the same address.
-- For access from outside your home, see [step 8](#8-reach-wink-from-outside-your-home).
+- For access from outside your home, see [step 9](#9-reach-wink-from-outside-your-home).
 
 ## 2. Connect everything
 
@@ -164,7 +164,31 @@ All options are in [`docker/.env.example`](docker/.env.example).
 - How long video and clips are kept is under **Settings**. If the disk is too small for the time you chose, Wink deletes
   the oldest video first, so the disk never fills up.
 
-## 8. Reach Wink from outside your home
+## 8. Get alerts on your phone
+
+Install the Wink app: on iPhone and iPad it is [Wink Base Station](https://apps.apple.com/us/app/wink-base-station/id6846924989)
+on the App Store, free. The Android app is coming to Google Play. Sign in with the address you open the dashboard at, such as
+`http://192.168.1.10:8801`. At home that is all it needs. Away from home, the app needs step 9.
+
+For alerts in the app, Wink needs the Wink relay, a service run by the makers of the app that passes each alert on to Apple
+or Google. It is off until you turn it on:
+
+1. In the dashboard, open **Settings**, then **Alerts**, and turn on the Wink relay. Read what it says leaves your home: the
+   text of each alert, such as "Motion at Driveway", and the phone's push address. Pictures and video never do. If you would
+   rather the alert not name the camera, turn that off in the same window.
+2. In the app, open **More**, then **Alerts**, and tap **Turn on alerts**. Allow notifications when the phone asks.
+3. Choose the cameras, and set quiet hours if you do not want alerts at night. Tap **Send a test alert**. It should arrive
+   within a few seconds.
+
+Do steps 2 and 3 on every phone that should get alerts. In the dashboard, **Alerts** lists them all.
+
+Alerts reach the phone wherever it is. Tapping one opens the event in the app, and to load its picture and video away from
+home, the app has to reach Wink, which is step 9.
+
+Prefer that nothing goes through the relay? Leave it off, and under **Alerts**, then **Other ways**, send alerts to the free
+[ntfy](https://ntfy.sh) app or to a service of your own instead. The [README](README.md#alerts-on-your-phone) has the details.
+
+## 9. Reach Wink from outside your home
 
 At home, everything works without changes to the router. To watch from anywhere, or to send someone a shared clip, Wink has
 to be reachable from the internet. There are two ways:
@@ -251,7 +275,7 @@ Keep the folder `https` next to `compose.yaml`: it holds the certificate.
 providers block it). Works outside but not at home: some routers cannot lead you back to your own public address, so use
 the home address at home. More in the README, "If it does not work".
 
-## 9. Keep it running
+## 10. Keep it running
 
 - **Update:** in the Wink folder, run `docker compose pull` and then `docker compose up -d`. Settings, video, and the database
   stay.

@@ -5,16 +5,41 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 ## v0.1.0 (alpha, not released)
 
 - Alerts. Motion, a camera going offline, and a camera coming back can send an alert to phones with the Wink app, to an
-  ntfy topic, and to a webhook. Each phone and channel chooses its cameras and whether it wants motion or offline alerts;
-  phones also have quiet hours in the household time zone and a pause. Alerts for the same camera and kind wait
-  `Notifications.CooldownSeconds` (120 by default), are retried when the failure may pass, and are listed with their
-  outcome under deliveries for `Notifications.DeliveryRetentionDays`. Phones get the text in their own language (12
-  languages). Webhooks are signed: `X-Wink-Timestamp` holds the Unix time in seconds, and `X-Wink-Signature` the lowercase
-  hexadecimal HMAC-SHA256, keyed with the channel secret, of the timestamp, a period, and the body. ntfy alerts can carry
-  the event's picture. New settings block `Notifications` (with `PublicUrl` for links, and `Relay` for the Wink
-  notification relay, which is not part of this build yet), the variables `WINK_RELAY_URL`, `WINK_RELAY_ACCESS_KEY`, and
-  `WINK_RELAY_SECRET_KEY`, endpoints under `/api/v1/notifications`, schema migration 4, and the Grafana dashboard
-  "Wink Alerts".
+  ntfy topic, and to a webhook.
+  - The server decides every alert. Each phone and channel chooses its cameras and whether it wants motion or offline
+    alerts; phones also have quiet hours in the household time zone and a pause. Alerts for the same camera and kind wait
+    `Notifications.CooldownSeconds` (120 by default), are retried when the failure may pass, and are kept with their
+    outcome as deliveries for `Notifications.DeliveryRetentionDays`. The server writes each phone's alert in the phone's
+    language (12 languages), and `Notifications.IncludeCameraNames` set to false says "Motion detected" instead of naming
+    the camera.
+  - Webhooks are signed: `X-Wink-Timestamp` holds the Unix time in seconds, and `X-Wink-Signature` the lowercase
+    hexadecimal HMAC-SHA256, keyed with the channel secret, of the timestamp, a period, and the body. ntfy alerts can carry
+    the event's picture. Neither uses the relay.
+  - The Wink app (More, then Alerts) asks for permission only there, registers the phone with an Expo push token in the
+    app's language (again when the token or the language changes), and removes it at sign-out. Each phone chooses its
+    cameras, motion and offline alerts, quiet hours, and a pause (1 hour, 8 hours, or until 07:00), and can send a test
+    alert. A tapped alert opens its event, or Alerts for a test alert. The screen says when the household admin needs to
+    turn on the relay, and when a build cannot get alerts. New native package `expo-notifications`; Android builds read
+    `google-services.json` from the `GOOGLE_SERVICES_JSON` EAS file variable. New Maestro flow `e2e/05-alerts.yaml`.
+  - The dashboard has Alerts under Setup. Phones lists every phone that gets alerts, with its cameras, quiet hours, last
+    alert, and whether it is receiving, paused, failing, or has an expired token, and edits each one, sends it a test alert,
+    or removes it. Other ways adds ntfy topics and signed webhooks, with a sample of the body and of checking the
+    signature. Recent alerts shows every alert sent and its outcome, and opens its event. Settings has an Alerts section
+    with the Wink relay switch, which says what leaves the house before it turns on, and registers or forgets this server.
+  - The Wink notification relay (`src/Wink.Relay.Core` and `src/Wink.Relay.Server`, image `jchristn77/wink-relay`) is run
+    only by the publisher, at `relay.usewink.net`, and is off in every Wink server until someone turns it on. It sends
+    phone alerts through Expo's push service. A Wink server registers anonymously, signs every request with HMAC-SHA256,
+    registers its phones' Expo push tokens (stored encrypted), and sends alerts whose title and body are never stored,
+    logged, or traced. Limits per server, per device, and per registering address; lockout after repeated bad signatures;
+    Expo receipts mark gone phones; admin routes for the publisher; Docker Compose with Caddy, a runbook, and three Grafana
+    dashboards in `docker/relay`. Its API is in `RELAY_REST_API.md`.
+  - The C# relay client `Wink.Relay.Sdk` is in `sdk/csharp`, with a test harness and the signing scheme documented for
+    other languages. The Wink server uses it to register with the relay, register its phones, and send their alerts.
+  - New settings block `Notifications` (with `PublicUrl` for links in ntfy and webhook alerts, and `Relay` for the relay),
+    the variables `WINK_RELAY_URL`, `WINK_RELAY_ACCESS_KEY`, and `WINK_RELAY_SECRET_KEY`, endpoints under
+    `/api/v1/notifications`, schema migration 4, and the Grafana dashboard "Wink Alerts".
+  - The README explains alerts under "Alerts on your phone", `GETTING_STARTED.md` has a step for them, and `PRIVACY.md`
+    says what the relay, Expo, Apple, and Google receive and how long the relay keeps it.
 - Finds ONVIF cameras on the network, reads their make and model, and shows which are online.
 - Records all day or on motion, and deletes recordings after `Recording.RetentionHours` (7 days by default).
 - Playback of any camera at any recorded time, saved clips with their own retention, downloads, and deleting video by camera
@@ -50,33 +75,14 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
   shows the right time. New settings `Cameras.TimeZone` and `Cameras.KeepClocksSet`, and new endpoints
   `GET/PUT /api/v1/cameras/{id}/device` and `POST /api/v1/cameras/clocks`.
 - In the app, marking an event reviewed goes back to the list or timeline it was opened from.
-- Alerts in the dashboard, under Setup: Phones lists every phone that gets alerts in the Wink app, with its cameras, quiet
-  hours, last alert, and whether it is receiving, paused, failing, or has an expired token, and edits each one (cameras,
-  motion and offline alerts, quiet hours, a pause of an hour, eight hours, or until morning), sends a test alert, or
-  removes it. Other ways adds ntfy topics and signed webhooks, with a sample of the body and of checking the signature.
-  Recent alerts shows every alert sent and its outcome, and opens its event. Settings has an Alerts section with the
-  Wink relay switch, which says what leaves the house before it turns on, and registers or forgets this server.
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.
 - Mobile app for iOS and Android, with the dashboard's live wall, camera preview, storage estimate, and public clip links.
   Not in the app stores yet: `src/Wink.Mobile/APP_STORE_SUBMISSION.md` is the submission checklist, with screenshots in
   `src/Wink.Mobile/store`.
-- Phone alerts in the app (More, then Alerts): the app asks for permission only there, registers this phone with an Expo
-  push token in the app's language (again when the token or the language changes), and removes it at sign-out. Each phone
-  chooses its cameras, motion and offline alerts, quiet hours, and a pause (1 hour, 8 hours, or until 07:00), and can send
-  a test alert. A tapped alert opens its event, or Alerts for a test alert. The screen says when the household admin needs
-  to turn on the relay, and when a build cannot get alerts. New native package `expo-notifications`; Android builds read
-  `google-services.json` from the `GOOGLE_SERVICES_JSON` EAS file variable.
 - A demo server with four simulated cameras in `docker/demo`, for trying Wink without cameras and for app store review.
 - The apps no longer ask which network the cameras are on while the camera search is turned off.
 - Privacy policy in `PRIVACY.md`, linked from the mobile app.
 - Runs in Docker with SQLite. Settings, database, video, and logs are in folders next to `compose.yaml`. Prometheus, Tempo, Loki,
   and Grafana are optional.
-- The Wink notification relay (`src/Wink.Relay.Server`, image `jchristn77/wink-relay`), run only by the publisher at
-  `relay.usewink.net`, sends phone alerts through Expo's push service. A Wink server registers anonymously, signs every
-  request with HMAC-SHA256, registers its phones' Expo push tokens (stored encrypted), and sends alerts whose title and
-  body are never stored, logged, or traced. Limits per server, per device, and per registering address; lockout after
-  repeated bad signatures; Expo receipts mark gone phones; admin routes for the publisher; Docker Compose with Caddy, a
-  runbook, and three Grafana dashboards in `docker/relay`. The C# client `Wink.Relay.Sdk` is in `sdk/csharp`, with the
-  signing scheme documented for other languages.

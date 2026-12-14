@@ -165,6 +165,157 @@ the link can open it until it expires or your session ends, so treat it like a p
 
 Live video and playback are HLS. Recordings and clips are MP4 files and support byte ranges.
 
+## Alerts
+
+Alerts go to phones with the Wink app (through the Wink relay), to ntfy topics, and to webhooks. Phones are *devices* and
+ntfy topics and webhooks are *channels*. Each one has its own cameras (`AllCameras`, or the list in `CameraIds`) and its own
+`MotionAlerts` and `OfflineAlerts` switches. `OfflineAlerts` covers a camera that goes offline and the same camera coming
+back. Every alert sent, or skipped, becomes a *delivery* with its outcome.
+
+| To | Call |
+|---|---|
+| Register the phone the app runs on | `POST /api/v1/notifications/devices/register` |
+| List, read, change, or remove phones | `GET`, `POST .../enumerate`, `GET`, `PUT`, `DELETE` on `/api/v1/notifications/devices[/{id}]` |
+| See the cameras a phone chose | `GET /api/v1/notifications/devices/{id}/cameras` |
+| Add, change, or delete ntfy topics and webhooks | `/api/v1/notifications/channels[/{id}]`, with `POST` to create |
+| Send a test alert | `POST /api/v1/notifications/devices/{id}/test` or `POST /api/v1/notifications/channels/{id}/test` |
+| See what was sent | `GET /api/v1/notifications/deliveries`, filtered by `eventId`, `cameraId`, `targetId`, `outcome`, and time |
+| Check the relay | `GET /api/v1/notifications/relay` |
+| Register with the relay, or make it forget this server | `POST` or `DELETE /api/v1/notifications/relay/register` |
+
+The lists take the [paging parameters](#lists). Push tokens and channel secrets are encrypted and never returned: a phone
+shows `TokenLastFour`, and a channel shows `SecretSet` and `SecretLastFour`.
+
+### Registering a phone
+
+The app calls this after sign-in, and again when its push token or its language changes:
+
+```bash
+curl -X POST http://127.0.0.1:8800/api/v1/notifications/devices/register \
+  -H 'Authorization: Bearer TOKEN' -H 'Content-Type: application/json' \
+  -d '{"PushToken":"ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]","Platform":"Ios","Name":"Sam'\''s iPhone","AppVersion":"0.1.0","Locale":"en"}'
+```
+
+`PushToken` is an Expo push token, at most 512 characters. A phone is found by its token: a new token returns `201`, and a
+known one returns `200`, moves to the signed-in user, and keeps its cameras, switches, and quiet hours. `Locale` decides the
+language of its alerts (12 languages, English for any other). When the relay is on and this server is registered, the
+server registers the token with the relay too, and `RelayRegistered` becomes `true`.
+
+`PUT /api/v1/notifications/devices/{id}` changes `Name`, `AllCameras`, `CameraIds`, `MotionAlerts`, `OfflineAlerts`,
+`QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, and `Locale`. Quiet hours are minutes after midnight in the
+household time zone (`Cameras.TimeZone`), 0 to 1439. Set both or neither. A start later than the end runs past midnight, so
+1320 and 420 mean 22:00 to 07:00. `CameraIds` or `Locale` left out keeps what is there.
+
+`DELETE /api/v1/notifications/devices/{id}` removes the phone here and asks the relay to forget it. The app calls it when
+someone signs out. A phone whose token Apple or Google no longer accepts turns inactive by itself, with `InactiveReason`
+`TokenExpired`, and comes back when the app registers again.
+
+A test alert (`POST .../test`) ignores quiet hours, pause, and the cooldown, and returns the delivery, whose `Outcome` says
+whether it arrived:
+
+| Outcome | Meaning |
+|---|---|
+| `Delivered` | The relay, ntfy, or the webhook accepted it. |
+| `Failed` | It could not be sent. `Error` and `StatusCode` say why. |
+| `Gone` | The phone's push token no longer works. |
+| `RateLimited` | Too many alerts in a short time. |
+| `Skipped` | Not sent, for example because of quiet hours, a pause, or the relay being off. `Error` says why. |
+
+### The relay
+
+`GET /api/v1/notifications/relay` returns `Enabled` (the setting `Notifications.Relay.Enable`), `Url`, `Registered`
+(whether this server holds keys for the relay), `ServerId`, `LastContactUtc`, `LastError`, and `DeviceCount`, the phones
+the relay knows for this server.
+
+`POST /api/v1/notifications/relay/register` registers this server with the relay, stores the keys it gets in
+`Notifications.Relay.AccessKey` and `Notifications.Relay.SecretKey`, and registers the phones that are already here. It is
+safe to call again. `DELETE /api/v1/notifications/relay/register` tells the relay to delete this server and its phones, and
+clears the keys. Both return the status. When the relay cannot be reached or refuses, they return an error whose `Message`
+says why. The relay's own API is in [RELAY_REST_API.md](RELAY_REST_API.md).
+
+### Webhooks
+
+A webhook channel gets a `POST` with a JSON body for every alert:
+
+```json
+{
+  "EventId": "evt_mxk2c4pa_Q1w2E3r4T5y6U7i8O9p",
+  "EventType": "Motion",
+  "CameraId": "cam_mxj8a1bc_Z9y8X7w6V5u4T3s2R1q",
+  "CameraName": "Driveway",
+  "StartUtc": "2026-12-14T02:14:05.221Z",
+  "Title": "Driveway",
+  "Body": "Motion at Driveway",
+  "DashboardUrl": null,
+  "SnapshotUrl": null
+}
+```
+
+`EventType` is `Motion`, `CameraOffline`, `CameraOnline`, or `Test`. A test alert has `EventId`, `CameraId`, and
+`CameraName` set to `null`. With `Notifications.IncludeCameraNames` off, `Title` is `Wink` and `Body` is `Motion detected`,
+but `CameraName` is still there, because the webhook is yours. `DashboardUrl` and `SnapshotUrl` need
+`Notifications.PublicUrl`, the address where people open the dashboard. `DashboardUrl` opens the event in Footage.
+`SnapshotUrl` is the event's picture, for motion only, and works without signing in for `Notifications.WebhookLinkMinutes`
+(60 by default).
+
+The body is sent as compact JSON with `Content-Type: application/json`. When the channel has a secret, two headers come
+with it:
+
+| Header | Value |
+|---|---|
+| `X-Wink-Timestamp` | When the request was signed, in Unix seconds, such as `1797214446`. |
+| `X-Wink-Signature` | The HMAC-SHA256 of the timestamp, a period, and the body, keyed with the channel secret, in lowercase hexadecimal: `hex(HMAC-SHA256(secret, timestamp + "." + body))`. |
+
+A webhook that answers `2xx` counts as delivered. `408`, `429`, and `5xx` are retried (`Notifications.MaxAttempts`, 3 by
+default, waiting 2 and then 8 seconds), and other answers are not. Redirects are not followed.
+
+### Checking the signature
+
+Compute the HMAC over the body bytes exactly as they arrived, before any JSON parser touches them, and compare in constant
+time. Refuse a timestamp more than a few minutes old, so a recorded request cannot be sent again later.
+
+```python
+import hashlib
+import hmac
+import time
+
+def is_from_wink(secret: str, headers, body: bytes, max_age: int = 300) -> bool:
+    timestamp = headers.get("X-Wink-Timestamp", "")
+    signature = headers.get("X-Wink-Signature", "")
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > max_age:
+        return False
+    expected = hmac.new(secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+```
+
+```javascript
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+// headers with lowercase names, as Node gives them; body is the raw Buffer.
+export function isFromWink(secret, headers, body, maxAge = 300) {
+  const timestamp = headers['x-wink-timestamp'] ?? '';
+  const signature = headers['x-wink-signature'] ?? '';
+  if (!/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > maxAge) return false;
+  const expected = createHmac('sha256', secret).update(`${timestamp}.`).update(body).digest('hex');
+  return signature.length === expected.length && timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+}
+```
+
+To test your code: the body above, without spaces or line breaks, with the secret `example-secret` and the timestamp
+`1797214446`, has the signature `9674f516bf1d511c06e52b15bd91c97f3a65cf6bc073d0f00cbeeb69f4936829`.
+
+### ntfy
+
+An ntfy channel has the server in `Url` (such as `https://ntfy.sh`), the topic in `Topic` (1 to 64 letters, digits, hyphens,
+and underscores), and an optional access token in `Secret`, sent as `Authorization: Bearer`. Anyone who knows a topic on
+ntfy.sh can read it, so pick one that is hard to guess.
+
+Wink publishes a JSON message to the server with `topic`, `title`, `message`, priority 4, `click` set to the event in the
+dashboard when `Notifications.PublicUrl` is set, and the tag `rotating_light` for a camera that went offline. With
+`AttachSnapshot` on, a motion alert waits up to `Notifications.SnapshotWaitSeconds` (5 by default) for the event's picture.
+When the picture is ready, Wink sends it with a `PUT` to the topic, with the text in the query string. Otherwise it sends the
+text alone.
+
 <!-- Generated by assets/postman/generate.py. Do not edit below this line. -->
 
 ## System
