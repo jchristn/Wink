@@ -15,6 +15,10 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.
 - Mobile app for iOS and Android, with the dashboard's live wall, camera preview, storage estimate, and public clip links.
-  Not in the app stores yet.
+  Not in the app stores yet: `src/Wink.Mobile/APP_STORE_SUBMISSION.md` is the submission checklist, with screenshots in
+  `src/Wink.Mobile/store`.
+- A demo server with four simulated cameras in `docker/demo`, for trying Wink without cameras and for app store review.
+- The apps no longer ask which network the cameras are on while the camera search is turned off.
+- Privacy policy in `PRIVACY.md`, linked from the mobile app.
 - Runs in Docker with SQLite. Settings, database, video, and logs are in folders next to `compose.yaml`. Prometheus, Tempo, Loki,
   and Grafana are optional.

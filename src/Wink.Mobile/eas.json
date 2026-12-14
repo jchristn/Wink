@@ -37,7 +37,7 @@
     "preview": {
       "ios": {
         "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
-        "appleTeamId": "REPLACE_WITH_APPLE_TEAM_ID"
+        "appleTeamId": "U34NDPAH3K"
       },
       "android": {
         "serviceAccountKeyPath": "./secrets/google-play-service-account.json",
@@ -48,7 +48,7 @@
     "production": {
       "ios": {
         "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
-        "appleTeamId": "REPLACE_WITH_APPLE_TEAM_ID"
+        "appleTeamId": "U34NDPAH3K"
       },
       "android": {
         "serviceAccountKeyPath": "./secrets/google-play-service-account.json",

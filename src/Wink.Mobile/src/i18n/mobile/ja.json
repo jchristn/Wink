@@ -184,7 +184,8 @@
     "home": "あなたの家",
     "community": "ヘルプとコミュニティ",
     "communityHelp": "Wink はオープンソースです。問題は GitHub で報告し、質問は Discord でどうぞ。",
-    "opensBrowser": "アプリの外で開きます"
+    "opensBrowser": "アプリの外で開きます",
+    "privacy": "プライバシーポリシー"
   },
   "account": {
     "signedIn": "サインイン中",

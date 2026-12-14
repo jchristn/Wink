@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cbe0"/><stop offset="1" stop-color="#e2ecf0"/></linearGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83a35a"/><stop offset="1" stop-color="#5a7a3b"/></linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a77b56"/><stop offset="1" stop-color="#8a6243"/></linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <!-- distant trees -->
+  <g fill="#557f44"><circle cx="90" cy="190" r="80"/><circle cx="210" cy="170" r="90"/><circle cx="1060" cy="180" r="85"/><circle cx="1190" cy="200" r="80"/></g>
+  <!-- fence -->
+  <rect x="0" y="210" width="1280" height="130" fill="#b08a64"/>
+  <g stroke="#94704d" stroke-width="3">
+    <line x1="40" y1="210" x2="40" y2="340"/><line x1="100" y1="210" x2="100" y2="340"/><line x1="160" y1="210" x2="160" y2="340"/><line x1="220" y1="210" x2="220" y2="340"/><line x1="280" y1="210" x2="280" y2="340"/><line x1="340" y1="210" x2="340" y2="340"/><line x1="400" y1="210" x2="400" y2="340"/><line x1="460" y1="210" x2="460" y2="340"/><line x1="520" y1="210" x2="520" y2="340"/><line x1="580" y1="210" x2="580" y2="340"/><line x1="640" y1="210" x2="640" y2="340"/><line x1="700" y1="210" x2="700" y2="340"/><line x1="760" y1="210" x2="760" y2="340"/><line x1="820" y1="210" x2="820" y2="340"/><line x1="880" y1="210" x2="880" y2="340"/><line x1="940" y1="210" x2="940" y2="340"/><line x1="1000" y1="210" x2="1000" y2="340"/><line x1="1060" y1="210" x2="1060" y2="340"/><line x1="1120" y1="210" x2="1120" y2="340"/><line x1="1180" y1="210" x2="1180" y2="340"/><line x1="1240" y1="210" x2="1240" y2="340"/>
+  </g>
+  <rect x="0" y="205" width="1280" height="8" fill="#8f6c4a"/>
+  <!-- lawn -->
+  <rect x="0" y="340" width="1280" height="380" fill="url(#lawn)"/>
+  <!-- big tree -->
+  <rect x="930" y="170" width="34" height="230" fill="#5b4433"/>
+  <circle cx="945" cy="150" r="110" fill="#4b7739"/><circle cx="880" cy="190" r="70" fill="#568644"/><circle cx="1010" cy="195" r="75" fill="#43692f"/>
+  <ellipse cx="950" cy="405" rx="140" ry="22" fill="#4a6a30" opacity="0.6"/>
+  <!-- garden bed -->
+  <rect x="80" y="350" width="420" height="50" fill="#6a4a33"/>
+  <g fill="#c85d5d"><circle cx="120" cy="352" r="12"/><circle cx="190" cy="348" r="12"/><circle cx="260" cy="352" r="12"/><circle cx="330" cy="348" r="12"/><circle cx="400" cy="352" r="12"/><circle cx="460" cy="348" r="12"/></g>
+  <g fill="#5d8a45"><circle cx="150" cy="365" r="16"/><circle cx="225" cy="365" r="16"/><circle cx="295" cy="365" r="16"/><circle cx="365" cy="365" r="16"/><circle cx="435" cy="365" r="16"/></g>
+  <!-- deck -->
+  <polygon points="0,560 1280,560 1280,720 0,720" fill="url(#deck)"/>
+  <g stroke="#7a553a" stroke-width="3"><line x1="0" y1="595" x2="1280" y2="595"/><line x1="0" y1="635" x2="1280" y2="635"/><line x1="0" y1="680" x2="1280" y2="680"/></g>
+  <!-- table and chairs -->
+  <ellipse cx="420" cy="560" rx="120" ry="30" fill="#e9e4da"/><rect x="410" y="560" width="20" height="90" fill="#cfc8bb"/>
+  <rect x="250" y="520" width="80" height="100" rx="8" fill="#3f5566"/><rect x="510" y="520" width="80" height="100" rx="8" fill="#3f5566"/>
+  <!-- grill -->
+  <rect x="780" y="500" width="110" height="80" rx="14" fill="#2e2e2e"/><rect x="800" y="580" width="8" height="70" fill="#2e2e2e"/><rect x="862" y="580" width="8" height="70" fill="#2e2e2e"/>
+  <rect width="1280" height="720" fill="url(#vig)"/>
+</svg>

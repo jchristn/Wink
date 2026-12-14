@@ -358,12 +358,13 @@ describe('more', () => {
     expect(screen.getByTestId('space-short')).toHaveTextContent(/^Room for only about 4 days of video\./);
   });
 
-  it('links to GitHub and Discord', async () => {
+  it('links to GitHub, Discord, and the privacy policy', async () => {
     const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     await open('/more');
     await press('more-github');
     await press('more-discord');
-    expect(link.mock.calls).toEqual([['https://github.com/jchristn/Wink'], ['https://discord.gg/tRAN8HgvK5']]);
+    await press('more-privacy');
+    expect(link.mock.calls).toEqual([['https://github.com/jchristn/Wink'], ['https://discord.gg/tRAN8HgvK5'], ['https://github.com/jchristn/Wink/blob/main/PRIVACY.md']]);
   });
 
   it('turns the lock on only after the person has been recognised', async () => {

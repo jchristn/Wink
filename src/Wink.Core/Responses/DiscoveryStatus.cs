@@ -46,7 +46,8 @@ namespace Wink.Core.Responses
         public List<string> Networks { get; set; } = new List<string>();
 
         /// <summary>
-        /// True when the server cannot tell which network the cameras are on. Add it to Discovery.Subnets in settings.
+        /// True when the camera search is on and the server cannot tell which network the cameras are on. Add it to
+        /// Discovery.Subnets in settings.
         /// </summary>
         public bool NeedsNetwork { get; set; } = false;
 

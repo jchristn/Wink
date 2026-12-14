@@ -52,3 +52,9 @@ coverage/
 .DS_Store
 .claude/worktrees/
 .claude/settings.local.json
+
+# The demo server's runtime data
+/docker/demo/data/
+/docker/demo/https/
+/docker/demo/logs/
+/docker/demo/media/

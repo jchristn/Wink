@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3dd"/><stop offset="1" stop-color="#d8e6ee"/></linearGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c9a55"/><stop offset="1" stop-color="#5d7c3e"/></linearGradient>
+    <linearGradient id="drive" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6ae"/><stop offset="1" stop-color="#9c998f"/></linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <!-- houses across the street -->
+  <polygon points="80,170 230,90 380,170" fill="#7d5a4a"/><rect x="100" y="170" width="260" height="120" fill="#e3d7c3"/>
+  <rect x="140" y="200" width="50" height="45" fill="#7fa0b3"/><rect x="270" y="200" width="50" height="45" fill="#7fa0b3"/><rect x="205" y="225" width="40" height="65" fill="#6a4c3c"/>
+  <polygon points="840,180 990,110 1140,180" fill="#4f5d6b"/><rect x="860" y="180" width="260" height="110" fill="#d6dde0"/>
+  <rect x="890" y="205" width="50" height="45" fill="#7fa0b3"/><rect x="1040" y="205" width="50" height="45" fill="#7fa0b3"/><rect x="965" y="230" width="40" height="60" fill="#3d4a56"/>
+  <!-- trees -->
+  <rect x="560" y="170" width="18" height="110" fill="#5b4433"/><circle cx="569" cy="160" r="60" fill="#4e7a3c"/><circle cx="540" cy="190" r="40" fill="#5a8a45"/><circle cx="600" cy="185" r="42" fill="#46703a"/>
+  <!-- far lawn and sidewalk -->
+  <rect x="0" y="285" width="1280" height="25" fill="#6f8f4e"/>
+  <rect x="0" y="310" width="1280" height="18" fill="#c9c6bd"/>
+  <!-- street -->
+  <rect x="0" y="328" width="1280" height="110" fill="#55585c"/>
+  <g fill="#e8d36a"><rect x="40" y="380" width="80" height="6"/><rect x="200" y="380" width="80" height="6"/><rect x="360" y="380" width="80" height="6"/><rect x="520" y="380" width="80" height="6"/><rect x="680" y="380" width="80" height="6"/><rect x="840" y="380" width="80" height="6"/><rect x="1000" y="380" width="80" height="6"/><rect x="1160" y="380" width="80" height="6"/></g>
+  <rect x="0" y="438" width="1280" height="16" fill="#c9c6bd"/>
+  <!-- near lawn -->
+  <rect x="0" y="454" width="1280" height="266" fill="url(#lawn)"/>
+  <!-- driveway -->
+  <polygon points="470,454 810,454 1060,720 220,720" fill="url(#drive)"/>
+  <line x1="640" y1="454" x2="640" y2="720" stroke="#8d8a82" stroke-width="3"/>
+  <!-- parked car on driveway -->
+  <g transform="translate(470,520)">
+    <rect x="20" y="60" width="300" height="90" rx="22" fill="#2f3b4a"/>
+    <polygon points="70,60 110,10 230,10 280,60" fill="#3a4a5c"/>
+    <polygon points="90,58 120,20 165,20 165,58" fill="#9fb7c8"/><polygon points="175,58 175,20 222,20 262,58" fill="#9fb7c8"/>
+    <rect x="20" y="95" width="300" height="8" fill="#253140"/>
+    <circle cx="85" cy="150" r="30" fill="#1b1b1b"/><circle cx="85" cy="150" r="13" fill="#8d9298"/>
+    <circle cx="255" cy="150" r="30" fill="#1b1b1b"/><circle cx="255" cy="150" r="13" fill="#8d9298"/>
+    <rect x="300" y="75" width="18" height="12" rx="3" fill="#f2e7b6"/>
+  </g>
+  <!-- mailbox -->
+  <rect x="1130" y="400" width="10" height="80" fill="#5b4433"/><rect x="1105" y="380" width="60" height="32" rx="12" fill="#3d4a56"/>
+  <rect width="1280" height="720" fill="url(#vig)"/>
+</svg>

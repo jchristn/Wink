@@ -68,17 +68,13 @@ maestro --device DEVICE_ID test -e APP_ID=ai.latticetech.wink -e SERVER_URL=http
 | Variable | Purpose |
 |---|---|
 | `WINK_MOBILE_BUNDLE_ID` | Bundle identifier. Default `ai.latticetech.wink`. It cannot change after the first store upload. |
-| `WINK_MOBILE_EAS_OWNER`, `WINK_MOBILE_EAS_PROJECT_ID` | Expo account and project, from `npx eas-cli init`. |
+| `WINK_MOBILE_EAS_OWNER`, `WINK_MOBILE_EAS_PROJECT_ID` | Expo account (default `joel-christner`) and project, from `npx eas-cli init`. |
 | `WINK_MOBILE_LOCAL_TEAM_ID` | Apple team for running on your own phone. The build then uses `ai.latticetech.wink.dev`. Never set it for store builds. |
 
 ## Release
 
-A maintainer does these steps. They need store accounts.
-
-1. Replace the `REPLACE_WITH_...` values in `eas.json`, and put the Google Play key in the git-ignored `secrets/`.
-2. `npx eas-cli build --profile production --platform all`
-3. Make the screenshots listed in [`store/README.md`](store/README.md) and fill in the consoles from
-   [`store/listing.md`](store/listing.md).
-4. `npx eas-cli submit --profile production --platform all`
+[`APP_STORE_SUBMISSION.md`](APP_STORE_SUBMISSION.md) is the checklist for the App Store and Google Play: the store text,
+privacy and age rating answers, review notes, and the order of the console and build steps. The screenshots are in
+[`store/`](store/README.md), and reviewers sign in to the demo server in [`docker/demo`](../../docker/demo/README.md).
 
 Keep account ids, reviewer passwords, and other private notes in `store-private.local.md`, which git ignores.

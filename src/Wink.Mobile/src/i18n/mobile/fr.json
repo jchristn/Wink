@@ -184,7 +184,8 @@
     "home": "Votre maison",
     "community": "Aide et communauté",
     "communityHelp": "Wink est un logiciel libre. Signalez un problème sur GitHub ou posez vos questions sur Discord.",
-    "opensBrowser": "S'ouvre hors de l'application"
+    "opensBrowser": "S'ouvre hors de l'application",
+    "privacy": "Politique de confidentialité"
   },
   "account": {
     "signedIn": "Connecté",

@@ -184,7 +184,8 @@
     "home": "منزلك",
     "community": "المساعدة والمجتمع",
     "communityHelp": "Wink مفتوح المصدر. أبلغ عن مشكلة على GitHub أو اسأل على Discord.",
-    "opensBrowser": "يُفتح خارج التطبيق"
+    "opensBrowser": "يُفتح خارج التطبيق",
+    "privacy": "سياسة الخصوصية"
   },
   "account": {
     "signedIn": "مسجّل الدخول",

@@ -184,7 +184,8 @@
     "home": "Rumah anda",
     "community": "Bantuan dan komuniti",
     "communityHelp": "Wink ialah sumber terbuka. Laporkan masalah di GitHub, atau tanya di Discord.",
-    "opensBrowser": "Dibuka di luar aplikasi"
+    "opensBrowser": "Dibuka di luar aplikasi",
+    "privacy": "Dasar privasi"
   },
   "account": {
     "signedIn": "Telah log masuk",

@@ -1,0 +1,123 @@
+# Wink demo: the server and dashboard with four simulated cameras, for app store review, screenshots, and trying Wink
+# without cameras. The cameras are drawings with things that move now and then, so motion events appear.
+#
+#   cd docker/demo
+#   docker compose up -d
+#   ./seed.sh                 # adds the cameras; run again to put back any that a visitor deleted
+#
+# Open http://127.0.0.1:8811 and sign in as admin@wink with the password: password
+#
+# For a demo that the app stores can reach, give it a domain name and HTTPS, and choose a password first. In .env:
+#
+#   WINK_ADMIN_PASSWORD=<a long password>
+#   WINK_DOMAIN=demo.example.com
+#   COMPOSE_PROFILES=https
+#
+# This folder keeps data/, media/, and logs/ next to this file. Nothing here touches a real Wink.
+
+name: winkdemo
+
+x-camera: &camera
+  image: 'linuxserver/ffmpeg:8.0.1'
+  volumes:
+    - ./art:/art:ro
+  depends_on:
+    - winkdemo-rtsp
+  restart: unless-stopped
+
+services:
+
+  winkdemo-server:
+    container_name: winkdemo-server
+    hostname: winkdemo-server
+    image: 'jchristn77/wink-server:v0.1.0'
+    ports:
+      - "127.0.0.1:8810:8800"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      WINK_ADMIN_EMAIL: "${WINK_ADMIN_EMAIL:-admin@wink}"
+      WINK_ADMIN_PASSWORD: "${WINK_ADMIN_PASSWORD:-}"
+      WINK_TRUSTED_PROXIES: "winkdemo-dashboard,winkdemo-https"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./media:/app/media
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8800/v1.0/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 20s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  winkdemo-dashboard:
+    container_name: winkdemo-dashboard
+    image: 'jchristn77/wink-dashboard:v0.1.0'
+    ports:
+      - "8811:8801"
+    environment:
+      WINK_SERVER_URL: "http://winkdemo-server:8800"
+    depends_on:
+      winkdemo-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # HTTPS for a demo on the internet, only with the "https" profile. Needs WINK_DOMAIN, and ports 80 and 443 forwarded here.
+  winkdemo-https:
+    container_name: winkdemo-https
+    image: caddy:2.10-alpine
+    profiles: ["https"]
+    command: ["caddy", "reverse-proxy", "--from", "${WINK_DOMAIN:-}", "--to", "winkdemo-dashboard:8801"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./https:/data
+    depends_on:
+      - winkdemo-dashboard
+    restart: unless-stopped
+
+  # The cameras publish to this RTSP server, and Wink reads them from it, as it would read real cameras.
+  winkdemo-rtsp:
+    container_name: winkdemo-rtsp
+    image: 'bluenviron/mediamtx:1'
+    restart: unless-stopped
+
+  # A person walks to the door every two minutes.
+  winkdemo-cam-front:
+    <<: *camera
+    container_name: winkdemo-cam-front
+    command: >-
+      -nostdin -loglevel error -re -loop 1 -framerate 15 -i /art/front-door.png -loop 1 -framerate 15 -i /art/person.png
+      -filter_complex "[0][1]overlay=x='-200+(W/2+60)*min(mod(t\,120)/9\,1)':y=330:enable='lt(mod(t\,120)\,14)',noise=alls=5:allf=t,format=yuv420p"
+      -c:v libx264 -preset veryfast -tune zerolatency -g 30 -crf 30 -maxrate 600k -bufsize 1200k -f rtsp rtsp://winkdemo-rtsp:8554/front-door
+
+  # A car drives past every 90 seconds.
+  winkdemo-cam-driveway:
+    <<: *camera
+    container_name: winkdemo-cam-driveway
+    command: >-
+      -nostdin -loglevel error -re -loop 1 -framerate 15 -i /art/driveway.png -loop 1 -framerate 15 -i /art/car.png
+      -filter_complex "[1]scale=540:-1[car];[0][car]overlay=x='-560+(W+1120)*mod(t\,90)/8':y=300:enable='lt(mod(t\,90)\,8)',noise=alls=5:allf=t,format=yuv420p"
+      -c:v libx264 -preset veryfast -tune zerolatency -g 30 -crf 30 -maxrate 600k -bufsize 1200k -f rtsp rtsp://winkdemo-rtsp:8554/driveway
+
+  # A cat crosses the lawn every three minutes.
+  winkdemo-cam-backyard:
+    <<: *camera
+    container_name: winkdemo-cam-backyard
+    command: >-
+      -nostdin -loglevel error -re -loop 1 -framerate 15 -i /art/backyard.png -loop 1 -framerate 15 -i /art/cat.png
+      -filter_complex "[1]scale=400:-1[cat];[0][cat]overlay=x='W-(W+420)*mod(t\,180)/12':y=420:enable='lt(mod(t\,180)\,12)',noise=alls=5:allf=t,format=yuv420p"
+      -c:v libx264 -preset veryfast -tune zerolatency -g 30 -crf 30 -maxrate 600k -bufsize 1200k -f rtsp rtsp://winkdemo-rtsp:8554/backyard
+
+  # Nothing moves in the garage.
+  winkdemo-cam-garage:
+    <<: *camera
+    container_name: winkdemo-cam-garage
+    command: >-
+      -nostdin -loglevel error -re -loop 1 -framerate 15 -i /art/garage.png
+      -vf "noise=alls=5:allf=t,format=yuv420p"
+      -c:v libx264 -preset veryfast -tune zerolatency -g 30 -crf 30 -maxrate 600k -bufsize 1200k -f rtsp rtsp://winkdemo-rtsp:8554/garage

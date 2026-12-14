@@ -1,13 +1,15 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withEntitlementsPlist, type ConfigPlugin } from 'expo/config-plugins';
 
-// Store identity and build settings. Private values (Apple team, App Store Connect app id, Expo owner, reviewer
-// credentials) never go in this repository: set them as environment or EAS variables, and keep notes in the git-ignored
-// store-private.local.md next to this file.
+// Store identity and build settings. Private values (reviewer credentials, console account ids) never go in this
+// repository: keep them in the git-ignored store-private.local.md next to this file. The Apple Team ID in eas.json is
+// public. See APP_STORE_SUBMISSION.md.
 //   - BUNDLE_ID: the iOS bundle identifier and Android application id. Permanent once a store record exists.
-//   - WINK_MOBILE_EAS_OWNER / WINK_MOBILE_EAS_PROJECT_ID: the Expo account and project from `npx eas-cli init`.
+//   - WINK_MOBILE_EAS_OWNER / WINK_MOBILE_EAS_PROJECT_ID: the Expo account and project from `npx eas-cli init`. The
+//     owner defaults to the Lattice AI Expo account. Put the project id here as the default once it exists, so that a
+//     build cannot create a second project.
 const BUNDLE_ID = process.env.WINK_MOBILE_BUNDLE_ID || 'ai.latticetech.wink';
-const EAS_OWNER: string | undefined = process.env.WINK_MOBILE_EAS_OWNER || undefined;
+const EAS_OWNER: string | undefined = process.env.WINK_MOBILE_EAS_OWNER || 'joel-christner';
 const EAS_PROJECT_ID: string | undefined = process.env.WINK_MOBILE_EAS_PROJECT_ID || undefined;
 
 // development, preview, or production; set per build profile in eas.json.

@@ -184,7 +184,8 @@
     "home": "आपका घर",
     "community": "सहायता और समुदाय",
     "communityHelp": "Wink ओपन सोर्स है। GitHub पर समस्या बताएँ या Discord पर पूछें।",
-    "opensBrowser": "ऐप के बाहर खुलेगा"
+    "opensBrowser": "ऐप के बाहर खुलेगा",
+    "privacy": "गोपनीयता नीति"
   },
   "account": {
     "signedIn": "साइन इन है",

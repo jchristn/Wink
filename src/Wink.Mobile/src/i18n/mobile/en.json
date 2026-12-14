@@ -184,7 +184,8 @@
     "home": "Your home",
     "community": "Help and community",
     "communityHelp": "Wink is open source. Report a problem on GitHub, or ask on Discord.",
-    "opensBrowser": "Opens outside the app"
+    "opensBrowser": "Opens outside the app",
+    "privacy": "Privacy policy"
   },
   "account": {
     "signedIn": "Signed in",

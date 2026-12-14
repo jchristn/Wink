@@ -391,6 +391,9 @@ namespace Test.Shared
                 using (DiscoveryService discovery = Service(db, new SecretProtector(SecretProtector.GenerateKey()), settings, Options(device), new List<string>()))
                 {
                     Check.True(discovery.Status.NeedsNetwork && !String.IsNullOrEmpty(discovery.Status.Message), "no network known");
+                    settings.Discovery.Enable = false;
+                    Check.True(!discovery.Status.NeedsNetwork, "no question while the search is off");
+                    settings.Discovery.Enable = true;
                     discovery.Start();
                     DateTime? first = await NextAsync(discovery, null, ct).ConfigureAwait(false);
                     settings.Discovery.Subnets.Add(_Home + "/32");

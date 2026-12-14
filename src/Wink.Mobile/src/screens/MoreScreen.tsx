@@ -8,6 +8,7 @@ import { ListRow, Screen, Section } from '@/components/ui';
 
 export const GITHUB_URL = 'https://github.com/jchristn/Wink';
 export const DISCORD_URL = 'https://discord.gg/tRAN8HgvK5';
+export const PRIVACY_URL = GITHUB_URL + '/blob/main/PRIVACY.md';
 
 const open = (url: string) => void Linking.openURL(url).catch(() => undefined);
 
@@ -27,6 +28,7 @@ export function MoreScreen() {
       <Section title={t('mobile.more.community')} footer={t('mobile.more.communityHelp')}>
         <ListRow testID="more-github" icon="logo-github" title="GitHub" subtitle={GITHUB_URL.replace('https://', '')} accessibilityHint={t('mobile.more.opensBrowser')} onPress={() => open(GITHUB_URL)} />
         <ListRow testID="more-discord" icon="logo-discord" title="Discord" subtitle={DISCORD_URL.replace('https://', '')} accessibilityHint={t('mobile.more.opensBrowser')} onPress={() => open(DISCORD_URL)} />
+        <ListRow testID="more-privacy" icon="shield-checkmark-outline" title={t('mobile.more.privacy')} accessibilityHint={t('mobile.more.opensBrowser')} onPress={() => open(PRIVACY_URL)} />
       </Section>
       <Section>
         <ListRow testID="sign-out" icon="log-out-outline" title={t('topbar.logout')} destructive onPress={signOut} />

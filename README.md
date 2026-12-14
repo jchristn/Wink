@@ -28,7 +28,8 @@ Not included yet: arming and disarming, push notifications, moving PTZ cameras, 
 ## Start
 
 New to PoE cameras? [GETTING_STARTED.md](GETTING_STARTED.md) walks through everything: cameras, a PoE switch, cables, the
-computer, installing Docker and Wink, and opening Wink to the internet.
+computer, installing Docker and Wink, and opening Wink to the internet. No cameras yet? [`docker/demo`](docker/demo/README.md)
+runs Wink with four simulated cameras.
 
 You need [Docker](https://docs.docker.com/get-docker/) with Compose 2. Wink runs only in Docker, and keeps its data in a
 SQLite file.

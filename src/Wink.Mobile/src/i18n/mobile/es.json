@@ -184,7 +184,8 @@
     "home": "Tu hogar",
     "community": "Ayuda y comunidad",
     "communityHelp": "Wink es de código abierto. Informa de un problema en GitHub o pregunta en Discord.",
-    "opensBrowser": "Se abre fuera de la app"
+    "opensBrowser": "Se abre fuera de la app",
+    "privacy": "Política de privacidad"
   },
   "account": {
     "signedIn": "Sesión iniciada",

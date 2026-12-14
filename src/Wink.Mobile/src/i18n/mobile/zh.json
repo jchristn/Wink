@@ -184,7 +184,8 @@
     "home": "你的家",
     "community": "帮助与社区",
     "communityHelp": "Wink 是开源软件。可在 GitHub 上报告问题，或在 Discord 上提问。",
-    "opensBrowser": "在应用外打开"
+    "opensBrowser": "在应用外打开",
+    "privacy": "隐私政策"
   },
   "account": {
     "signedIn": "已登录",

@@ -47,7 +47,7 @@ namespace Wink.Core.Cameras
                         CamerasSeen = _CamerasSeen,
                         CamerasAdded = _CamerasAdded,
                         Networks = networks.Select(n => n.ToString()).ToList(),
-                        NeedsNetwork = networks.Count < 1,
+                        NeedsNetwork = settings.Enable && networks.Count < 1,
                         Message = Describe(settings, networks)
                     };
                 }
