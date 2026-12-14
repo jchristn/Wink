@@ -58,7 +58,7 @@ The plan takes positions so that it can be built. D3, D4, D5, and D11 were answe
 | # | Decision | Choice in this plan |
 |---|---|---|
 | D1 | Where the relay code lives | In this repository, as `src/Wink.Relay.Core` and `src/Wink.Relay.Server`. One repo keeps the Wink server, its SDK for the relay, and the relay in one change when the contract moves. The repository is public, so people can read exactly what the relay keeps. |
-| D2 | Hosting | One EC2 instance (t4g.nano, arm64, about $7 a month with its IPv4 address), Docker Compose, Caddy for HTTPS. |
+| D2 | Hosting | One EC2 instance (t4g.micro, arm64, about $10 a month with its IPv4 address), Docker Compose, Caddy for HTTPS. |
 | D3 | Relay address | **Decided:** `relay.usewink.net`. The apex `usewink.net` is the Wink website on GitHub Pages (`jchristn/usewink.net`); the `relay` name gets an A record to the relay's Elastic IP. Caddy needs the name for the certificate. `Relay.Url` in Wink's settings defaults to `https://relay.usewink.net`. |
 | D4 | Apple key | **Decided:** the team's existing APNs key, held by EAS. Apple shows a `.p8` only once, and EAS does not give it back, so the relay cannot sign APNs requests itself. It sends through Expo's push service (`https://exp.host/--/api/v2/push/send`), which holds the key, and the app registers Expo push tokens. The relay holds one secret, an Expo access token for a robot user, and "Enhanced security for push notifications" is turned on for the project so that nobody without that token can push to a Wink phone even with its push token. |
 | D5 | Firebase | **Decided:** created through the Firebase Management API, not by hand: a Google Cloud project for Wink, Firebase added to it, the Android app `ai.latticetech.wink`, its `google-services.json`, and a service account whose key is uploaded to EAS as the FCM V1 key. The relay never holds a Google credential. The key file stays in the private ops folder (mode 600). |
@@ -522,14 +522,14 @@ and `forgetRelay`, and the `Collection` union gains `notifications/devices`, `no
 
 ### 9.1 What to create (one time)
 
-1. An EC2 instance: t4g.nano, Ubuntu 24.04 LTS arm64, 8 GB gp3, in the region nearest most users. A security group with
+1. An EC2 instance: t4g.micro, Ubuntu 24.04 LTS arm64, 8 GB gp3, in the region nearest most users. A security group with
    443 and 80 open (80 only for the certificate challenge and the redirect), and 22 open only to the publisher's address.
    IMDSv2 required.
 2. An Elastic IP and a DNS A record `relay.usewink.net` pointing at it (D3), at the registrar that holds `usewink.net`,
    beside the GitHub Pages records for the website.
 3. A CloudWatch billing alarm at $15 a month and a status-check alarm that emails the publisher.
 4. A Data Lifecycle Manager policy that snapshots the volume daily and keeps 7.
-5. Docker Engine and the Compose plugin, unattended security upgrades, and a non-root `wink` user that owns `~/relay`.
+5. Docker Engine and the Compose plugin, unattended security upgrades, and the non-root `ubuntu` user, which owns `~/relay` (mode 700) and is in the `docker` group.
 6. `~/relay/.env` (mode 600) with `WINK_RELAY_ENCRYPTION_KEY`, `WINK_RELAY_ADMIN_KEY`, `WINK_RELAY_EXPO_ACCESS_TOKEN`,
    `RELAY_DOMAIN` (`relay.usewink.net`), and `GF_SECURITY_ADMIN_PASSWORD`.
 
@@ -614,7 +614,7 @@ The relay is a networking service, so BENCHMARKING applies. `src/Test.Relay.Benc
 non-default ports). Commands: `validate`, `delivery` (correct device and payload for every push, negative probes for bad
 signatures, unknown devices, and gone tokens), `load` (closed and open loop at 10, 50, and 200 pushes a second), `resilience`
 (provider slow, provider down), `compare`, and `history`, with exit codes 0, 1, 2, 3, and 130. `BENCHMARKING.md` states the
-hypothesis to test first: one t4g.nano sustains 50 pushes a second at p95 under 200 ms of relay time with providers
+hypothesis to test first: one t4g.micro sustains 50 pushes a second at p95 under 200 ms of relay time with providers
 stubbed. `ci-gate.sh` and `.bat` check delivery correctness against a committed baseline in a workflow that runs on every
 push and pull request.
 
