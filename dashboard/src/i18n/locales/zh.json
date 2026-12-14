@@ -62,7 +62,6 @@
     "ai": "AI",
     "timeline": "时间线",
     "general": "常规",
-    "motion": "移动侦测",
     "recordings": "录像"
   },
   "status": {
@@ -916,7 +915,13 @@
     "unreview": "标记为未查看",
     "deleteHelp": "事件及其快照会被删除。录像会保留。",
     "watch": "在录像中查看",
-    "noVideo": "此事件没有保留视频。"
+    "noVideo": "此事件没有保留视频。",
+    "layout": "布局",
+    "layouts": {
+      "table": "表格",
+      "pictures": "图片"
+    },
+    "picturesSummary": "以图片显示动作，最新的在前。选择一个即可观看。"
   },
   "users": {
     "summary": "可以登录的人员。",
@@ -1189,12 +1194,6 @@
     "availableUntil": "可观看至 {{time}}"
   },
   "motion": {
-    "summary": "每个摄像头最近的移动，以及各摄像头移动最多的时段。",
-    "tabs": {
-      "label": "移动视图",
-      "recent": "最近",
-      "heatmap": "热力图"
-    },
     "between": "{{from}} 至 {{to}}",
     "showRange": "显示整个时间范围",
     "none": "没有移动",
@@ -1222,6 +1221,11 @@
     "mark": "{{type}}，{{camera}}，{{time}}，{{status}}",
     "empty": "还没有摄像头",
     "toReview_one": "{{count}} 个待查看事件",
-    "toReview_other": "{{count}} 个待查看事件"
+    "toReview_other": "{{count}} 个待查看事件",
+    "show": "显示",
+    "views": {
+      "events": "事件",
+      "heatmap": "热图"
+    }
   }
 }

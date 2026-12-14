@@ -6,7 +6,8 @@
     "expand": "नाम दिखाएँ",
     "collapse": "नाम छिपाएँ",
     "backToLive": "लाइव पर वापस जाएँ",
-    "backToEvents": "इवेंट पर वापस जाएँ"
+    "backToEvents": "इवेंट पर वापस जाएँ",
+    "motion": "हलचल"
   },
   "signIn": {
     "server": "सर्वर का पता",
@@ -185,7 +186,8 @@
     "review": "देखा गया",
     "unreview": "नहीं देखा",
     "play": "वीडियो चलाएँ",
-    "openFootage": "फ़ुटेज में खोलें"
+    "openFootage": "फ़ुटेज में खोलें",
+    "views": "हलचल के दृश्य"
   },
   "more": {
     "home": "आपका घर",

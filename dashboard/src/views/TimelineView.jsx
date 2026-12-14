@@ -1,10 +1,11 @@
 import { useCallback, useId, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { formatDate, formatDateTime, formatTime } from '../i18n/formatters';
 import PageHeader from '../components/PageHeader';
 import EventModal from '../components/EventModal';
+import MotionHeatmap from '../components/MotionHeatmap';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
 import useInterval from '../hooks/useInterval';
@@ -38,7 +39,21 @@ function TimelineView() {
   const { apiClient } = useAuth();
   const { cameras, nameOf } = useCameras();
   const [search, setSearch] = useSearchParams();
+  const navigate = useNavigate();
   const rangeId = timelineRange(search.get('range')).id;
+  const heatmap = search.get('view') === 'heatmap';
+  const set = (changes) =>
+    setSearch(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true }
+    );
   const range = timelineRange(rangeId);
   const [open, setOpen] = useState(null);
 
@@ -47,10 +62,11 @@ function TimelineView() {
       const window = timelineWindow(rangeId);
       return { ...window, events: await loadEvents(apiClient, window.from, window.to) };
     },
-    [apiClient, rangeId]
+    [apiClient, rangeId],
+    { enabled: !heatmap }
   );
   const { data, error, reload, setData } = remote;
-  useInterval(reload, REFRESH_MS);
+  useInterval(reload, heatmap ? null : REFRESH_MS);
 
   const rows = useMemo(() => (data ? rowsByCamera(cameras, data.events) : []), [cameras, data]);
   const ticks = useMemo(() => (data ? timelineTicks(data.from, data.to, range.tickMs) : []), [data, range.tickMs]);
@@ -83,11 +99,22 @@ function TimelineView() {
         </span>
         <div className="segmented" role="group" aria-labelledby={ids + 'range'}>
           {TIMELINE_RANGES.map((r) => (
-            <button key={r.id} type="button" className={'segment' + (r.id === rangeId ? ' active' : '')} aria-pressed={r.id === rangeId} onClick={() => setSearch(r.id === 'day' ? {} : { range: r.id }, { replace: true })}>
+            <button key={r.id} type="button" className={'segment' + (r.id === rangeId ? ' active' : '')} aria-pressed={r.id === rangeId} onClick={() => set({ range: r.id === 'day' ? null : r.id })}>
               {t('chart.ranges.' + r.id)}
             </button>
           ))}
         </div>
+        <span className="field-label" id={ids + 'view'}>
+          {t('timeline.show')}
+        </span>
+        <div className="segmented" role="group" aria-labelledby={ids + 'view'}>
+          {['events', 'heatmap'].map((id) => (
+            <button key={id} type="button" className={'segment' + ((id === 'heatmap') === heatmap ? ' active' : '')} aria-pressed={(id === 'heatmap') === heatmap} onClick={() => set({ view: id === 'heatmap' ? 'heatmap' : null })}>
+              {t('timeline.views.' + id)}
+            </button>
+          ))}
+        </div>
+        {heatmap ? null : (
         <ul className="timeline-legend" aria-label={t('timeline.legend')}>
           <li>
             <span className="timeline-swatch is-new" />
@@ -98,13 +125,21 @@ function TimelineView() {
             {t('events.reviewed')}
           </li>
         </ul>
-        {data ? <span className="muted timeline-count">{t('timeline.toReview', { count: toReview })}</span> : null}
+        )}
+        {data && !heatmap ? <span className="muted timeline-count">{t('timeline.toReview', { count: toReview })}</span> : null}
       </div>
 
-      {error ? <ErrorBanner error={error} onRetry={reload} /> : null}
-      {!data && !error ? <LoadingState /> : null}
-      {data && !rows.length ? <EmptyState icon="activity" title={t('timeline.empty')} /> : null}
-      {data && rows.length ? (
+      {heatmap ? (
+        <MotionHeatmap
+          rangeId={rangeId}
+          cameraId=""
+          onSelect={(cameraId, window) => window && navigate('/dashboard/events?' + new URLSearchParams({ layout: 'pictures', camera: cameraId, fromUtc: window.fromUtc, toUtc: window.toUtc }))}
+        />
+      ) : null}
+      {!heatmap && error ? <ErrorBanner error={error} onRetry={reload} /> : null}
+      {!heatmap && !data && !error ? <LoadingState /> : null}
+      {!heatmap && data && !rows.length ? <EmptyState icon="activity" title={t('timeline.empty')} /> : null}
+      {!heatmap && data && rows.length ? (
         <div className="event-timeline" role="group" aria-label={t('timeline.label')}>
           {rows.map((row) => (
             <div className="event-timeline-row" key={row.id}>

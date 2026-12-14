@@ -62,7 +62,6 @@
     "ai": "AI",
     "timeline": "Garis masa",
     "general": "Umum",
-    "motion": "Pergerakan",
     "recordings": "Rakaman"
   },
   "status": {
@@ -916,7 +915,13 @@
     "unreview": "Tandakan sebagai belum disemak",
     "deleteHelp": "Peristiwa dan syot kilatnya dipadam. Rakaman kekal.",
     "watch": "Tonton dalam Rakaman",
-    "noVideo": "Tiada video disimpan untuk peristiwa ini."
+    "noVideo": "Tiada video disimpan untuk peristiwa ini.",
+    "layout": "Susun atur",
+    "layouts": {
+      "table": "Jadual",
+      "pictures": "Gambar"
+    },
+    "picturesSummary": "Pergerakan sebagai gambar, terbaru dahulu. Pilih satu untuk menontonnya."
   },
   "users": {
     "summary": "Orang yang boleh log masuk.",
@@ -1189,12 +1194,6 @@
     "availableUntil": "Tersedia sehingga {{time}}"
   },
   "motion": {
-    "summary": "Pergerakan terkini daripada setiap kamera, dan bila setiap kamera paling banyak melihatnya.",
-    "tabs": {
-      "label": "Paparan pergerakan",
-      "recent": "Terkini",
-      "heatmap": "Peta haba"
-    },
     "between": "Dari {{from}} hingga {{to}}",
     "showRange": "Tunjukkan seluruh julat",
     "none": "Tiada pergerakan",
@@ -1222,6 +1221,11 @@
     "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
     "empty": "Belum ada kamera",
     "toReview_one": "{{count}} peristiwa untuk disemak",
-    "toReview_other": "{{count}} peristiwa untuk disemak"
+    "toReview_other": "{{count}} peristiwa untuk disemak",
+    "show": "Tunjuk",
+    "views": {
+      "events": "Peristiwa",
+      "heatmap": "Peta haba"
+    }
   }
 }

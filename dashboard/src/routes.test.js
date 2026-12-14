@@ -3,13 +3,13 @@ import { NAV_GROUPS, findWorkspace, footagePath } from './routes';
 
 describe('navigation workspaces', () => {
   it('shows few sidebar items', () => {
-    expect(NAV_GROUPS.flatMap((g) => g.items).map((i) => i.id)).toEqual(['home', 'live', 'footage', 'motion', 'cameras', 'settings', 'people', 'advanced']);
+    expect(NAV_GROUPS.flatMap((g) => g.items).map((i) => i.id)).toEqual(['home', 'live', 'footage', 'cameras', 'settings', 'people', 'advanced']);
   });
 
   it('keeps every page address, each in one workspace', () => {
     const paths = NAV_GROUPS.flatMap((g) => g.items.flatMap((i) => i.tabs.map((tab) => tab.path)));
     expect(new Set(paths).size).toBe(paths.length);
-    expect(paths.length).toBe(17);
+    expect(paths.length).toBe(16);
   });
 
   it('finds the workspace and tab of an address', () => {
@@ -17,7 +17,9 @@ describe('navigation workspaces', () => {
     expect(findWorkspace('/dashboard/timeline')).toMatchObject({ item: { id: 'footage' }, tab: { id: 'timeline' } });
     expect(findWorkspace('/dashboard/ai')).toMatchObject({ item: { id: 'settings' }, tab: { id: 'ai' } });
     expect(findWorkspace('/dashboard/cameras/cam_1')).toMatchObject({ item: { id: 'cameras' }, tab: { id: 'cameras' } });
-    expect(findWorkspace('/dashboard/motion')).toMatchObject({ item: { id: 'motion' }, tab: { id: 'motion' } });
+    // Motion moved into Footage: its address only redirects.
+    expect(findWorkspace('/dashboard/motion')).toBeNull();
+    expect(NAV_GROUPS.find((g) => g.id === 'main').items.find((i) => i.id === 'footage').tabs.map((tab) => tab.id)).toEqual(['timeline', 'events', 'footage', 'clips']);
     expect(findWorkspace('/dashboard/nowhere')).toBeNull();
   });
 });

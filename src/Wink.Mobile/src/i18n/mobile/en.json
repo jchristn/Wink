@@ -6,7 +6,8 @@
     "expand": "Show labels",
     "collapse": "Hide labels",
     "backToLive": "Back to Live",
-    "backToEvents": "Back to events"
+    "backToEvents": "Back to events",
+    "motion": "Motion"
   },
   "signIn": {
     "server": "Server address",
@@ -185,7 +186,8 @@
     "review": "Mark reviewed",
     "unreview": "Not reviewed",
     "play": "Play the video",
-    "openFootage": "Open in Footage"
+    "openFootage": "Open in Footage",
+    "views": "Motion views"
   },
   "more": {
     "home": "Your home",

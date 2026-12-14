@@ -19,12 +19,11 @@ export const NAV_GROUPS = [
         labelKey: 'nav.footage',
         tabs: [
           { id: 'timeline', path: '/dashboard/timeline', labelKey: 'nav.timeline' },
+          { id: 'events', path: '/dashboard/events', labelKey: 'nav.events' },
           { id: 'footage', path: '/dashboard/footage', labelKey: 'nav.recordings' },
-          { id: 'clips', path: '/dashboard/clips', labelKey: 'nav.clips' },
-          { id: 'events', path: '/dashboard/events', labelKey: 'nav.events' }
+          { id: 'clips', path: '/dashboard/clips', labelKey: 'nav.clips' }
         ]
       },
-      { id: 'motion', icon: 'activity', labelKey: 'nav.motion', tabs: [{ id: 'motion', path: '/dashboard/motion', labelKey: 'nav.motion' }] },
       { id: 'cameras', icon: 'video', labelKey: 'nav.cameras', tabs: [{ id: 'cameras', path: '/dashboard/cameras', labelKey: 'nav.cameras', match: ['/dashboard/cameras/'] }] }
     ]
   },

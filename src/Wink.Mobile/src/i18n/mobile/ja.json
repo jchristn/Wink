@@ -6,7 +6,8 @@
     "expand": "名前を表示",
     "collapse": "名前を隠す",
     "backToLive": "ライブに戻る",
-    "backToEvents": "イベントに戻る"
+    "backToEvents": "イベントに戻る",
+    "motion": "動き"
   },
   "signIn": {
     "server": "サーバーのアドレス",
@@ -185,7 +186,8 @@
     "review": "確認済みにする",
     "unreview": "未確認",
     "play": "動画を再生",
-    "openFootage": "映像で開く"
+    "openFootage": "映像で開く",
+    "views": "動きの表示"
   },
   "more": {
     "home": "あなたの家",

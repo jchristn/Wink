@@ -6,7 +6,8 @@
     "expand": "Tunjukkan nama",
     "collapse": "Sembunyikan nama",
     "backToLive": "Kembali ke Langsung",
-    "backToEvents": "Kembali ke peristiwa"
+    "backToEvents": "Kembali ke peristiwa",
+    "motion": "Pergerakan"
   },
   "signIn": {
     "server": "Alamat pelayan",
@@ -185,7 +186,8 @@
     "review": "Tanda disemak",
     "unreview": "Belum disemak",
     "play": "Main video",
-    "openFootage": "Buka dalam Rakaman"
+    "openFootage": "Buka dalam Rakaman",
+    "views": "Paparan pergerakan"
   },
   "more": {
     "home": "Rumah anda",

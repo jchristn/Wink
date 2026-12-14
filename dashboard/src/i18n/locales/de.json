@@ -62,7 +62,6 @@
     "ai": "KI",
     "timeline": "Zeitleiste",
     "general": "Allgemein",
-    "motion": "Bewegung",
     "recordings": "Aufnahmen"
   },
   "status": {
@@ -925,7 +924,13 @@
     "unreview": "Als nicht geprüft markieren",
     "deleteHelp": "Das Ereignis und sein Schnappschuss werden gelöscht. Aufnahmen bleiben erhalten.",
     "watch": "In Aufzeichnungen ansehen",
-    "noVideo": "Für dieses Ereignis wurde kein Video aufbewahrt."
+    "noVideo": "Für dieses Ereignis wurde kein Video aufbewahrt.",
+    "layout": "Ansicht",
+    "layouts": {
+      "table": "Tabelle",
+      "pictures": "Bilder"
+    },
+    "picturesSummary": "Bewegung als Bilder, neueste zuerst. Wählen Sie eines zum Ansehen."
   },
   "users": {
     "summary": "Personen, die sich anmelden können.",
@@ -1200,12 +1205,6 @@
     "availableUntil": "Verfügbar bis {{time}}"
   },
   "motion": {
-    "summary": "Die letzten Bewegungen aller Kameras, und wann jede Kamera am meisten gesehen hat.",
-    "tabs": {
-      "label": "Ansichten der Bewegung",
-      "recent": "Neueste",
-      "heatmap": "Heatmap"
-    },
     "between": "Von {{from}} bis {{to}}",
     "showRange": "Ganzen Zeitraum zeigen",
     "none": "Keine Bewegung",
@@ -1234,6 +1233,11 @@
     "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
     "empty": "Noch keine Kameras",
     "toReview_one": "{{count}} Ereignis zu prüfen",
-    "toReview_other": "{{count}} Ereignisse zu prüfen"
+    "toReview_other": "{{count}} Ereignisse zu prüfen",
+    "show": "Zeigen",
+    "views": {
+      "events": "Ereignisse",
+      "heatmap": "Heatmap"
+    }
   }
 }

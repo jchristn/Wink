@@ -62,7 +62,6 @@
     "ai": "AI",
     "timeline": "Timeline",
     "general": "General",
-    "motion": "Motion",
     "recordings": "Recordings"
   },
   "status": {
@@ -925,7 +924,13 @@
     "unreview": "Mark as not reviewed",
     "deleteHelp": "The event and its snapshot are deleted. Recordings stay.",
     "watch": "Watch in Footage",
-    "noVideo": "No video was kept for this event."
+    "noVideo": "No video was kept for this event.",
+    "layout": "Layout",
+    "layouts": {
+      "table": "Table",
+      "pictures": "Pictures"
+    },
+    "picturesSummary": "Motion as pictures, newest first. Select one to watch it."
   },
   "users": {
     "summary": "People who can sign in.",
@@ -1200,12 +1205,6 @@
     "availableUntil": "Available until {{time}}"
   },
   "motion": {
-    "summary": "Recent motion from every camera, and when each camera saw the most.",
-    "tabs": {
-      "label": "Motion views",
-      "recent": "Recent",
-      "heatmap": "Heatmap"
-    },
     "between": "From {{from}} to {{to}}",
     "showRange": "Show the whole range",
     "none": "No motion",
@@ -1234,6 +1233,11 @@
     "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
     "empty": "No cameras yet",
     "toReview_one": "{{count}} event to review",
-    "toReview_other": "{{count}} events to review"
+    "toReview_other": "{{count}} events to review",
+    "show": "Show",
+    "views": {
+      "events": "Events",
+      "heatmap": "Heatmap"
+    }
   }
 }

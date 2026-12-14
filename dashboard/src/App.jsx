@@ -9,8 +9,8 @@ import LoginView from './views/LoginView';
 import HomeView from './views/HomeView';
 import LiveView from './views/LiveView';
 import EventsView from './views/EventsView';
-import MotionView from './views/MotionView';
 import TimelineView from './views/TimelineView';
+import MotionRedirect from './views/MotionRedirect';
 import CamerasView from './views/CamerasView';
 import CameraView from './views/CameraView';
 import FootageView from './views/FootageView';
@@ -77,7 +77,7 @@ export function AppRoutes() {
         <Route path="home" element={<HomeView />} />
         <Route path="live" element={<LiveView />} />
         <Route path="events" element={<EventsView />} />
-        <Route path="motion" element={<MotionView />} />
+        <Route path="motion" element={<MotionRedirect />} />
         <Route path="timeline" element={<TimelineView />} />
         <Route path="footage" element={<FootageView />} />
         <Route path="clips" element={<ClipsView />} />

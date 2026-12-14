@@ -6,7 +6,8 @@
     "expand": "Mostrar nomes",
     "collapse": "Ocultar nomes",
     "backToLive": "Voltar para Ao vivo",
-    "backToEvents": "Voltar para os eventos"
+    "backToEvents": "Voltar para os eventos",
+    "motion": "Movimento"
   },
   "signIn": {
     "server": "Endereço do servidor",
@@ -185,7 +186,8 @@
     "review": "Marcar revisado",
     "unreview": "Não revisado",
     "play": "Reproduzir o vídeo",
-    "openFootage": "Abrir nas gravações"
+    "openFootage": "Abrir nas gravações",
+    "views": "Vistas de movimento"
   },
   "more": {
     "home": "Sua casa",

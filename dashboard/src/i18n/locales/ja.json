@@ -62,7 +62,6 @@
     "ai": "AI",
     "timeline": "タイムライン",
     "general": "一般",
-    "motion": "動き",
     "recordings": "録画"
   },
   "status": {
@@ -916,7 +915,13 @@
     "unreview": "未確認に戻す",
     "deleteHelp": "イベントとそのスナップショットは削除されます。録画は残ります。",
     "watch": "録画で見る",
-    "noVideo": "このイベントの動画は保存されていません。"
+    "noVideo": "このイベントの動画は保存されていません。",
+    "layout": "レイアウト",
+    "layouts": {
+      "table": "表",
+      "pictures": "画像"
+    },
+    "picturesSummary": "動きを画像で新しい順に表示します。選ぶと再生できます。"
   },
   "users": {
     "summary": "サインインできるユーザー。",
@@ -1189,12 +1194,6 @@
     "availableUntil": "{{time}}まで視聴できます"
   },
   "motion": {
-    "summary": "各カメラの最近の動きと、各カメラで動きが多かった時間帯。",
-    "tabs": {
-      "label": "動きの表示",
-      "recent": "最近",
-      "heatmap": "ヒートマップ"
-    },
     "between": "{{from}} から {{to}} まで",
     "showRange": "期間全体を表示",
     "none": "動きはありません",
@@ -1222,6 +1221,11 @@
     "mark": "{{type}}、{{camera}}、{{time}}、{{status}}",
     "empty": "カメラはまだありません",
     "toReview_one": "未確認のイベント {{count}} 件",
-    "toReview_other": "未確認のイベント {{count}} 件"
+    "toReview_other": "未確認のイベント {{count}} 件",
+    "show": "表示",
+    "views": {
+      "events": "イベント",
+      "heatmap": "ヒートマップ"
+    }
   }
 }

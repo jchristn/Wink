@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
 import { makeAuth, renderWithProviders } from '../test/render';
 import { heatmapWindow } from '../shared/motion';
-import MotionView from './MotionView';
+import EventsView from './EventsView';
+import TimelineView from './TimelineView';
+import MotionRedirect from './MotionRedirect';
 
 const CAMERAS = [
   { Id: 'cam_1', Name: 'Driveway', Active: true },
@@ -44,11 +47,18 @@ const client = (more = {}) => ({
   mediaUrl: (link) => 'http://127.0.0.1:8800' + link,
   ...more
 });
-const show = (api, route = '/dashboard/motion') => renderWithProviders(<MotionView />, { auth: makeAuth({ apiClient: api }), route });
+/** The pages the motion views moved to, by address, so a link from one to the other can be followed. */
+function Pages() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/dashboard/motion')) return <MotionRedirect />;
+  if (pathname.startsWith('/dashboard/timeline')) return <TimelineView />;
+  return <EventsView />;
+}
+const show = (api, route = '/dashboard/events?layout=pictures') => renderWithProviders(<Pages />, { auth: makeAuth({ apiClient: api }), route });
 
 beforeEach(() => sessionStorage.clear());
 
-describe('recent motion', () => {
+describe('events as pictures', () => {
   it('shows motion as cards, newest first, with time, duration, and score', async () => {
     const api = client();
     show(api);
@@ -99,17 +109,17 @@ describe('recent motion', () => {
 
   it('uses the window from the address, and can drop it', async () => {
     const api = client();
-    show(api, '/dashboard/motion?camera=cam_1&fromUtc=2026-01-02T03%3A00%3A00.000Z&toUtc=2026-01-02T04%3A00%3A00.000Z');
+    show(api, '/dashboard/events?layout=pictures&camera=cam_1&fromUtc=2026-01-02T03%3A00%3A00.000Z&toUtc=2026-01-02T04%3A00%3A00.000Z');
     await waitFor(() => expect(api.listMotion).toHaveBeenCalledWith(expect.objectContaining({ cameraId: 'cam_1', fromUtc: '2026-01-02T03:00:00.000Z', toUtc: '2026-01-02T04:00:00.000Z' })));
     fireEvent.click(await screen.findByRole('button', { name: 'Show the whole range' }));
     await waitFor(() => expect(api.listMotion).toHaveBeenLastCalledWith(expect.objectContaining({ cameraId: 'cam_1', toUtc: null })));
   });
 });
 
-describe('motion heatmap', () => {
+describe('timeline heatmap', () => {
   it('has a row per camera, labelled cells, totals, and a legend', async () => {
     const api = client();
-    show(api, '/dashboard/motion?tab=heatmap');
+    show(api, '/dashboard/timeline?view=heatmap');
     const table = await screen.findByRole('table');
     expect(within(table).getByRole('rowheader', { name: 'Driveway' })).toBeInTheDocument();
     expect(within(table).getByRole('rowheader', { name: 'Porch' })).toBeInTheDocument();
@@ -128,20 +138,35 @@ describe('motion heatmap', () => {
 
   it('asks for the week in 6 hours', async () => {
     const api = client();
-    show(api, '/dashboard/motion?tab=heatmap&range=week');
+    show(api, '/dashboard/timeline?view=heatmap&range=week');
     await waitFor(() => expect(api.getEventHeatmap).toHaveBeenCalled());
     const query = api.getEventHeatmap.mock.calls[0][0];
     expect(query.bucketMinutes).toBe(360);
     expect(query.toUtc.getHours() % 6).toBe(0);
   });
 
-  it('opens the motion of a cell in Recent', async () => {
+  it('opens the motion of a cell as pictures in Events', async () => {
     const api = client();
     const data = heatmap();
-    show(api, '/dashboard/motion?tab=heatmap');
+    show(api, '/dashboard/timeline?view=heatmap');
     const table = await screen.findByRole('table');
     fireEvent.click(within(table).getAllByRole('button')[1]);
     await waitFor(() => expect(api.listMotion).toHaveBeenCalledWith(expect.objectContaining({ cameraId: 'cam_1', fromUtc: data.Buckets[23].BucketStartUtc, toUtc: data.Buckets[23].BucketEndUtc })));
-    expect(screen.getByRole('tab', { name: 'Recent' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Pictures' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('old motion links', () => {
+  it('lead to the heatmap of the timeline, and to the events as pictures', async () => {
+    const api = client();
+    show(api, '/dashboard/motion?tab=heatmap&range=week');
+    await waitFor(() => expect(api.getEventHeatmap).toHaveBeenCalled());
+    expect(api.getEventHeatmap.mock.calls[0][0].bucketMinutes).toBe(360);
+  });
+
+  it('keep the camera and window of recent motion', async () => {
+    const api = client();
+    show(api, '/dashboard/motion?camera=cam_2&fromUtc=2026-01-02T03%3A00%3A00.000Z&toUtc=2026-01-02T04%3A00%3A00.000Z');
+    await waitFor(() => expect(api.listMotion).toHaveBeenCalledWith(expect.objectContaining({ cameraId: 'cam_2', fromUtc: '2026-01-02T03:00:00.000Z' })));
   });
 });

@@ -18,9 +18,11 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
   counts it. Schema migration 3 adds the motion area, the hours, and `MotionWatched` on recordings.
 - The storage estimate measures a camera that records only with motion over the last 24 hours, counting only video with
   motion, so short bursts of motion are not mistaken for a constant stream.
-- A Motion page in the dashboard and the app: recent motion as pictures, newest first, and a heatmap of motion per camera
-  over the last hour, day, or week, lined up with the local clock. Selecting a cell shows the motion in it. New endpoint
-  `GET /api/v1/events/heatmap`.
+- Footage in the dashboard has the tabs Timeline, Events, Recordings, and Clips. Timeline shows every camera over the last
+  hour, day, or week, as a mark per event coloured by review, or as a heatmap of motion lined up with the local clock;
+  selecting a heatmap cell shows the motion in it. Events is a table, or motion as pictures, newest first. An event's
+  window plays its video. The app's Events tab has the same views. New endpoint `GET /api/v1/events/heatmap`. The
+  address `/dashboard/motion` leads to the matching view.
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.

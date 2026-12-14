@@ -31,14 +31,14 @@ function ViewSwitch({ value, onChange }: { value: EventsView; onChange: (view: E
   const { t } = useTranslation();
   return (
     <SegmentedControl
-      label={t('motion.tabs.label')}
+      label={t('mobile.events.views')}
       value={value}
       onChange={onChange}
       options={[
         { value: 'events', label: t('nav.events'), testID: 'events-view-events' },
         { value: 'timeline', label: t('nav.timeline'), testID: 'events-view-timeline' },
-        { value: 'motion', label: t('nav.motion'), testID: 'events-view-motion' },
-        { value: 'heatmap', label: t('motion.tabs.heatmap'), testID: 'events-view-heatmap' },
+        { value: 'motion', label: t('mobile.nav.motion'), testID: 'events-view-motion' },
+        { value: 'heatmap', label: t('timeline.views.heatmap'), testID: 'events-view-heatmap' },
       ]}
     />
   );

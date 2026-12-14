@@ -6,7 +6,8 @@
     "expand": "显示名称",
     "collapse": "隐藏名称",
     "backToLive": "返回直播",
-    "backToEvents": "返回事件"
+    "backToEvents": "返回事件",
+    "motion": "移动侦测"
   },
   "signIn": {
     "server": "服务器地址",
@@ -185,7 +186,8 @@
     "review": "标记已查看",
     "unreview": "未查看",
     "play": "播放视频",
-    "openFootage": "在录像中打开"
+    "openFootage": "在录像中打开",
+    "views": "移动视图"
   },
   "more": {
     "home": "你的家",

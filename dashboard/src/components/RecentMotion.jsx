@@ -138,7 +138,7 @@ function RecentMotion({ rangeId, cameraId, fromUtc = null, toUtc = null, nameOf 
       {items === null && !error ? <LoadingState /> : null}
       {items && !items.length ? <EmptyState icon="video" title={t('motion.none')} message={t('motion.noneHelp')} /> : null}
       {items && items.length ? (
-        <ul className="recent-motion-grid" aria-label={t('motion.tabs.recent')}>
+        <ul className="recent-motion-grid" aria-label={t('events.layouts.pictures')}>
           {items.map((e) => (
             <MotionCard key={e.Id} event={e} cameraName={nameOf(e.CameraId)} now={now} onOpen={setOpen} />
           ))}

@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n';
 import { formatDateTime, formatDuration } from '../i18n/formatters';
 import ResourceView from '../components/ResourceView';
+import PageHeader from '../components/PageHeader';
+import EventPictures from '../components/EventPictures';
 import EventModal from '../components/EventModal';
 import StatusBadge from '../components/StatusBadge';
 import Icon from '../components/Icon';
@@ -14,7 +16,21 @@ import { describeError } from '../utils/errors';
 
 const TYPES = ['Motion', 'CameraOffline', 'CameraOnline', 'CameraDiscovered'];
 
-/** Motion and connection events, newest first, with review. */
+/** Table or Pictures: the layout lives in the address, and switching starts the other layout without filters. */
+function LayoutSwitch({ pictures, onChange }) {
+  const { t } = useLocale();
+  return (
+    <div className="segmented" role="group" aria-label={t('events.layout')}>
+      {['table', 'pictures'].map((id) => (
+        <button key={id} type="button" className={'segment' + ((id === 'pictures') === pictures ? ' active' : '')} aria-pressed={(id === 'pictures') === pictures} onClick={() => onChange(id)}>
+          {t('events.layouts.' + id)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Motion and connection events, newest first, with review: as a table, or motion as pictures. */
 function EventsView() {
   const { t, locale } = useLocale();
   const navigate = useNavigate();
@@ -23,6 +39,9 @@ function EventsView() {
   const { cameras, nameOf } = useCameras();
   const [open, setOpen] = useState(null);
   const [version, setVersion] = useState(0);
+  const [search, setSearch] = useSearchParams();
+  const pictures = search.get('layout') === 'pictures';
+  const layout = <LayoutSwitch pictures={pictures} onChange={(id) => setSearch(id === 'pictures' ? { layout: 'pictures' } : {}, { replace: true })} />;
 
   const review = async (event) => {
     try {
@@ -34,6 +53,15 @@ function EventsView() {
     }
   };
 
+  if (pictures) {
+    return (
+      <div className="view">
+        <PageHeader title={t('nav.events')} summary={t('events.picturesSummary')} actions={layout} />
+        <EventPictures />
+      </div>
+    );
+  }
+
   return (
     <ResourceView
       collection="events"
@@ -42,6 +70,7 @@ function EventsView() {
       operations={{ remove: true }}
       ordered={false}
       refreshMs={15000}
+      headerActions={layout}
       version={version}
       nameOf={(e) => nameOf(e.CameraId) + ', ' + formatDateTime(e.StartUtc, locale, { dateStyle: 'short', timeStyle: 'medium' })}
       onOpen={setOpen}

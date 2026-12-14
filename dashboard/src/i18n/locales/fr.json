@@ -62,7 +62,6 @@
     "ai": "IA",
     "timeline": "Chronologie",
     "general": "Général",
-    "motion": "Mouvement",
     "recordings": "Enregistrements"
   },
   "status": {
@@ -927,7 +926,13 @@
     "unreview": "Marquer comme non examiné",
     "deleteHelp": "L'événement et son instantané sont supprimés. Les enregistrements sont conservés.",
     "watch": "Voir dans Enregistrements",
-    "noVideo": "Aucune vidéo n'a été conservée pour cet événement."
+    "noVideo": "Aucune vidéo n'a été conservée pour cet événement.",
+    "layout": "Disposition",
+    "layouts": {
+      "table": "Tableau",
+      "pictures": "Images"
+    },
+    "picturesSummary": "Les mouvements en images, les plus récents d'abord. Sélectionnez-en un pour le regarder."
   },
   "users": {
     "summary": "Personnes pouvant se connecter.",
@@ -1204,12 +1209,6 @@
     "availableUntil": "Disponible jusqu’au {{time}}"
   },
   "motion": {
-    "summary": "Les mouvements récents de chaque caméra, et les moments où chacune en a vu le plus.",
-    "tabs": {
-      "label": "Vues des mouvements",
-      "recent": "Récents",
-      "heatmap": "Carte de chaleur"
-    },
     "between": "Du {{from}} au {{to}}",
     "showRange": "Afficher toute la période",
     "none": "Aucun mouvement",
@@ -1238,6 +1237,11 @@
     "mark": "{{type}}, {{camera}}, {{time}}, {{status}}",
     "empty": "Aucune caméra pour l'instant",
     "toReview_one": "{{count}} événement à voir",
-    "toReview_other": "{{count}} événements à voir"
+    "toReview_other": "{{count}} événements à voir",
+    "show": "Afficher",
+    "views": {
+      "events": "Événements",
+      "heatmap": "Carte de chaleur"
+    }
   }
 }
