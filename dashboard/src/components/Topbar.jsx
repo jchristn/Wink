@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import CopyButton from './CopyButton';
 import LanguageSelector from './LanguageSelector';
@@ -35,7 +36,9 @@ function Topbar({ onToggleSidebar, health, healthError }) {
       <button type="button" className="icon-button" onClick={onToggleSidebar} aria-label={t('topbar.toggleNav')} title={t('topbar.toggleNav')}>
         <Icon name="menu" size={18} />
       </button>
-      <Brand glyph className="topbar-glyph" />
+      <Link to="/dashboard/home" className="topbar-home" title={t('nav.home')}>
+        <Brand glyph className="topbar-glyph" />
+      </Link>
       <div className="topbar-context">
         <span className="chip chip-server" title={serverUrl}>
           <Icon name="server" />

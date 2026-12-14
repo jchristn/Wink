@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { APP_VERSION, NAV_GROUPS, findWorkspace } from '../routes';
@@ -13,10 +13,10 @@ function Sidebar({ collapsed, mobileOpen, onNavigate }) {
   const current = findWorkspace(pathname);
   return (
     <aside className={'sidebar' + (collapsed ? ' collapsed' : '') + (mobileOpen ? ' mobile-open' : '')} aria-label={t('nav.label')}>
-      <div className="sidebar-brand">
+      <Link to="/dashboard/home" className="sidebar-brand" title={t('nav.home')} onClick={onNavigate}>
         <Brand />
         <Brand glyph />
-      </div>
+      </Link>
       <nav className="sidebar-nav">
         {NAV_GROUPS.map((group) => (
           <div key={group.id} className="nav-group">

@@ -28,6 +28,8 @@
 
 .sidebar-brand {
   display: flex;
+  color: inherit;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   height: var(--topbar-h);
@@ -64,6 +66,10 @@
 
 [data-theme='dark'] .brand .for-dark {
   display: block;
+}
+
+.topbar-home {
+  display: none;
 }
 
 .sidebar-brand .brand-glyph {
@@ -2358,6 +2364,10 @@ legend.panel-title + * {
   }
   .topbar .topbar-glyph {
     display: block;
+  }
+  .topbar .topbar-home {
+    display: flex;
+    align-items: center;
   }
   .topbar .appearance-menu {
     display: none;
