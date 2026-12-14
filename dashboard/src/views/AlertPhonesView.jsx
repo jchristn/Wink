@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n';
@@ -6,18 +7,23 @@ import { formatDateTime, formatRelativeTime, formatTime } from '../i18n/formatte
 import ResourceView from '../components/ResourceView';
 import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
+import { Notice } from '../components/States';
 import AlertDeviceModal from '../components/AlertDeviceModal';
 import { CamerasCell } from '../components/AlertChoices';
 import { JsonViewerModal } from '../components/JsonViewer';
 import useCameras from '../hooks/useCameras';
 import useAlertTest from '../hooks/useAlertTest';
+import useRemote from '../hooks/useRemote';
 import { describeError } from '../utils/errors';
-import { PLATFORMS, clockDate, deviceStatus } from '../utils/alerts';
+import { PLATFORMS, clockDate, deviceStatus, relayReady } from '../utils/alerts';
 
-/** The status of a phone: receiving, paused until a time, failing with the reason, or no longer usable. */
-export function DeviceStatus({ device }) {
+/**
+ * The status of a phone: receiving, paused until a time, failing with the reason, cut off from the relay, or no longer
+ * usable. `relay` is the relay status, or null when it is not known.
+ */
+export function DeviceStatus({ device, relay = null }) {
   const { t, locale } = useLocale();
-  const { state, tone } = deviceStatus(device);
+  const { state, tone } = deviceStatus(device, Date.now(), relay);
   if (state === 'paused') return <StatusBadge tone={tone} label={t('alerts.status.pausedUntil', { time: formatDateTime(device.PausedUntilUtc, locale, { dateStyle: 'short', timeStyle: 'short' }) })} />;
   if (state === 'failing') {
     return (
@@ -52,8 +58,10 @@ function AlertPhonesView() {
   const [json, setJson] = useState(null);
   const [doomed, setDoomed] = useState(null);
   const [removeError, setRemoveError] = useState(null);
+  const relay = useRemote(() => apiClient.getRelayStatus(), [apiClient, version]);
   const reload = () => setVersion((v) => v + 1);
   const test = useAlertTest((device) => apiClient.testNotificationDevice(device.Id), reload);
+  const relayStatus = relay.data || null;
 
   const remove = async () => {
     try {
@@ -79,6 +87,13 @@ function AlertPhonesView() {
       deleteMessage={t('alerts.phones.removeHelp')}
       emptyTitle={t('alerts.phones.emptyTitle')}
       emptyMessage={t('alerts.phones.emptyMessage')}
+      notice={
+        relayStatus && !relayReady(relayStatus) ? (
+          <Notice tone="warning" icon="alert" actions={<Link to="/dashboard/settings#notifications">{t('alerts.phones.relaySettings')}</Link>}>
+            {relayStatus.Enabled ? t('alerts.phones.relayNotRegistered') : t('alerts.phones.relayOff')}
+          </Notice>
+        ) : null
+      }
       filters={[
         { name: 'platform', label: t('alerts.phones.platform'), options: PLATFORMS.map((p) => ({ value: p, label: t('alerts.platforms.' + p) })) },
         {
@@ -102,7 +117,7 @@ function AlertPhonesView() {
           nowrap: true,
           render: (d) => (d.LastDeliveredUtc ? <span title={formatDateTime(d.LastDeliveredUtc, locale)}>{formatRelativeTime(d.LastDeliveredUtc, locale)}</span> : t('common.never'))
         },
-        { key: 'status', label: t('alerts.status.title'), render: (d) => <DeviceStatus device={d} /> },
+        { key: 'status', label: t('alerts.status.title'), render: (d) => <DeviceStatus device={d} relay={relayStatus} /> },
         { key: 'AppVersion', label: t('alerts.phones.appVersion'), defaultHidden: true, render: (d) => d.AppVersion || '' },
         { key: 'TokenLastFour', label: t('alerts.phones.token'), defaultHidden: true, mono: true, render: (d) => (d.TokenLastFour ? t('alerts.phones.tokenEnds', { last4: d.TokenLastFour }) : '') }
       ]}

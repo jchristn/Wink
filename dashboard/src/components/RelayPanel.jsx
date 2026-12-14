@@ -41,8 +41,11 @@ function RelayPanel({ includeNames, onChange, disabled = false }) {
   const register = async () => {
     setError(null);
     try {
-      status.setData(await apiClient.registerRelay());
-      notify('success', 'alerts.relay.registered');
+      const next = await apiClient.registerRelay();
+      status.setData(next);
+      // A server that is already registered gets its status back, with the relay's error when it cannot be reached.
+      if (next && next.LastError) notify('error', 'alerts.relay.registerFailed', {}, next.LastError);
+      else notify('success', 'alerts.relay.registered');
     } catch (err) {
       setError(describeError(t, err));
       status.reload();
@@ -144,7 +147,7 @@ function RelayPanel({ includeNames, onChange, disabled = false }) {
           </div>
           <div>
             <dt>{t('alerts.relay.serverId')}</dt>
-            <dd>{data.ServerId ? <CopyableId value={data.ServerId} /> : t('alerts.relay.notRegistered')}</dd>
+            <dd>{data.ServerId ? <CopyableId value={data.ServerId} /> : data.Registered ? t('alerts.relay.registeredNoId') : t('alerts.relay.notRegistered')}</dd>
           </div>
           <div>
             <dt>{t('alerts.relay.phones')}</dt>

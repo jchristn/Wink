@@ -1363,6 +1363,7 @@
     "quietRange": "{{from}} to {{to}}",
     "test": "Send a test alert",
     "testing": "Sending...",
+    "testSending": "Sending a test alert to {{name}}...",
     "testSent": "Test alert sent to {{name}}.",
     "testNotSent": "The test alert to {{name}} did not arrive: {{outcome}}.",
     "testFailed": "Could not send a test alert to {{name}}.",
@@ -1374,7 +1375,9 @@
       "expired": "Token expired",
       "inactive": "Inactive",
       "off": "Off",
-      "working": "Working"
+      "working": "Working",
+      "relayOff": "Relay off",
+      "notAtRelay": "Not at the relay"
     },
     "platforms": {
       "Ios": "iPhone or iPad",
@@ -1383,7 +1386,7 @@
     "outcomes": {
       "Delivered": "Delivered",
       "Failed": "Failed",
-      "Gone": "Phone gone",
+      "Gone": "Token expired",
       "RateLimited": "Too many",
       "Skipped": "Skipped"
     },
@@ -1424,7 +1427,12 @@
       "pauseNone": "Not paused",
       "pauseHour": "For 1 hour",
       "pauseEight": "For 8 hours",
-      "pauseMorning": "Until morning ({{time}})"
+      "pauseMorning": "Until morning ({{time}})",
+      "relayOff": "Phones get no alerts while the Wink relay is off.",
+      "relayNotRegistered": "Phones get no alerts until this server registers with the Wink relay.",
+      "relaySettings": "Open the relay settings",
+      "expiredHelp": "Apple or Google no longer accept this phone's push token, so it gets no alerts. It gets them again after the Wink app opens on it.",
+      "inactiveHelp": "This phone gets no alerts. It gets them again after someone turns on alerts in the Wink app on it."
     },
     "channels": {
       "title": "Other ways",
@@ -1457,7 +1465,7 @@
       "badUrl": "Enter an address that starts with http:// or https://.",
       "badTopic": "Use up to 64 letters, digits, hyphens, and underscores.",
       "attach": "Attach the picture when it is ready within a few seconds",
-      "active": "On",
+      "active": "Send alerts here",
       "samples": "What your service receives",
       "samplesHelp": "Each request has the headers X-Wink-Timestamp and X-Wink-Signature. The signature is HMAC-SHA256, in hex, of the timestamp, a period, and the body, made with the signing secret.",
       "sampleBody": "Body",
@@ -1515,7 +1523,9 @@
       "includeNames": "Put camera names in alerts",
       "includeNamesOn": "Alerts say \"Motion at Driveway\".",
       "includeNamesOff": "Alerts say \"Motion detected\", so camera names do not leave the house.",
-      "turnOn": "Turn on"
+      "turnOn": "Turn on",
+      "registeredNoId": "Registered",
+      "registerFailed": "Could not reach the Wink relay."
     }
   }
 }

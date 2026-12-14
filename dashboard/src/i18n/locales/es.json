@@ -1369,6 +1369,7 @@
     "quietRange": "De {{from}} a {{to}}",
     "test": "Enviar una alerta de prueba",
     "testing": "Enviando...",
+    "testSending": "Enviando una alerta de prueba a {{name}}...",
     "testSent": "Alerta de prueba enviada a {{name}}.",
     "testNotSent": "La alerta de prueba a {{name}} no llegó: {{outcome}}.",
     "testFailed": "No se pudo enviar una alerta de prueba a {{name}}.",
@@ -1380,7 +1381,9 @@
       "expired": "Token caducado",
       "inactive": "Inactivo",
       "off": "Apagado",
-      "working": "Funciona"
+      "working": "Funciona",
+      "relayOff": "Relé apagado",
+      "notAtRelay": "No está en el relé"
     },
     "platforms": {
       "Ios": "iPhone o iPad",
@@ -1389,7 +1392,7 @@
     "outcomes": {
       "Delivered": "Entregada",
       "Failed": "Fallida",
-      "Gone": "Teléfono ya no existe",
+      "Gone": "Token caducado",
       "RateLimited": "Demasiadas",
       "Skipped": "Omitida"
     },
@@ -1430,7 +1433,12 @@
       "pauseNone": "Sin pausa",
       "pauseHour": "Durante 1 hora",
       "pauseEight": "Durante 8 horas",
-      "pauseMorning": "Hasta la mañana ({{time}})"
+      "pauseMorning": "Hasta la mañana ({{time}})",
+      "relayOff": "Los teléfonos no reciben alertas mientras el relé de Wink esté apagado.",
+      "relayNotRegistered": "Los teléfonos no reciben alertas hasta que este servidor se registre en el relé de Wink.",
+      "relaySettings": "Abrir los ajustes del relé",
+      "expiredHelp": "Apple o Google ya no aceptan el token de notificaciones de este teléfono, así que no recibe alertas. Las recibirá de nuevo cuando se abra la app Wink en él.",
+      "inactiveHelp": "Este teléfono no recibe alertas. Las recibirá de nuevo cuando alguien active las alertas en la app Wink en él."
     },
     "channels": {
       "title": "Otras vías",
@@ -1464,7 +1472,7 @@
       "badUrl": "Escriba una dirección que empiece por http:// o https://.",
       "badTopic": "Use hasta 64 letras, cifras, guiones y guiones bajos.",
       "attach": "Adjuntar la imagen cuando esté lista en pocos segundos",
-      "active": "Activado",
+      "active": "Enviar alertas aquí",
       "samples": "Lo que recibe su servicio",
       "samplesHelp": "Cada solicitud lleva los encabezados X-Wink-Timestamp y X-Wink-Signature. La firma es HMAC-SHA256, en hexadecimal, de la marca de tiempo, un punto y el cuerpo, hecha con el secreto de firma.",
       "sampleBody": "Cuerpo",
@@ -1521,7 +1529,9 @@
       "includeNames": "Incluir los nombres de las cámaras en las alertas",
       "includeNamesOn": "Las alertas dicen «Movimiento en Entrada».",
       "includeNamesOff": "Las alertas dicen «Movimiento detectado», así los nombres de las cámaras no salen de casa.",
-      "turnOn": "Activar"
+      "turnOn": "Activar",
+      "registeredNoId": "Registrado",
+      "registerFailed": "No se pudo conectar con el relé de Wink."
     }
   }
 }

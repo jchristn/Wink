@@ -60,7 +60,7 @@ export const DYNAMIC = {
   'alerts.outcomes': ['Delivered', 'Failed', 'Gone', 'RateLimited', 'Skipped'],
   'alerts.eventTypes': ['Motion', 'CameraOffline', 'CameraOnline', 'Test'],
   'alerts.senders': ['Relay', 'Ntfy', 'Webhook'],
-  'alerts.status': ['receiving', 'expired', 'inactive', 'off', 'working', 'failing'],
+  'alerts.status': ['receiving', 'expired', 'inactive', 'relayOff', 'notAtRelay', 'off', 'working', 'failing'],
   'alerts.channels.types': ['Ntfy', 'Webhook'],
   'alerts.relay.states': ['off', 'connected', 'notRegistered', 'trouble'],
   'settings.options': ['Sqlite', 'Mysql', 'Postgresql', 'SqlServer', 'grpc', 'httpprotobuf'],

@@ -12,6 +12,8 @@ export function useAlertTest(send, after = () => {}) {
   const { notify } = useToast();
   return useCallback(
     async (target) => {
+      // A test can take several seconds when the relay or a channel is slow, so say at once that it is on its way.
+      notify('info', 'alerts.testSending', { name: target.Name });
       try {
         const delivery = await send(target);
         if (delivery && delivery.Outcome === 'Delivered') notify('success', 'alerts.testSent', { name: target.Name });

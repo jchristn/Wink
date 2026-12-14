@@ -6,7 +6,7 @@ import { formatDateTime } from '../i18n/formatters';
 import Modal from './Modal';
 import Icon from './Icon';
 import CopyableId from './CopyableId';
-import { ErrorBanner } from './States';
+import { ErrorBanner, Notice } from './States';
 import { AlertChoices, choicesError } from './AlertChoices';
 import { inputToMinutes, isPaused, minutesToInput, nextMorning, pauseUntil, quietHoursError } from '../utils/alerts';
 
@@ -145,6 +145,11 @@ function AlertDeviceModal({ device, cameras, onClose, onSaved, onTest, onRemove,
       }
     >
       <form id={ids + 'form'} className="stack" onSubmit={submit} noValidate>
+        {!device.Active ? (
+          <Notice tone="warning" icon="alert">
+            {t(device.InactiveReason === 'TokenExpired' ? 'alerts.phones.expiredHelp' : 'alerts.phones.inactiveHelp')}
+          </Notice>
+        ) : null}
         <div className="form-field">
           <label htmlFor={ids + 'name'} className="field-label">
             {t('form.name')}

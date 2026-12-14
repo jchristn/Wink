@@ -1349,6 +1349,7 @@
     "quietRange": "{{from}} hingga {{to}}",
     "test": "Hantar amaran ujian",
     "testing": "Menghantar...",
+    "testSending": "Menghantar amaran ujian kepada {{name}}...",
     "testSent": "Amaran ujian dihantar kepada {{name}}.",
     "testNotSent": "Amaran ujian kepada {{name}} tidak sampai: {{outcome}}.",
     "testFailed": "Tidak dapat menghantar amaran ujian kepada {{name}}.",
@@ -1360,7 +1361,9 @@
       "expired": "Token tamat tempoh",
       "inactive": "Tidak aktif",
       "off": "Mati",
-      "working": "Berfungsi"
+      "working": "Berfungsi",
+      "relayOff": "Geganti dimatikan",
+      "notAtRelay": "Tiada di geganti"
     },
     "platforms": {
       "Ios": "iPhone atau iPad",
@@ -1369,7 +1372,7 @@
     "outcomes": {
       "Delivered": "Dihantar",
       "Failed": "Gagal",
-      "Gone": "Telefon sudah tiada",
+      "Gone": "Token tamat tempoh",
       "RateLimited": "Terlalu banyak",
       "Skipped": "Dilangkau"
     },
@@ -1410,7 +1413,12 @@
       "pauseNone": "Tidak dijeda",
       "pauseHour": "Selama 1 jam",
       "pauseEight": "Selama 8 jam",
-      "pauseMorning": "Hingga pagi ({{time}})"
+      "pauseMorning": "Hingga pagi ({{time}})",
+      "relayOff": "Telefon tidak menerima amaran selagi geganti Wink dimatikan.",
+      "relayNotRegistered": "Telefon tidak menerima amaran sehingga pelayan ini mendaftar dengan geganti Wink.",
+      "relaySettings": "Buka tetapan geganti",
+      "expiredHelp": "Apple atau Google tidak lagi menerima token tolak telefon ini, jadi ia tidak menerima amaran. Ia akan menerimanya semula selepas aplikasi Wink dibuka padanya.",
+      "inactiveHelp": "Telefon ini tidak menerima amaran. Ia akan menerimanya semula selepas seseorang menghidupkan amaran dalam aplikasi Wink padanya."
     },
     "channels": {
       "title": "Cara lain",
@@ -1444,7 +1452,7 @@
       "badUrl": "Masukkan alamat yang bermula dengan http:// atau https://.",
       "badTopic": "Gunakan hingga 64 huruf, digit, tanda sempang dan garis bawah.",
       "attach": "Lampirkan gambar jika ia siap dalam beberapa saat",
-      "active": "Hidup",
+      "active": "Hantar amaran ke sini",
       "samples": "Apa yang diterima perkhidmatan anda",
       "samplesHelp": "Setiap permintaan mempunyai pengepala X-Wink-Timestamp dan X-Wink-Signature. Tandatangan ialah HMAC-SHA256, dalam heks, bagi cap masa, satu noktah dan badan permintaan, dibuat dengan rahsia tandatangan.",
       "sampleBody": "Badan",
@@ -1501,7 +1509,9 @@
       "includeNames": "Letakkan nama kamera dalam amaran",
       "includeNamesOn": "Amaran berbunyi \"Pergerakan di Laluan Masuk\".",
       "includeNamesOff": "Amaran berbunyi \"Pergerakan dikesan\", jadi nama kamera tidak keluar dari rumah.",
-      "turnOn": "Hidupkan"
+      "turnOn": "Hidupkan",
+      "registeredNoId": "Berdaftar",
+      "registerFailed": "Tidak dapat menghubungi geganti Wink."
     }
   }
 }

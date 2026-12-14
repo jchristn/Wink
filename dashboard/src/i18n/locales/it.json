@@ -1369,6 +1369,7 @@
     "quietRange": "Dalle {{from}} alle {{to}}",
     "test": "Invia un avviso di prova",
     "testing": "Invio...",
+    "testSending": "Invio di un avviso di prova a {{name}}...",
     "testSent": "Avviso di prova inviato a {{name}}.",
     "testNotSent": "L'avviso di prova a {{name}} non è arrivato: {{outcome}}.",
     "testFailed": "Impossibile inviare un avviso di prova a {{name}}.",
@@ -1380,7 +1381,9 @@
       "expired": "Token scaduto",
       "inactive": "Inattivo",
       "off": "Spento",
-      "working": "Funziona"
+      "working": "Funziona",
+      "relayOff": "Relay spento",
+      "notAtRelay": "Non sul relay"
     },
     "platforms": {
       "Ios": "iPhone o iPad",
@@ -1389,7 +1392,7 @@
     "outcomes": {
       "Delivered": "Consegnato",
       "Failed": "Non riuscito",
-      "Gone": "Telefono non più presente",
+      "Gone": "Token scaduto",
       "RateLimited": "Troppi invii",
       "Skipped": "Saltato"
     },
@@ -1430,7 +1433,12 @@
       "pauseNone": "Nessuna pausa",
       "pauseHour": "Per 1 ora",
       "pauseEight": "Per 8 ore",
-      "pauseMorning": "Fino al mattino ({{time}})"
+      "pauseMorning": "Fino al mattino ({{time}})",
+      "relayOff": "I telefoni non ricevono avvisi finché il relay di Wink è spento.",
+      "relayNotRegistered": "I telefoni non ricevono avvisi finché questo server non si registra sul relay di Wink.",
+      "relaySettings": "Apri le impostazioni del relay",
+      "expiredHelp": "Apple o Google non accettano più il token di notifica di questo telefono, quindi non riceve avvisi. Li riceverà di nuovo quando vi si apre l'app Wink.",
+      "inactiveHelp": "Questo telefono non riceve avvisi. Li riceverà di nuovo quando qualcuno attiva gli avvisi nell'app Wink su di esso."
     },
     "channels": {
       "title": "Altri modi",
@@ -1464,7 +1472,7 @@
       "badUrl": "Inserisci un indirizzo che inizi con http:// o https://.",
       "badTopic": "Usa fino a 64 lettere, cifre, trattini e trattini bassi.",
       "attach": "Allega l'immagine se è pronta entro pochi secondi",
-      "active": "Attivo",
+      "active": "Invia gli avvisi qui",
       "samples": "Cosa riceve il tuo servizio",
       "samplesHelp": "Ogni richiesta ha le intestazioni X-Wink-Timestamp e X-Wink-Signature. La firma è un HMAC-SHA256, in esadecimale, del timestamp, di un punto e del corpo, calcolato con il segreto di firma.",
       "sampleBody": "Corpo",
@@ -1521,7 +1529,9 @@
       "includeNames": "Metti i nomi delle telecamere negli avvisi",
       "includeNamesOn": "Gli avvisi dicono «Movimento a Vialetto».",
       "includeNamesOff": "Gli avvisi dicono «Movimento rilevato», così i nomi delle telecamere non escono di casa.",
-      "turnOn": "Attiva"
+      "turnOn": "Attiva",
+      "registeredNoId": "Registrato",
+      "registerFailed": "Impossibile raggiungere il relay di Wink."
     }
   }
 }

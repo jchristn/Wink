@@ -1349,6 +1349,7 @@
     "quietRange": "{{from}}から{{to}}まで",
     "test": "テスト通知を送信",
     "testing": "送信中...",
+    "testSending": "{{name}} にテスト通知を送信しています...",
     "testSent": "{{name}} にテスト通知を送信しました。",
     "testNotSent": "{{name}} へのテスト通知は届きませんでした: {{outcome}}。",
     "testFailed": "{{name}} にテスト通知を送信できませんでした。",
@@ -1360,7 +1361,9 @@
       "expired": "トークンの期限切れ",
       "inactive": "無効",
       "off": "オフ",
-      "working": "動作中"
+      "working": "動作中",
+      "relayOff": "リレーはオフ",
+      "notAtRelay": "リレーに未登録"
     },
     "platforms": {
       "Ios": "iPhone または iPad",
@@ -1369,7 +1372,7 @@
     "outcomes": {
       "Delivered": "配信済み",
       "Failed": "失敗",
-      "Gone": "端末がもうありません",
+      "Gone": "トークンの期限切れ",
       "RateLimited": "送信過多",
       "Skipped": "スキップ"
     },
@@ -1410,7 +1413,12 @@
       "pauseNone": "一時停止しない",
       "pauseHour": "1時間",
       "pauseEight": "8時間",
-      "pauseMorning": "朝まで ({{time}})"
+      "pauseMorning": "朝まで ({{time}})",
+      "relayOff": "Wink リレーがオフの間、スマートフォンに通知は届きません。",
+      "relayNotRegistered": "このサーバーが Wink リレーに登録されるまで、スマートフォンに通知は届きません。",
+      "relaySettings": "リレーの設定を開く",
+      "expiredHelp": "Apple または Google がこのスマートフォンのプッシュトークンを受け付けなくなったため、通知は届きません。このスマートフォンで Wink アプリを開くと、再び届くようになります。",
+      "inactiveHelp": "このスマートフォンには通知が届きません。このスマートフォンの Wink アプリで通知をオンにすると、再び届くようになります。"
     },
     "channels": {
       "title": "その他の方法",
@@ -1444,7 +1452,7 @@
       "badUrl": "http:// または https:// で始まるアドレスを入力してください。",
       "badTopic": "英数字、ハイフン、アンダースコアを64文字以内で使ってください。",
       "attach": "数秒以内に用意できれば画像を添付",
-      "active": "オン",
+      "active": "ここに通知を送る",
       "samples": "サービスが受け取る内容",
       "samplesHelp": "各リクエストには X-Wink-Timestamp と X-Wink-Signature ヘッダーが付きます。署名は、タイムスタンプ、ピリオド、本文をつないだものに対する署名用シークレットでの HMAC-SHA256 (16進数) です。",
       "sampleBody": "本文",
@@ -1501,7 +1509,9 @@
       "includeNames": "通知にカメラ名を入れる",
       "includeNamesOn": "通知は「車庫前で動きを検知」のようになります。",
       "includeNamesOff": "通知は「動きを検知」となり、カメラ名は家の外に出ません。",
-      "turnOn": "オンにする"
+      "turnOn": "オンにする",
+      "registeredNoId": "登録済み",
+      "registerFailed": "Wink リレーに接続できませんでした。"
     }
   }
 }
