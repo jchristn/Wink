@@ -27,6 +27,9 @@ Not included yet: arming and disarming, push notifications, moving PTZ cameras, 
 
 ## Start
 
+New to PoE cameras? [GETTING_STARTED.md](GETTING_STARTED.md) walks through everything: cameras, a PoE switch, cables, the
+computer, installing Docker and Wink, and opening Wink to the internet.
+
 You need [Docker](https://docs.docker.com/get-docker/) with Compose 2. Wink runs only in Docker, and keeps its data in a
 SQLite file.
 
@@ -44,8 +47,8 @@ docker compose up -d
 2. Sign in as `admin@wink` with the password `password`.
 3. Change the password. The dashboard reminds you until you do. Changing it signs you out everywhere.
 
-Docker starts Wink again after a restart of the computer. Once the images are on Docker Hub, `docker/compose.yaml` will be the
-only file you need, and `docker/update.sh` (`update.bat` on Windows) will install a new version.
+Docker starts Wink again after a restart of the computer. To install a new version, run `docker compose pull` and
+`docker compose up -d`, or `docker/update.sh` (`update.bat` on Windows) in the full `docker` folder.
 
 ## Cameras
 
@@ -301,6 +304,8 @@ WINK_TRUSTED_PROXIES=wink-dashboard,192.168.1.5
 - Without `compose.https.yaml`, Wink uses plain HTTP. Anyone who can read your network traffic can read passwords. Do not
   forward ports 8800 or 8801 on your router. See [Reach Wink from the internet](#reach-wink-from-the-internet).
 - A link to a video or picture works without a sign-in until it expires (4 hours by default). Do not share it.
+- A shared clip link (Share link on Footage, Share on Clips) works without a sign-in for anyone who has it, and shows only that
+  clip. It works until you stop sharing it on the Clips page or the clip is deleted.
 - Camera passwords and AI keys are encrypted in the database. The key is in `wink.json`. Back up `docker/data` as a whole, with
   Wink stopped: without the key, you must enter every password again.
 - While a camera records, its password is visible in the process list of the computer that runs Docker.
