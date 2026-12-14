@@ -36,7 +36,7 @@
   "submit": {
     "preview": {
       "ios": {
-        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
+        "ascAppId": "6846924989",
         "appleTeamId": "U34NDPAH3K"
       },
       "android": {
@@ -47,7 +47,7 @@
     },
     "production": {
       "ios": {
-        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
+        "ascAppId": "6846924989",
         "appleTeamId": "U34NDPAH3K"
       },
       "android": {
