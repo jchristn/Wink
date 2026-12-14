@@ -35,6 +35,11 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
     dashboards in `docker/relay`. Its API is in `RELAY_REST_API.md`.
   - The C# relay client `Wink.Relay.Sdk` is in `sdk/csharp`, with a test harness and the signing scheme documented for
     other languages. The Wink server uses it to register with the relay, register its phones, and send their alerts.
+  - Through the relay, a Wink server sends each alert in batches of up to 50 phones, grouped by language. A phone joins the
+    relay when the app registers it, or when it is first needed. A phone whose push token Expo no longer accepts is turned
+    off with the reason TokenExpired, and comes back when the app opens. Leaving the relay deletes this server and its
+    phones there and clears the keys; deleting a phone deletes it at the relay too. The relay routes answer 409 while the
+    relay is off, 429 when the relay limits registrations, and 502 with the reason when it cannot be reached.
   - New settings block `Notifications` (with `PublicUrl` for links in ntfy and webhook alerts, and `Relay` for the relay),
     the variables `WINK_RELAY_URL`, `WINK_RELAY_ACCESS_KEY`, and `WINK_RELAY_SECRET_KEY`, endpoints under
     `/api/v1/notifications`, schema migration 4, and the Grafana dashboard "Wink Alerts".
