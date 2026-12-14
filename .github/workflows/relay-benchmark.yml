@@ -1,0 +1,52 @@
+name: Relay benchmark gate
+
+# The deterministic part of the relay benchmark (BENCHMARKING.md): delivery correctness against the committed baseline in
+# benchmarks/baselines/, on every push to every branch and every pull request. It builds the relay image from the commit
+# and runs it in the isolated bench stack with the Expo stub, so no push leaves the runner. Linux only: the stack needs
+# Docker, which GitHub Actions runs on Linux runners. Load and resilience numbers depend on the machine and are run by
+# hand (benchmarks/README.md).
+
+on:
+  push:
+  pull_request:
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  gate:
+    name: Delivery gate (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Validate the bench compose file
+        run: docker compose -f benchmarks/docker/compose.yaml config -q
+
+      - name: Build the relay image and start the bench stack
+        run: ./benchmarks/start-bench-server.sh
+
+      - name: Run the gate
+        run: ./benchmarks/ci-gate.sh
+
+      - name: Container logs
+        if: always()
+        run: docker compose -f benchmarks/docker/compose.yaml logs --no-color || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay-benchmark-results
+          path: benchmarks/results/
+          if-no-files-found: warn
+
+      - name: Stop the bench stack
+        if: always()
+        run: docker compose -f benchmarks/docker/compose.yaml down -v
