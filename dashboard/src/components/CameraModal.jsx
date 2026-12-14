@@ -211,11 +211,13 @@ function CameraModal({ camera, onClose, onSaved }) {
         ) : tab === 'recording' ? (
           <RecordForm fields={recording} values={values} disabled={!!busy} onChange={changeRecording} />
         ) : (
-          <>
+          <div className="camera-motion-layout">
             <RecordForm fields={motion} values={values} disabled={!!busy} onChange={(p) => change(p)} />
-            <MotionAreaEditor camera={camera} value={values.MotionZones} onChange={(zones) => change({ MotionZones: zones })} error={errors.MotionZones} disabled={!!busy} />
-            {!watching ? <p className="help-text">{t('cameras.motionArea.off')}</p> : null}
-          </>
+            <div className="stack">
+              <MotionAreaEditor camera={camera} value={values.MotionZones} onChange={(zones) => change({ MotionZones: zones })} error={errors.MotionZones} disabled={!!busy} />
+              {!watching ? <p className="help-text">{t('cameras.motionArea.off')}</p> : null}
+            </div>
+          </div>
         )}
         {test ? (
           <Notice tone={test.Success ? 'success' : 'danger'} icon={test.Success ? 'check' : 'alert'} title={test.Success ? t('cameras.testPassed') : t('cameras.testFailed')}>

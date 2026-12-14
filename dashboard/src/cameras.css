@@ -732,10 +732,29 @@ a.camera-tile:hover {
   color: #8b939e;
 }
 
-/* In a full-size window the picture would be taller than the screen at full width, so its height sets the limit. */
+/* Camera editor, Motion tab: the settings beside the picture, so the whole grid fits in the window. */
+.camera-motion-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.camera-motion-layout > .stack {
+  min-width: 0;
+}
+
+/* The picture's height is what is left of the window after the title, tabs, buttons, and the grid's own text. */
 .modal-full .motion-area-frame {
-  width: min(100%, calc(60vh * 16 / 9));
+  width: min(100%, calc((95vh - 400px) * 16 / 9));
+  min-width: min(100%, 320px);
   margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+  .camera-motion-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .motion-area-frame img {
