@@ -10,7 +10,7 @@
   },
   "signIn": {
     "server": "Endereço do servidor",
-    "serverHelp": "O endereço em que você abre o Wink no navegador.",
+    "serverHelp": "O URL da sua estação base Wink",
     "badUrl": "Digite um endereço como http://192.168.1.10:8801.",
     "unreachable": "Não foi possível conectar a {{url}}. Verifique o endereço e a porta, e se este dispositivo está na mesma rede.",
     "firstTime": "Primeira vez? Entre com {{email}} e {{password}} e depois altere a senha.",
@@ -19,7 +19,7 @@
   "insecure": {
     "badge": "Não criptografado",
     "title": "Esta conexão não é criptografada",
-    "message": "Outras pessoas na rede podem ver sua senha e seus vídeos. Use http:// só em casa e https:// em qualquer outro lugar."
+    "message": "Use https:// para criptografar seu login."
   },
   "defaultPassword": {
     "title": "Altere sua senha",

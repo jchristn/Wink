@@ -103,7 +103,7 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
         <ListRow testID="clip-delete" icon="trash-outline" title={t('common.delete')} destructive onPress={remove} />
       </Section>
       {renaming ? (
-        <Rename
+        <RenameClipSheet
           clip={clip}
           onClose={() => setRenaming(false)}
           onRenamed={(next) => {
@@ -127,7 +127,8 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
   );
 }
 
-function Rename({ clip, onClose, onRenamed }: { clip: Clip; onClose: () => void; onRenamed: (clip: Clip) => void }) {
+/** A sheet that renames a clip. */
+export function RenameClipSheet({ clip, onClose, onRenamed }: { clip: Clip; onClose: () => void; onRenamed: (clip: Clip) => void }) {
   const { t } = useTranslation();
   const client = useClient();
   const { busy, error, run, clear } = useAction();

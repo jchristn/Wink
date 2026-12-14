@@ -10,7 +10,7 @@
   },
   "signIn": {
     "server": "Server address",
-    "serverHelp": "The address where you open Wink in a browser.",
+    "serverHelp": "The URL to your Wink base station",
     "badUrl": "Enter an address such as http://192.168.1.10:8801.",
     "unreachable": "Could not reach {{url}}. Check the address and port, and that this device is on the same network.",
     "firstTime": "First time? Sign in with {{email}} and {{password}}, then change the password.",
@@ -19,7 +19,7 @@
   "insecure": {
     "badge": "Not encrypted",
     "title": "This connection is not encrypted",
-    "message": "Others on the network can read your password and video. Use http:// only at home, and https:// everywhere else."
+    "message": "Use https:// to encrypt your login."
   },
   "defaultPassword": {
     "title": "Change your password",

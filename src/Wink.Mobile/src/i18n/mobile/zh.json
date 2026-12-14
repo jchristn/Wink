@@ -10,7 +10,7 @@
   },
   "signIn": {
     "server": "服务器地址",
-    "serverHelp": "你在浏览器中打开 Wink 的地址。",
+    "serverHelp": "您的 Wink 基站的 URL",
     "badUrl": "请输入类似 http://192.168.1.10:8801 的地址。",
     "unreachable": "无法连接 {{url}}。请检查地址和端口，并确认此设备在同一网络中。",
     "firstTime": "首次使用？请用 {{email}} 和 {{password}} 登录，然后更改密码。",
@@ -19,7 +19,7 @@
   "insecure": {
     "badge": "未加密",
     "title": "此连接未加密",
-    "message": "网络中的其他人可以看到你的密码和视频。仅在家中使用 http://，其他地方请使用 https://。"
+    "message": "请使用 https:// 加密您的登录。"
   },
   "defaultPassword": {
     "title": "请更改密码",

@@ -16,16 +16,18 @@ interface BannerProps {
   dismissLabel?: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** A smaller notice, for one that stays on the screen. */
+  compact?: boolean;
 }
 
 /** An inline notice. Warnings are announced to screen readers when they appear. */
-export function Banner({ tone, title, message, testID, onDismiss, dismissLabel, actionLabel, onAction }: BannerProps) {
+export function Banner({ tone, title, message, testID, onDismiss, dismissLabel, actionLabel, onAction, compact }: BannerProps) {
   const { colors } = useTheme();
   // At large text sizes the words get the whole width: beside the icon and the close button they wrap one to a line.
   const large = useLargeText();
   const accent = tone === 'danger' ? colors.danger : tone === 'warning' ? colors.warning : colors.info;
   return (
-    <View style={[styles.box, onAction ? styles.withAction : null, { borderColor: accent, backgroundColor: tone === 'info' ? colors.surface : colors.warningSurface }]}>
+    <View style={[styles.box, compact ? styles.compact : null, onAction ? styles.withAction : null, { borderColor: accent, backgroundColor: tone === 'info' ? colors.surface : colors.warningSurface }]}>
       <View style={styles.top}>
       <View
         testID={testID}
@@ -33,10 +35,10 @@ export function Banner({ tone, title, message, testID, onDismiss, dismissLabel, 
         accessibilityLabel={[title, message].filter(Boolean).join(' ')}
         accessibilityRole={tone === 'info' ? 'text' : 'alert'}
         accessibilityLiveRegion={tone === 'info' ? 'none' : 'polite'}
-        style={[styles.body, large ? styles.bodyStacked : null]}
+        style={[styles.body, compact ? styles.bodyCompact : null, large ? styles.bodyStacked : null]}
       >
         <View style={large && onDismiss ? styles.iconRow : null}>
-          <Icon name={tone === 'info' ? 'information-circle-outline' : 'warning-outline'} color={tone === 'danger' ? 'danger' : tone === 'warning' ? 'warning' : 'info'} />
+          <Icon size={compact ? 18 : undefined} name={tone === 'info' ? 'information-circle-outline' : 'warning-outline'} color={tone === 'danger' ? 'danger' : tone === 'warning' ? 'warning' : 'info'} />
         </View>
         <View style={large ? null : styles.text}>
           <AppText variant="label">{title}</AppText>
@@ -57,6 +59,8 @@ export function Banner({ tone, title, message, testID, onDismiss, dismissLabel, 
 const styles = StyleSheet.create({
   box: { gap: spacing.sm, borderWidth: 1, borderLeftWidth: 4, borderRadius: radius.md, padding: spacing.md, marginHorizontal: spacing.md, marginBottom: spacing.lg },
   withAction: { paddingBottom: spacing.xs },
+  compact: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginBottom: spacing.md },
+  bodyCompact: { gap: spacing.sm, alignItems: 'center' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   body: { flex: 1, flexDirection: 'row', gap: spacing.md },
   text: { flex: 1, gap: 2 },

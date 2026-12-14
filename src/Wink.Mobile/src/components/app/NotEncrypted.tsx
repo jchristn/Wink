@@ -9,7 +9,7 @@ import { MIN_TOUCH, spacing, touchSlop } from '@/theme/typography';
 export function InsecureUrlWarning({ url }: { url: string }) {
   const { t } = useTranslation();
   if (!isServerUrl(url) || !isInsecureUrl(url)) return null;
-  return <Banner testID="insecure-url-warning" tone="warning" title={t('mobile.insecure.title')} message={t('mobile.insecure.message')} />;
+  return <Banner compact testID="insecure-url-warning" tone="warning" title={t('mobile.insecure.title')} message={t('mobile.insecure.message')} />;
 }
 
 /** A small mark while signed in over plain http, which says why when pressed. */

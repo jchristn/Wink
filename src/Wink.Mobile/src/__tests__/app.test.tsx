@@ -94,7 +94,7 @@ function answer(call: Call): [number, unknown] {
   if (path === '/api/v1/clips/clp_1/link') return [200, { Url: '/clips/clp_1.mp4', ContentType: 'video/mp4', ExpiresUtc: iso(NOW + 1e7) }];
   if (path === '/api/v1/clips/clp_1') {
     if (method === 'DELETE') s.clips = [];
-    if (method === 'PUT') Object.assign(s.clips[0], body);
+    if (method === 'PUT') s.clips[0] = { ...s.clips[0], ...(body as Partial<Clip>) };
     return method === 'DELETE' ? [204, null] : s.clips[0] ? [200, s.clips[0]] : [404, {}];
   }
   return [204, null];
@@ -372,6 +372,22 @@ describe('public links', () => {
 });
 
 describe('clips', () => {
+  it('renames and deletes a clip from the list', async () => {
+    await open('/clips');
+    const row = await screen.findByTestId('clip-row');
+    expect(row.props.accessibilityActions.map((a: { name: string }) => a.name)).toEqual(['rename', 'delete']);
+    await press('clip-row-rename');
+    await type('rename-name', 'Two parcels');
+    await press('rename-save');
+    await waitFor(() => expect(screen.getByTestId('clip-row')).toHaveTextContent(/Two parcels/));
+    expect(sent('PUT', '/api/v1/clips/clp_1')[0].body).toEqual({ Name: 'Two parcels' });
+
+    await press('clip-row-delete');
+    await press('confirm-confirm');
+    await waitFor(() => expect(sent('DELETE', '/api/v1/clips/clp_1')).toHaveLength(1));
+    expect(await screen.findByText('No clips yet')).toBeTruthy();
+  });
+
   it('saves to the phone, shares, renames, and deletes', async () => {
     await open('/clips');
     await press('clip-row');

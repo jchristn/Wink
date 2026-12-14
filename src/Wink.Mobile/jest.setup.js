@@ -69,6 +69,16 @@ jest.mock('expo-file-system/legacy', () => ({
     }),
   })),
 }));
+// The swipe needs the UI thread; a plain stand-in shows the row with its actions after it.
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const Swipeable = React.forwardRef(function Swipeable({ children, renderRightActions }, ref) {
+    React.useImperativeHandle(ref, () => ({ close() {}, openLeft() {}, openRight() {}, reset() {} }));
+    return React.createElement(View, null, children, renderRightActions ? renderRightActions() : null);
+  });
+  return { __esModule: true, default: Swipeable };
+});
 jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: 'DateTimePicker', DateTimePickerAndroid: { open: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));

@@ -10,7 +10,7 @@
   },
   "signIn": {
     "server": "Alamat pelayan",
-    "serverHelp": "Alamat tempat anda membuka Wink dalam pelayar.",
+    "serverHelp": "URL ke stesen pangkalan Wink anda",
     "badUrl": "Masukkan alamat seperti http://192.168.1.10:8801.",
     "unreachable": "Tidak dapat menghubungi {{url}}. Semak alamat dan port, dan pastikan peranti ini berada dalam rangkaian yang sama.",
     "firstTime": "Kali pertama? Log masuk dengan {{email}} dan {{password}}, kemudian tukar kata laluan.",
@@ -19,7 +19,7 @@
   "insecure": {
     "badge": "Tidak disulitkan",
     "title": "Sambungan ini tidak disulitkan",
-    "message": "Orang lain dalam rangkaian boleh melihat kata laluan dan video anda. Guna http:// di rumah sahaja, dan https:// di tempat lain."
+    "message": "Gunakan https:// untuk menyulitkan log masuk anda."
   },
   "defaultPassword": {
     "title": "Tukar kata laluan anda",
