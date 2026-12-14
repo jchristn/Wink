@@ -35,12 +35,14 @@ describe('events timeline', () => {
       ],
       [
         { Id: '2', CameraId: 'a', StartUtc: '2026-12-14T10:00:00Z' },
-        { Id: '1', CameraId: 'a', StartUtc: '2026-12-14T09:00:00Z' }
+        { Id: '1', CameraId: 'a', StartUtc: '2026-12-14T09:00:00Z' },
+        { Id: '3', CameraId: 'gone', StartUtc: '2026-12-14T09:30:00Z' }
       ]
     );
     expect(rows.map((r) => [r.name, r.events.map((e) => e.Id)])).toEqual([
       ['Door', ['1', '2']],
-      ['Yard', []]
+      ['Yard', []],
+      ['gone', ['3']]
     ]);
   });
 });

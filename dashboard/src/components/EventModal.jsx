@@ -23,8 +23,11 @@ function EventModal({ event, cameraName, onClose, onReview }) {
   if (!event) return null;
   const review = async () => {
     setError(null);
+    // Marking an event reviewed is the last step with it, so the window closes; marking it unreviewed keeps it open.
+    const done = !event.Acknowledged;
     try {
       await onReview(event);
+      if (done) onClose();
     } catch (err) {
       setError(describeError(t, err));
     }

@@ -9,7 +9,7 @@ import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
 import useInterval from '../hooks/useInterval';
 import useRemote from '../hooks/useRemote';
-import { TIMELINE_RANGES, eventSpan, rowsByCamera, timelineRange, timelineTicks, timelineWindow } from '../utils/eventTimeline';
+import { TIMELINE_RANGES, eventSpan, rowsByCamera, timelineRange, timelineTicks, timelineWindow } from '../shared/eventTimeline';
 
 const REFRESH_MS = 30000;
 const PAGE = 1000;

@@ -441,6 +441,20 @@ describe('motion', () => {
     expect(await screen.findByText('A person at the door.')).toBeTruthy();
   });
 
+  it('shows the events of every camera on a timeline, and a mark opens the event', async () => {
+    await open('/events');
+    await press('events-view-timeline');
+    const mark = await screen.findByTestId('timeline-mark-evt_1');
+    expect(mark.props.accessibilityLabel).toMatch(/Not reviewed/);
+    expect(screen.getByTestId('timeline-to-review')).toHaveTextContent('1 event to review');
+    const asked = sent('GET', '/api/v1/events').find((c) => c.query?.get('fromUtc'))!.query!;
+    expect(new Date(String(asked.get('toUtc'))).getTime() - new Date(String(asked.get('fromUtc'))).getTime()).toBe(24 * 60 * MINUTE);
+    await press('timeline-range-week');
+    await waitFor(() => expect(sent('GET', '/api/v1/events').some((c) => c.query?.get('fromUtc') && new Date(String(c.query.get('toUtc'))).getTime() - new Date(String(c.query.get('fromUtc'))).getTime() === 7 * 24 * 60 * MINUTE)).toBe(true));
+    await fireEvent.press(await screen.findByTestId('timeline-mark-evt_1'));
+    expect(await screen.findByTestId('event')).toBeTruthy();
+  });
+
   it('shows motion per camera, and a cell leads to the motion of that camera at that time', async () => {
     await open('/events');
     await press('events-view-heatmap');

@@ -3,9 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { isMotionRangeId, type MotionRangeId } from '@dashboard/shared/motion';
+import type { TimelineRangeId } from '@dashboard/shared/eventTimeline';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { EventRow } from '@/components/app/EventRow';
 import { PagedList } from '@/components/app/PagedList';
+import { EventTimeline } from '@/components/motion/EventTimeline';
 import { MotionHeatmap } from '@/components/motion/MotionHeatmap';
 import { RecentMotion, type MotionFilter } from '@/components/motion/RecentMotion';
 import { EmptyState, SegmentedControl, SplitView } from '@/components/ui';
@@ -18,11 +20,11 @@ import { EventDetail } from './EventDetail';
 
 const routeFor = (id: string) => ({ pathname: '/event/[id]' as const, params: { id } });
 
-/** The three views of the Events tab. */
-export type EventsView = 'events' | 'motion' | 'heatmap';
-const VIEWS: EventsView[] = ['events', 'motion', 'heatmap'];
+/** The four views of the Events tab. */
+export type EventsView = 'events' | 'timeline' | 'motion' | 'heatmap';
+const VIEWS: EventsView[] = ['events', 'timeline', 'motion', 'heatmap'];
 
-/** Every event; motion only, with pictures; or motion per camera over time. */
+/** Every event; events per camera on a timeline; motion only, with pictures; or motion per camera over time. */
 function ViewSwitch({ value, onChange }: { value: EventsView; onChange: (view: EventsView) => void }) {
   const { t } = useTranslation();
   return (
@@ -32,6 +34,7 @@ function ViewSwitch({ value, onChange }: { value: EventsView; onChange: (view: E
       onChange={onChange}
       options={[
         { value: 'events', label: t('nav.events'), testID: 'events-view-events' },
+        { value: 'timeline', label: t('nav.timeline'), testID: 'events-view-timeline' },
         { value: 'motion', label: t('nav.motion'), testID: 'events-view-motion' },
         { value: 'heatmap', label: t('motion.tabs.heatmap'), testID: 'events-view-heatmap' },
       ]}
@@ -40,8 +43,8 @@ function ViewSwitch({ value, onChange }: { value: EventsView; onChange: (view: E
 }
 
 /**
- * Motion, and cameras that were found, went offline, or came back, newest first. The same tab shows recent motion with
- * pictures, and a heatmap of motion per camera, which leads to the motion of one camera at one time.
+ * Motion, and cameras that were found, went offline, or came back, newest first. The same tab shows a timeline of the
+ * events of every camera, recent motion with pictures, and a heatmap of motion per camera, which leads to the motion of one camera at one time.
  */
 export function EventsScreen() {
   const { t } = useTranslation();
@@ -49,6 +52,7 @@ export function EventsScreen() {
   const { nameOf } = useHome();
   const [view, setView] = useState<EventsView>(VIEWS.includes(params.view as EventsView) ? (params.view as EventsView) : 'events');
   const [range, setRange] = useState<MotionRangeId>(isMotionRangeId(params.range) ? params.range : 'day');
+  const [timelineRange, setTimelineRange] = useState<TimelineRangeId>(isMotionRangeId(params.range) ? params.range : 'day');
   const [motion, setMotion] = useState<MotionFilter>({ cameraId: null, range, window: null });
   const [filter, setFilter] = useState<'all' | 'unreviewed'>('all');
   const list = usePagedList<CameraEvent>('events', useMemo(() => (filter === 'unreviewed' ? { acknowledged: false } : {}), [filter]));
@@ -75,7 +79,9 @@ export function EventsScreen() {
   }
 
   const master =
-    view === 'motion' ? (
+    view === 'timeline' ? (
+      <EventTimeline range={timelineRange} onRange={setTimelineRange} onOpen={select} header={switcher} />
+    ) : view === 'motion' ? (
       <RecentMotion
         filter={motion}
         onFilter={(next) => {
