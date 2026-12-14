@@ -1349,6 +1349,7 @@
     "quietRange": "{{from}} 至 {{to}}",
     "test": "发送测试提醒",
     "testing": "正在发送...",
+    "testSending": "正在向 {{name}} 发送测试提醒...",
     "testSent": "已向 {{name}} 发送测试提醒。",
     "testNotSent": "发给 {{name}} 的测试提醒未送达：{{outcome}}。",
     "testFailed": "无法向 {{name}} 发送测试提醒。",
@@ -1360,7 +1361,9 @@
       "expired": "令牌已过期",
       "inactive": "未启用",
       "off": "已关闭",
-      "working": "正常"
+      "working": "正常",
+      "relayOff": "中继已关闭",
+      "notAtRelay": "不在中继上"
     },
     "platforms": {
       "Ios": "iPhone 或 iPad",
@@ -1369,7 +1372,7 @@
     "outcomes": {
       "Delivered": "已送达",
       "Failed": "失败",
-      "Gone": "手机已不存在",
+      "Gone": "令牌已过期",
       "RateLimited": "过于频繁",
       "Skipped": "已跳过"
     },
@@ -1410,7 +1413,12 @@
       "pauseNone": "不暂停",
       "pauseHour": "1 小时",
       "pauseEight": "8 小时",
-      "pauseMorning": "到早上（{{time}}）"
+      "pauseMorning": "到早上（{{time}}）",
+      "relayOff": "Wink 中继关闭期间，手机收不到提醒。",
+      "relayNotRegistered": "在此服务器注册到 Wink 中继之前，手机收不到提醒。",
+      "relaySettings": "打开中继设置",
+      "expiredHelp": "Apple 或 Google 不再接受这部手机的推送令牌，因此它收不到提醒。在这部手机上打开 Wink 应用后，就能再次收到提醒。",
+      "inactiveHelp": "这部手机收不到提醒。有人在这部手机的 Wink 应用中开启提醒后，就能再次收到。"
     },
     "channels": {
       "title": "其他方式",
@@ -1444,7 +1452,7 @@
       "badUrl": "请输入以 http:// 或 https:// 开头的地址。",
       "badTopic": "最多使用 64 个英文字母、数字、连字符和下划线。",
       "attach": "如果图片在几秒内就绪，则附上图片",
-      "active": "开启",
+      "active": "将提醒发送到这里",
       "samples": "你的服务会收到什么",
       "samplesHelp": "每个请求都带有 X-Wink-Timestamp 和 X-Wink-Signature 请求头。签名是用签名密钥对时间戳、一个句点和请求正文计算的 HMAC-SHA256，以十六进制表示。",
       "sampleBody": "正文",
@@ -1501,7 +1509,9 @@
       "includeNames": "在提醒中包含摄像头名称",
       "includeNamesOn": "提醒内容为“车道有移动”。",
       "includeNamesOff": "提醒内容为“检测到移动”，摄像头名称不会离开家。",
-      "turnOn": "开启"
+      "turnOn": "开启",
+      "registeredNoId": "已注册",
+      "registerFailed": "无法连接 Wink 中继。"
     }
   }
 }

@@ -1363,6 +1363,7 @@
     "quietRange": "{{from}} bis {{to}}",
     "test": "Testbenachrichtigung senden",
     "testing": "Wird gesendet...",
+    "testSending": "Testbenachrichtigung an {{name}} wird gesendet...",
     "testSent": "Testbenachrichtigung an {{name}} gesendet.",
     "testNotSent": "Die Testbenachrichtigung an {{name}} ist nicht angekommen: {{outcome}}.",
     "testFailed": "Die Testbenachrichtigung an {{name}} konnte nicht gesendet werden.",
@@ -1374,7 +1375,9 @@
       "expired": "Token abgelaufen",
       "inactive": "Inaktiv",
       "off": "Aus",
-      "working": "Funktioniert"
+      "working": "Funktioniert",
+      "relayOff": "Relay aus",
+      "notAtRelay": "Nicht beim Relay"
     },
     "platforms": {
       "Ios": "iPhone oder iPad",
@@ -1383,7 +1386,7 @@
     "outcomes": {
       "Delivered": "Zugestellt",
       "Failed": "Fehlgeschlagen",
-      "Gone": "Telefon nicht mehr da",
+      "Gone": "Token abgelaufen",
       "RateLimited": "Zu viele",
       "Skipped": "Übersprungen"
     },
@@ -1424,7 +1427,12 @@
       "pauseNone": "Nicht pausiert",
       "pauseHour": "Für 1 Stunde",
       "pauseEight": "Für 8 Stunden",
-      "pauseMorning": "Bis morgen früh ({{time}})"
+      "pauseMorning": "Bis morgen früh ({{time}})",
+      "relayOff": "Telefone erhalten keine Benachrichtigungen, solange das Wink-Relay aus ist.",
+      "relayNotRegistered": "Telefone erhalten keine Benachrichtigungen, bis sich dieser Server beim Wink-Relay registriert.",
+      "relaySettings": "Relay-Einstellungen öffnen",
+      "expiredHelp": "Apple oder Google akzeptieren das Push-Token dieses Telefons nicht mehr, daher erhält es keine Benachrichtigungen. Sie kommen wieder, sobald die Wink-App darauf geöffnet wird.",
+      "inactiveHelp": "Dieses Telefon erhält keine Benachrichtigungen. Sie kommen wieder, sobald jemand in der Wink-App darauf die Benachrichtigungen einschaltet."
     },
     "channels": {
       "title": "Andere Wege",
@@ -1458,7 +1466,7 @@
       "badUrl": "Geben Sie eine Adresse ein, die mit http:// oder https:// beginnt.",
       "badTopic": "Verwenden Sie bis zu 64 Buchstaben, Ziffern, Bindestriche und Unterstriche.",
       "attach": "Bild anhängen, wenn es innerhalb weniger Sekunden bereit ist",
-      "active": "Ein",
+      "active": "Benachrichtigungen hierhin senden",
       "samples": "Was Ihr Dienst bekommt",
       "samplesHelp": "Jede Anfrage hat die Header X-Wink-Timestamp und X-Wink-Signature. Die Signatur ist ein HMAC-SHA256, hexadezimal, aus dem Zeitstempel, einem Punkt und dem Inhalt, gebildet mit dem Signaturgeheimnis.",
       "sampleBody": "Inhalt",
@@ -1515,7 +1523,9 @@
       "includeNames": "Kameranamen in Benachrichtigungen verwenden",
       "includeNamesOn": "Benachrichtigungen lauten „Bewegung bei Einfahrt“.",
       "includeNamesOff": "Benachrichtigungen lauten „Bewegung erkannt“, damit Kameranamen das Haus nicht verlassen.",
-      "turnOn": "Einschalten"
+      "turnOn": "Einschalten",
+      "registeredNoId": "Registriert",
+      "registerFailed": "Das Wink-Relay ist nicht erreichbar."
     }
   }
 }

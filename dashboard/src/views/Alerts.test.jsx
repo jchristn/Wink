@@ -30,6 +30,7 @@ const DELIVERIES = [
   { Id: 'ntf_2', EventId: null, CameraId: null, CameraName: null, EventType: 'Test', TargetType: 'Channel', TargetId: 'nch_1', TargetName: 'Hooks', Sender: 'Webhook', Outcome: 'Failed', StatusCode: 500, Error: 'Server error', Attempts: 3, DurationMs: 1200, CreatedUtc: '2026-12-14T02:10:00Z' }
 ];
 const RELAY = { Enabled: false, Url: 'https://relay.usewink.net', Registered: false, ServerId: null, LastContactUtc: null, LastError: null, DeviceCount: 0 };
+const READY = { ...RELAY, Enabled: true, Registered: true, ServerId: 'srv_1', DeviceCount: 4 };
 
 const page = (items) => ({ items, totalCount: items.length });
 const lists = { 'notifications/devices': PHONES, 'notifications/channels': [CHANNEL], 'notifications/deliveries': DELIVERIES };
@@ -62,7 +63,7 @@ afterEach(async () => {
 
 describe('phones', () => {
   it('shows who gets alerts, which cameras, quiet hours, and how each phone is doing', async () => {
-    show(<AlertPhonesView />, client());
+    show(<AlertPhonesView />, client({ getRelayStatus: vi.fn(async () => READY) }));
     expect(await screen.findByText('Pat iPhone')).toBeInTheDocument();
     expect(within(row('Pat iPhone')).getByText('10:00 PM to 7:00 AM')).toBeInTheDocument();
     expect(within(row('Pat iPhone')).getByText('Receiving')).toBeInTheDocument();
@@ -72,6 +73,36 @@ describe('phones', () => {
     expect(within(row('Old phone')).getByText('Failing')).toBeInTheDocument();
     expect(within(row('Old phone')).getByText('Expo said DeviceNotRegistered')).toBeInTheDocument();
     expect(within(row('Lost phone')).getByText('Token expired')).toBeInTheDocument();
+    expect(screen.queryByText('Open the relay settings')).not.toBeInTheDocument();
+  });
+
+  it('says that phones get nothing while the relay is off, with a link to turn it on', async () => {
+    show(<AlertPhonesView />, client());
+    expect(await screen.findByText('Phones get no alerts while the Wink relay is off.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open the relay settings' })).toHaveAttribute('href', '/dashboard/settings#notifications');
+    await waitFor(() => expect(within(row('Pat iPhone')).getByText('Relay off')).toBeInTheDocument());
+    expect(within(row('Lost phone')).getByText('Token expired')).toBeInTheDocument();
+  });
+
+  it('says that phones are not at the relay after this server was forgotten', async () => {
+    show(<AlertPhonesView />, client({ getRelayStatus: vi.fn(async () => ({ ...RELAY, Enabled: true })) }));
+    expect(await screen.findByText('Phones get no alerts until this server registers with the Wink relay.')).toBeInTheDocument();
+    await waitFor(() => expect(within(row('Pat iPhone')).getByText('Not at the relay')).toBeInTheDocument());
+  });
+
+  it('says which phone the relay does not know while the relay works', async () => {
+    const phones = PHONES.map((p) => (p.Id === 'ntd_2' ? { ...p, RelayRegistered: false } : p));
+    show(<AlertPhonesView />, client({ getRelayStatus: vi.fn(async () => READY), list: vi.fn(async () => page(phones)) }));
+    await waitFor(() => expect(within(row('Kitchen tablet')).getByText('Not at the relay')).toBeInTheDocument());
+    expect(within(row('Pat iPhone')).getByText('Receiving')).toBeInTheDocument();
+  });
+
+  it('says why a phone with an expired token gets nothing, in its editor', async () => {
+    show(<AlertPhonesView />, client({ getRelayStatus: vi.fn(async () => READY) }));
+    fireEvent.click(await screen.findByText('Lost phone'));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText(/no longer accept this phone's push token/)).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Send a test alert' })).toBeDisabled();
   });
 
   it('says how to add a phone when there is none', async () => {
@@ -147,7 +178,7 @@ describe('phones', () => {
     expect(await screen.findByText('Test alert sent to Pat iPhone.')).toBeInTheDocument();
     await waitFor(() => expect(dialog.getByRole('button', { name: 'Send a test alert' })).toBeEnabled());
     click('Send a test alert', dialog);
-    expect(await screen.findByText('The test alert to Pat iPhone did not arrive: Phone gone.')).toBeInTheDocument();
+    expect(await screen.findByText('The test alert to Pat iPhone did not arrive: Token expired.')).toBeInTheDocument();
     expect(screen.getByText('DeviceNotRegistered')).toBeInTheDocument();
     expect(testNotificationDevice).toHaveBeenCalledWith('ntd_1');
   });
@@ -284,6 +315,17 @@ describe('relay panel', () => {
     expect(screen.getByText('Cannot reach the relay')).toBeInTheDocument();
     click('Register again');
     expect(await screen.findByText(/The relay did not answer\./)).toBeInTheDocument();
+  });
+
+  it('does not say registered when an already registered server cannot reach the relay', async () => {
+    const down = { ...RELAY, Enabled: true, Registered: true, ServerId: null, LastError: 'The relay could not be reached: Connection refused', DeviceCount: 2 };
+    const api = client({ getRelayStatus: vi.fn(async () => down), registerRelay: vi.fn(async () => down) });
+    show(<RelayPanel includeNames onChange={vi.fn()} />, api);
+    expect(await screen.findByText('Registered')).toBeInTheDocument();
+    expect(screen.queryByText('Not registered')).not.toBeInTheDocument();
+    click('Register again');
+    expect(await screen.findByText('Could not reach the Wink relay.')).toBeInTheDocument();
+    expect(screen.queryByText('Registered with the Wink relay.')).not.toBeInTheDocument();
   });
 
   it('says when the status cannot be read', async () => {

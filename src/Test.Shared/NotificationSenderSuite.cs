@@ -88,6 +88,9 @@ namespace Test.Shared
             Check.Equal("Wink", AlertText.Title("en", NotificationEventTypeEnum.Test, "Driveway", true), "test title");
             Check.Equal("Wink", AlertText.Title("en", NotificationEventTypeEnum.Motion, null, true), "title without a camera");
             Check.Equal(AlertText.Get("ja", "test"), AlertText.Body("ja", NotificationEventTypeEnum.Test, null, true), "test body");
+
+            // ntfy and webhooks send the same test text as phones, so it must not say that it reached a phone.
+            Check.Equal("Test alert from Wink. Alerts arrive here.", AlertText.Body("en", NotificationEventTypeEnum.Test, null, true), "test body for any channel");
             return Task.CompletedTask;
         }
 

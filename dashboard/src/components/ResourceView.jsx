@@ -31,7 +31,8 @@ const ORDERINGS = ['CreatedDescending', 'CreatedAscending', 'NameAscending', 'Na
  * Filters: { name, label, type: 'select' | 'datetime', options }. Form fields: see RecordForm. `refresh` is the page's
  * auto-refresh in seconds until the person picks one, and `follow` may return milliseconds to poll faster while something
  * in the rows shown is going on, or null. `embedded` shows the table as a section of a
- * page with a heading instead of the page header, and `baseQuery` adds fixed filters to every request.
+ * page with a heading instead of the page header, and `baseQuery` adds fixed filters to every request. `notice` is shown
+ * between the header and the table.
  */
 function ResourceView({
   collection,
@@ -64,6 +65,7 @@ function ResourceView({
   bulkExtra = null,
   embedded = false,
   baseQuery = null,
+  notice = null,
   children = null
 }) {
   const { t, locale } = useLocale();
@@ -298,6 +300,7 @@ function ResourceView({
           }
         />
       )}
+      {notice}
       <DataTable
         tableId={collection}
         columns={allColumns}

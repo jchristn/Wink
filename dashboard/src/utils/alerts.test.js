@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { channelStatus, deviceStatus, inputToMinutes, isTopic, minutesToInput, nextMorning, pauseUntil, quietHoursError, randomSecret, randomTopic } from './alerts';
+import { channelStatus, deviceStatus, inputToMinutes, relayReady, isTopic, minutesToInput, nextMorning, pauseUntil, quietHoursError, randomSecret, randomTopic, sampleWebhookBody } from './alerts';
 import { isAllowedUrl, validateSettings } from './settingsSchema';
 
 const DEVICE = { Active: true, InactiveReason: null, PausedUntilUtc: null, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null };
@@ -52,6 +52,20 @@ describe('status', () => {
     expect(channelStatus({ ...DEVICE, Active: false }).state).toBe('off');
     expect(channelStatus({ ...DEVICE, LastFailureUtc: '2026-12-14T02:00:00Z' }).state).toBe('failing');
   });
+
+  it('says when a phone cannot get alerts because of the relay, and says nothing of the relay when its status is not known', () => {
+    const atRelay = { ...DEVICE, RelayRegistered: true };
+    const ready = { Enabled: true, Registered: true };
+    expect(relayReady(ready)).toBe(true);
+    expect(relayReady({ Enabled: true, Registered: false })).toBe(false);
+    expect(relayReady(null)).toBe(false);
+    expect(deviceStatus(atRelay, Date.now(), ready).state).toBe('receiving');
+    expect(deviceStatus(atRelay, Date.now(), { Enabled: false, Registered: true })).toEqual({ state: 'relayOff', tone: 'warning' });
+    expect(deviceStatus(atRelay, Date.now(), { Enabled: true, Registered: false })).toEqual({ state: 'notAtRelay', tone: 'warning' });
+    expect(deviceStatus({ ...atRelay, RelayRegistered: false }, Date.now(), ready).state).toBe('notAtRelay');
+    expect(deviceStatus({ ...atRelay, Active: false, InactiveReason: 'TokenExpired' }, Date.now(), { Enabled: false }).state).toBe('expired');
+    expect(deviceStatus({ ...atRelay, RelayRegistered: false }).state).toBe('receiving');
+  });
 });
 
 describe('made-up values', () => {
@@ -75,5 +89,13 @@ describe('alert settings', () => {
     const errors = validateSettings(settings);
     expect(errors['Notifications.PublicUrl']).toBe('settings.errors.url');
     expect(errors['Notifications.Relay.Url']).toBe('settings.errors.httpsUrl');
+  });
+});
+
+describe('webhook sample', () => {
+  it('shows every field the server sends, in the order of REST_API.md', () => {
+    const body = JSON.parse(sampleWebhookBody('Driveway'));
+    expect(Object.keys(body)).toEqual(['EventId', 'EventType', 'CameraId', 'CameraName', 'StartUtc', 'Title', 'Body', 'DashboardUrl', 'SnapshotUrl']);
+    expect(body.Body).toBe('Motion at Driveway');
   });
 });

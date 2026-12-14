@@ -6,5 +6,5 @@
   "offlineGeneric": "Eine Kamera ist offline",
   "online": "{camera} ist wieder online",
   "onlineGeneric": "Eine Kamera ist wieder online",
-  "test": "Testalarm. Alarme erreichen dieses Telefon."
+  "test": "Testbenachrichtigung von Wink. Alarme kommen hier an."
 }

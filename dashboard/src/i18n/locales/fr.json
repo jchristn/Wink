@@ -1369,6 +1369,7 @@
     "quietRange": "De {{from}} à {{to}}",
     "test": "Envoyer une alerte de test",
     "testing": "Envoi...",
+    "testSending": "Envoi d'une alerte de test à {{name}}...",
     "testSent": "Alerte de test envoyée à {{name}}.",
     "testNotSent": "L'alerte de test pour {{name}} n'est pas arrivée : {{outcome}}.",
     "testFailed": "Impossible d'envoyer une alerte de test à {{name}}.",
@@ -1380,7 +1381,9 @@
       "expired": "Jeton expiré",
       "inactive": "Inactif",
       "off": "Désactivé",
-      "working": "Fonctionne"
+      "working": "Fonctionne",
+      "relayOff": "Relais désactivé",
+      "notAtRelay": "Absent du relais"
     },
     "platforms": {
       "Ios": "iPhone ou iPad",
@@ -1389,7 +1392,7 @@
     "outcomes": {
       "Delivered": "Remise",
       "Failed": "Échec",
-      "Gone": "Téléphone disparu",
+      "Gone": "Jeton expiré",
       "RateLimited": "Trop d'envois",
       "Skipped": "Ignorée"
     },
@@ -1430,7 +1433,12 @@
       "pauseNone": "Pas de pause",
       "pauseHour": "Pendant 1 heure",
       "pauseEight": "Pendant 8 heures",
-      "pauseMorning": "Jusqu'au matin ({{time}})"
+      "pauseMorning": "Jusqu'au matin ({{time}})",
+      "relayOff": "Les téléphones ne reçoivent pas d'alertes tant que le relais Wink est désactivé.",
+      "relayNotRegistered": "Les téléphones ne reçoivent pas d'alertes tant que ce serveur n'est pas enregistré auprès du relais Wink.",
+      "relaySettings": "Ouvrir les réglages du relais",
+      "expiredHelp": "Apple ou Google n'acceptent plus le jeton de notification de ce téléphone, il ne reçoit donc pas d'alertes. Il en recevra de nouveau dès que l'app Wink s'ouvrira dessus.",
+      "inactiveHelp": "Ce téléphone ne reçoit pas d'alertes. Il en recevra de nouveau dès que quelqu'un activera les alertes dans l'app Wink sur ce téléphone."
     },
     "channels": {
       "title": "Autres moyens",
@@ -1464,7 +1472,7 @@
       "badUrl": "Saisissez une adresse qui commence par http:// ou https://.",
       "badTopic": "Utilisez jusqu'à 64 lettres, chiffres, traits d'union et tirets bas.",
       "attach": "Joindre l'image si elle est prête en quelques secondes",
-      "active": "Activé",
+      "active": "Envoyer les alertes ici",
       "samples": "Ce que reçoit votre service",
       "samplesHelp": "Chaque requête porte les en-têtes X-Wink-Timestamp et X-Wink-Signature. La signature est un HMAC-SHA256, en hexadécimal, de l'horodatage, d'un point et du corps, calculé avec le secret de signature.",
       "sampleBody": "Corps",
@@ -1521,7 +1529,9 @@
       "includeNames": "Mettre le nom des caméras dans les alertes",
       "includeNamesOn": "Les alertes disent « Mouvement à Allée ».",
       "includeNamesOff": "Les alertes disent « Mouvement détecté », pour que le nom des caméras ne sorte pas de la maison.",
-      "turnOn": "Activer"
+      "turnOn": "Activer",
+      "registeredNoId": "Enregistré",
+      "registerFailed": "Impossible de joindre le relais Wink."
     }
   }
 }

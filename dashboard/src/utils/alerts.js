@@ -74,12 +74,20 @@ export function isFailing(target) {
   return !target.LastDeliveredUtc || new Date(target.LastFailureUtc).getTime() >= new Date(target.LastDeliveredUtc).getTime();
 }
 
+/** True when the relay is on and this server is registered with it, so phones can get alerts. */
+export function relayReady(relay) {
+  return !!relay && !!relay.Enabled && !!relay.Registered;
+}
+
 /**
- * How a phone is doing, in the order that matters most: no longer usable, failing, paused, or receiving.
- * Returns { state, tone } with state one of expired, inactive, failing, paused, receiving.
+ * How a phone is doing, in the order that matters most: no longer usable, cut off from the relay, failing, paused, or
+ * receiving. `relay` is the relay status, or null when it is not known. Returns { state, tone } with state one of
+ * expired, inactive, relayOff, notAtRelay, failing, paused, receiving.
  */
-export function deviceStatus(device, now = Date.now()) {
+export function deviceStatus(device, now = Date.now(), relay = null) {
   if (!device.Active) return device.InactiveReason === 'TokenExpired' ? { state: 'expired', tone: 'danger' } : { state: 'inactive', tone: 'neutral' };
+  if (relay && !relay.Enabled) return { state: 'relayOff', tone: 'warning' };
+  if (relay && (!relay.Registered || !device.RelayRegistered)) return { state: 'notAtRelay', tone: 'warning' };
   if (isFailing(device)) return { state: 'failing', tone: 'danger' };
   if (isPaused(device.PausedUntilUtc, now)) return { state: 'paused', tone: 'warning' };
   return { state: 'receiving', tone: 'success' };
@@ -123,7 +131,10 @@ export function isHttpUrl(value) {
   }
 }
 
-/** What a webhook receives, as an example. The camera name is passed in so that it reads naturally in every language. */
+/**
+ * What a webhook receives, as an example, with every field the server sends. The camera name is passed in so that it
+ * reads naturally in every language. Title and Body are in English, as the server writes them for webhooks.
+ */
 export function sampleWebhookBody(cameraName) {
   return JSON.stringify(
     {
@@ -132,6 +143,8 @@ export function sampleWebhookBody(cameraName) {
       CameraId: 'cam_8dHw3LmQ0a',
       CameraName: cameraName,
       StartUtc: '2026-12-14T02:14:07.512Z',
+      Title: cameraName,
+      Body: 'Motion at ' + cameraName,
       DashboardUrl: 'https://wink.example.net/dashboard/events?event=evt_2f7KqB1xY9',
       SnapshotUrl: 'https://wink.example.net/api/v1/media/snapshot?ticket=...'
     },
@@ -140,13 +153,19 @@ export function sampleWebhookBody(cameraName) {
   );
 }
 
-/** How a receiver checks X-Wink-Signature: HMAC-SHA256, as hex, of the X-Wink-Timestamp header, a period, and the raw body. */
+/**
+ * How a receiver checks X-Wink-Signature: HMAC-SHA256, as hex, of the X-Wink-Timestamp header, a period, and the raw body.
+ * It also refuses an old timestamp, so a recorded request cannot be sent again later, as REST_API.md does.
+ */
 export const SIGNATURE_SAMPLE = [
-  'import hashlib, hmac',
+  'import hashlib, hmac, time',
   '',
-  'def is_from_wink(secret: str, headers, body: bytes) -> bool:',
-  '    timestamp = headers["X-Wink-Timestamp"]',
+  'def is_from_wink(secret: str, headers, body: bytes, max_age: int = 300) -> bool:',
+  '    timestamp = headers.get("X-Wink-Timestamp", "")',
+  '    signature = headers.get("X-Wink-Signature", "")',
+  '    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > max_age:',
+  '        return False',
   '    signed = timestamp.encode() + b"." + body',
   '    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()',
-  '    return hmac.compare_digest(expected, headers["X-Wink-Signature"])'
+  '    return hmac.compare_digest(expected, signature)'
 ].join('\n');
