@@ -33,7 +33,7 @@ export function ClipsScreen() {
           testID="clip-row"
           icon="film-outline"
           title={item.Name}
-          subtitle={joinIsolated([item.CameraName, when])}
+          subtitle={joinIsolated([item.CameraName, when, item.ShareToken ? t('clips.shared') : null])}
           selected={split && item.Id === selectedId}
           accessory={ready ? <AppText variant="caption">{length}</AppText> : <ClipBadge status={item.Status} />}
           accessibilityValue={ready ? length : t('mobile.clipStatus.' + item.Status)}

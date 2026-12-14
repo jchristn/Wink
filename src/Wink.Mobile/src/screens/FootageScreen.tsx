@@ -5,9 +5,10 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next';
 import { clockTime, dayKey, dayRange, timeOnDay } from '@dashboard/shared/localDay';
 import { adjacentEvent } from '@dashboard/shared/playback';
-import type { Camera } from '@dashboard/shared/types';
+import type { Camera, Clip } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
+import { ShareLinkSheet } from '@/components/app/ShareLinkSheet';
 import { ClipPanel, type Range } from '@/components/footage/ClipPanel';
 import { DayPicker } from '@/components/footage/DayPicker';
 import { Timeline } from '@/components/footage/Timeline';
@@ -74,6 +75,7 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
   const [jumping, setJumping] = useState(false);
   const [clip, setClip] = useState<Range | null>(null);
   const [saved, setSaved] = useState(false);
+  const [sharing, setSharing] = useState<Clip | null>(null);
   const view = useRef<VideoView>(null);
   const page = useRef<ScrollView>(null);
   const shown = scrub ?? time;
@@ -177,7 +179,20 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
         <IconButton testID="event-next" icon="play-skip-forward" label={t('mobile.footage.nextEvent')} onPress={() => after && void goTo(new Date(after.StartUtc).getTime())} disabled={!after} />
       </View>
 
-      <Timeline day={bounds} spans={spans} events={events} time={time} zoom={zoom} selection={clip} onScrub={setScrub} onSeek={(next) => void goTo(next, playing || state !== 'ready')} />
+      <Timeline
+        day={bounds}
+        spans={spans}
+        events={events}
+        time={time}
+        zoom={zoom}
+        selection={clip}
+        onScrub={setScrub}
+        onSeek={(next) => void goTo(next, playing || state !== 'ready')}
+        onSelect={(range) => {
+          setSaved(false);
+          setClip(range);
+        }}
+      />
       <View style={styles.legend}>
         <View style={styles.keys}>
           <Key color={colors.primary} label={t('mobile.footage.recorded')} />
@@ -203,12 +218,20 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
             setClip(null);
             setSaved(true);
           }}
+          onShare={(made) => {
+            setClip(null);
+            setSharing(made);
+          }}
         />
       ) : (
         <View style={styles.field}>
           <Button testID="clip-new" label={t('mobile.clip.new')} icon="cut-outline" variant="secondary" onPress={startClip} disabled={!spans.length} />
+          <AppText variant="caption" muted style={styles.hint}>
+            {t('mobile.footage.selectHint')}
+          </AppText>
         </View>
       )}
+      {sharing ? <ShareLinkSheet clip={sharing} onClose={() => setSharing(null)} /> : null}
       <TimeSheet open={jumping} time={time} onClose={() => setJumping(false)} onPick={(next) => void goTo(next)} />
     </Screen>
   );
@@ -256,4 +279,5 @@ const styles = StyleSheet.create({
   key: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   swatch: { width: 14, height: 10, borderRadius: 2 },
   notice: { marginTop: spacing.sm },
+  hint: { marginTop: spacing.sm, textAlign: 'center' },
 });

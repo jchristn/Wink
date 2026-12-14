@@ -53,7 +53,12 @@
     "noneHelp": "Schließe eine Kamera an dein Netzwerk an. Wink findet sie selbst und zeigt sie hier.",
     "search": "Nach Kameras suchen",
     "searched": "Letzte Suche: {{time}}",
-    "searching": "Suche läuft"
+    "searching": "Suche läuft",
+    "seconds": "{{n}} s",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "page": "Seite {{page}} von {{pages}}",
+    "wallControls": "Steuerelemente zeigen"
   },
   "network": {
     "needed": "In welchem Netzwerk sind deine Kameras?",
@@ -119,7 +124,8 @@
     "nothingYet": "Diese Kamera hat noch nichts aufgenommen.",
     "caughtUp": "Du hast die neueste Aufnahme gesehen.",
     "noCameras": "Noch nichts anzusehen",
-    "noCamerasHelp": "Aufnahmen erscheinen hier, sobald eine Kamera eingerichtet ist."
+    "noCamerasHelp": "Aufnahmen erscheinen hier, sobald eine Kamera eingerichtet ist.",
+    "selectHint": "Halten Sie die Zeitleiste gedrückt und ziehen Sie, um einen Abschnitt zum Speichern oder Teilen auszuwählen."
   },
   "video": {
     "failed": "Das Video konnte nicht abgespielt werden."
@@ -201,7 +207,8 @@
     "free": "Freier Speicher",
     "noFfmpeg": "Auf dem Server fehlt ffmpeg. Deshalb kann nichts aufgenommen oder angesehen werden.",
     "days": "{{n}} Tage",
-    "hours": "{{n}} Std."
+    "hours": "{{n}} Std.",
+    "available": "Platz für Video"
   },
   "prefs": {
     "title": "Einstellungen",
@@ -219,5 +226,8 @@
     "prompt": "Wink entsperren",
     "title": "Wink ist gesperrt",
     "unlock": "Entsperren"
+  },
+  "share": {
+    "send": "Link senden"
   }
 }

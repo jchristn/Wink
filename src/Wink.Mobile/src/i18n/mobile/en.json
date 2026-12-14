@@ -53,7 +53,12 @@
     "noneHelp": "Plug a camera into your network. Wink finds it by itself and shows it here.",
     "search": "Search for cameras",
     "searched": "Last search: {{time}}",
-    "searching": "Searching"
+    "searching": "Searching",
+    "seconds": "{{n}} s",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page {{page}} of {{pages}}",
+    "wallControls": "Show the controls"
   },
   "network": {
     "needed": "Which network are your cameras on?",
@@ -119,7 +124,8 @@
     "nothingYet": "This camera has not recorded anything yet.",
     "caughtUp": "You have seen the newest recording.",
     "noCameras": "Nothing to review yet",
-    "noCamerasHelp": "Recordings appear here once a camera is set up."
+    "noCamerasHelp": "Recordings appear here once a camera is set up.",
+    "selectHint": "Touch and hold the timeline, then drag, to select a part to save or share."
   },
   "video": {
     "failed": "The video could not be played."
@@ -201,7 +207,8 @@
     "free": "Free space",
     "noFfmpeg": "ffmpeg is missing on the server, so nothing can be recorded or watched.",
     "days": "{{n}} days",
-    "hours": "{{n}} h"
+    "hours": "{{n}} h",
+    "available": "Space for video"
   },
   "prefs": {
     "title": "Preferences",
@@ -219,5 +226,8 @@
     "prompt": "Unlock Wink",
     "title": "Wink is locked",
     "unlock": "Unlock"
+  },
+  "share": {
+    "send": "Send link"
   }
 }

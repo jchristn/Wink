@@ -5,6 +5,7 @@ import type { Clip } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { ClipBadge } from '@/components/app/badges';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
+import { ShareLinkSheet } from '@/components/app/ShareLinkSheet';
 import { useConfirm } from '@/components/app/useConfirm';
 import { AppText, Banner, BottomSheet, Button, ErrorState, FormActions, KeyValueRow, ListRow, LoadingState, Screen, Section, TextField } from '@/components/ui';
 import { ClipVideo } from '@/components/video/ClipVideo';
@@ -27,6 +28,7 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
   const [task, setTask] = useState<'save' | 'share' | null>(null);
   const [notice, setNotice] = useState<'saved' | 'denied' | null>(null);
   const [renaming, setRenaming] = useState(false);
+  const [linking, setLinking] = useState(false);
   usePolling(() => void refresh(), clip?.Status === 'Processing' ? 2000 : null);
 
   if (!clip) return <Screen>{error ? <ErrorState title={describeError(t, error)} retryLabel={t('common.retry')} onRetry={() => void reload()} /> : <LoadingState label={t('common.loading')} />}</Screen>;
@@ -81,6 +83,14 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
         <KeyValueRow label={t('events.length')} value={formatLength(clip.DurationMs)} />
         <KeyValueRow label={t('mobile.clip.size')} value={ready ? formatBytes(clip.SizeBytes, i18n.language) : null} />
         <KeyValueRow label={t('mobile.clip.kept')} value={clip.ExpiresUtc ? t('mobile.clip.until', { time: formatDateTime(clip.ExpiresUtc, i18n.language) }) : t('mobile.server.forGood')} />
+        <ListRow
+          testID="clip-public-link"
+          icon="link-outline"
+          title={t(clip.ShareToken ? 'clips.shareLink' : 'footage.shareLink')}
+          subtitle={clip.ShareToken ? t('clips.sharedHelp') : undefined}
+          accessory={clip.ShareToken ? <AppText variant="caption">{t('clips.shared')}</AppText> : undefined}
+          onPress={clip.Status === 'Failed' ? undefined : () => setLinking(true)}
+        />
         <ListRow testID="clip-rename" icon="create-outline" title={t('mobile.clip.rename')} onPress={() => setRenaming(true)} />
         <ListRow testID="clip-delete" icon="trash-outline" title={t('common.delete')} destructive onPress={remove} />
       </Section>
@@ -89,6 +99,16 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
           clip={clip}
           onClose={() => setRenaming(false)}
           onRenamed={(next) => {
+            setData(next);
+            onChanged?.();
+          }}
+        />
+      ) : null}
+      {linking ? (
+        <ShareLinkSheet
+          clip={clip}
+          onClose={() => setLinking(false)}
+          onChange={(next) => {
             setData(next);
             onChanged?.();
           }}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { videoWithin } from '@dashboard/shared/playback';
-import type { TimeRange } from '@dashboard/shared/types';
+import type { Clip, TimeRange } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
 import { AppText, Button, FormActions, Section, TextField } from '@/components/ui';
@@ -42,15 +42,23 @@ function End({ label, time, action, testID, onSet }: { label: string; time: numb
 }
 
 /** Choose the start and end of a clip on the timeline, name it, and save it. */
-export function ClipPanel({ cameraId, time, range, spans, onChange, onClose, onSaved }: { cameraId: string; time: number; range: Range; spans: TimeRange[]; onChange: (range: Range) => void; onClose: () => void; onSaved: () => void }) {
+export function ClipPanel({ cameraId, time, range, spans, onChange, onClose, onSaved, onShare }: { cameraId: string; time: number; range: Range; spans: TimeRange[]; onChange: (range: Range) => void; onClose: () => void; onSaved: () => void; onShare: (clip: Clip) => void }) {
   const { t } = useTranslation();
   const client = useClient();
   const { busy, error, run, clear } = useAction();
   const [name, setName] = useState('');
   const problem = clipProblem(range, spans);
-  const save = async () => {
-    const clip = { CameraId: cameraId, StartUtc: new Date(range.start).toISOString(), EndUtc: new Date(range.end).toISOString(), Name: name.trim() || undefined };
-    if (await run(async () => void (await client.createClip(clip)))) onSaved();
+  const [task, setTask] = useState<'save' | 'share' | null>(null);
+  // Sharing saves the clip first. Its link works at once, and its page shows the video when the clip is ready.
+  const save = async (share: boolean) => {
+    const details = { CameraId: cameraId, StartUtc: new Date(range.start).toISOString(), EndUtc: new Date(range.end).toISOString(), Name: name.trim() || undefined };
+    let made: Clip | null = null;
+    setTask(share ? 'share' : 'save');
+    const done = await run(async () => void (made = await client.createClip(details)));
+    setTask(null);
+    if (!done || !made) return;
+    if (share) onShare(made);
+    else onSaved();
   };
   return (
     <View testID="clip-panel" style={styles.wrap}>
@@ -68,7 +76,8 @@ export function ClipPanel({ cameraId, time, range, spans, onChange, onClose, onS
           <TextField testID="clip-name" label={t('mobile.clip.name')} value={name} onChangeText={setName} placeholder={t('mobile.clip.namePlaceholder')} maxLength={128} editable={!busy} />
           <FormActions>
             <Button testID="clip-cancel" label={t('common.cancel')} variant="ghost" onPress={onClose} />
-            <Button testID="clip-save" label={t('mobile.clip.save')} icon="cut-outline" onPress={() => void save()} busy={busy} disabled={!!problem} />
+            <Button testID="clip-share-link" label={t('footage.shareLink')} icon="link-outline" variant="secondary" onPress={() => void save(true)} busy={busy && task === 'share'} disabled={!!problem || busy} />
+            <Button testID="clip-save" label={t('mobile.clip.save')} icon="cut-outline" onPress={() => void save(false)} busy={busy && task === 'save'} disabled={!!problem || busy} />
           </FormActions>
         </View>
       </Section>

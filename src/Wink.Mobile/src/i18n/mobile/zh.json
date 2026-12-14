@@ -53,7 +53,12 @@
     "noneHelp": "将摄像头接入网络，Wink 会自动发现并显示在这里。",
     "search": "搜索摄像头",
     "searched": "上次搜索：{{time}}",
-    "searching": "正在搜索"
+    "searching": "正在搜索",
+    "seconds": "{{n}} 秒",
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "page": "第 {{page}} 页，共 {{pages}} 页",
+    "wallControls": "显示控制按钮"
   },
   "network": {
     "needed": "你的摄像头在哪个网络？",
@@ -119,7 +124,8 @@
     "nothingYet": "此摄像头还没有录像。",
     "caughtUp": "你已看完最新录像。",
     "noCameras": "还没有可查看的内容",
-    "noCamerasHelp": "设置好摄像头后，录像会显示在这里。"
+    "noCamerasHelp": "设置好摄像头后，录像会显示在这里。",
+    "selectHint": "按住时间轴后拖动，可选择要保存或分享的片段。"
   },
   "video": {
     "failed": "无法播放视频。"
@@ -201,7 +207,8 @@
     "free": "可用空间",
     "noFfmpeg": "服务器缺少 ffmpeg，无法录制或观看。",
     "days": "{{n}} 天",
-    "hours": "{{n}} 小时"
+    "hours": "{{n}} 小时",
+    "available": "可用于视频的空间"
   },
   "prefs": {
     "title": "偏好设置",
@@ -219,5 +226,8 @@
     "prompt": "解锁 Wink",
     "title": "Wink 已锁定",
     "unlock": "解锁"
+  },
+  "share": {
+    "send": "发送链接"
   }
 }

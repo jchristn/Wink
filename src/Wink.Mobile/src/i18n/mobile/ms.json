@@ -53,7 +53,12 @@
     "noneHelp": "Sambungkan kamera ke rangkaian anda. Wink menemuinya sendiri dan menunjukkannya di sini.",
     "search": "Cari kamera",
     "searched": "Carian terakhir: {{time}}",
-    "searching": "Sedang mencari"
+    "searching": "Sedang mencari",
+    "seconds": "{{n}} s",
+    "previousPage": "Halaman sebelumnya",
+    "nextPage": "Halaman seterusnya",
+    "page": "Halaman {{page}} daripada {{pages}}",
+    "wallControls": "Tunjukkan kawalan"
   },
   "network": {
     "needed": "Kamera anda berada dalam rangkaian mana?",
@@ -119,7 +124,8 @@
     "nothingYet": "Kamera ini belum merakam apa-apa.",
     "caughtUp": "Anda telah menonton rakaman terbaharu.",
     "noCameras": "Belum ada untuk disemak",
-    "noCamerasHelp": "Rakaman muncul di sini selepas kamera disediakan."
+    "noCamerasHelp": "Rakaman muncul di sini selepas kamera disediakan.",
+    "selectHint": "Sentuh dan tahan garis masa, kemudian seret untuk memilih bahagian untuk disimpan atau dikongsi."
   },
   "video": {
     "failed": "Video tidak dapat dimainkan."
@@ -201,7 +207,8 @@
     "free": "Ruang kosong",
     "noFfmpeg": "ffmpeg tiada pada pelayan, jadi tiada apa yang boleh dirakam atau ditonton.",
     "days": "{{n}} hari",
-    "hours": "{{n}} jam"
+    "hours": "{{n}} jam",
+    "available": "Ruang untuk video"
   },
   "prefs": {
     "title": "Keutamaan",
@@ -219,5 +226,8 @@
     "prompt": "Buka kunci Wink",
     "title": "Wink dikunci",
     "unlock": "Buka kunci"
+  },
+  "share": {
+    "send": "Hantar pautan"
   }
 }

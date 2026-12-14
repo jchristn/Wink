@@ -47,7 +47,7 @@ function answer({ method, path, auth: header, body }: Call): [number, unknown] {
     return [204, null];
   }
   if (path === '/v1.0/api/server-info') return [200, { Version: '9.8.7', StartedUtc: iso(NOW), RecordingRetentionHours: 168, ClipRetentionDays: 0, StorageDirectory: '/data/media' }];
-  if (path === '/api/v1/overview') return [200, { CamerasTotal: s.cameras.length, CamerasOnline: 1, CamerasNew: 0, EventsUnacknowledged: s.event.Acknowledged ? 0 : 1, FreeBytes: 1e12, RecordingBytes: 5e9, ClipBytes: 0 }];
+  if (path === '/api/v1/overview') return [200, { CamerasTotal: s.cameras.length, CamerasOnline: 1, CamerasNew: 0, EventsUnacknowledged: s.event.Acknowledged ? 0 : 1, FreeBytes: 1e12, RecordingBytes: 5e9, ClipBytes: 0, RecordingBytesPerHour: 1e9, RecordingRetentionHours: 168, RecordingBytesNeeded: 168e9, RecordingBytesAvailable: 100e9 }];
   if (path === '/api/v1/discovery') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: s.needsNetwork, Networks: [] }];
   if (path === '/api/v1/discovery/networks') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: (s.needsNetwork = false), Networks: body?.Networks }];
   if (path === '/api/v1/cameras') return [200, page(s.cameras)];
@@ -59,6 +59,7 @@ function answer({ method, path, auth: header, body }: Call): [number, unknown] {
       Object.assign(found!, { Name: body.Name, Status: 'Online', IsNew: false });
       return [200, found];
     }
+    if (one[2] === 'preview') return body?.Password === 'camera-secret' ? [200, { Url: '/preview/' + one[1] + '.m3u8', ContentType: 'x', ExpiresUtc: iso(NOW + 1e7) }] : [502, { Message: 'The camera did not accept the user name and password.' }];
     if (one[2] === 'live') return [200, { Url: '/live/' + one[1] + '.m3u8', ContentType: 'x', ExpiresUtc: iso(NOW + 1e7) }];
     if (one[2] === 'timeline') return [200, { CameraId: one[1], FromUtc: iso(new Date(2026, 11, 12).getTime()), ToUtc: iso(new Date(2026, 11, 13).getTime()), OldestUtc: iso(NOW - 180 * MINUTE), NewestUtc: iso(NOW - MINUTE), SizeBytes: 1, Spans: [{ StartUtc: iso(NOW - 180 * MINUTE), EndUtc: iso(NOW - MINUTE) }], Events: [s.event] }];
     if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
@@ -71,6 +72,12 @@ function answer({ method, path, auth: header, body }: Call): [number, unknown] {
     return [201, s.clips[0]];
   }
   if (path === '/api/v1/clips') return [200, page(s.clips)];
+  const sharing = /^\/api\/v1\/clips\/(\w+)\/share$/.exec(path);
+  if (sharing) {
+    const found = s.clips.find((c) => c.Id === sharing[1])!;
+    Object.assign(found, method === 'POST' ? { ShareToken: found.ShareToken ?? 'key-' + found.Id, SharedUtc: iso(NOW) } : { ShareToken: null, SharedUtc: null });
+    return [200, found];
+  }
   if (path === '/api/v1/clips/clp_1/link') return [200, { Url: '/clips/clp_1.mp4', ContentType: 'video/mp4', ExpiresUtc: iso(NOW + 1e7) }];
   if (path === '/api/v1/clips/clp_1') {
     if (method === 'DELETE') s.clips = [];
@@ -172,6 +179,38 @@ describe('cameras', () => {
     expect(sent('POST', '/api/v1/cameras/cam_3/sign-in').at(-1)?.body).toEqual({ Name: 'Garden', Username: 'admin', Password: 'camera-secret' });
   });
 
+  it('shows the video of a new camera before it is set up', async () => {
+    server.cameras = [camera({ Id: 'cam_3', Name: 'Reolink RLC', Status: 'NeedsSignIn', IsNew: true })];
+    await open();
+    await press('camera-new');
+    await press('camera-show-video');
+    expect(await screen.findByText(/Enter the camera's username and password/)).toBeTruthy();
+    await type('camera-username', 'admin');
+    await type('camera-password', 'camera-secret');
+    await press('camera-show-video');
+    await waitFor(() => expect(players.some((p) => p.source?.uri === 'http://10.0.0.5:8801/preview/cam_3.m3u8')).toBe(true));
+    expect(sent('POST', '/api/v1/cameras/cam_3/preview').at(-1)?.body).toEqual({ Username: 'admin', Password: 'camera-secret' });
+    expect(sent('POST', '/api/v1/cameras/cam_3/sign-in')).toHaveLength(0);
+  });
+
+  it('shows only the cameras on the whole screen, a page at a time', async () => {
+    server.cameras = ['Front door', 'Garage', 'Garden'].map((name, i) => camera({ Id: 'cam_' + (i + 1), Name: name }));
+    await open();
+    await press('live-full-screen');
+    expect(await screen.findByTestId('live-wall')).toBeTruthy();
+    expect(screen.getAllByTestId('live-wall-tile')).toHaveLength(2);
+    expect(screen.getByTestId('wall-page')).toHaveTextContent('Page 1 of 2');
+    await press('wall-next');
+    expect(screen.getAllByTestId('live-wall-tile')).toHaveLength(1);
+    await press('wall-columns-more');
+    expect(screen.getAllByTestId('live-wall-tile')).toHaveLength(3);
+    expect(screen.queryByTestId('wall-page')).toBeNull();
+    await press('wall-rotate');
+    expect(screen.getByTestId('wall-rotate')).toHaveTextContent(/5 s/);
+    await press('wall-exit');
+    await waitFor(() => expect(screen.queryByTestId('live-wall')).toBeNull());
+  });
+
   it('asks for the network when the server cannot tell', async () => {
     Object.assign(server, { cameras: [], needsNetwork: true });
     await open();
@@ -235,6 +274,28 @@ describe('footage', () => {
   });
 });
 
+describe('public links', () => {
+  it('saves a range and shares it with a link', async () => {
+    await open('/footage?cameraId=cam_1&at=' + iso(NOW - 60 * MINUTE));
+    await waitFor(() => expect(players.find((p) => p.source?.uri.includes('/vod/'))).toBeTruthy());
+    await press('clip-new');
+    await press('clip-share-link');
+    expect(await screen.findByTestId('share-url')).toHaveTextContent('http://10.0.0.5:8801/share/key-clp_2');
+    expect(sent('POST', '/api/v1/clips/clp_2/share')).toHaveLength(1);
+  });
+
+  it('shows the link of a shared clip and stops sharing it', async () => {
+    server.clips[0].ShareToken = 'key-clp_1';
+    await open('/clip/clp_1');
+    await press('clip-public-link');
+    expect(await screen.findByTestId('share-url')).toHaveTextContent('http://10.0.0.5:8801/share/key-clp_1');
+    expect(sent('POST', '/api/v1/clips/clp_1/share')).toHaveLength(0);
+    await press('share-stop');
+    await waitFor(() => expect(screen.queryByTestId('share-sheet')).toBeNull());
+    expect(sent('DELETE', '/api/v1/clips/clp_1/share')).toHaveLength(1);
+  });
+});
+
 describe('clips', () => {
   it('saves to the phone, shares, renames, and deletes', async () => {
     await open('/clips');
@@ -293,6 +354,8 @@ describe('more', () => {
     expect(await screen.findByText('7 days')).toBeTruthy();
     expect(screen.getByText('For good')).toBeTruthy();
     expect(screen.getByText('/data/media')).toBeTruthy();
+    expect(screen.getByText('1 GB an hour')).toBeTruthy();
+    expect(screen.getByTestId('space-short')).toHaveTextContent(/^Room for only about 4 days of video\./);
   });
 
   it('links to GitHub and Discord', async () => {

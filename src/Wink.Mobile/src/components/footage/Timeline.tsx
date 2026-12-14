@@ -22,16 +22,19 @@ interface Props {
   /** The moment under the marker while a finger moves the strip. Null when it lets go. */
   onScrub: (time: number | null) => void;
   onSeek: (time: number) => void;
+  /** A range picked by touching and holding the strip, then dragging. */
+  onSelect?: (range: { start: number; end: number }) => void;
 }
 
 /**
- * The day as a strip that slides under a fixed marker. Dragging it, or tapping a place on it, goes to that moment. Solid
- * stretches have video, and the marks above them are motion. Screen readers get one control that steps through time.
+ * The day as a strip that slides under a fixed marker. Dragging it, or tapping a place on it, goes to that moment. Touching
+ * and holding it, then dragging, selects a part of the day instead. Solid stretches have video, and the marks above them
+ * are motion. Screen readers get one control that steps through time.
  *
  * This is not a ScrollView: on iOS, React Native ends a press on any button when a scroll view moves, and this strip
  * moves all the time while video plays.
  */
-export function Timeline({ day, spans, events, time, zoom, selection, onScrub, onSeek }: Props) {
+export function Timeline({ day, spans, events, time, zoom, selection, onScrub, onSeek, onSelect }: Props) {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const [width, setWidth] = useState(0);
@@ -91,6 +94,27 @@ export function Timeline({ day, spans, events, time, zoom, selection, onScrub, o
     .onFinalize((_e, ended) => {
       if (!ended) scheduleOnRN(letGo);
     });
+  // Touch and hold, then drag: the strip stays still and the finger marks a range. A finger that moves before the hold
+  // is a normal drag.
+  const anchor = useSharedValue(0);
+  const pick = (from: number, to: number) => {
+    if (!onSelect) return;
+    const start = day.from + Math.min(from, to) / pxPerMs;
+    const end = Math.min(day.to, Math.max(day.from + Math.max(from, to) / pxPerMs, start + 1000));
+    onSelect({ start, end });
+  };
+  const hold = Gesture.Pan()
+    .enabled(!!onSelect)
+    .activateAfterLongPress(HOLD_MS)
+    .onStart((e) => {
+      const x = Math.max(0, Math.min(total, offset.get() + e.x - width / 2));
+      anchor.set(x);
+      scheduleOnRN(pick, x, x);
+    })
+    .onUpdate((e) => {
+      const x = Math.max(0, Math.min(total, offset.get() + e.x - width / 2));
+      scheduleOnRN(pick, anchor.get(), x);
+    });
   const tap = Gesture.Tap().onEnd((e) => {
     const x = Math.max(0, Math.min(total, offset.get() + e.x - width / 2));
     scheduleOnRN(finish, x);
@@ -108,13 +132,14 @@ export function Timeline({ day, spans, events, time, zoom, selection, onScrub, o
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={t('mobile.footage.timeline')}
+      accessibilityHint={onSelect ? t('mobile.footage.selectHint') : undefined}
       accessibilityValue={{ text: formatTime(time, i18n.language) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onSeek(time + (e.nativeEvent.actionName === 'increment' ? step : -step))}
       onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
       style={[styles.wrap, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+      <GestureDetector gesture={Gesture.Exclusive(hold, pan, tap)}>
         <View style={StyleSheet.absoluteFill}>
           <Animated.View pointerEvents="none" style={[styles.strip, { width: total }, slide]}>
             <View style={[styles.track, { backgroundColor: colors.track }]} />
@@ -148,6 +173,8 @@ export function Timeline({ day, spans, events, time, zoom, selection, onScrub, o
   );
 }
 
+/** How long a finger rests on the strip before a drag selects instead of moving it. */
+const HOLD_MS = 400;
 /** How far a flick carries the strip, in seconds at its speed. */
 const GLIDE_S = 0.15;
 const HEIGHT = 92;

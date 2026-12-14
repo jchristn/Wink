@@ -1,14 +1,59 @@
 import Constants from 'expo-constants';
 import { useCallback } from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import type { Overview } from '@dashboard/shared/types';
 import { useAuth, useClient } from '@/auth/AuthContext';
 import { InsecureUrlWarning } from '@/components/app/NotEncrypted';
-import { Banner, ErrorState, KeyValueRow, KpiCard, KpiGrid, LoadingState, Screen, Section, StatusBadge } from '@/components/ui';
+import { AppText, Banner, ErrorState, KeyValueRow, KpiCard, KpiGrid, LoadingState, Screen, Section, StatusBadge } from '@/components/ui';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { useQuery } from '@/data/useQuery';
 import { formatBytes, formatDateTime } from '@/i18n/format';
+import { spacing } from '@/theme/typography';
+
+/** Hours rounded to whole days from two days up, and to whole hours below, so that `kept` reads well. */
+export function roughHours(hours: number): number {
+  return hours >= 48 ? Math.round(hours / 24) * 24 : Math.max(1, Math.round(hours));
+}
+
+/** How fast video arrives, the space that the days kept need at that rate, and whether it fits. */
+function SpaceNeeded({ overview, kept }: { overview: Overview; kept: (hours: number) => string }) {
+  const { t, i18n } = useTranslation();
+  const rate = overview.RecordingBytesPerHour ?? null;
+  const hours = overview.RecordingRetentionHours ?? null;
+  const needed = overview.RecordingBytesNeeded ?? null;
+  const available = overview.RecordingBytesAvailable ?? null;
+  const size = (bytes: number) => formatBytes(bytes, i18n.language);
+  if (rate === null || needed === null || hours === null) {
+    return (
+      <View testID="space-needed">
+        <Section title={t('home.storage.estimateTitle')}>
+          <AppText muted style={styles.note}>
+            {t('home.storage.noRate')}
+          </AppText>
+        </Section>
+      </View>
+    );
+  }
+  const fits = available === null || available >= needed;
+  return (
+    <View testID="space-needed">
+      <Section title={t('home.storage.estimateTitle')} footer={t('home.storage.perDay', { size: size(rate * 24) })}>
+        <KeyValueRow label={t('home.storage.arriving')} value={t('home.storage.perHour', { size: size(rate) })} />
+        <KeyValueRow label={t('home.storage.needed', { time: kept(hours) })} value={size(needed)} />
+        {available !== null ? <KeyValueRow label={t('mobile.server.available')} value={size(available)} /> : null}
+        {available !== null ? (
+          <View style={styles.note}>
+            <AppText testID={fits ? 'space-fits' : 'space-short'} color={fits ? 'text' : 'danger'} accessibilityRole={fits ? undefined : 'alert'}>
+              {fits ? t('home.storage.fits', { size: size(available - needed) }) : t('home.storage.short', { time: kept(roughHours(rate > 0 ? available / rate : 0)) })}
+            </AppText>
+          </View>
+        ) : null}
+      </Section>
+    </View>
+  );
+}
 
 /** The server: how full it is, how long it keeps video, and its version. Changing settings is for the dashboard. */
 export function ServerScreen() {
@@ -44,6 +89,7 @@ export function ServerScreen() {
           <KpiCard label={t('mobile.nav.clips')} value={size(overview.ClipBytes)} />
         </KpiGrid>
       ) : null}
+      {overview ? <SpaceNeeded overview={overview} kept={kept} /> : null}
       <Section title={t('mobile.server.keeping')} footer={t('mobile.server.keepingHelp')}>
         <KeyValueRow testID="retention" label={t('mobile.server.recordings')} value={kept(info.RecordingRetentionHours)} />
         <KeyValueRow label={t('mobile.nav.clips')} value={info.ClipRetentionDays ? kept(info.ClipRetentionDays * 24) : t('mobile.server.forGood')} />
@@ -61,3 +107,7 @@ export function ServerScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  note: { padding: spacing.lg },
+});

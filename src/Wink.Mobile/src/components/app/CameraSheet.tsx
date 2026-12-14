@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
-import { Platform, type TextInput } from 'react-native';
+import { Platform, View, type TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { isStreamUrl } from '@dashboard/shared/cameraUrl';
-import type { Camera } from '@dashboard/shared/types';
+import type { Camera, CameraSignIn } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { AppText, BottomSheet, Button, FormActions, SwitchRow, TextField } from '@/components/ui';
 import { useHome } from '@/data/HomeContext';
 import { useAction } from '@/data/useAction';
+import { CameraPreview } from '@/components/video/CameraPreview';
+import { VideoFrame, VideoMessage } from '@/components/video/VideoFrame';
 import { spacing } from '@/theme/typography';
 import { ErrorBanner } from './ErrorBanner';
 
@@ -45,6 +47,9 @@ function Form({ camera, mode, onClose }: Props & { mode: CameraSheetMode }) {
   const [url, setUrl] = useState(camera.MainStreamUrl ?? '');
   const [urlError, setUrlError] = useState<string | null>(null);
   const signIn = mode === 'signIn';
+  // The details that the preview signs in with, and how often Show video was pressed.
+  const [preview, setPreview] = useState<{ details: CameraSignIn; attempt: number } | null>(null);
+  const showVideo = () => setPreview((p) => ({ details: { Username: username.trim() || undefined, Password: password || undefined }, attempt: (p?.attempt ?? 0) + 1 }));
 
   const save = async () => {
     if (signIn && byUrl && !isStreamUrl(url)) return setUrlError(t('mobile.setup.badUrl'));
@@ -76,6 +81,17 @@ function Form({ camera, mode, onClose }: Props & { mode: CameraSheetMode }) {
         <AppText muted style={{ marginBottom: spacing.lg }}>
           {t('mobile.setup.help', { model: cameraModel(camera) })}
         </AppText>
+      ) : null}
+      {signIn && !byUrl ? (
+        <View style={{ marginBottom: spacing.lg, gap: spacing.sm }}>
+          <VideoFrame testID="camera-preview">
+            {preview ? <CameraPreview key={preview.attempt} cameraId={camera.Id} details={preview.details} attempt={preview.attempt} label={t('live.videoOf', { name: name || camera.Name })} /> : <VideoMessage icon="videocam-outline" text={t('cameras.previewHint')} />}
+          </VideoFrame>
+          <Button testID="camera-show-video" label={t('cameras.preview')} icon="eye-outline" variant="secondary" onPress={showVideo} disabled={busy} />
+          <AppText variant="caption" muted>
+            {t('cameras.previewHelp')}
+          </AppText>
+        </View>
       ) : null}
       <TextField testID="camera-name" label={t('form.name')} value={name} onChangeText={setName} placeholder={t('mobile.setup.namePlaceholder')} editable={!busy} />
       {signIn ? (

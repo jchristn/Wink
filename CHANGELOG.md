@@ -14,6 +14,7 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.
-- Mobile app for iOS and Android. Not in the app stores yet.
+- Mobile app for iOS and Android, with the dashboard's live wall, camera preview, storage estimate, and public clip links.
+  Not in the app stores yet.
 - Runs in Docker with SQLite. Settings, database, video, and logs are in folders next to `compose.yaml`. Prometheus, Tempo, Loki,
   and Grafana are optional.

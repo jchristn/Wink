@@ -9,6 +9,7 @@ import { CameraBadge } from '@/components/app/badges';
 import { CameraSheet, cameraModel } from '@/components/app/CameraSheet';
 import { DefaultPasswordBanner } from '@/components/app/DefaultPasswordBanner';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
+import { LiveWall } from '@/components/app/LiveWall';
 import { NetworkSheet } from '@/components/app/NetworkSheet';
 import { AppText, Banner, Button, EmptyState, ErrorState, ListRow, LoadingState, Section } from '@/components/ui';
 import { LiveVideo } from '@/components/video/LiveVideo';
@@ -39,6 +40,7 @@ export function LiveScreen() {
   const { contentWidth } = useLayout();
   const { cameras, error, loading, overview, reload } = useHome();
   const [setup, setSetup] = useState<Camera | null>(null);
+  const [wallOpen, setWallOpen] = useState(false);
   const [visible, setVisible] = useState<string[]>([]);
   const [focused, setFocused] = useState(true);
   useFocusEffect(
@@ -74,10 +76,13 @@ export function LiveScreen() {
           ))}
         </Section>
       ) : null}
-      {wall.length && overview ? (
-        <AppText variant="subheading" muted accessibilityRole="header" style={styles.summary}>
-          {t('mobile.live.online', { online: wall.filter((c) => c.Status === 'Online').length, total: wall.length })}
-        </AppText>
+      {wall.length ? (
+        <View style={styles.heading}>
+          <AppText variant="subheading" muted accessibilityRole="header" style={styles.summary}>
+            {overview ? t('mobile.live.online', { online: wall.filter((c) => c.Status === 'Online').length, total: wall.length }) : ''}
+          </AppText>
+          <Button testID="live-full-screen" label={t('live.fullScreen')} icon="expand-outline" variant="ghost" onPress={() => setWallOpen(true)} />
+        </View>
       ) : null}
     </View>
   );
@@ -96,7 +101,7 @@ export function LiveScreen() {
         key={columns}
         numColumns={columns}
         data={wall}
-        extraData={[visible, focused]}
+        extraData={[visible, focused, wallOpen]}
         keyExtractor={(c) => c.Id}
         contentContainerStyle={styles.list}
         columnWrapperStyle={columns > 1 ? styles.columns : undefined}
@@ -106,8 +111,9 @@ export function LiveScreen() {
         ListFooterComponent={loading && !cameras.length ? null : <Search />}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={VIEWABILITY}
-        renderItem={({ item }) => <Tile camera={item} width={columns > 1 ? `${100 / columns}%` : '100%'} playing={focused && visible.includes(item.Id)} />}
+        renderItem={({ item }) => <Tile camera={item} width={columns > 1 ? `${100 / columns}%` : '100%'} playing={focused && !wallOpen && visible.includes(item.Id)} />}
       />
+      {wallOpen && focused ? <LiveWall cameras={wall} onExit={() => setWallOpen(false)} /> : null}
       {setup ? <CameraSheet camera={setup} mode="signIn" onClose={() => setSetup(null)} /> : null}
     </SafeAreaView>
   );
@@ -191,7 +197,8 @@ const styles = StyleSheet.create({
   cell: { paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
   tile: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, overflow: 'hidden' },
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
-  summary: { marginHorizontal: spacing.lg, marginBottom: spacing.sm, textTransform: 'uppercase' },
+  heading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
+  summary: { flexShrink: 1, textTransform: 'uppercase' },
   search: { paddingVertical: spacing.sm },
   center: { textAlign: 'center' },
 });

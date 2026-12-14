@@ -363,6 +363,11 @@ export class WinkClient {
     return this.request('DELETE', '/api/v1/clips/' + encodeURIComponent(id) + '/share');
   }
 
+  /** Address of the public page of a shared clip, on the address this client talks to. */
+  sharePageUrl(shareToken: string): string {
+    return this.baseUrl + '/share/' + encodeURIComponent(shareToken);
+  }
+
   /** Open a public link. Needs no sign-in. */
   getSharedClip(key: string, signal?: AbortSignal): Promise<SharedClip> {
     return this.request('GET', '/api/v1/shared/' + encodeURIComponent(key), { auth: false, signal });

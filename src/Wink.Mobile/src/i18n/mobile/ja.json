@@ -53,7 +53,12 @@
     "noneHelp": "カメラをネットワークに接続してください。Wink が自動で見つけてここに表示します。",
     "search": "カメラを検索",
     "searched": "前回の検索: {{time}}",
-    "searching": "検索中"
+    "searching": "検索中",
+    "seconds": "{{n}}秒",
+    "previousPage": "前のページ",
+    "nextPage": "次のページ",
+    "page": "{{page}} / {{pages}} ページ",
+    "wallControls": "操作ボタンを表示"
   },
   "network": {
     "needed": "カメラはどのネットワークにありますか？",
@@ -119,7 +124,8 @@
     "nothingYet": "このカメラの録画はまだありません。",
     "caughtUp": "最新の録画まで再生しました。",
     "noCameras": "まだ見られる録画はありません",
-    "noCamerasHelp": "カメラを設定すると、ここに録画が表示されます。"
+    "noCamerasHelp": "カメラを設定すると、ここに録画が表示されます。",
+    "selectHint": "タイムラインを長押ししてからドラッグすると、保存または共有する部分を選択できます。"
   },
   "video": {
     "failed": "映像を再生できませんでした。"
@@ -201,7 +207,8 @@
     "free": "空き容量",
     "noFfmpeg": "サーバーに ffmpeg がないため、録画も視聴もできません。",
     "days": "{{n}} 日",
-    "hours": "{{n}} 時間"
+    "hours": "{{n}} 時間",
+    "available": "動画に使える容量"
   },
   "prefs": {
     "title": "環境設定",
@@ -219,5 +226,8 @@
     "prompt": "Wink のロックを解除",
     "title": "Wink はロックされています",
     "unlock": "ロックを解除"
+  },
+  "share": {
+    "send": "リンクを送信"
   }
 }

@@ -53,7 +53,12 @@
     "noneHelp": "Conecta una cámara a tu red. Wink la encuentra sola y la muestra aquí.",
     "search": "Buscar cámaras",
     "searched": "Última búsqueda: {{time}}",
-    "searching": "Buscando"
+    "searching": "Buscando",
+    "seconds": "{{n}} s",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "page": "Página {{page}} de {{pages}}",
+    "wallControls": "Mostrar los controles"
   },
   "network": {
     "needed": "¿En qué red están tus cámaras?",
@@ -119,7 +124,8 @@
     "nothingYet": "Esta cámara aún no ha grabado nada.",
     "caughtUp": "Has visto la grabación más reciente.",
     "noCameras": "Aún no hay nada que revisar",
-    "noCamerasHelp": "Las grabaciones aparecen aquí cuando hay una cámara configurada."
+    "noCamerasHelp": "Las grabaciones aparecen aquí cuando hay una cámara configurada.",
+    "selectHint": "Mantén pulsada la línea de tiempo y arrastra para seleccionar una parte que guardar o compartir."
   },
   "video": {
     "failed": "No se pudo reproducir el video."
@@ -201,7 +207,8 @@
     "free": "Espacio libre",
     "noFfmpeg": "Falta ffmpeg en el servidor, así que no se puede grabar ni ver nada.",
     "days": "{{n}} días",
-    "hours": "{{n}} h"
+    "hours": "{{n}} h",
+    "available": "Espacio para vídeo"
   },
   "prefs": {
     "title": "Preferencias",
@@ -219,5 +226,8 @@
     "prompt": "Desbloquear Wink",
     "title": "Wink está bloqueado",
     "unlock": "Desbloquear"
+  },
+  "share": {
+    "send": "Enviar enlace"
   }
 }

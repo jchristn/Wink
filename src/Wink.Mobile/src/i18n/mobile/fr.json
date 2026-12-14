@@ -53,7 +53,12 @@
     "noneHelp": "Branchez une caméra sur votre réseau. Wink la trouve tout seul et l'affiche ici.",
     "search": "Chercher des caméras",
     "searched": "Dernière recherche : {{time}}",
-    "searching": "Recherche en cours"
+    "searching": "Recherche en cours",
+    "seconds": "{{n}} s",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "page": "Page {{page}} sur {{pages}}",
+    "wallControls": "Afficher les commandes"
   },
   "network": {
     "needed": "Sur quel réseau sont vos caméras ?",
@@ -119,7 +124,8 @@
     "nothingYet": "Cette caméra n'a encore rien enregistré.",
     "caughtUp": "Vous avez vu l'enregistrement le plus récent.",
     "noCameras": "Rien à revoir pour l'instant",
-    "noCamerasHelp": "Les enregistrements apparaissent ici dès qu'une caméra est configurée."
+    "noCamerasHelp": "Les enregistrements apparaissent ici dès qu'une caméra est configurée.",
+    "selectHint": "Maintenez le doigt sur la frise, puis faites glisser pour sélectionner une partie à enregistrer ou partager."
   },
   "video": {
     "failed": "La vidéo n'a pas pu être lue."
@@ -201,7 +207,8 @@
     "free": "Espace libre",
     "noFfmpeg": "ffmpeg est absent du serveur : rien ne peut être enregistré ni regardé.",
     "days": "{{n}} jours",
-    "hours": "{{n}} h"
+    "hours": "{{n}} h",
+    "available": "Espace pour la vidéo"
   },
   "prefs": {
     "title": "Préférences",
@@ -219,5 +226,8 @@
     "prompt": "Déverrouiller Wink",
     "title": "Wink est verrouillé",
     "unlock": "Déverrouiller"
+  },
+  "share": {
+    "send": "Envoyer le lien"
   }
 }

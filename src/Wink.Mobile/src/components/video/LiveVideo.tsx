@@ -9,7 +9,8 @@ import { VideoMessage } from './VideoFrame';
 
 const RETRY_MS = 5000;
 
-function Player({ url, label, controls, onFail }: { url: string; label: string; controls: boolean; onFail: () => void }) {
+/** Plays an HLS link of live video, muted. `onFail` runs a moment after the stream fails. */
+export function LivePlayer({ url, label, controls, onFail }: { url: string; label: string; controls: boolean; onFail: () => void }) {
   const { t } = useTranslation();
   const player = useVideoPlayer({ uri: url, contentType: 'hls' }, (p) => {
     p.muted = true;
@@ -41,5 +42,5 @@ export function LiveVideo({ cameraId, quality, label, controls = false }: { came
   }, [error, refresh]);
   if (error) return <VideoMessage busy text={t('live.lost')} />;
   if (!data) return <VideoMessage busy text={t('live.connecting')} />;
-  return <Player key={data.Url} url={client.mediaUrl(data)} label={label} controls={controls} onFail={() => void reload()} />;
+  return <LivePlayer key={data.Url} url={client.mediaUrl(data)} label={label} controls={controls} onFail={() => void reload()} />;
 }

@@ -2,10 +2,13 @@
 
 The Wink app for iPhone, iPad, and Android, built with React Native and Expo SDK 57. In the app you can:
 
-- watch all cameras live, and see which ones are offline
-- name a camera that Wink found on your network, and sign in to it
-- play the recording of any camera from any moment, and save a part of it as a clip
-- play, share, rename, and delete clips, and save them to your phone
+- watch all cameras live, and see which ones are offline, or fill the whole screen with them, a page at a time
+- name a camera that Wink found on your network, look at its video, and sign in to it
+- play the recording of any camera from any moment, and save a part of it as a clip (touch and hold the timeline, then
+  drag, to select it)
+- play, share, rename, and delete clips, save them to your phone, or send a public link that plays and downloads the clip
+  without signing in
+- see how much space the video needs for the days it is kept
 - look through events and mark them as reviewed
 - change your password, language, and appearance, and lock the app with your face, finger, or passcode
 

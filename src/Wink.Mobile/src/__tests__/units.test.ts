@@ -1,3 +1,4 @@
+import { fitGrid, nextPage } from '@/components/app/LiveWall';
 import { daysBack } from '@/components/footage/DayPicker';
 import { clipProblem, MAX_CLIP_MS } from '@/components/footage/ClipPanel';
 import { barsFor, eventBars, HOUR, ticksBetween } from '@/components/footage/timelineMath';
@@ -6,6 +7,7 @@ import i18n from '@/i18n';
 import { formatBytes, formatDay, formatLength } from '@/i18n/format';
 import { lockTransition } from '@/lib/lockPolicy';
 import { clipFileName } from '@/lib/saveClip';
+import { roughHours } from '@/screens/ServerScreen';
 import { completeUrl } from '@/screens/SignInScreen';
 import type { CameraEvent } from '@dashboard/shared/types';
 
@@ -77,4 +79,21 @@ it('locks on a real trip to the background and not for the system sheet', () => 
   expect(lockTransition('background', false, false)).toEqual({ lock: true, prompt: false, wentBackground: true });
   expect(lockTransition('active', true, true)).toEqual({ lock: false, prompt: true, wentBackground: false });
   expect(lockTransition('active', true, false).prompt).toBe(false);
+});
+
+describe('camera wall', () => {
+  it('keeps rows and columns from 1 to 3, with at most 6 videos', () => {
+    expect(fitGrid(2, 1, 'rows')).toEqual({ rows: 2, columns: 1 });
+    expect(fitGrid(3, 3, 'rows')).toEqual({ rows: 3, columns: 2 });
+    expect(fitGrid(3, 3, 'columns')).toEqual({ rows: 2, columns: 3 });
+    expect(fitGrid(0, 9, 'columns')).toEqual({ rows: 1, columns: 3 });
+  });
+
+  it('turns to the first page after the last', () => {
+    expect([nextPage(0, 3), nextPage(2, 3), nextPage(5, 3), nextPage(0, 1)]).toEqual([1, 0, 0, 0]);
+  });
+});
+
+it('rounds the time that fits to days or hours', () => {
+  expect([roughHours(0.2), roughHours(30), roughHours(100)]).toEqual([1, 30, 96]);
 });
