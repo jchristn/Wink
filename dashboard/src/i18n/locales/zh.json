@@ -978,7 +978,9 @@
       "table": "表格",
       "pictures": "图片"
     },
-    "picturesSummary": "以图片显示动作，最新的在前。选择一个即可观看。"
+    "picturesSummary": "以图片显示动作，最新的在前。选择一个即可观看。",
+    "reviewSelected": "标记为已查看",
+    "reviewedCount": "已将 {{count}} 个标记为已查看。"
   },
   "users": {
     "summary": "可以登录的人员。",

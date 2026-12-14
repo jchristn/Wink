@@ -978,7 +978,9 @@
       "table": "表",
       "pictures": "画像"
     },
-    "picturesSummary": "動きを画像で新しい順に表示します。選ぶと再生できます。"
+    "picturesSummary": "動きを画像で新しい順に表示します。選ぶと再生できます。",
+    "reviewSelected": "確認済みにする",
+    "reviewedCount": "{{count}} 件を確認済みにしました。"
   },
   "users": {
     "summary": "サインインできるユーザー。",

@@ -987,7 +987,9 @@
       "table": "Tabelle",
       "pictures": "Bilder"
     },
-    "picturesSummary": "Bewegung als Bilder, neueste zuerst. Wählen Sie eines zum Ansehen."
+    "picturesSummary": "Bewegung als Bilder, neueste zuerst. Wählen Sie eines zum Ansehen.",
+    "reviewSelected": "Als gesehen markieren",
+    "reviewedCount": "{{count}} als gesehen markiert."
   },
   "users": {
     "summary": "Personen, die sich anmelden können.",

@@ -58,6 +58,7 @@ function ResourceView({
   refreshMs = null,
   version = 0,
   rowClassName = null,
+  bulkExtra = null,
   embedded = false,
   baseQuery = null,
   children = null
@@ -307,10 +308,13 @@ function ResourceView({
         bulkActions={(rows) => {
           const removable = rows.filter((r) => !isLocked(r) && !r.IsProtected);
           return (
-            <button type="button" className="button button-danger button-sm" disabled={!removable.length} onClick={() => askDelete(removable)}>
-              <Icon name="trash" />
-              {deleteLabel || t('common.delete')}
-            </button>
+            <>
+              {bulkExtra ? bulkExtra(rows) : null}
+              <button type="button" className="button button-danger button-sm" disabled={!removable.length} onClick={() => askDelete(removable)}>
+                <Icon name="trash" />
+                {deleteLabel || t('common.delete')}
+              </button>
+            </>
           );
         }}
         emptyTitle={filtered ? t('form.noMatches') : emptyTitle || t('table.empty')}

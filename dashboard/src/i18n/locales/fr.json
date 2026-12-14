@@ -989,7 +989,9 @@
       "table": "Tableau",
       "pictures": "Images"
     },
-    "picturesSummary": "Les mouvements en images, les plus récents d'abord. Sélectionnez-en un pour le regarder."
+    "picturesSummary": "Les mouvements en images, les plus récents d'abord. Sélectionnez-en un pour le regarder.",
+    "reviewSelected": "Marquer comme vus",
+    "reviewedCount": "{{count}} marqués comme vus."
   },
   "users": {
     "summary": "Personnes pouvant se connecter.",

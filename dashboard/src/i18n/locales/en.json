@@ -987,7 +987,9 @@
       "table": "Table",
       "pictures": "Pictures"
     },
-    "picturesSummary": "Motion as pictures, newest first. Select one to watch it."
+    "picturesSummary": "Motion as pictures, newest first. Select one to watch it.",
+    "reviewSelected": "Mark reviewed",
+    "reviewedCount": "Marked {{count}} reviewed."
   },
   "users": {
     "summary": "People who can sign in.",

@@ -170,3 +170,17 @@ describe('old motion links', () => {
     await waitFor(() => expect(api.listMotion).toHaveBeenCalledWith(expect.objectContaining({ cameraId: 'cam_2', fromUtc: '2026-01-02T03:00:00.000Z' })));
   });
 });
+
+describe('events table', () => {
+  it('marks the selected events reviewed at once', async () => {
+    const REVIEWED = { ...EVENT, Id: 'evt_9', Acknowledged: true };
+    const api = client({ list: vi.fn(async () => ({ items: [EVENT, REVIEWED], totalCount: 2 })) });
+    show(api, '/dashboard/events');
+    await screen.findAllByText('Driveway');
+    fireEvent.click(screen.getByLabelText('Select all rows on this page'));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark reviewed' }));
+    await waitFor(() => expect(api.acknowledgeEvent).toHaveBeenCalledTimes(1));
+    expect(api.acknowledgeEvent).toHaveBeenCalledWith('evt_1', true);
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(2));
+  });
+});

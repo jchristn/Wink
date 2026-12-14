@@ -978,7 +978,9 @@
       "table": "Jadual",
       "pictures": "Gambar"
     },
-    "picturesSummary": "Pergerakan sebagai gambar, terbaru dahulu. Pilih satu untuk menontonnya."
+    "picturesSummary": "Pergerakan sebagai gambar, terbaru dahulu. Pilih satu untuk menontonnya.",
+    "reviewSelected": "Tandakan sudah disemak",
+    "reviewedCount": "{{count}} ditandakan sudah disemak."
   },
   "users": {
     "summary": "Orang yang boleh log masuk.",

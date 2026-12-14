@@ -53,6 +53,17 @@ function EventsView() {
     }
   };
 
+  const reviewAll = async (rows) => {
+    const open = rows.filter((e) => !e.Acknowledged);
+    try {
+      await Promise.all(open.map((e) => apiClient.acknowledgeEvent(e.Id, true)));
+      notify('success', 'events.reviewedCount', { count: open.length });
+    } catch (err) {
+      notify('error', 'form.failed', {}, describeError(t, err));
+    }
+    setVersion((v) => v + 1);
+  };
+
   if (pictures) {
     return (
       <div className="view">
@@ -71,6 +82,12 @@ function EventsView() {
       ordered={false}
       refreshMs={15000}
       headerActions={layout}
+      bulkExtra={(rows) => (
+        <button type="button" className="button button-secondary button-sm" disabled={!rows.some((e) => !e.Acknowledged)} onClick={() => reviewAll(rows)}>
+          <Icon name="check" />
+          {t('events.reviewSelected')}
+        </button>
+      )}
       version={version}
       nameOf={(e) => nameOf(e.CameraId) + ', ' + formatDateTime(e.StartUtc, locale, { dateStyle: 'short', timeStyle: 'medium' })}
       onOpen={setOpen}
