@@ -1,0 +1,74 @@
+# Isolated stack for the Wink relay benchmark: the shipping relay image and a deterministic Expo push stub, on their own
+# compose project and ports, so "down -v" here can never touch a development or production relay.
+#
+#   ../start-bench-server.sh      build both images from this working tree and start the stack (or .bat on Windows)
+#   docker compose -f benchmarks/docker/compose.yaml up -d --build --wait
+#   docker compose -f benchmarks/docker/compose.yaml down -v      full reset: the relay's database goes with the volume
+#
+# Ports, all on 127.0.0.1 (the 399xx block; pick another block for another benchmark on this machine):
+#   39900  relay API            (container 8900)
+#   39901  Expo stub            (container 8080; push routes and /stub/* control routes)
+#   39966  relay Prometheus     (container 9466; answers only with "Host: wink-relay:9466")
+#
+# Every key below is a benchmark key that says so. None of them is used anywhere else.
+
+name: wink-relay-bench
+
+services:
+
+  expo-stub:
+    container_name: wink-relay-bench-expo-stub
+    image: wink-relay-bench-expo-stub:local
+    build:
+      context: ../..
+      dockerfile: benchmarks/docker/expo-stub.Dockerfile
+    environment:
+      # The bearer token the stub requires. The relay sends it as its Expo access token (below).
+      WINK_RELAY_BENCH_EXPO_TOKEN: wink-relay-benchmark-expo-token-not-for-production
+    ports:
+      - "127.0.0.1:39901:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/stub/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    restart: "no"
+
+  wink-relay:
+    container_name: wink-relay-bench-relay
+    # The Prometheus endpoint answers only requests addressed to this hostname.
+    hostname: wink-relay
+    # The same image and tag as docker/relay/compose.yaml. start-bench-server builds it from this working tree first;
+    # WINK_RELAY_BENCH_IMAGE points the stack at another build.
+    image: '${WINK_RELAY_BENCH_IMAGE:-jchristn77/wink-relay:v0.1.0}'
+    # Running as the image's data owner skips the entrypoint's ownership fix, which the read-only settings file would refuse.
+    user: "1000:1000"
+    environment:
+      # The committed bench settings, mounted read-only, so every start uses them and nothing the relay writes persists.
+      WINK_RELAY_SETTINGS_FILE: /app/config/relay.json
+      # Base64 of "wink-relay-bench-not-for-prod-00" (32 bytes).
+      WINK_RELAY_ENCRYPTION_KEY: d2luay1yZWxheS1iZW5jaC1ub3QtZm9yLXByb2QtMDA=
+      WINK_RELAY_ADMIN_KEY: wink-relay-benchmark-admin-key-not-for-production
+      WINK_RELAY_EXPO_ACCESS_TOKEN: wink-relay-benchmark-expo-token-not-for-production
+    volumes:
+      - ./config/relay.json:/app/config/relay.json:ro
+      - relay-data:/app/data
+      - relay-logs:/app/logs
+    ports:
+      - "127.0.0.1:39900:8900"
+      - "127.0.0.1:39966:9466"
+    depends_on:
+      expo-stub:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8900/v1.0/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 2
+      start_period: 20s
+    restart: "no"
+
+volumes:
+  relay-data:
+  relay-logs:

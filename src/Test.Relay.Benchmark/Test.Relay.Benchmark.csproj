@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Benchmark harness for the Wink notification relay. It talks to the relay only over HTTP, the way a Wink server does, and
+    has no reference to any product project. See BENCHMARKING.md and benchmarks/README.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Test.Relay.Benchmark</RootNamespace>
+    <AssemblyName>Wink.Relay.Benchmark</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>
