@@ -63,7 +63,7 @@ The plan takes positions so that it can be built. D3, D4, D5, and D11 were answe
 | D4 | Apple key | **Decided:** the team's existing APNs key, held by EAS. Apple shows a `.p8` only once, and EAS does not give it back, so the relay cannot sign APNs requests itself. It sends through Expo's push service (`https://exp.host/--/api/v2/push/send`), which holds the key, and the app registers Expo push tokens. The relay holds one secret, an Expo access token for a robot user, and "Enhanced security for push notifications" is turned on for the project so that nobody without that token can push to a Wink phone even with its push token. |
 | D5 | Firebase | **Decided:** created through the Firebase Management API, not by hand: a Google Cloud project for Wink, Firebase added to it, the Android app `ai.latticetech.wink`, its `google-services.json`, and a service account whose key is uploaded to EAS as the FCM V1 key. The relay never holds a Google credential. The key file stays in the private ops folder (mode 600). |
 | D6 | Relay database | SQLite only. This is a declared divergence from BACKEND_ARCHITECTURE (section 11). |
-| D7 | Alert text language | Written by the household's Wink server in the phone's language, which the app sends when it registers. Expo's push API has no `loc-key`, so the phone cannot localize the text itself. The strings live in `src/Wink.Core/Notifications/Strings/<locale>.json` in all 12 languages and are generated from the app catalogs (`mobile.alerts.push.*`), with a check that the two agree. The relay passes `Title` and `Body` through and never stores them. |
+| D7 | Alert text language | Written by the household's Wink server in the phone's language, which the app sends when it registers and again when the language changes. Expo's push API has no `loc-key`, so the phone cannot localize the text itself. The strings live only on the server, in `src/Wink.Core/Notifications/Strings/<locale>.json` for all 12 languages; the app ships none. The relay passes `Title` and `Body` through and never stores them. |
 | D8 | What the alert says | "Motion at {camera name}" by default. A setting replaces the camera name with a generic "Motion detected" for households that do not want names to pass through Apple, Google, and the relay. |
 | D9 | AOT | Not supported for the relay in this version. Stated under `AOT support` in the README, with the reason (section 10). |
 | D10 | Relay on by default | No. Off until turned on in the dashboard, with what it sends spelled out beside the switch. ntfy and webhooks work with it off. |
@@ -514,8 +514,7 @@ and `forgetRelay`, and the `Collection` union gains `notifications/devices`, `no
   way to deliver (relay off and no other channel), the screen says that the household admin needs to turn the relay on in
   the dashboard.
 - Strings go in `src/i18n/mobile/<locale>.json` under `mobile.alerts.*`, in all 12 languages, including the text the
-  system shows with the permission prompt. The alert texts themselves (`mobile.alerts.push.*`) are copied into the server's
-  string files by `scripts/sync-alert-strings.mjs`, and `check-i18n` fails when the two differ.
+  system shows with the permission prompt. The alert texts are not in the app; the server writes them (D7).
 
 ## 9. Hosting the relay on EC2
 
