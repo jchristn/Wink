@@ -15,7 +15,7 @@ namespace Wink.Core.Helpers
         public const int MaxBuckets = 1000;
 
         /// <summary>
-        /// Start, aligned down to a bucket boundary.
+        /// Start, aligned down to a bucket boundary unless the range was made without alignment.
         /// </summary>
         public DateTime FromUtc { get; }
 
@@ -45,7 +45,19 @@ namespace Wink.Core.Helpers
         /// <param name="toUtc">End, or null for now.</param>
         /// <param name="bucketMinutes">Bucket width in minutes, clamped to 1 through 10080.</param>
         /// <exception cref="ArgumentException">Thrown when the range is empty or needs more than MaxBuckets buckets.</exception>
-        public TimeSeriesRange(DateTime? fromUtc, DateTime? toUtc, int bucketMinutes)
+        public TimeSeriesRange(DateTime? fromUtc, DateTime? toUtc, int bucketMinutes) : this(fromUtc, toUtc, bucketMinutes, true)
+        {
+        }
+
+        /// <summary>
+        /// Instantiate.
+        /// </summary>
+        /// <param name="fromUtc">Start, or null for 24 hours before the end.</param>
+        /// <param name="toUtc">End, or null for now.</param>
+        /// <param name="bucketMinutes">Bucket width in minutes, clamped to 1 through 10080.</param>
+        /// <param name="alignStart">True to move the start down to a multiple of the bucket width in UTC. False keeps the start as given, so that a caller can align buckets to local hours or days.</param>
+        /// <exception cref="ArgumentException">Thrown when the range is empty or needs more than MaxBuckets buckets.</exception>
+        public TimeSeriesRange(DateTime? fromUtc, DateTime? toUtc, int bucketMinutes, bool alignStart)
         {
             BucketMinutes = Math.Clamp(bucketMinutes, 1, 10080);
             ToUtc = (toUtc ?? DateTime.UtcNow).ToUniversalTime();
@@ -53,7 +65,7 @@ namespace Wink.Core.Helpers
             if (from >= ToUtc) throw new ArgumentException("FromUtc must be before ToUtc.");
 
             long width = TimeSpan.FromMinutes(BucketMinutes).Ticks;
-            FromUtc = new DateTime(from.Ticks - (from.Ticks % width), DateTimeKind.Utc);
+            FromUtc = alignStart ? new DateTime(from.Ticks - (from.Ticks % width), DateTimeKind.Utc) : new DateTime(from.Ticks, DateTimeKind.Utc);
             double count = Math.Ceiling((ToUtc - FromUtc).Ticks / (double)width);
             if (count > MaxBuckets) throw new ArgumentException("The range needs more than " + MaxBuckets + " buckets. Use a larger BucketMinutes.");
             BucketCount = (int)count;

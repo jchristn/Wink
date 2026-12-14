@@ -61,7 +61,8 @@
     "clips": "المقاطع",
     "ai": "الذكاء الاصطناعي",
     "timeline": "المخطط الزمني",
-    "general": "عام"
+    "general": "عام",
+    "motion": "الحركة"
   },
   "status": {
     "active": "نشط",
@@ -1236,5 +1237,36 @@
     "failedClip": "تعذّر حفظ هذا المقطع.",
     "download": "تنزيل",
     "availableUntil": "متاح حتى {{time}}"
+  },
+  "motion": {
+    "summary": "الحركة الأخيرة من كل كاميرا، والأوقات التي رأت فيها كل كاميرا أكثر حركة.",
+    "tabs": {
+      "label": "طرق عرض الحركة",
+      "recent": "الأحدث",
+      "heatmap": "خريطة حرارية"
+    },
+    "between": "من {{from}} إلى {{to}}",
+    "showRange": "عرض الفترة كلها",
+    "none": "لا توجد حركة",
+    "noneHelp": "لم ترَ أي كاميرا حركة في هذا الوقت.",
+    "loadMore": "تحميل المزيد",
+    "score": "الدرجة {{value}}",
+    "noPicture": "لا توجد صورة",
+    "heatmapLabel": "الحركة حسب الكاميرا والوقت",
+    "heatmapHelp": "الخانات الأغمق فيها حركة أكثر. اختر خانة لترى الحركة فيها.",
+    "cell": "{{camera}}، من {{from}} إلى {{to}}: {{events}}، {{seconds}} من الحركة",
+    "cellNone": "{{camera}}، من {{from}} إلى {{to}}: لا توجد حركة",
+    "events_zero": "{{count}} حدث",
+    "events_one": "حدث واحد",
+    "events_two": "حدثان",
+    "events_few": "{{count}} أحداث",
+    "events_many": "{{count}} حدثًا",
+    "events_other": "{{count}} حدث",
+    "total": "المجموع",
+    "rowTotal": "{{events}}، {{seconds}} من الحركة",
+    "legend": "ثواني الحركة",
+    "legendNone": "لا شيء",
+    "legendLess": "أقل",
+    "legendMore": "أكثر"
   }
 }

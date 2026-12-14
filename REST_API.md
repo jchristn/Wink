@@ -92,6 +92,54 @@ keeps all video, and `0` keeps only video with motion. Segments recorded while m
 deleted for this, and are marked by `MotionWatched` set to `false`. Saved clips are not affected. The timeline and playback
 skip the gaps. `GET /api/v1/overview` counts this in `RecordingBytesNeeded` and `RecordingHoursAvailable`.
 
+## Motion over time
+
+`GET /api/v1/events/heatmap` measures motion per camera and time bucket. Only motion events count. The answer has `Buckets`
+(each with `BucketStartUtc` and `BucketEndUtc`) and `Cameras`: one row for every camera, ordered by name and also when it had
+no motion, with one cell per bucket. A cell has `Count`, the motion events that started in the bucket, `MotionSeconds`, the
+seconds of motion in the bucket, and `PeakScore`. An event that started before the bucket counts its seconds in the bucket but
+not its count, and an event that has not ended counts until now. `MaxMotionSeconds` is the largest cell, to scale colours.
+
+The first bucket starts at `fromUtc` as given. Unlike `/events/summary`, the start is not moved to a whole bucket in UTC, so a
+client can line the buckets up with its own hours and days: for example `fromUtc` at local midnight a week ago and
+`bucketMinutes=360`. A start that is not before the end, or a range of more than 1000 buckets, is refused with `400`.
+
+```json
+{
+  "FromUtc": "2026-01-31T08:00:00Z",
+  "ToUtc": "2026-01-31T09:00:00Z",
+  "BucketMinutes": 30,
+  "MaxMotionSeconds": 95.5,
+  "TotalCount": 3,
+  "Buckets": [
+    { "BucketStartUtc": "2026-01-31T08:00:00Z", "BucketEndUtc": "2026-01-31T08:30:00Z" },
+    { "BucketStartUtc": "2026-01-31T08:30:00Z", "BucketEndUtc": "2026-01-31T09:00:00Z" }
+  ],
+  "Cameras": [
+    {
+      "CameraId": "cam_1",
+      "CameraName": "Driveway",
+      "TotalCount": 3,
+      "TotalMotionSeconds": 120.5,
+      "Cells": [
+        { "Count": 2, "MotionSeconds": 25, "PeakScore": 0.41 },
+        { "Count": 1, "MotionSeconds": 95.5, "PeakScore": 0.73 }
+      ]
+    },
+    {
+      "CameraId": "cam_2",
+      "CameraName": "Porch",
+      "TotalCount": 0,
+      "TotalMotionSeconds": 0,
+      "Cells": [
+        { "Count": 0, "MotionSeconds": 0, "PeakScore": 0 },
+        { "Count": 0, "MotionSeconds": 0, "PeakScore": 0 }
+      ]
+    }
+  ]
+}
+```
+
 ## Lists
 
 `GET /api/v1/cameras` and the other list routes return one page. `POST .../enumerate` does the same with the parameters in
@@ -523,6 +571,21 @@ Count events over time. Returns every bucket in the range, including empty ones.
 | `bucketMinutes` | integer |
 
 Returns `200` with `BucketMinutes`, `TotalMotion`, `TotalStatus`, `Buckets`.
+
+### `GET /api/v1/events/heatmap`
+
+Measure motion per camera over time. Returns one row per camera, ordered by name and including cameras without motion, with one cell per bucket: the motion events that started in it, the seconds of motion in it, and the highest score. Only motion events count. The start is kept as given, so choose it to line buckets up with local hours or days. Defaults to the last 24 hours. At most 1000 buckets.
+
+| Query parameter | Type |
+|---|---|
+| `fromUtc` | date-time |
+| `toUtc` | date-time |
+| `bucketMinutes` | integer |
+| `cameraId` | string |
+
+Returns `200` with `FromUtc`, `ToUtc`, `BucketMinutes`, `MaxMotionSeconds`, `TotalCount`, `Buckets`, `Cameras`.
+
+Errors: `400`.
 
 ### `GET /api/v1/events`
 

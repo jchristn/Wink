@@ -7,13 +7,14 @@ const players = (jest.requireMock('expo-video') as { __players: { source: { uri:
 const sharing = jest.requireMock('expo-sharing') as { shareAsync: jest.Mock };
 const media = jest.requireMock('expo-media-library') as { requestPermissionsAsync: jest.Mock; Asset: { create: jest.Mock } };
 const auth = jest.requireMock('expo-local-authentication') as { authenticateAsync: jest.Mock };
-const files = (jest.requireMock('expo-file-system') as { File: { downloadFileAsync: jest.Mock } }).File;
+const downloads = jest.requireMock('expo-file-system/legacy') as { createDownloadResumable: jest.Mock };
 
 interface Call {
   method: string;
   path: string;
   auth?: string;
   body?: Record<string, unknown>;
+  query?: URLSearchParams;
 }
 const calls: Call[] = [];
 const sent = (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path);
@@ -28,10 +29,19 @@ const camera = (over: Partial<Camera>) =>
 const event = { Id: 'evt_1', CameraId: 'cam_1', EventType: 'Motion', StartUtc: iso(NOW - 90 * MINUTE), EndUtc: iso(NOW - 89 * MINUTE), Score: 40, Message: null, Summary: 'A person at the door.', SnapshotUrl: '/media/s.jpg', Acknowledged: false, AcknowledgedBy: null, AcknowledgedUtc: null };
 const clip: Clip = { Id: 'clp_1', CameraId: 'cam_1', CameraName: 'Front door', Name: 'Parcel', StartUtc: iso(NOW - 60 * MINUTE), EndUtc: iso(NOW - 59 * MINUTE), DurationMs: MINUTE, SizeBytes: 2300000, Status: 'Ready', StatusMessage: null, CreatedBy: null, ExpiresUtc: null, CreatedUtc: iso(NOW) };
 
+/** A heatmap of the window asked for: the front door had motion in the second column only. */
+const heatmapFor = (from: number, minutes: number) => {
+  const count = minutes === 5 ? 12 : minutes === 60 ? 24 : 28;
+  const Buckets = Array.from({ length: count }, (_, i) => ({ BucketStartUtc: iso(from + i * minutes * MINUTE), BucketEndUtc: iso(from + (i + 1) * minutes * MINUTE) }));
+  const Cells = Buckets.map((_, i) => (i === 1 ? { Count: 2, MotionSeconds: 95, PeakScore: 0.7 } : { Count: 0, MotionSeconds: 0, PeakScore: 0 }));
+  return { FromUtc: Buckets[0].BucketStartUtc, ToUtc: Buckets[count - 1].BucketEndUtc, BucketMinutes: minutes, MaxMotionSeconds: 95, TotalCount: 2, Buckets, Cameras: [{ CameraId: 'cam_1', CameraName: 'Front door', TotalCount: 2, TotalMotionSeconds: 95, Cells }] };
+};
+
 let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; needsNetwork: boolean; overview: Record<string, unknown> };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
 
-function answer({ method, path, auth: header, body }: Call): [number, unknown] {
+function answer(call: Call): [number, unknown] {
+  const { method, path, auth: header, body } = call;
   const s = server;
   if (path === '/v1.0/api/health') return [200, { Status: 'Healthy', Version: '9.8.7', FfmpegAvailable: true }];
   if (path === '/v1.0/token' && method === 'POST') {
@@ -66,6 +76,7 @@ function answer({ method, path, auth: header, body }: Call): [number, unknown] {
     if (one[2] === 'timeline') return [200, { CameraId: one[1], FromUtc: iso(new Date(2026, 11, 12).getTime()), ToUtc: iso(new Date(2026, 11, 13).getTime()), OldestUtc: iso(NOW - 180 * MINUTE), NewestUtc: iso(NOW - MINUTE), SizeBytes: 1, Spans: [{ StartUtc: iso(NOW - 180 * MINUTE), EndUtc: iso(NOW - MINUTE) }], Events: [s.event] }];
     if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
   }
+  if (path === '/api/v1/events/heatmap') return [200, heatmapFor(new Date(String(call.query?.get('fromUtc'))).getTime(), Number(call.query?.get('bucketMinutes')))];
   if (path === '/api/v1/events') return [200, page([s.event])];
   if (path === '/api/v1/events/evt_1') return [200, s.event];
   if (path === '/api/v1/events/evt_1/acknowledged') return [200, Object.assign(s.event, { Acknowledged: body?.Acknowledged, AcknowledgedBy: 'admin@wink', AcknowledgedUtc: iso(NOW) })];
@@ -97,7 +108,7 @@ beforeEach(() => {
   server = { online: true, tokens: ['saved'], password: 'a-long-password', cameras: [camera({})], clips: [{ ...clip }], event: { ...event }, needsNetwork: false, overview: {} };
   global.fetch = jest.fn(async (url: string, init: RequestInit) => {
     if (!server.online) throw new TypeError('Network request failed');
-    const call = { method: String(init.method), path: new URL(url).pathname, auth: (init.headers as Record<string, string>).Authorization, body: init.body ? JSON.parse(String(init.body)) : undefined };
+    const call = { method: String(init.method), path: new URL(url).pathname, query: new URL(url).searchParams, auth: (init.headers as Record<string, string>).Authorization, body: init.body ? JSON.parse(String(init.body)) : undefined };
     calls.push(call);
     const [status, body] = answer(call);
     return { ok: status < 400, status, text: async () => (body ? JSON.stringify(body) : ''), headers: { get: () => null } };
@@ -366,10 +377,10 @@ describe('clips', () => {
     await press('clip-row');
     await press('clip-to-phone');
     expect(await screen.findByText('The clip is in your photos')).toBeTruthy();
-    expect(files.downloadFileAsync.mock.calls[0][0]).toBe('http://10.0.0.5:8801/clips/clp_1.mp4?download=true');
+    expect(downloads.createDownloadResumable.mock.calls[0][0]).toBe('http://10.0.0.5:8801/clips/clp_1.mp4?download=true');
     expect(media.requestPermissionsAsync.mock.calls[0][0]).toBe(true);
     await press('clip-share');
-    await waitFor(() => expect(sharing.shareAsync).toHaveBeenCalledWith('file:///cache/clips/Parcel.mp4', expect.objectContaining({ mimeType: 'video/mp4' })));
+    await waitFor(() => expect(sharing.shareAsync).toHaveBeenCalledWith('file:///cache/clips/clp_1/Parcel.mp4', expect.objectContaining({ mimeType: 'video/mp4' })));
 
     await press('clip-rename');
     await type('rename-name', 'Two parcels');
@@ -397,6 +408,44 @@ it('reviews an event', async () => {
   await press('review-event');
   await waitFor(() => expect(sent('PUT', '/api/v1/events/evt_1/acknowledged')[0]).toMatchObject({ auth: 'Bearer saved', body: { Acknowledged: true } }));
   expect(await screen.findByRole('button', { name: 'Mark as not reviewed' })).toBeTruthy();
+});
+
+describe('motion', () => {
+  const motionCalls = () => sent('GET', '/api/v1/events').filter((c) => c.query?.get('eventType') === 'Motion');
+
+  it('shows recent motion with pictures for a range, and opens an event', async () => {
+    await open('/events');
+    await press('events-view-motion');
+    expect(await screen.findByTestId('motion-card')).toBeTruthy();
+    const first = motionCalls()[0].query!;
+    expect(NOW - new Date(String(first.get('fromUtc'))).getTime()).toBe(24 * 60 * MINUTE);
+    await press('motion-range-hour');
+    await waitFor(() => expect(motionCalls().some((c) => NOW - new Date(String(c.query!.get('fromUtc'))).getTime() === 60 * MINUTE)).toBe(true));
+    await press('motion-card');
+    expect(await screen.findByText('A person at the door.')).toBeTruthy();
+  });
+
+  it('shows motion per camera, and a cell leads to the motion of that camera at that time', async () => {
+    await open('/events');
+    await press('events-view-heatmap');
+    await press('heatmap-range-hour');
+    await waitFor(() => expect(sent('GET', '/api/v1/events/heatmap').some((c) => c.query?.get('bucketMinutes') === '5')).toBe(true));
+    const asked = sent('GET', '/api/v1/events/heatmap').find((c) => c.query?.get('bucketMinutes') === '5')!.query!;
+    const from = new Date(String(asked.get('fromUtc'))).getTime();
+    expect(new Date(String(asked.get('toUtc'))).getTime() - from).toBe(60 * MINUTE);
+    expect(new Date(from).getMinutes() % 5).toBe(0);
+
+    const busy = await screen.findByTestId('heatmap-cell-cam_1-1');
+    expect(busy.props.accessibilityLabel).toMatch(/2 events/);
+    expect(screen.getByTestId('heatmap-cell-cam_1-0').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByTestId('heatmap-legend')).toBeTruthy();
+    await fireEvent.press(busy);
+    expect(await screen.findByTestId('motion-window')).toBeTruthy();
+    await waitFor(() => expect(motionCalls().some((c) => c.query!.get('cameraId') === 'cam_1' && new Date(String(c.query!.get('fromUtc'))).getTime() === from + 5 * MINUTE && new Date(String(c.query!.get('toUtc'))).getTime() === from + 10 * MINUTE)).toBe(true));
+    await press('motion-window-clear');
+    await waitFor(() => expect(screen.queryByTestId('motion-window')).toBeNull());
+    expect(await screen.findByTestId('motion-range-day')).toBeTruthy();
+  });
 });
 
 describe('more', () => {

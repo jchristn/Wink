@@ -61,7 +61,8 @@
     "clips": "क्लिप",
     "ai": "AI",
     "timeline": "टाइमलाइन",
-    "general": "सामान्य"
+    "general": "सामान्य",
+    "motion": "हलचल"
   },
   "status": {
     "active": "सक्रिय",
@@ -1192,5 +1193,32 @@
     "failedClip": "यह क्लिप सहेजी नहीं जा सकी।",
     "download": "डाउनलोड करें",
     "availableUntil": "{{time}} तक उपलब्ध"
+  },
+  "motion": {
+    "summary": "हर कैमरे की हाल की हलचल, और हर कैमरे ने सबसे अधिक हलचल कब देखी।",
+    "tabs": {
+      "label": "हलचल के दृश्य",
+      "recent": "हाल की",
+      "heatmap": "हीटमैप"
+    },
+    "between": "{{from}} से {{to}} तक",
+    "showRange": "पूरी अवधि दिखाएँ",
+    "none": "कोई हलचल नहीं",
+    "noneHelp": "इस समय में किसी कैमरे ने हलचल नहीं देखी।",
+    "loadMore": "और लोड करें",
+    "score": "स्कोर {{value}}",
+    "noPicture": "कोई चित्र नहीं",
+    "heatmapLabel": "कैमरे और समय के अनुसार हलचल",
+    "heatmapHelp": "गहरे खानों में अधिक हलचल थी। किसी खाने की हलचल देखने के लिए उसे चुनें।",
+    "cell": "{{camera}}, {{from}} से {{to}} तक: {{events}}, {{seconds}} हलचल",
+    "cellNone": "{{camera}}, {{from}} से {{to}} तक: कोई हलचल नहीं",
+    "events_one": "{{count}} घटना",
+    "events_other": "{{count}} घटनाएँ",
+    "total": "कुल",
+    "rowTotal": "{{events}}, {{seconds}} हलचल",
+    "legend": "हलचल के सेकंड",
+    "legendNone": "कोई नहीं",
+    "legendLess": "कम",
+    "legendMore": "अधिक"
   }
 }

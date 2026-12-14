@@ -23,6 +23,7 @@ export const NAV_GROUPS = [
           { id: 'events', path: '/dashboard/events', labelKey: 'nav.events' }
         ]
       },
+      { id: 'motion', icon: 'activity', labelKey: 'nav.motion', tabs: [{ id: 'motion', path: '/dashboard/motion', labelKey: 'nav.motion' }] },
       { id: 'cameras', icon: 'video', labelKey: 'nav.cameras', tabs: [{ id: 'cameras', path: '/dashboard/cameras', labelKey: 'nav.cameras', match: ['/dashboard/cameras/'] }] }
     ]
   },

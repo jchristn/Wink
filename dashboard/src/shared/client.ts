@@ -11,6 +11,8 @@ import type {
   SharedClip,
   DiscoveryStatus,
   EnumerationResult,
+  EventHeatmap,
+  EventHeatmapQuery,
   Health,
   MediaLink,
   OnvifProbeResult,
@@ -235,9 +237,9 @@ export class WinkClient {
   }
 
   // Records
-  async list<T>(collection: Collection | 'request-history', query: Query = {}): Promise<Page<T>> {
+  async list<T>(collection: Collection | 'request-history', query: Query = {}, signal?: AbortSignal): Promise<Page<T>> {
     const path = collection === 'request-history' ? '/v1.0/api/request-history' : '/api/v1/' + collection;
-    const r = await this.request<EnumerationResult<T>>('GET', path, { query });
+    const r = await this.request<EnumerationResult<T>>('GET', path, { query, signal });
     return { items: r.Objects || [], totalCount: Number(r.TotalRecords || 0), continuationToken: r.ContinuationToken || null, endOfResults: !!r.EndOfResults };
   }
 
@@ -393,6 +395,19 @@ export class WinkClient {
 
   getEventSummary<T>(query: Query = {}): Promise<T> {
     return this.request('GET', '/api/v1/events/summary', { query });
+  }
+
+  /** Motion per camera and time bucket, for a heatmap. */
+  getEventHeatmap(query: EventHeatmapQuery, signal?: AbortSignal): Promise<EventHeatmap> {
+    return this.request('GET', '/api/v1/events/heatmap', {
+      query: { fromUtc: query.fromUtc, toUtc: query.toUtc, bucketMinutes: query.bucketMinutes, cameraId: query.cameraId || null },
+      signal
+    });
+  }
+
+  /** Motion events, newest first, one page at a time. */
+  listMotion(query: Query = {}, signal?: AbortSignal): Promise<Page<CameraEvent>> {
+    return this.list<CameraEvent>('events', { maxResults: 24, ...query, eventType: 'Motion', ordering: 'CreatedDescending' }, signal);
   }
 
   // Settings

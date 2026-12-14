@@ -85,6 +85,15 @@ export function formatSeconds(seconds, locale) {
   return new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: 'second', unitDisplay: 'long' }).format(Number(seconds));
 }
 
+/** A length of motion from seconds, in the largest unit that fits: "45 seconds", "12 minutes", "1.5 hours". */
+export function formatMotionLength(seconds, locale, unitDisplay = 'long') {
+  const value = Math.max(0, Number(seconds) || 0);
+  const unit = (n, u) => new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: u, unitDisplay, maximumFractionDigits: n < 10 ? 1 : 0 }).format(n);
+  if (value < 60) return unit(Math.round(value), 'second');
+  if (value < 3600) return unit(value / 60, 'minute');
+  return unit(value / 3600, 'hour');
+}
+
 /** Media timestamp such as 1:02:03.4 or 2:05.0 from milliseconds. Digits are locale-formatted. */
 export function formatTimestamp(ms, locale) {
   if (ms === null || ms === undefined) return '';

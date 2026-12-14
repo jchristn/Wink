@@ -1,9 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { isMotionRangeId, type MotionRangeId } from '@dashboard/shared/motion';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { EventRow } from '@/components/app/EventRow';
 import { PagedList } from '@/components/app/PagedList';
+import { MotionHeatmap } from '@/components/motion/MotionHeatmap';
+import { RecentMotion, type MotionFilter } from '@/components/motion/RecentMotion';
 import { EmptyState, SegmentedControl, SplitView } from '@/components/ui';
 import { useHome } from '@/data/HomeContext';
 import { useFocusRefresh } from '@/data/useFocusRefresh';
@@ -14,14 +18,95 @@ import { EventDetail } from './EventDetail';
 
 const routeFor = (id: string) => ({ pathname: '/event/[id]' as const, params: { id } });
 
-/** Motion, and cameras that were found, went offline, or came back. Newest first. */
+/** The three views of the Events tab. */
+export type EventsView = 'events' | 'motion' | 'heatmap';
+const VIEWS: EventsView[] = ['events', 'motion', 'heatmap'];
+
+/** Every event; motion only, with pictures; or motion per camera over time. */
+function ViewSwitch({ value, onChange }: { value: EventsView; onChange: (view: EventsView) => void }) {
+  const { t } = useTranslation();
+  return (
+    <SegmentedControl
+      label={t('motion.tabs.label')}
+      value={value}
+      onChange={onChange}
+      options={[
+        { value: 'events', label: t('nav.events'), testID: 'events-view-events' },
+        { value: 'motion', label: t('nav.motion'), testID: 'events-view-motion' },
+        { value: 'heatmap', label: t('motion.tabs.heatmap'), testID: 'events-view-heatmap' },
+      ]}
+    />
+  );
+}
+
+/**
+ * Motion, and cameras that were found, went offline, or came back, newest first. The same tab shows recent motion with
+ * pictures, and a heatmap of motion per camera, which leads to the motion of one camera at one time.
+ */
 export function EventsScreen() {
   const { t } = useTranslation();
+  const params = useLocalSearchParams<{ view?: string; range?: string }>();
   const { nameOf } = useHome();
+  const [view, setView] = useState<EventsView>(VIEWS.includes(params.view as EventsView) ? (params.view as EventsView) : 'events');
+  const [range, setRange] = useState<MotionRangeId>(isMotionRangeId(params.range) ? params.range : 'day');
+  const [motion, setMotion] = useState<MotionFilter>({ cameraId: null, range, window: null });
   const [filter, setFilter] = useState<'all' | 'unreviewed'>('all');
   const list = usePagedList<CameraEvent>('events', useMemo(() => (filter === 'unreviewed' ? { acknowledged: false } : {}), [filter]));
   const { selectedId, select, clear, split } = useSelection(routeFor);
   useFocusRefresh(list.refresh);
+
+  const switcher = <ViewSwitch value={view} onChange={(next) => { clear(); setView(next); }} />;
+  const renderEvent = useCallback(({ item }: { item: CameraEvent }) => <EventRow event={item} title={nameOf(item.CameraId)} selected={split && item.Id === selectedId} onPress={() => select(item.Id)} />, [nameOf, split, selectedId, select]);
+
+  if (view === 'heatmap') {
+    return (
+      <View style={styles.fill} testID="events">
+        <MotionHeatmap
+          range={range}
+          onRange={setRange}
+          header={switcher}
+          onCell={(cameraId, window) => {
+            setMotion({ cameraId, range, window });
+            setView('motion');
+          }}
+        />
+      </View>
+    );
+  }
+
+  const master =
+    view === 'motion' ? (
+      <RecentMotion
+        filter={motion}
+        onFilter={(next) => {
+          setMotion(next);
+          setRange(next.range);
+        }}
+        onOpen={select}
+        header={switcher}
+      />
+    ) : (
+      <PagedList
+        list={list}
+        testID="event-list"
+        header={
+          <View style={styles.filter}>
+            {switcher}
+            <SegmentedControl
+              label={t('mobile.events.show')}
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: 'all', label: t('mobile.events.all'), testID: 'events-all' },
+                { value: 'unreviewed', label: t('mobile.events.unreviewed'), testID: 'events-unreviewed' },
+              ]}
+            />
+          </View>
+        }
+        empty={filter === 'all' ? { icon: 'pulse-outline', title: t('home.noEvents'), message: t('mobile.events.noneHelp') } : { icon: 'checkmark-done-outline', title: t('mobile.events.allReviewed') }}
+        renderItem={renderEvent}
+      />
+    );
 
   return (
     <SplitView
@@ -29,29 +114,9 @@ export function EventsScreen() {
       backLabel={t('nav.events')}
       onBack={clear}
       detail={selectedId ? <EventDetail key={selectedId} id={selectedId} onChanged={list.refresh} /> : split ? <EmptyState icon="pulse-outline" title={t('mobile.events.choose')} /> : null}
-      master={
-        <PagedList
-          list={list}
-          testID="event-list"
-          header={
-            <View style={styles.filter}>
-              <SegmentedControl
-                label={t('mobile.events.show')}
-                value={filter}
-                onChange={setFilter}
-                options={[
-                  { value: 'all', label: t('mobile.events.all'), testID: 'events-all' },
-                  { value: 'unreviewed', label: t('mobile.events.unreviewed'), testID: 'events-unreviewed' },
-                ]}
-              />
-            </View>
-          }
-          empty={filter === 'all' ? { icon: 'pulse-outline', title: t('home.noEvents'), message: t('mobile.events.noneHelp') } : { icon: 'checkmark-done-outline', title: t('mobile.events.allReviewed') }}
-          renderItem={useCallback(({ item }: { item: CameraEvent }) => <EventRow event={item} title={nameOf(item.CameraId)} selected={split && item.Id === selectedId} onPress={() => select(item.Id)} />, [nameOf, split, selectedId, select])}
-        />
-      }
+      master={master}
     />
   );
 }
 
-const styles = StyleSheet.create({ filter: { padding: spacing.md, paddingBottom: 0 } });
+const styles = StyleSheet.create({ fill: { flex: 1 }, filter: { padding: spacing.md, paddingBottom: 0 } });

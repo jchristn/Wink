@@ -61,7 +61,8 @@
     "clips": "Клипы",
     "ai": "ИИ",
     "timeline": "Хронология",
-    "general": "Общие"
+    "general": "Общие",
+    "motion": "Движение"
   },
   "status": {
     "active": "Активен",
@@ -1214,5 +1215,34 @@
     "failedClip": "Этот клип не удалось сохранить.",
     "download": "Скачать",
     "availableUntil": "Доступен до {{time}}"
+  },
+  "motion": {
+    "summary": "Недавнее движение со всех камер и время, когда каждая камера видела его больше всего.",
+    "tabs": {
+      "label": "Виды движения",
+      "recent": "Недавнее",
+      "heatmap": "Тепловая карта"
+    },
+    "between": "С {{from}} до {{to}}",
+    "showRange": "Показать весь период",
+    "none": "Движения нет",
+    "noneHelp": "Ни одна камера не видела движения за это время.",
+    "loadMore": "Загрузить ещё",
+    "score": "Оценка {{value}}",
+    "noPicture": "Нет снимка",
+    "heatmapLabel": "Движение по камерам и времени",
+    "heatmapHelp": "В более тёмных ячейках было больше движения. Выберите ячейку, чтобы увидеть движение в ней.",
+    "cell": "{{camera}}, с {{from}} до {{to}}: {{events}}, движение {{seconds}}",
+    "cellNone": "{{camera}}, с {{from}} до {{to}}: движения нет",
+    "events_one": "{{count}} событие",
+    "events_few": "{{count}} события",
+    "events_many": "{{count}} событий",
+    "events_other": "{{count}} события",
+    "total": "Всего",
+    "rowTotal": "{{events}}, движение {{seconds}}",
+    "legend": "Секунды движения",
+    "legendNone": "Нет",
+    "legendLess": "Меньше",
+    "legendMore": "Больше"
   }
 }

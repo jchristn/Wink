@@ -249,16 +249,27 @@ function Key({ color, label }: { color: string; label: string }) {
   );
 }
 
+/** Size of the skip icons. */
+const SKIP_ICON = 34;
+
+/**
+ * The circle of the Ionicons "refresh" glyph is centered at (256, 294) in its 512 x 512 design, below the middle of the
+ * icon, to leave room for the arrow. The "10" is moved down by the same share of the icon size so it sits in the circle.
+ */
+const SKIP_CIRCLE_OFFSET = (SKIP_ICON * (294 - 256)) / 512;
+
 /** Ten seconds back or forward. */
 function SkipButton({ forward, label, onPress, testID }: { forward: boolean; label: string; onPress: () => void; testID: string }) {
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.skip, { opacity: pressed ? 0.6 : 1 }]}>
       <View style={forward ? null : styles.mirrored}>
-        <Icon name="refresh" size={34} color="primary" />
+        <Icon name="refresh" size={SKIP_ICON} color="primary" />
       </View>
-      <AppText variant="caption" color="primary" maxFontSizeMultiplier={1.2} style={styles.ten}>
-        10
-      </AppText>
+      <View pointerEvents="none" style={styles.tenBox}>
+        <AppText variant="caption" color="primary" maxFontSizeMultiplier={1.2} style={styles.ten}>
+          10
+        </AppText>
+      </View>
     </Pressable>
   );
 }
@@ -273,7 +284,8 @@ const styles = StyleSheet.create({
   play: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   skip: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   mirrored: { transform: [{ scaleX: -1 }] },
-  ten: { position: 'absolute', fontSize: 10, lineHeight: 12, fontWeight: '700' },
+  tenBox: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: SKIP_CIRCLE_OFFSET }] },
+  ten: { fontSize: 10, lineHeight: 12, fontWeight: '700', textAlign: 'center', includeFontPadding: false, textAlignVertical: 'center' },
   legend: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.xs },
   keys: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md },
   key: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

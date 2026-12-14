@@ -61,6 +61,14 @@ jest.mock('expo-file-system', () => {
   }
   return { File, Directory, Paths: { cache: 'file:///cache' } };
 });
+jest.mock('expo-file-system/legacy', () => ({
+  createDownloadResumable: jest.fn((url, fileUri, _options, progress) => ({
+    downloadAsync: jest.fn(async () => {
+      progress?.({ totalBytesWritten: 50, totalBytesExpectedToWrite: 100 });
+      return { uri: fileUri, status: 200 };
+    }),
+  })),
+}));
 jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: 'DateTimePicker', DateTimePickerAndroid: { open: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));

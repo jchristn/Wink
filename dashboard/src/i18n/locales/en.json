@@ -61,7 +61,8 @@
     "clips": "Clips",
     "ai": "AI",
     "timeline": "Timeline",
-    "general": "General"
+    "general": "General",
+    "motion": "Motion"
   },
   "status": {
     "active": "Active",
@@ -1192,5 +1193,32 @@
     "failedClip": "This clip could not be saved.",
     "download": "Download",
     "availableUntil": "Available until {{time}}"
+  },
+  "motion": {
+    "summary": "Recent motion from every camera, and when each camera saw the most.",
+    "tabs": {
+      "label": "Motion views",
+      "recent": "Recent",
+      "heatmap": "Heatmap"
+    },
+    "between": "From {{from}} to {{to}}",
+    "showRange": "Show the whole range",
+    "none": "No motion",
+    "noneHelp": "No camera saw motion in this time.",
+    "loadMore": "Load more",
+    "score": "Score {{value}}",
+    "noPicture": "No picture",
+    "heatmapLabel": "Motion per camera and time",
+    "heatmapHelp": "Darker cells had more motion. Select a cell to see the motion in it.",
+    "cell": "{{camera}}, {{from}} to {{to}}: {{events}}, {{seconds}} of motion",
+    "cellNone": "{{camera}}, {{from}} to {{to}}: no motion",
+    "events_one": "{{count}} event",
+    "events_other": "{{count}} events",
+    "total": "Total",
+    "rowTotal": "{{events}}, {{seconds}} of motion",
+    "legend": "Seconds of motion",
+    "legendNone": "None",
+    "legendLess": "Less",
+    "legendMore": "More"
   }
 }

@@ -4,7 +4,9 @@
     "clips": "Extraits",
     "more": "Plus",
     "expand": "Afficher les noms",
-    "collapse": "Masquer les noms"
+    "collapse": "Masquer les noms",
+    "backToLive": "Retour au direct",
+    "backToEvents": "Retour aux événements"
   },
   "signIn": {
     "server": "Adresse du serveur",
@@ -163,7 +165,8 @@
     "until": "Jusqu'au {{time}}",
     "rename": "Renommer",
     "deleteTitle": "Supprimer cet extrait ?",
-    "deleteMessage": "{{name}} sera supprimé du serveur. Cette action est définitive."
+    "deleteMessage": "{{name}} sera supprimé du serveur. Cette action est définitive.",
+    "downloading": "Récupération de la vidéo : {{percent}} % de {{size}}"
   },
   "clips": {
     "none": "Aucun extrait pour l'instant",
@@ -253,5 +256,10 @@
     "stillNone": "Garder seulement les mouvements",
     "stillHours": "Garder {{time}}",
     "stillNeedsMotion": "La détection de mouvement est désactivée, donc toute la vidéo est conservée."
+  },
+  "motion": {
+    "seconds": "{{value}} s",
+    "minutes": "{{value}} min",
+    "hours": "{{value}} h"
   }
 }

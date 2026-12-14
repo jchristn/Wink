@@ -4,7 +4,9 @@
     "clips": "Clipes",
     "more": "Mais",
     "expand": "Mostrar nomes",
-    "collapse": "Ocultar nomes"
+    "collapse": "Ocultar nomes",
+    "backToLive": "Voltar para Ao vivo",
+    "backToEvents": "Voltar para os eventos"
   },
   "signIn": {
     "server": "Endereço do servidor",
@@ -163,7 +165,8 @@
     "until": "Até {{time}}",
     "rename": "Renomear",
     "deleteTitle": "Excluir este clipe?",
-    "deleteMessage": "{{name}} será excluído do servidor. Não é possível desfazer."
+    "deleteMessage": "{{name}} será excluído do servidor. Não é possível desfazer.",
+    "downloading": "Obtendo o vídeo: {{percent}}% de {{size}}"
   },
   "clips": {
     "none": "Nenhum clipe ainda",
@@ -253,5 +256,10 @@
     "stillNone": "Guardar só o movimento",
     "stillHours": "Guardar {{time}}",
     "stillNeedsMotion": "A deteção de movimento está desligada, por isso todo o vídeo é guardado."
+  },
+  "motion": {
+    "seconds": "{{value}} s",
+    "minutes": "{{value}} min",
+    "hours": "{{value}} h"
   }
 }

@@ -4,7 +4,9 @@
     "clips": "क्लिप",
     "more": "और",
     "expand": "नाम दिखाएँ",
-    "collapse": "नाम छिपाएँ"
+    "collapse": "नाम छिपाएँ",
+    "backToLive": "लाइव पर वापस जाएँ",
+    "backToEvents": "इवेंट पर वापस जाएँ"
   },
   "signIn": {
     "server": "सर्वर का पता",
@@ -163,7 +165,8 @@
     "until": "{{time}} तक",
     "rename": "नाम बदलें",
     "deleteTitle": "यह क्लिप हटाएँ?",
-    "deleteMessage": "{{name}} सर्वर से हट जाएगी। इसे वापस नहीं किया जा सकता।"
+    "deleteMessage": "{{name}} सर्वर से हट जाएगी। इसे वापस नहीं किया जा सकता।",
+    "downloading": "वीडियो लाया जा रहा है: {{size}} में से {{percent}}%"
   },
   "clips": {
     "none": "अभी कोई क्लिप नहीं",
@@ -253,5 +256,10 @@
     "stillNone": "केवल हलचल रखें",
     "stillHours": "{{time}} रखें",
     "stillNeedsMotion": "हलचल की पहचान बंद है, इसलिए पूरा वीडियो रखा जाता है।"
+  },
+  "motion": {
+    "seconds": "{{value}} सेकंड",
+    "minutes": "{{value}} मिनट",
+    "hours": "{{value}} घंटे"
   }
 }

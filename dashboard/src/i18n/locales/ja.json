@@ -61,7 +61,8 @@
     "clips": "クリップ",
     "ai": "AI",
     "timeline": "タイムライン",
-    "general": "一般"
+    "general": "一般",
+    "motion": "動き"
   },
   "status": {
     "active": "有効",
@@ -1181,5 +1182,31 @@
     "failedClip": "このクリップは保存できませんでした。",
     "download": "ダウンロード",
     "availableUntil": "{{time}}まで視聴できます"
+  },
+  "motion": {
+    "summary": "各カメラの最近の動きと、各カメラで動きが多かった時間帯。",
+    "tabs": {
+      "label": "動きの表示",
+      "recent": "最近",
+      "heatmap": "ヒートマップ"
+    },
+    "between": "{{from}} から {{to}} まで",
+    "showRange": "期間全体を表示",
+    "none": "動きはありません",
+    "noneHelp": "この時間に動きを検出したカメラはありません。",
+    "loadMore": "さらに読み込む",
+    "score": "スコア {{value}}",
+    "noPicture": "画像なし",
+    "heatmapLabel": "カメラと時間ごとの動き",
+    "heatmapHelp": "色の濃いセルほど動きが多くあります。セルを選ぶと、その動きを表示します。",
+    "cell": "{{camera}}、{{from}} から {{to}}: {{events}}、動き {{seconds}}",
+    "cellNone": "{{camera}}、{{from}} から {{to}}: 動きなし",
+    "events_other": "{{count}} 件のイベント",
+    "total": "合計",
+    "rowTotal": "{{events}}、動き {{seconds}}",
+    "legend": "動きの秒数",
+    "legendNone": "なし",
+    "legendLess": "少",
+    "legendMore": "多"
   }
 }

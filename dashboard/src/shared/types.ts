@@ -245,6 +245,50 @@ export interface CameraEvent {
   AcknowledgedUtc: string | null;
 }
 
+/** One column of a motion heatmap. */
+export interface EventHeatmapBucket {
+  BucketStartUtc: string;
+  BucketEndUtc: string;
+}
+
+/** Motion of one camera in one bucket. */
+export interface EventHeatmapCell {
+  /** Motion events that started in the bucket. */
+  Count: number;
+  /** Seconds of motion in the bucket, also from events that started earlier. */
+  MotionSeconds: number;
+  /** Highest score, 0 to 1. */
+  PeakScore: number;
+}
+
+/** One camera of a motion heatmap. */
+export interface EventHeatmapRow {
+  CameraId: string;
+  CameraName: string;
+  TotalCount: number;
+  TotalMotionSeconds: number;
+  Cells: EventHeatmapCell[];
+}
+
+/** Motion per camera and time bucket. Every camera has a row, also without motion. */
+export interface EventHeatmap {
+  FromUtc: string;
+  ToUtc: string;
+  BucketMinutes: number;
+  MaxMotionSeconds: number;
+  TotalCount: number;
+  Buckets: EventHeatmapBucket[];
+  Cameras: EventHeatmapRow[];
+}
+
+/** The window of a heatmap. The server keeps fromUtc as given, so buckets can follow local hours. */
+export interface EventHeatmapQuery {
+  fromUtc: Date | string;
+  toUtc: Date | string;
+  bucketMinutes: number;
+  cameraId?: string | null;
+}
+
 /** One input of an AI connection form. */
 export interface AiField {
   Name: string;

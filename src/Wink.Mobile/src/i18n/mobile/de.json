@@ -4,7 +4,9 @@
     "clips": "Clips",
     "more": "Mehr",
     "expand": "Namen anzeigen",
-    "collapse": "Namen ausblenden"
+    "collapse": "Namen ausblenden",
+    "backToLive": "Zurück zu Live",
+    "backToEvents": "Zurück zu den Ereignissen"
   },
   "signIn": {
     "server": "Serveradresse",
@@ -163,7 +165,8 @@
     "until": "Bis {{time}}",
     "rename": "Umbenennen",
     "deleteTitle": "Diesen Clip löschen?",
-    "deleteMessage": "{{name}} wird vom Server gelöscht. Das lässt sich nicht rückgängig machen."
+    "deleteMessage": "{{name}} wird vom Server gelöscht. Das lässt sich nicht rückgängig machen.",
+    "downloading": "Video wird geladen: {{percent}} % von {{size}}"
   },
   "clips": {
     "none": "Noch keine Clips",
@@ -253,5 +256,10 @@
     "stillNone": "Nur Bewegung behalten",
     "stillHours": "{{time}} behalten",
     "stillNeedsMotion": "Die Bewegungserkennung ist aus, daher wird alles Video behalten."
+  },
+  "motion": {
+    "seconds": "{{value}} Sek.",
+    "minutes": "{{value}} Min.",
+    "hours": "{{value}} Std."
   }
 }

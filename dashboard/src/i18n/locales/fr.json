@@ -61,7 +61,8 @@
     "clips": "Clips",
     "ai": "IA",
     "timeline": "Chronologie",
-    "general": "Général"
+    "general": "Général",
+    "motion": "Mouvement"
   },
   "status": {
     "active": "Actif",
@@ -1196,5 +1197,32 @@
     "failedClip": "Ce clip n’a pas pu être enregistré.",
     "download": "Télécharger",
     "availableUntil": "Disponible jusqu’au {{time}}"
+  },
+  "motion": {
+    "summary": "Les mouvements récents de chaque caméra, et les moments où chacune en a vu le plus.",
+    "tabs": {
+      "label": "Vues des mouvements",
+      "recent": "Récents",
+      "heatmap": "Carte de chaleur"
+    },
+    "between": "Du {{from}} au {{to}}",
+    "showRange": "Afficher toute la période",
+    "none": "Aucun mouvement",
+    "noneHelp": "Aucune caméra n’a vu de mouvement pendant cette période.",
+    "loadMore": "Charger plus",
+    "score": "Score {{value}}",
+    "noPicture": "Pas d’image",
+    "heatmapLabel": "Mouvement par caméra et par heure",
+    "heatmapHelp": "Les cases plus foncées ont eu plus de mouvement. Choisissez une case pour voir ses mouvements.",
+    "cell": "{{camera}}, de {{from}} à {{to}} : {{events}}, {{seconds}} de mouvement",
+    "cellNone": "{{camera}}, de {{from}} à {{to}} : aucun mouvement",
+    "events_one": "{{count}} événement",
+    "events_other": "{{count}} événements",
+    "total": "Total",
+    "rowTotal": "{{events}}, {{seconds}} de mouvement",
+    "legend": "Secondes de mouvement",
+    "legendNone": "Aucun",
+    "legendLess": "Moins",
+    "legendMore": "Plus"
   }
 }

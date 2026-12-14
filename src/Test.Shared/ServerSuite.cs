@@ -40,6 +40,7 @@ namespace Test.Shared
                 new TestCaseDescriptor(_Id, "History", "Requests are captured without secrets, and lists accept both GET and POST", HistoryAsync),
                 new TestCaseDescriptor(_Id, "Cors", "Browsers on another origin may call the API", CorsAsync),
                 new TestCaseDescriptor(_Id, "MotionSettings", "A camera keeps its motion area and still-video time, and bad areas are refused", MotionSettingsAsync),
+                new TestCaseDescriptor(_Id, "Heatmap", "The motion heatmap keeps the window the client asked for, has a row per camera, and refuses a bad window", HeatmapAsync),
                 new TestCaseDescriptor(_Id, "StillVideo", "Old video without motion is deleted, video near motion or not watched stays, and the estimate counts it", StillVideoAsync)
             });
         }
@@ -224,6 +225,31 @@ namespace Test.Shared
                 Check.True(overview.RecordingBytesNeeded!.Value < overview.RecordingBytesPerHour!.Value * overview.RecordingRetentionHours, "video without motion needs less space: " + overview.RecordingBytesNeeded + " of " + (overview.RecordingBytesPerHour * overview.RecordingRetentionHours));
                 Check.True(overview.FreeBytes == null || overview.RecordingHoursAvailable != null, "hours that fit");
             }
+        }
+
+        private static async Task HeatmapAsync(CancellationToken ct)
+        {
+            ServerFixture f = await ServerFixture.SharedAsync(ct).ConfigureAwait(false);
+            string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+            Camera camera = await f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera { Name = "Heatmap porch", MainStreamUrl = "rtsp://127.0.0.1:9/none", Active = false }, HttpStatusCode.Created, ct).ConfigureAwait(false);
+            DateTime from = DateTime.UtcNow.AddHours(-2);
+            from = new DateTime(from.Year, from.Month, from.Day, from.Hour, 30, 0, DateTimeKind.Utc);
+            CameraEvent motion = await f.Server.Context.Database.Events.CreateAsync(new CameraEvent { CameraId = camera.Id, EventType = CameraEventTypeEnum.Motion, StartUtc = from.AddMinutes(7) }, ct).ConfigureAwait(false);
+            await f.Server.Context.Database.Events.SetEndAsync(motion.Id, from.AddMinutes(8), 0.5, ct).ConfigureAwait(false);
+
+            string window = "fromUtc=" + Uri.EscapeDataString(from.ToString("O")) + "&toUtc=" + Uri.EscapeDataString(from.AddHours(1).ToString("O"));
+            EventHeatmap heatmap = await f.JsonAsync<EventHeatmap>(HttpMethod.Get, "/api/v1/events/heatmap?" + window + "&bucketMinutes=5", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+            Check.True(heatmap.Buckets.Count == 12 && heatmap.Buckets[0].BucketStartUtc == from, "12 buckets from the half hour: " + heatmap.Buckets.Count);
+            EventHeatmapRow row = heatmap.Cameras.Single(c => c.CameraId == camera.Id);
+            Check.True(row.Cells[1].Count == 1 && row.Cells[1].MotionSeconds == 60.0, "the event is in the second bucket");
+
+            EventHeatmap one = await f.JsonAsync<EventHeatmap>(HttpMethod.Get, "/api/v1/events/heatmap?" + window + "&bucketMinutes=5&cameraId=" + camera.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+            Check.True(one.Cameras.Count == 1, "one camera");
+
+            await f.ExpectAsync(HttpMethod.Get, "/api/v1/events/heatmap?fromUtc=" + Uri.EscapeDataString(from.ToString("O")) + "&toUtc=" + Uri.EscapeDataString(from.AddHours(-1).ToString("O")), admin, null, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            await f.ExpectAsync(HttpMethod.Get, "/api/v1/events/heatmap?" + window + "&bucketMinutes=x", admin, null, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            await f.ExpectAsync(HttpMethod.Get, "/api/v1/events/heatmap?fromUtc=" + Uri.EscapeDataString(from.AddDays(-30).ToString("O")) + "&bucketMinutes=1", admin, null, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            await f.ExpectAsync(HttpMethod.Delete, "/api/v1/cameras/" + camera.Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
         }
 
         private static async Task<Recording> AddSegmentAsync(ServerFixture f, Camera camera, DateTime start, bool motion, bool watched, CancellationToken ct)

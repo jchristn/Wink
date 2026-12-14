@@ -9,6 +9,10 @@ import { lockTransition } from '@/lib/lockPolicy';
 import { clipFileName } from '@/lib/saveClip';
 import { roughHours } from '@/screens/ServerScreen';
 import { completeUrl } from '@/screens/SignInScreen';
+import { cellWidthFor } from '@/components/motion/MotionHeatmap';
+import { columnLabel, formatMotionTime, formatScore, heatStyle, isColumnLabelled } from '@/components/motion/motionFormat';
+import { columnsFor } from '@/components/motion/RecentMotion';
+import { palettes } from '@/theme/palette';
 import type { CameraEvent } from '@dashboard/shared/types';
 
 const at = (h: number, m = 0, d = 12) => new Date(2026, 11, d, h, m).getTime();
@@ -96,4 +100,38 @@ describe('camera wall', () => {
 
 it('rounds the time that fits to days or hours', () => {
   expect([roughHours(0.2), roughHours(30), roughHours(100)]).toEqual([1, 30, 96]);
+});
+
+describe('motion', () => {
+  const t = i18n.getFixedT('en');
+
+  it('says how long the motion lasted in the unit that suits it', () => {
+    expect([formatMotionTime(0.4, t, 'en'), formatMotionTime(95, t, 'en'), formatMotionTime(600, t, 'en'), formatMotionTime(9000, t, 'en')]).toEqual(['0 s', '95 s', '10 min', '2.5 h']);
+    expect(formatScore(0.734, 'en')).toBe('73%');
+    expect(formatScore(7, 'en')).toBe('100%');
+  });
+
+  it('labels columns on round clock times, and a week on its midnights', () => {
+    expect(isColumnLabelled(new Date(2026, 11, 12, 14, 15), 5, 3)).toBe(true);
+    expect(isColumnLabelled(new Date(2026, 11, 12, 14, 10), 5, 3)).toBe(false);
+    expect(isColumnLabelled(new Date(2026, 11, 12, 0), 360, 4)).toBe(true);
+    expect(isColumnLabelled(new Date(2026, 11, 12, 18), 360, 4)).toBe(false);
+    expect(columnLabel(new Date(2026, 11, 12, 0), 'week', 'en')).toBe('Sat');
+    expect(columnLabel(new Date(2026, 11, 12, 14, 5), 'hour', 'en')).toMatch(/2:05/);
+  });
+
+  it('keeps empty cells apart from low ones in every theme', () => {
+    for (const colors of Object.values(palettes)) {
+      expect(heatStyle(0, colors)).toMatchObject({ backgroundColor: colors.background, borderColor: colors.border });
+      expect(heatStyle(1, colors).backgroundColor).toBe(colors.primary);
+      expect(heatStyle(1, colors).opacity).toBeLessThan(heatStyle(4, colors).opacity);
+    }
+  });
+
+  it('fits an hour on a phone, scrolls a week, and puts cards side by side on wide panes', () => {
+    expect(cellWidthFor(390, 12)).toBeGreaterThanOrEqual(18);
+    expect((cellWidthFor(390, 12) + 2) * 12).toBeLessThanOrEqual(390 - 104 - 24);
+    expect(cellWidthFor(390, 28)).toBe(18);
+    expect([columnsFor(390), columnsFor(700), columnsFor(1100)]).toEqual([1, 2, 4]);
+  });
 });

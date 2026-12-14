@@ -51,6 +51,14 @@ namespace Wink.Server.Routes
                 QueryBinder.Describe(typeof(CameraEventQuery), RouteRegistrar.Meta("summarizeEvents", "Count events over time", Tag, "Returns every bucket in the range, including empty ones. Defaults to the last 24 hours. At most 1000 buckets."))
                     .WithParameter(OpenApiParameterMetadata.Query("bucketMinutes", "Bucket width in minutes, 1 to 10080. Default 60.", false, OpenApiSchemaMetadata.Integer("int32")))
                     .WithResponse(200, RouteRegistrar.Json("Counts.", typeof(EventSummary))));
+            routes.Add(HttpMethod.GET, BasePath + "/heatmap", RequestTypeEnum.Authenticated, HeatmapAsync,
+                RouteRegistrar.Meta("getEventHeatmap", "Measure motion per camera over time", Tag, "Returns one row per camera, ordered by name and including cameras without motion, with one cell per bucket: the motion events that started in it, the seconds of motion in it, and the highest score. Only motion events count. The start is kept as given, so choose it to line buckets up with local hours or days. Defaults to the last 24 hours. At most 1000 buckets.")
+                    .WithParameter(OpenApiParameterMetadata.Query("fromUtc", "Start of the first bucket. Default 24 hours before the end.", false, OpenApiSchemaMetadata.String("date-time")))
+                    .WithParameter(OpenApiParameterMetadata.Query("toUtc", "End. Default now.", false, OpenApiSchemaMetadata.String("date-time")))
+                    .WithParameter(OpenApiParameterMetadata.Query("bucketMinutes", "Bucket width in minutes, 1 to 10080. Default 60.", false, OpenApiSchemaMetadata.Integer("int32")))
+                    .WithParameter(OpenApiParameterMetadata.Query("cameraId", "Only this camera.", false, OpenApiSchemaMetadata.String()))
+                    .WithResponse(200, RouteRegistrar.Json("Heatmap.", typeof(EventHeatmap)))
+                    .WithResponse(400, RouteRegistrar.Error("The start is not before the end, or the range needs more than 1000 buckets.")));
             RegisterRead(routes, RequestTypeEnum.Authenticated);
             routes.Add(HttpMethod.PUT, BasePath + "/{id}/acknowledged", RequestTypeEnum.Authenticated, AcknowledgeAsync,
                 Describe("acknowledgeEvent", "Mark an event as reviewed", "Set Acknowledged to false to undo.", typeof(AcknowledgeRequest), 200, typeof(CameraEvent)));
@@ -76,6 +84,13 @@ namespace Wink.Server.Routes
         {
             CameraEventQuery query = QueryBinder.Bind<CameraEventQuery>(context);
             await RouteHelpers.JsonAsync(context, 200, await Server.Database.Events.SummarizeAsync(query, RouteHelpers.QueryInt(context, "bucketMinutes") ?? 60, context.Token).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task HeatmapAsync(HttpContextBase context)
+        {
+            CameraEventQuery query = QueryBinder.Bind<CameraEventQuery>(context);
+            EventHeatmap heatmap = await Server.Database.Events.HeatmapAsync(query.FromUtc, query.ToUtc, RouteHelpers.QueryInt(context, "bucketMinutes") ?? 60, query.CameraId, context.Token).ConfigureAwait(false);
+            await RouteHelpers.JsonAsync(context, 200, heatmap).ConfigureAwait(false);
         }
 
         private async Task AcknowledgeAsync(HttpContextBase context)

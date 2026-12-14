@@ -4,7 +4,9 @@
     "clips": "المقاطع",
     "more": "المزيد",
     "expand": "إظهار الأسماء",
-    "collapse": "إخفاء الأسماء"
+    "collapse": "إخفاء الأسماء",
+    "backToLive": "العودة إلى البث المباشر",
+    "backToEvents": "العودة إلى الأحداث"
   },
   "signIn": {
     "server": "عنوان الخادم",
@@ -163,7 +165,8 @@
     "until": "حتى {{time}}",
     "rename": "إعادة تسمية",
     "deleteTitle": "حذف هذا المقطع؟",
-    "deleteMessage": "سيُحذف {{name}} من الخادم. لا يمكن التراجع عن ذلك."
+    "deleteMessage": "سيُحذف {{name}} من الخادم. لا يمكن التراجع عن ذلك.",
+    "downloading": "جارٍ جلب الفيديو: {{percent}}% من {{size}}"
   },
   "clips": {
     "none": "لا توجد مقاطع بعد",
@@ -253,5 +256,10 @@
     "stillNone": "الاحتفاظ بالحركة فقط",
     "stillHours": "الاحتفاظ لمدة {{time}}",
     "stillNeedsMotion": "اكتشاف الحركة متوقف، لذلك يُحتفظ بكل الفيديو."
+  },
+  "motion": {
+    "seconds": "{{value}} ث",
+    "minutes": "{{value}} د",
+    "hours": "{{value}} س"
   }
 }

@@ -7,6 +7,7 @@ import './index.css';
 import './App.css';
 import './cameras.css';
 import './footage.css';
+import './motion.css';
 
 // Palette tokens and the saved appearance apply before React renders anything.
 installPaletteStyles();

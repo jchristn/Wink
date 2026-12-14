@@ -61,7 +61,8 @@
     "clips": "Klip",
     "ai": "AI",
     "timeline": "Garis masa",
-    "general": "Umum"
+    "general": "Umum",
+    "motion": "Pergerakan"
   },
   "status": {
     "active": "Aktif",
@@ -1181,5 +1182,31 @@
     "failedClip": "Klip ini tidak dapat disimpan.",
     "download": "Muat turun",
     "availableUntil": "Tersedia sehingga {{time}}"
+  },
+  "motion": {
+    "summary": "Pergerakan terkini daripada setiap kamera, dan bila setiap kamera paling banyak melihatnya.",
+    "tabs": {
+      "label": "Paparan pergerakan",
+      "recent": "Terkini",
+      "heatmap": "Peta haba"
+    },
+    "between": "Dari {{from}} hingga {{to}}",
+    "showRange": "Tunjukkan seluruh julat",
+    "none": "Tiada pergerakan",
+    "noneHelp": "Tiada kamera melihat pergerakan dalam masa ini.",
+    "loadMore": "Muat lagi",
+    "score": "Skor {{value}}",
+    "noPicture": "Tiada gambar",
+    "heatmapLabel": "Pergerakan mengikut kamera dan masa",
+    "heatmapHelp": "Petak yang lebih gelap mempunyai lebih banyak pergerakan. Pilih petak untuk melihat pergerakan di dalamnya.",
+    "cell": "{{camera}}, {{from}} hingga {{to}}: {{events}}, {{seconds}} pergerakan",
+    "cellNone": "{{camera}}, {{from}} hingga {{to}}: tiada pergerakan",
+    "events_other": "{{count}} peristiwa",
+    "total": "Jumlah",
+    "rowTotal": "{{events}}, {{seconds}} pergerakan",
+    "legend": "Saat pergerakan",
+    "legendNone": "Tiada",
+    "legendLess": "Kurang",
+    "legendMore": "Lebih"
   }
 }

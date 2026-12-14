@@ -145,7 +145,7 @@ export function SignInScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  header: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl, marginBottom: spacing.xl, paddingHorizontal: spacing.lg },
+  header: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.xxl + spacing.lg, marginBottom: spacing.xxl, paddingHorizontal: spacing.lg },
   center: { textAlign: 'center' },
   first: { textAlign: 'center', marginVertical: spacing.sm },
   form: { paddingHorizontal: spacing.lg, marginBottom: spacing.sm },

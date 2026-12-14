@@ -3,6 +3,7 @@ namespace Wink.Core.Database.Common
     using System;
     using System.Collections.Generic;
     using System.Data;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Wink.Core.Database.Interfaces;
@@ -127,6 +128,104 @@ namespace Wink.Core.Database.Common
             }
 
             return summary;
+        }
+
+        /// <inheritdoc />
+        public async Task<EventHeatmap> HeatmapAsync(DateTime? fromUtc, DateTime? toUtc, int bucketMinutes, string? cameraId, CancellationToken token = default)
+        {
+            TimeSeriesRange range = new TimeSeriesRange(fromUtc, toUtc, bucketMinutes, false);
+            DateTime now = DateTime.UtcNow;
+            EventHeatmap heatmap = new EventHeatmap { FromUtc = range.FromUtc, ToUtc = range.ToUtc, BucketMinutes = range.BucketMinutes };
+            for (int i = 0; i < range.BucketCount; i++)
+            {
+                DateTime end = range.StartOf(i + 1);
+                heatmap.Buckets.Add(new EventHeatmapBucket { BucketStartUtc = range.StartOf(i), BucketEndUtc = end < range.ToUtc ? end : range.ToUtc });
+            }
+
+            Dictionary<string, object?> cameraParameters = new Dictionary<string, object?>();
+            string cameraSql = "SELECT id, name FROM cameras";
+            if (!String.IsNullOrWhiteSpace(cameraId))
+            {
+                cameraSql += " WHERE id = @cameraid";
+                cameraParameters["@cameraid"] = cameraId;
+            }
+
+            DataTable cameras = await Driver.ExecuteQueryAsync(cameraSql, cameraParameters, token).ConfigureAwait(false);
+            Dictionary<string, EventHeatmapRow> rows = new Dictionary<string, EventHeatmapRow>(StringComparer.Ordinal);
+            foreach (DataRow row in cameras.Rows)
+            {
+                EventHeatmapRow camera = new EventHeatmapRow { CameraId = RowReader.GetString(row, "id") ?? String.Empty, CameraName = RowReader.GetString(row, "name") ?? String.Empty };
+                for (int i = 0; i < range.BucketCount; i++) camera.Cells.Add(new EventHeatmapCell());
+                rows[camera.CameraId] = camera;
+            }
+
+            token.ThrowIfCancellationRequested();
+            Dictionary<string, object?> parameters = new Dictionary<string, object?>
+            {
+                { "@type", CameraEventTypeEnum.Motion.ToString() },
+                { "@from", Driver.ToDbDate(range.FromUtc) },
+                { "@to", Driver.ToDbDate(range.ToUtc) }
+            };
+            string sql = "SELECT cameraid, startutc, endutc, score FROM cameraevents WHERE eventtype = @type AND startutc < @to AND (endutc IS NULL OR endutc > @from)";
+            if (!String.IsNullOrWhiteSpace(cameraId))
+            {
+                sql += " AND cameraid = @cameraid";
+                parameters["@cameraid"] = cameraId;
+            }
+
+            DataTable events = await Driver.ExecuteQueryAsync(sql, parameters, token).ConfigureAwait(false);
+            DateTime openEnd = now < range.ToUtc ? now : range.ToUtc;
+            foreach (DataRow row in events.Rows)
+            {
+                EventHeatmapRow? camera;
+                if (!rows.TryGetValue(RowReader.GetString(row, "cameraid") ?? String.Empty, out camera)) continue;
+                DateTime? start = RowReader.GetDate(row, "startutc");
+                if (start == null) continue;
+                DateTime end = RowReader.GetDate(row, "endutc") ?? openEnd;
+                double score = RowReader.GetDouble(row, "score");
+
+                int first = range.IndexOf(start.Value);
+                if (first >= 0)
+                {
+                    camera.Cells[first].Count++;
+                    camera.TotalCount++;
+                    heatmap.TotalCount++;
+                }
+                else if (start.Value >= range.ToUtc)
+                {
+                    continue;
+                }
+
+                for (int i = first >= 0 ? first : 0; i < heatmap.Buckets.Count; i++)
+                {
+                    EventHeatmapBucket bucket = heatmap.Buckets[i];
+                    if (bucket.BucketStartUtc >= end && i != first) break;
+                    DateTime overlapStart = start.Value > bucket.BucketStartUtc ? start.Value : bucket.BucketStartUtc;
+                    DateTime overlapEnd = end < bucket.BucketEndUtc ? end : bucket.BucketEndUtc;
+                    EventHeatmapCell cell = camera.Cells[i];
+                    if (overlapEnd > overlapStart) cell.MotionSeconds += (overlapEnd - overlapStart).TotalSeconds;
+                    if (score > cell.PeakScore) cell.PeakScore = score;
+                }
+            }
+
+            foreach (EventHeatmapRow camera in rows.Values)
+            {
+                double total = 0;
+                foreach (EventHeatmapCell cell in camera.Cells)
+                {
+                    cell.MotionSeconds = Math.Round(cell.MotionSeconds, 1);
+                    total += cell.MotionSeconds;
+                    if (cell.MotionSeconds > heatmap.MaxMotionSeconds) heatmap.MaxMotionSeconds = cell.MotionSeconds;
+                }
+
+                camera.TotalMotionSeconds = Math.Round(total, 1);
+            }
+
+            heatmap.Cameras = rows.Values
+                .OrderBy(r => r.CameraName, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(r => r.CameraId, StringComparer.Ordinal)
+                .ToList();
+            return heatmap;
         }
 
         #endregion

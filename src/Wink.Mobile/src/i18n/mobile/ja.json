@@ -4,7 +4,9 @@
     "clips": "クリップ",
     "more": "その他",
     "expand": "名前を表示",
-    "collapse": "名前を隠す"
+    "collapse": "名前を隠す",
+    "backToLive": "ライブに戻る",
+    "backToEvents": "イベントに戻る"
   },
   "signIn": {
     "server": "サーバーのアドレス",
@@ -163,7 +165,8 @@
     "until": "{{time}} まで",
     "rename": "名前を変更",
     "deleteTitle": "このクリップを削除しますか？",
-    "deleteMessage": "{{name}} をサーバーから削除します。元に戻せません。"
+    "deleteMessage": "{{name}} をサーバーから削除します。元に戻せません。",
+    "downloading": "動画を取得中: {{size}} の {{percent}}%"
   },
   "clips": {
     "none": "クリップはまだありません",
@@ -253,5 +256,10 @@
     "stillNone": "動きだけ保存",
     "stillHours": "{{time}} 保存",
     "stillNeedsMotion": "動き検知がオフなので、すべての動画を保存します。"
+  },
+  "motion": {
+    "seconds": "{{value}} 秒",
+    "minutes": "{{value}} 分",
+    "hours": "{{value}} 時間"
   }
 }

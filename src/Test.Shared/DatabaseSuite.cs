@@ -41,6 +41,7 @@ namespace Test.Shared
                 new TestCaseDescriptor(id, "Paging", "Every ordering pages through shared timestamps and names without gaps or repeats", ct => PagingAsync(type, ct)),
                 new TestCaseDescriptor(id, "CameraRoundTrip", "Every camera field survives, including unusual text, and search treats wildcards as text", ct => CameraRoundTripAsync(type, ct)),
                 new TestCaseDescriptor(id, "Events", "Events are closed, acknowledged, matched to recordings, and summarized", ct => EventsAsync(type, ct)),
+                new TestCaseDescriptor(id, "Heatmap", "Motion is measured per camera and bucket, across bucket edges and the start of the range, without status events, and every camera has a row", ct => HeatmapAsync(type, ct)),
                 new TestCaseDescriptor(id, "Cascades", "Deleting a user removes its credentials and sessions; deleting a camera removes its recordings and events", ct => CascadesAsync(type, ct)),
                 new TestCaseDescriptor(id, "Video", "Recordings are read by range, and clips outlive their camera", ct => VideoAsync(type, ct)),
                 new TestCaseDescriptor(id, "MotionEstimate", "A camera that records only with motion is measured over a whole day, not between its bursts", ct => MotionEstimateAsync(type, ct)),
@@ -174,6 +175,69 @@ namespace Test.Shared
                 Check.Equal(3, summary.Buckets.Count, "buckets");
                 Check.True(summary.TotalMotion == 1 && summary.TotalStatus == 1 && summary.Buckets[0].MotionCount == 1 && summary.Buckets[1].MotionCount == 0 && summary.Buckets[2].StatusCount == 1, "counts");
             }
+        }
+
+        private static async Task HeatmapAsync(DatabaseTypeEnum type, CancellationToken ct)
+        {
+            using (DatabaseDriverBase db = await OpenAsync(type, ct).ConfigureAwait(false))
+            {
+                Camera yard = await db.Cameras.CreateAsync(NewCamera("Yard"), ct).ConfigureAwait(false);
+                Camera door = await db.Cameras.CreateAsync(NewCamera("Door"), ct).ConfigureAwait(false);
+                Camera attic = await db.Cameras.CreateAsync(NewCamera("Attic"), ct).ConfigureAwait(false);
+
+                // A window that starts at half past: the buckets must not move to whole UTC hours.
+                DateTime from = new DateTime(2026, 1, 2, 3, 30, 0, DateTimeKind.Utc);
+                await AddMotionAsync(db, yard, from.AddMinutes(10), from.AddMinutes(11), 0.5, ct).ConfigureAwait(false);
+                await AddMotionAsync(db, yard, from.AddMinutes(59).AddSeconds(30), from.AddMinutes(60).AddSeconds(30), 0.9, ct).ConfigureAwait(false);
+                await AddMotionAsync(db, yard, from.AddMinutes(-10), from.AddMinutes(5), 0.3, ct).ConfigureAwait(false);
+                await AddMotionAsync(db, yard, from.AddMinutes(190), from.AddMinutes(191), 0.7, ct).ConfigureAwait(false);
+                await AddMotionAsync(db, door, from.AddMinutes(-30), from.AddMinutes(-20), 0.8, ct).ConfigureAwait(false);
+                await AddMotionAsync(db, door, from.AddMinutes(150), null, 0.6, ct).ConfigureAwait(false);
+                CameraEvent offline = await db.Events.CreateAsync(NewEvent(yard, CameraEventTypeEnum.CameraOffline, from.AddMinutes(70)), ct).ConfigureAwait(false);
+                await db.Events.SetEndAsync(offline.Id, from.AddMinutes(100), 0, ct).ConfigureAwait(false);
+
+                EventHeatmap heatmap = await db.Events.HeatmapAsync(from, from.AddHours(3), 60, null, ct).ConfigureAwait(false);
+                Check.Equal(3, heatmap.Buckets.Count, "buckets");
+                Check.True(heatmap.Buckets[0].BucketStartUtc == from && heatmap.Buckets[2].BucketEndUtc == from.AddHours(3), "the window is kept as asked");
+                Check.Equal("Attic Door Yard", String.Join(" ", heatmap.Cameras.Select(c => c.CameraName)), "every camera, by name");
+                Check.True(heatmap.Cameras.All(c => c.Cells.Count == 3), "a cell per bucket");
+                Check.True(heatmap.Cameras[0].Cells.All(c => c.Count == 0 && c.MotionSeconds == 0 && c.PeakScore == 0) && heatmap.Cameras[0].TotalCount == 0, "a camera without motion has empty cells");
+
+                EventHeatmapRow yardRow = heatmap.Cameras[2];
+                Check.Equal(2L, yardRow.Cells[0].Count, "events that started in the first bucket, not the one that started before the window");
+                Check.Equal(390.0, yardRow.Cells[0].MotionSeconds, "60 + 30 + 300 seconds, with the overlap of the earlier event");
+                Check.Equal(0.9, yardRow.Cells[0].PeakScore, "peak score");
+                Check.True(yardRow.Cells[1].Count == 0 && yardRow.Cells[1].MotionSeconds == 30.0, "the event across the edge counts its seconds in the next bucket, but not its count");
+                Check.True(yardRow.Cells[2].Count == 0 && yardRow.Cells[2].MotionSeconds == 0, "the status event and the event after the window do not count");
+                Check.True(yardRow.TotalCount == 2 && yardRow.TotalMotionSeconds == 420.0, "totals");
+
+                EventHeatmapRow doorRow = heatmap.Cameras[1];
+                Check.True(doorRow.Cells[2].Count == 1 && doorRow.Cells[2].MotionSeconds == 1800.0, "an open event counts until the end of the window: " + doorRow.Cells[2].MotionSeconds);
+                Check.True(doorRow.Cells[0].MotionSeconds == 0, "an event that ended before the window does not count");
+                Check.Equal(1800.0, heatmap.MaxMotionSeconds, "max");
+                Check.Equal(3L, heatmap.TotalCount, "total");
+
+                EventHeatmap one = await db.Events.HeatmapAsync(from, from.AddHours(3), 60, door.Id, ct).ConfigureAwait(false);
+                Check.True(one.Cameras.Count == 1 && one.Cameras[0].CameraId == door.Id && one.TotalCount == 1, "one camera");
+
+                bool refused = false;
+                try
+                {
+                    await db.Events.HeatmapAsync(from, from, 60, null, ct).ConfigureAwait(false);
+                }
+                catch (ArgumentException)
+                {
+                    refused = true;
+                }
+
+                Check.True(refused, "an empty window is refused");
+            }
+        }
+
+        private static async Task AddMotionAsync(DatabaseDriverBase db, Camera camera, DateTime start, DateTime? end, double score, CancellationToken ct)
+        {
+            CameraEvent created = await db.Events.CreateAsync(NewEvent(camera, CameraEventTypeEnum.Motion, start), ct).ConfigureAwait(false);
+            await db.Events.SetEndAsync(created.Id, end, score, ct).ConfigureAwait(false);
         }
 
         private static async Task CascadesAsync(DatabaseTypeEnum type, CancellationToken ct)

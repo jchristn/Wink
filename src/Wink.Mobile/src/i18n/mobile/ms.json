@@ -4,7 +4,9 @@
     "clips": "Klip",
     "more": "Lagi",
     "expand": "Tunjukkan nama",
-    "collapse": "Sembunyikan nama"
+    "collapse": "Sembunyikan nama",
+    "backToLive": "Kembali ke Langsung",
+    "backToEvents": "Kembali ke peristiwa"
   },
   "signIn": {
     "server": "Alamat pelayan",
@@ -163,7 +165,8 @@
     "until": "Hingga {{time}}",
     "rename": "Namakan semula",
     "deleteTitle": "Padam klip ini?",
-    "deleteMessage": "{{name}} dipadam daripada pelayan. Ini tidak boleh dibuat asal."
+    "deleteMessage": "{{name}} dipadam daripada pelayan. Ini tidak boleh dibuat asal.",
+    "downloading": "Mendapatkan video: {{percent}}% daripada {{size}}"
   },
   "clips": {
     "none": "Belum ada klip",
@@ -253,5 +256,10 @@
     "stillNone": "Simpan gerakan sahaja",
     "stillHours": "Simpan {{time}}",
     "stillNeedsMotion": "Pengesanan gerakan dimatikan, jadi semua video disimpan."
+  },
+  "motion": {
+    "seconds": "{{value}} saat",
+    "minutes": "{{value}} min",
+    "hours": "{{value}} jam"
   }
 }

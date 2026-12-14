@@ -1364,6 +1364,54 @@
           "response": []
         },
         {
+          "name": "Measure motion per camera over time",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one row per camera, ordered by name and including cameras without motion, with one cell per bucket: the motion events that started in it, the seconds of motion in it, and the highest score. Only motion events count. The start is kept as given, so choose it to line buckets up with local hours or days. Defaults to the last 24 hours. At most 1000 buckets.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events/heatmap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "heatmap"
+              ],
+              "query": [
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "description": "Start of the first bucket. Default 24 hours before the end.",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "description": "End. Default now.",
+                  "disabled": true
+                },
+                {
+                  "key": "bucketMinutes",
+                  "value": "",
+                  "description": "Bucket width in minutes, 1 to 10080. Default 60.",
+                  "disabled": true
+                },
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Only this camera.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List events",
           "request": {
             "method": "GET",

@@ -61,7 +61,8 @@
     "clips": "Clips",
     "ai": "KI",
     "timeline": "Zeitleiste",
-    "general": "Allgemein"
+    "general": "Allgemein",
+    "motion": "Bewegung"
   },
   "status": {
     "active": "Aktiv",
@@ -1192,5 +1193,32 @@
     "failedClip": "Dieser Clip konnte nicht gespeichert werden.",
     "download": "Herunterladen",
     "availableUntil": "Verfügbar bis {{time}}"
+  },
+  "motion": {
+    "summary": "Die letzten Bewegungen aller Kameras, und wann jede Kamera am meisten gesehen hat.",
+    "tabs": {
+      "label": "Ansichten der Bewegung",
+      "recent": "Neueste",
+      "heatmap": "Heatmap"
+    },
+    "between": "Von {{from}} bis {{to}}",
+    "showRange": "Ganzen Zeitraum zeigen",
+    "none": "Keine Bewegung",
+    "noneHelp": "Keine Kamera hat in dieser Zeit Bewegung gesehen.",
+    "loadMore": "Mehr laden",
+    "score": "Wert {{value}}",
+    "noPicture": "Kein Bild",
+    "heatmapLabel": "Bewegung je Kamera und Zeit",
+    "heatmapHelp": "Dunklere Felder hatten mehr Bewegung. Wählen Sie ein Feld, um seine Bewegung zu sehen.",
+    "cell": "{{camera}}, {{from}} bis {{to}}: {{events}}, {{seconds}} Bewegung",
+    "cellNone": "{{camera}}, {{from}} bis {{to}}: keine Bewegung",
+    "events_one": "{{count}} Ereignis",
+    "events_other": "{{count}} Ereignisse",
+    "total": "Gesamt",
+    "rowTotal": "{{events}}, {{seconds}} Bewegung",
+    "legend": "Sekunden Bewegung",
+    "legendNone": "Keine",
+    "legendLess": "Weniger",
+    "legendMore": "Mehr"
   }
 }

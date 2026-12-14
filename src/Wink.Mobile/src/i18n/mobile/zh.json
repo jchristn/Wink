@@ -4,7 +4,9 @@
     "clips": "片段",
     "more": "更多",
     "expand": "显示名称",
-    "collapse": "隐藏名称"
+    "collapse": "隐藏名称",
+    "backToLive": "返回直播",
+    "backToEvents": "返回事件"
   },
   "signIn": {
     "server": "服务器地址",
@@ -163,7 +165,8 @@
     "until": "至 {{time}}",
     "rename": "重命名",
     "deleteTitle": "要删除此片段吗？",
-    "deleteMessage": "将从服务器删除 {{name}}。此操作无法撤销。"
+    "deleteMessage": "将从服务器删除 {{name}}。此操作无法撤销。",
+    "downloading": "正在获取视频：{{size}} 的 {{percent}}%"
   },
   "clips": {
     "none": "还没有片段",
@@ -253,5 +256,10 @@
     "stillNone": "只保留有移动的视频",
     "stillHours": "保留 {{time}}",
     "stillNeedsMotion": "移动侦测已关闭，因此所有视频都会保留。"
+  },
+  "motion": {
+    "seconds": "{{value}} 秒",
+    "minutes": "{{value}} 分钟",
+    "hours": "{{value}} 小时"
   }
 }

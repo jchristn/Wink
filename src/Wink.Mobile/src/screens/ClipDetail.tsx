@@ -26,6 +26,7 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
   const [dialog, ask] = useConfirm();
   const action = useAction();
   const [task, setTask] = useState<'save' | 'share' | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
   const [notice, setNotice] = useState<'saved' | 'denied' | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [linking, setLinking] = useState(false);
@@ -36,11 +37,13 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
   const send = async (kind: 'save' | 'share') => {
     setNotice(null);
     setTask(kind);
+    setProgress(0);
     await action.run(async () => {
-      if (kind === 'share') await shareClip(client, clip);
-      else setNotice((await saveClipToPhone(client, clip)) ? 'saved' : 'denied');
+      if (kind === 'share') await shareClip(client, clip, setProgress);
+      else setNotice((await saveClipToPhone(client, clip, setProgress)) ? 'saved' : 'denied');
     });
     setTask(null);
+    setProgress(null);
   };
   const remove = () =>
     ask({
@@ -78,6 +81,11 @@ export function ClipDetail({ id, onChanged, onDeleted }: { id: string; onChanged
         <Button testID="clip-to-phone" label={t('mobile.clip.toPhone')} icon="download-outline" onPress={() => void send('save')} disabled={!ready || action.busy} busy={task === 'save'} style={styles.action} />
         <Button testID="clip-share" label={t('mobile.clip.share')} icon="share-outline" variant="secondary" onPress={() => void send('share')} disabled={!ready || action.busy} busy={task === 'share'} style={styles.action} />
       </View>
+      {task && progress !== null && progress < 1 ? (
+        <AppText testID="clip-progress" variant="caption" muted accessibilityLiveRegion="polite" style={styles.progress}>
+          {t('mobile.clip.downloading', { percent: Math.round(progress * 100), size: formatBytes(clip.SizeBytes, i18n.language) })}
+        </AppText>
+      ) : null}
       <Section>
         <KeyValueRow label={t('mobile.clip.start')} value={formatDateTime(clip.StartUtc, i18n.language)} />
         <KeyValueRow label={t('events.length')} value={formatLength(clip.DurationMs)} />
@@ -152,4 +160,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1, minWidth: 180 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: spacing.lg, marginBottom: spacing.lg },
   action: { flexGrow: 1, flexBasis: 150 },
+  progress: { textAlign: 'center', marginTop: -spacing.sm, marginBottom: spacing.md, paddingHorizontal: spacing.lg },
 });

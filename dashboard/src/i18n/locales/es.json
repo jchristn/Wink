@@ -61,7 +61,8 @@
     "clips": "Clips",
     "ai": "IA",
     "timeline": "Cronología",
-    "general": "General"
+    "general": "General",
+    "motion": "Movimiento"
   },
   "status": {
     "active": "Activo",
@@ -1196,5 +1197,32 @@
     "failedClip": "Este clip no se pudo guardar.",
     "download": "Descargar",
     "availableUntil": "Disponible hasta el {{time}}"
+  },
+  "motion": {
+    "summary": "El movimiento reciente de cada cámara, y cuándo vio más cada una.",
+    "tabs": {
+      "label": "Vistas de movimiento",
+      "recent": "Reciente",
+      "heatmap": "Mapa de calor"
+    },
+    "between": "De {{from}} a {{to}}",
+    "showRange": "Mostrar todo el periodo",
+    "none": "Sin movimiento",
+    "noneHelp": "Ninguna cámara vio movimiento en este tiempo.",
+    "loadMore": "Cargar más",
+    "score": "Puntuación {{value}}",
+    "noPicture": "Sin imagen",
+    "heatmapLabel": "Movimiento por cámara y hora",
+    "heatmapHelp": "Las celdas más oscuras tuvieron más movimiento. Elija una celda para ver su movimiento.",
+    "cell": "{{camera}}, de {{from}} a {{to}}: {{events}}, {{seconds}} de movimiento",
+    "cellNone": "{{camera}}, de {{from}} a {{to}}: sin movimiento",
+    "events_one": "{{count}} evento",
+    "events_other": "{{count}} eventos",
+    "total": "Total",
+    "rowTotal": "{{events}}, {{seconds}} de movimiento",
+    "legend": "Segundos de movimiento",
+    "legendNone": "Ninguno",
+    "legendLess": "Menos",
+    "legendMore": "Más"
   }
 }

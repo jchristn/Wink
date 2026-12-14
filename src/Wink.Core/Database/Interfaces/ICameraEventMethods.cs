@@ -68,6 +68,18 @@ namespace Wink.Core.Database.Interfaces
         Task<EventSummary> SummarizeAsync(CameraEventQuery query, int bucketMinutes, CancellationToken token = default);
 
         /// <summary>
+        /// Measure motion per camera and time bucket. Every camera and every bucket is present, and only motion events count.
+        /// </summary>
+        /// <param name="fromUtc">Start of the first bucket, kept as given so that buckets can follow local hours. Null for 24 hours before the end.</param>
+        /// <param name="toUtc">End, or null for now.</param>
+        /// <param name="bucketMinutes">Bucket width in minutes, 1 to 10080.</param>
+        /// <param name="cameraId">Camera identifier, or null for every camera.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Heatmap.</returns>
+        /// <exception cref="ArgumentException">Thrown when the range is empty or needs more than 1000 buckets.</exception>
+        Task<EventHeatmap> HeatmapAsync(DateTime? fromUtc, DateTime? toUtc, int bucketMinutes, string? cameraId, CancellationToken token = default);
+
+        /// <summary>
         /// Check whether a camera had motion at any point in a time range.
         /// </summary>
         /// <param name="cameraId">Camera identifier.</param>

@@ -4,7 +4,9 @@
     "clips": "Clips",
     "more": "More",
     "expand": "Show labels",
-    "collapse": "Hide labels"
+    "collapse": "Hide labels",
+    "backToLive": "Back to Live",
+    "backToEvents": "Back to events"
   },
   "signIn": {
     "server": "Server address",
@@ -163,7 +165,8 @@
     "until": "Until {{time}}",
     "rename": "Rename",
     "deleteTitle": "Delete this clip?",
-    "deleteMessage": "{{name}} is deleted from the server. This cannot be undone."
+    "deleteMessage": "{{name}} is deleted from the server. This cannot be undone.",
+    "downloading": "Getting the video: {{percent}}% of {{size}}"
   },
   "clips": {
     "none": "No clips yet",
@@ -253,5 +256,10 @@
     "stillNone": "Keep only motion",
     "stillHours": "Keep {{time}}",
     "stillNeedsMotion": "Motion detection is off, so all video is kept."
+  },
+  "motion": {
+    "seconds": "{{value}} s",
+    "minutes": "{{value}} min",
+    "hours": "{{value}} h"
   }
 }
