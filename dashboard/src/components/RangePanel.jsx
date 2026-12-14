@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { formatLength } from '../i18n/formatters';
 import Icon from './Icon';
+import ShareClipModal from './ShareClipModal';
 import { ErrorBanner, Notice } from './States';
 import { clockTime, timeOnDay } from '../shared/localDay';
 import { videoWithin } from '../shared/playback';
@@ -27,7 +28,7 @@ function TimeField({ label, value, onCommit, disabled }) {
   );
 }
 
-/** What to do with the selected part of a day: save it as a clip, download it, or delete it. */
+/** What to do with the selected part of a day: save it as a clip, download it, share a public link to it, or delete it. */
 function RangePanel({ cameraId, dayKey, day, spans, selection, maxMinutes, onChange, onClose, onPlay, onDelete }) {
   const { t, locale } = useLocale();
   const { apiClient } = useAuth();
@@ -36,6 +37,7 @@ function RangePanel({ cameraId, dayKey, day, spans, selection, maxMinutes, onCha
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(null);
+  const [sharing, setSharing] = useState(null);
   const abort = useRef(null);
   useEffect(() => () => abort.current && abort.current.abort(), []);
   useEffect(() => {
@@ -63,10 +65,12 @@ function RangePanel({ cameraId, dayKey, day, spans, selection, maxMinutes, onCha
     return true;
   };
 
-  const save = async (download) => {
+  // `then` is 'download' or 'share' to do that with the clip once it is saved.
+  const save = async (then) => {
+    const download = then === 'download';
     abort.current = new AbortController();
     const { signal } = abort.current;
-    setBusy(download ? 'download' : 'save');
+    setBusy(then || 'save');
     setError(null);
     setSaved(null);
     try {
@@ -77,6 +81,8 @@ function RangePanel({ cameraId, dayKey, day, spans, selection, maxMinutes, onCha
       }
       setSaved(clip);
       setName('');
+      // The link works at once. Its page shows the video as soon as the clip is ready.
+      if (then === 'share') setSharing(clip);
     } catch (err) {
       if (err.name !== 'AbortError') setError(err);
     } finally {
@@ -110,13 +116,17 @@ function RangePanel({ cameraId, dayKey, day, spans, selection, maxMinutes, onCha
         {tooLong ? <span className="text-danger">{t('footage.tooLong', { time: formatLength(maxMinutes * 60000, locale) })}</span> : null}
       </p>
       <div className="button-row">
-        <button type="button" className="button button-primary" onClick={() => save(false)} disabled={!!busy || !video || tooLong}>
+        <button type="button" className="button button-primary" onClick={() => save(null)} disabled={!!busy || !video || tooLong}>
           <Icon name="scissors" />
           {busy === 'save' ? t('common.saving') : t('footage.saveClip')}
         </button>
-        <button type="button" className="button button-secondary" onClick={() => save(true)} disabled={!!busy || !video || tooLong}>
+        <button type="button" className="button button-secondary" onClick={() => save('download')} disabled={!!busy || !video || tooLong}>
           <Icon name="download" />
           {busy === 'download' ? t('footage.preparing') : t('footage.saveAndDownload')}
+        </button>
+        <button type="button" className="button button-secondary" onClick={() => save('share')} disabled={!!busy || !video || tooLong}>
+          <Icon name="share" />
+          {busy === 'share' ? t('common.working') : t('footage.shareLink')}
         </button>
         <button type="button" className="button button-secondary" onClick={() => onPlay(selection.from)} disabled={!video}>
           <Icon name="play" />
@@ -133,6 +143,7 @@ function RangePanel({ cameraId, dayKey, day, spans, selection, maxMinutes, onCha
         </Notice>
       ) : null}
       {error ? <ErrorBanner error={error} titleKey="footage.clipFailed" /> : null}
+      <ShareClipModal clip={sharing} onClose={() => setSharing(null)} />
     </section>
   );
 }

@@ -211,6 +211,14 @@ namespace Test.Shared
                 await db.Clips.RenameAsync(clip.Id, "Delivery", ct).ConfigureAwait(false);
                 clip = (await db.Clips.ReadAsync(clip.Id, ct).ConfigureAwait(false))!;
                 Check.True(clip.Name == "Delivery" && clip.Status == ClipStatusEnum.Processing && clip.StartUtc == start, "clip");
+                Check.True(clip.ShareToken == null && clip.SharedUtc == null, "not shared");
+                await db.Clips.ShareAsync(clip.Id, "share-key-0123456789", ct).ConfigureAwait(false);
+                Clip? shared = await db.Clips.ReadByShareTokenAsync("share-key-0123456789", ct).ConfigureAwait(false);
+                Check.True(shared != null && shared.Id == clip.Id && shared.SharedUtc != null && shared.Name == "Delivery", "found by its link");
+                Check.True(await db.Clips.ReadByShareTokenAsync("share-key-other", ct).ConfigureAwait(false) == null, "another link finds nothing");
+                await db.Clips.ShareAsync(clip.Id, null, ct).ConfigureAwait(false);
+                clip = (await db.Clips.ReadAsync(clip.Id, ct).ConfigureAwait(false))!;
+                Check.True(clip.ShareToken == null && clip.SharedUtc == null && await db.Clips.ReadByShareTokenAsync("share-key-0123456789", ct).ConfigureAwait(false) == null, "no longer shared");
                 await db.Cameras.DeleteAsync(camera.Id, ct).ConfigureAwait(false);
                 Check.Equal(1L, await db.Clips.CountAsync(new ClipQuery { CameraId = camera.Id, Status = ClipStatusEnum.Processing }, ct).ConfigureAwait(false), "clip kept");
                 Check.Equal(3000000000L, await db.Clips.TotalBytesAsync(ct).ConfigureAwait(false), "clip bytes");

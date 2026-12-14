@@ -178,6 +178,41 @@ namespace Test.Shared
                     Check.True(download.Content.Headers.ContentDisposition?.FileNameStar == "Café \"parcel\".mp4", "file name");
                 }
 
+                // A public link works without signing in, and stops when the clip is no longer shared.
+                await f.ExpectAsync(HttpMethod.Post, "/api/v1/clips/" + clip.Id + "/share", null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+                Clip shared = await f.JsonAsync<Clip>(HttpMethod.Post, "/api/v1/clips/" + clip.Id + "/share", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(shared.ShareToken != null && shared.ShareToken.Length >= 32 && shared.SharedUtc != null, "shared");
+                Clip again = await f.JsonAsync<Clip>(HttpMethod.Post, "/api/v1/clips/" + clip.Id + "/share", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.Equal(shared.ShareToken, again.ShareToken, "sharing again keeps the link");
+                SharedClip page = await f.JsonAsync<SharedClip>(HttpMethod.Get, "/api/v1/shared/" + shared.ShareToken, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(page.Name == clip.Name && page.CameraName == camera.Name && page.Status == ClipStatusEnum.Ready && page.SizeBytes == clip.SizeBytes && page.VideoUrl == "/api/v1/shared/" + shared.ShareToken + "/clip.mp4", "public page");
+                string shareKey = shared.ShareToken ?? String.Empty;
+                string video = page.VideoUrl ?? String.Empty;
+                using (HttpResponseMessage download = await f.Http.GetAsync(video + "?download=true", ct).ConfigureAwait(false))
+                {
+                    Check.Equal(HttpStatusCode.OK, download.StatusCode, "public download");
+                    Check.Equal(clip.SizeBytes, download.Content.Headers.ContentLength, "public download size");
+                    Check.True(download.Content.Headers.ContentDisposition?.FileNameStar == "Café \"parcel\".mp4", "public file name");
+                }
+
+                using (HttpRequestMessage part = new HttpRequestMessage(HttpMethod.Get, video))
+                {
+                    part.Headers.Range = new RangeHeaderValue(0, 99);
+                    using (HttpResponseMessage partial = await f.Http.SendAsync(part, ct).ConfigureAwait(false))
+                    {
+                        Check.Equal(HttpStatusCode.PartialContent, partial.StatusCode, "a player can seek");
+                    }
+                }
+
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/" + shareKey.Substring(0, 31) + "x", null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/short", null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                Clip unshared = await f.JsonAsync<Clip>(HttpMethod.Delete, "/api/v1/clips/" + clip.Id + "/share", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(unshared.ShareToken == null && unshared.SharedUtc == null, "unshared");
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/" + shared.ShareToken, null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, video, null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                Clip reshared = await f.JsonAsync<Clip>(HttpMethod.Post, "/api/v1/clips/" + clip.Id + "/share", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(reshared.ShareToken != null && reshared.ShareToken != shared.ShareToken, "sharing again makes a new link");
+
                 await f.ExpectAsync(HttpMethod.Post, "/api/v1/clips", admin, new ClipCreateRequest { CameraId = camera.Id, StartUtc = start.AddDays(-2), EndUtc = start.AddDays(-2).AddMinutes(1) }, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Delete, "/api/v1/recordings", admin, null, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
                 DeleteResult deleted = await f.JsonAsync<DeleteResult>(HttpMethod.Delete, "/api/v1/recordings?cameraId=" + camera.Id + "&toUtc=" + start.AddSeconds(9).ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
@@ -200,6 +235,7 @@ namespace Test.Shared
                 Check.Equal(2, await f.Server.Context.Retention.RunAsync(ct).ConfigureAwait(false), "expired");
                 await f.ExpectAsync(HttpMethod.Get, "/api/v1/clips/" + clip.Id, admin, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/" + reshared.ShareToken, null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
             }
         }
 

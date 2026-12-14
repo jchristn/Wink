@@ -1002,7 +1002,7 @@
     "scroll": "Bahagian hari yang ditunjukkan",
     "timeline": "Waktu",
     "legendVideo": "Video",
-    "hint": "Klik atau seret untuk pergi ke sesuatu saat. Kekunci anak panah bergerak 10 saat.",
+    "hint": "Klik untuk pergi ke satu saat, atau seret merentasi garis masa untuk memilih bahagian untuk disimpan atau dikongsi. Kekunci anak panah bergerak 10 saat.",
     "dayEvents": "Peristiwa pada hari ini",
     "noEvents": "Tiada apa-apa berlaku.",
     "select": "Pilih satu bahagian",
@@ -1018,6 +1018,7 @@
     "tooLong": "Klip boleh berdurasi paling lama {{time}}.",
     "saveClip": "Simpan klip",
     "saveAndDownload": "Simpan dan muat turun",
+    "shareLink": "Kongsi pautan",
     "preparing": "Sedang disediakan...",
     "playSelection": "Main dari mula",
     "clipSaved": "Klip disimpan",
@@ -1049,7 +1050,11 @@
     "size": "Saiz",
     "expires": "Dipadam",
     "savedBy": "Disimpan oleh",
-    "openFootage": "Buka dalam Rakaman"
+    "openFootage": "Buka dalam Rakaman",
+    "share": "Kongsi",
+    "shareLink": "Pautan awam",
+    "shared": "Dikongsi",
+    "sharedHelp": "Sesiapa yang mempunyai pautan awam boleh menonton dan memuat turun klip ini."
   },
   "ai": {
     "title": "AI",
@@ -1128,5 +1133,27 @@
       "WorkspaceWrite": "Ubah fail dalam foldernya",
       "Unrestricted": "Apa-apa sahaja, tanpa bertanya"
     }
+  },
+  "share": {
+    "title": "Kongsi klip",
+    "stop": "Berhenti berkongsi",
+    "making": "Membuat pautan…",
+    "failed": "Pautan tidak dapat dibuat",
+    "link": "Pautan awam",
+    "copy": "Salin pautan",
+    "open": "Buka",
+    "help": "Sesiapa yang mempunyai pautan ini boleh menonton dan memuat turun klip tanpa log masuk. Ia berfungsi sehingga anda berhenti berkongsi atau memadam klip.",
+    "expires": "Klip akan dipadam pada {{time}}.",
+    "processing": "Klip masih disimpan. Video akan muncul di halaman apabila sedia.",
+    "outside": "Orang di luar rangkaian rumah anda hanya boleh membuka pautan jika Wink boleh dicapai dari internet.",
+    "pageTitle": "Klip dikongsi",
+    "goneTitle": "Pautan ini tidak berfungsi lagi",
+    "goneHelp": "Klip telah dipadam atau tidak lagi dikongsi. Minta pautan baharu daripada orang yang menghantarnya.",
+    "loadFailed": "Klip tidak dapat dimuatkan",
+    "loadFailedHelp": "Semak sambungan anda dan muat semula halaman.",
+    "preparing": "Menyediakan video…",
+    "failedClip": "Klip ini tidak dapat disimpan.",
+    "download": "Muat turun",
+    "availableUntil": "Tersedia sehingga {{time}}"
   }
 }

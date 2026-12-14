@@ -11,6 +11,7 @@ namespace Wink.Server.Services
     using Wink.Core.Models;
     using Wink.Core.Settings;
     using Wink.Server.Classes;
+    using Wink.Server.Routes;
     using SyslogLogging;
     using WatsonWebserver.Core;
 
@@ -169,9 +170,10 @@ namespace Wink.Server.Services
             {
                 if (!_Settings().RequestHistory.Enable) return;
 
-                // Media links hold a ticket in the path, and a live viewer asks for a file every second.
+                // Media links and public links hold a key in the path, and a live viewer asks for a file every second.
                 string requested = context.Request.Url.RawWithoutQuery ?? String.Empty;
                 if (requested.StartsWith(MediaTicketService.BasePath, StringComparison.OrdinalIgnoreCase)) return;
+                if (requested.StartsWith(ShareRoutes.BasePath, StringComparison.OrdinalIgnoreCase)) return;
 
                 RequestHistoryEntry entry = Build(context, _Settings().RequestHistory);
                 if (!_Queue.Writer.TryWrite(entry)) Interlocked.Increment(ref _Dropped);

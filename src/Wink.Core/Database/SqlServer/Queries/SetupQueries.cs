@@ -130,6 +130,12 @@ namespace Wink.Core.Database.SqlServer.Queries
                     "IF OBJECT_ID(N'dbo.requesthistoryheaders', N'U') IS NULL CREATE TABLE dbo.requesthistoryheaders (entryid NVARCHAR(64) NOT "
                     + "NULL, direction NVARCHAR(16) NOT NULL, ordinal INT NOT NULL, name NVARCHAR(256) NOT NULL, value NVARCHAR(MAX) NOT NULL, "
                     + "PRIMARY KEY (entryid, direction, ordinal))"
+                }),
+                new SchemaMigration(2, "Public links to clips", new List<string>
+                {
+                    "IF COL_LENGTH(N'dbo.clips', N'sharetoken') IS NULL ALTER TABLE dbo.clips ADD sharetoken NVARCHAR(64) NULL, sharedutc DATETIME2(7) NULL",
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'uq_clips_sharetoken') CREATE UNIQUE INDEX uq_clips_sharetoken ON dbo.clips (sharetoken) "
+                    + "WHERE sharetoken IS NOT NULL"
                 })
             };
         }

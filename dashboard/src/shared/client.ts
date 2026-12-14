@@ -8,6 +8,7 @@ import type {
   CameraSignIn,
   Clip,
   ClipCreate,
+  SharedClip,
   DiscoveryStatus,
   EnumerationResult,
   Health,
@@ -350,6 +351,21 @@ export class WinkClient {
 
   linkClip(id: string): Promise<MediaLink> {
     return this.request('POST', '/api/v1/clips/' + encodeURIComponent(id) + '/link');
+  }
+
+  /** Make a public link to a clip. A clip that is already shared keeps its link. */
+  shareClip(id: string): Promise<Clip> {
+    return this.request('POST', '/api/v1/clips/' + encodeURIComponent(id) + '/share');
+  }
+
+  /** Stop sharing a clip. Its public link stops working at once. */
+  unshareClip(id: string): Promise<Clip> {
+    return this.request('DELETE', '/api/v1/clips/' + encodeURIComponent(id) + '/share');
+  }
+
+  /** Open a public link. Needs no sign-in. */
+  getSharedClip(key: string, signal?: AbortSignal): Promise<SharedClip> {
+    return this.request('GET', '/api/v1/shared/' + encodeURIComponent(key), { auth: false, signal });
   }
 
   // AI connections

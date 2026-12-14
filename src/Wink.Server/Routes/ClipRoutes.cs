@@ -53,6 +53,13 @@ namespace Wink.Server.Routes
             routes.Add(HttpMethod.POST, BasePath + "/{id}/link", RequestTypeEnum.Authenticated, LinkAsync,
                 RouteRegistrar.Meta("linkClip", "Get a link to a clip", Tag, "Returns a temporary link to the MP4 file. Add ?download=true to the link to save the file.")
                     .WithResponse(200, RouteRegistrar.Json("Link.", typeof(MediaLink))).WithResponse(409, RouteRegistrar.Error("The clip is not ready.")));
+            routes.Add(HttpMethod.POST, BasePath + "/{id}/share", RequestTypeEnum.Authenticated, ShareAsync,
+                RouteRegistrar.Meta("shareClip", "Share a clip", Tag, "Makes a public link to the clip. Anyone with the link can watch and download the clip without signing in, at "
+                    + ShareRoutes.PagePath + "{ShareToken} on the dashboard. A clip that is already shared keeps its link. A clip can be shared while it is being saved.")
+                    .WithResponse(200, RouteRegistrar.Json("Clip, with ShareToken.", typeof(Clip))).WithResponse(400, RouteRegistrar.Error("The clip could not be saved.")).WithResponse(404, RouteRegistrar.Error("Not found.")));
+            routes.Add(HttpMethod.DELETE, BasePath + "/{id}/share", RequestTypeEnum.Authenticated, UnshareAsync,
+                RouteRegistrar.Meta("unshareClip", "Stop sharing a clip", Tag, "The public link stops working at once. Sharing the clip again makes a new link.")
+                    .WithResponse(200, RouteRegistrar.Json("Clip, without ShareToken.", typeof(Clip))).WithResponse(404, RouteRegistrar.Error("Not found.")));
         }
 
         #endregion
@@ -102,6 +109,18 @@ namespace Wink.Server.Routes
             Clip clip = await FindAsync(context).ConfigureAwait(false);
             if (clip.Status != ClipStatusEnum.Ready) throw ApiException.Conflict(clip.Status == ClipStatusEnum.Failed ? "This clip could not be saved." : "This clip is still being saved.");
             await RouteHelpers.JsonAsync(context, 200, Server.Tickets.Create(RouteHelpers.Context(context), MediaTicketKindEnum.Clip, clip.CameraId, clip.Id, "/clip.mp4", "video/mp4")).ConfigureAwait(false);
+        }
+
+        private async Task ShareAsync(HttpContextBase context)
+        {
+            Clip clip = await Server.Clips.ShareAsync(await FindAsync(context).ConfigureAwait(false), context.Token).ConfigureAwait(false);
+            await RouteHelpers.JsonAsync(context, 200, await PrepareAsync(context, clip).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private async Task UnshareAsync(HttpContextBase context)
+        {
+            Clip clip = await Server.Clips.UnshareAsync(await FindAsync(context).ConfigureAwait(false), context.Token).ConfigureAwait(false);
+            await RouteHelpers.JsonAsync(context, 200, await PrepareAsync(context, clip).ConfigureAwait(false)).ConfigureAwait(false);
         }
 
         #endregion

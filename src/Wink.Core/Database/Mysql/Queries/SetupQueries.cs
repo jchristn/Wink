@@ -82,6 +82,10 @@ namespace Wink.Core.Database.Mysql.Queries
                     + "INDEX idx_requesthistory_createdutc (createdutc), INDEX idx_requesthistory_principalid (principalid))",
                     "CREATE TABLE IF NOT EXISTS requesthistoryheaders (entryid VARCHAR(64) NOT NULL, direction VARCHAR(16) NOT NULL, ordinal INT "
                     + "NOT NULL, name VARCHAR(256) NOT NULL, value LONGTEXT NOT NULL, PRIMARY KEY (entryid, direction, ordinal))"
+                }),
+                new SchemaMigration(2, "Public links to clips", new List<string>
+                {
+                    "ALTER TABLE clips ADD COLUMN sharetoken VARCHAR(64) NULL, ADD COLUMN sharedutc DATETIME(6) NULL, ADD UNIQUE INDEX uq_clips_sharetoken (sharetoken)"
                 })
             };
         }

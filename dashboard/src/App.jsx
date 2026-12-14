@@ -23,6 +23,7 @@ import ApiExplorerView from './views/ApiExplorerView';
 import SettingsView from './views/SettingsView';
 import ServerInfoView from './views/ServerInfoView';
 import NotFoundView from './views/NotFoundView';
+import SharedClipView from './views/SharedClipView';
 
 function FullPageLoading() {
   const { t } = useTranslation();
@@ -89,6 +90,7 @@ export function AppRoutes() {
         <Route path="server" element={<ServerInfoView />} />
         <Route path="*" element={<NotFoundView />} />
       </Route>
+      <Route path="/share/:key" element={<SharedClipView />} />
       <Route path="/" element={<Navigate to="/dashboard/home" replace />} />
       <Route path="*" element={<Navigate to="/dashboard/home" replace />} />
     </Routes>

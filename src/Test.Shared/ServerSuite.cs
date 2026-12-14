@@ -59,8 +59,12 @@ namespace Test.Shared
                 string path = parts[1];
                 Check.True(openApi.Contains("\"" + path + "\""), path + " is documented");
                 if (open.Contains(path) || (parts[0] == "POST" && path == "/v1.0/token")) continue;
-                string url = path.Replace("{id}", "x").Replace("{ticket}", "x").Replace("{file}", "x");
-                await f.ExpectAsync(new HttpMethod(parts[0]), url, null, null, HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+                string url = path.Replace("{id}", "x").Replace("{ticket}", "x").Replace("{file}", "x").Replace("{key}", "x");
+
+                // Public links to clips need no sign-in: an unknown link is not found.
+                bool shared = path.StartsWith("/api/v1/shared/", StringComparison.Ordinal);
+                await f.ExpectAsync(new HttpMethod(parts[0]), url, null, null, shared ? HttpStatusCode.NotFound : HttpStatusCode.Unauthorized, ct).ConfigureAwait(false);
+                if (shared) continue;
                 closed++;
             }
 

@@ -24,3 +24,14 @@ if (typeof HTMLMediaElement !== 'undefined') {
   };
   HTMLMediaElement.prototype.pause = function pause() {};
 }
+
+// jsdom has no pointer events. Mouse events carry the same position and button.
+if (!window.PointerEvent) {
+  window.PointerEvent = class PointerEvent extends MouseEvent {
+    constructor(type, init = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 1;
+      this.pointerType = init.pointerType ?? 'mouse';
+    }
+  };
+}

@@ -139,6 +139,29 @@ describe('timeline', () => {
     expect(view.to - view.from).toBe(43200000);
   });
 
+  it('goes to a moment on a click, and selects a part on a drag', () => {
+    // A track 1000 pixels wide shows the whole day: one pixel is 86.4 seconds.
+    const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 1000, height: 40, right: 1000, bottom: 40 });
+    HTMLElement.prototype.setPointerCapture = vi.fn();
+    try {
+      show(<DayTimeline {...props} />, null);
+      const track = screen.getByRole('slider', { name: 'Time of day' });
+      fireEvent.pointerDown(track, { button: 0, clientX: 500, pointerId: 1 });
+      fireEvent.pointerUp(track, { clientX: 500, pointerId: 1 });
+      expect(props.onSeek).toHaveBeenLastCalledWith(from + 43200000);
+      expect(props.onSelect).not.toHaveBeenCalled();
+
+      fireEvent.pointerDown(track, { button: 0, clientX: 300, pointerId: 1 });
+      fireEvent.pointerMove(track, { clientX: 200, pointerId: 1 });
+      fireEvent.pointerUp(track, { clientX: 200, pointerId: 1 });
+      expect(props.onSelect).toHaveBeenLastCalledWith({ from: from + 17280000, to: from + 25920000 });
+      expect(props.onSeek).toHaveBeenCalledTimes(1);
+    } finally {
+      box.mockRestore();
+      delete HTMLElement.prototype.setPointerCapture;
+    }
+  });
+
   it('moves each end of the selection, but never past the other', () => {
     show(<DayTimeline {...props} selection={{ from: from + 10000, to: from + 11000 }} />, null);
     fireEvent.keyDown(screen.getByRole('slider', { name: 'Start of the selection' }), { key: 'ArrowRight' });
@@ -162,6 +185,15 @@ describe('selection', () => {
     click('Save clip');
     await waitFor(() => expect(api.createClip).toHaveBeenCalledWith({ CameraId: 'cam_1', StartUtc: new Date(from + 60000).toISOString(), EndUtc: new Date(from + 120000).toISOString(), Name: 'Visitors' }));
     expect(await screen.findByRole('link', { name: 'Open clips' })).toBeInTheDocument();
+  });
+
+  it('saves the part as a clip and shows its public link', async () => {
+    const api = client({ createClip: vi.fn(async () => ({ Id: 'clp_1', Name: 'Front door', CameraName: 'Front door', Status: 'Processing' })), shareClip: vi.fn(async () => ({ Id: 'clp_1', Name: 'Front door', CameraName: 'Front door', Status: 'Processing', ShareToken: 'abcdefghijklmnopqrstuvwxyz012345' })) });
+    panel(api);
+    click('Share link');
+    await waitFor(() => expect(api.shareClip).toHaveBeenCalledWith('clp_1'));
+    expect(await screen.findByDisplayValue('http://localhost:3000/share/abcdefghijklmnopqrstuvwxyz012345')).toBeInTheDocument();
+    expect(screen.getByText(/still being saved/)).toBeInTheDocument();
   });
 
   it('takes typed times, and midnight as the end of the day', () => {

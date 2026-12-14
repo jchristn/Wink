@@ -1,3 +1,5 @@
+import { dashboardUrl } from './dashboardUrl';
+
 const POLL_MS = 1500;
 const GIVE_UP_MS = 15 * 60000;
 
@@ -25,4 +27,9 @@ export async function downloadClip(apiClient, id) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+/** Address of the public page of a shared clip, on the address the dashboard was opened on. */
+export function shareUrl(shareToken, location = window.location) {
+  return dashboardUrl(location) + '/share/' + encodeURIComponent(shareToken);
 }

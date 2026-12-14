@@ -1013,7 +1013,7 @@
     "scroll": "Part of the day shown",
     "timeline": "Time of day",
     "legendVideo": "Video",
-    "hint": "Click or drag to go to a moment. Arrow keys move 10 seconds.",
+    "hint": "Click to go to a moment, or drag across the timeline to select a part to save or share. Arrow keys move 10 seconds.",
     "dayEvents": "Events of this day",
     "noEvents": "Nothing happened.",
     "select": "Select a part",
@@ -1029,6 +1029,7 @@
     "tooLong": "A clip can be at most {{time}} long.",
     "saveClip": "Save clip",
     "saveAndDownload": "Save and download",
+    "shareLink": "Share link",
     "preparing": "Preparing...",
     "playSelection": "Play from start",
     "clipSaved": "Clip saved",
@@ -1060,7 +1061,11 @@
     "size": "Size",
     "expires": "Deleted",
     "savedBy": "Saved by",
-    "openFootage": "Open in Footage"
+    "openFootage": "Open in Footage",
+    "share": "Share",
+    "shareLink": "Public link",
+    "shared": "Shared",
+    "sharedHelp": "Anyone with the public link can watch and download this clip."
   },
   "ai": {
     "title": "AI",
@@ -1139,5 +1144,27 @@
       "WorkspaceWrite": "Change files in its folder",
       "Unrestricted": "Anything, without asking"
     }
+  },
+  "share": {
+    "title": "Share clip",
+    "stop": "Stop sharing",
+    "making": "Making a link…",
+    "failed": "The link could not be made",
+    "link": "Public link",
+    "copy": "Copy link",
+    "open": "Open",
+    "help": "Anyone with this link can watch and download the clip without signing in. It works until you stop sharing it or delete the clip.",
+    "expires": "The clip is deleted on {{time}}.",
+    "processing": "The clip is still being saved. The video appears on the page when it is ready.",
+    "outside": "People outside your home network can open the link only if Wink can be reached from the internet.",
+    "pageTitle": "Shared clip",
+    "goneTitle": "This link no longer works",
+    "goneHelp": "The clip was deleted or is no longer shared. Ask the person who sent it for a new link.",
+    "loadFailed": "The clip could not be loaded",
+    "loadFailedHelp": "Check your connection and reload the page.",
+    "preparing": "Preparing the video…",
+    "failedClip": "This clip could not be saved.",
+    "download": "Download",
+    "availableUntil": "Available until {{time}}"
   }
 }

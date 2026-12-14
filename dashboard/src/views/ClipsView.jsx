@@ -8,6 +8,7 @@ import ResourceView from '../components/ResourceView';
 import Modal from '../components/Modal';
 import Icon from '../components/Icon';
 import StatusBadge from '../components/StatusBadge';
+import ShareClipModal from '../components/ShareClipModal';
 import { ClipPlayer } from '../components/VideoPlayer';
 import useCameras from '../hooks/useCameras';
 import useRemote from '../hooks/useRemote';
@@ -20,7 +21,7 @@ const STATUSES = ['Ready', 'Processing', 'Failed'];
 const BUSY_MS = 2000;
 const IDLE_MS = 30000;
 
-/** Saved clips: watch, rename, download, and delete. */
+/** Saved clips: watch, rename, download, share, and delete. */
 function ClipsView() {
   const { t, locale } = useLocale();
   const { apiClient } = useAuth();
@@ -28,6 +29,11 @@ function ClipsView() {
   const { cameras } = useCameras();
   const info = useRemote(() => apiClient.getServerInfo(), [apiClient]).data;
   const [playing, setPlaying] = useState(null);
+  const [sharing, setSharing] = useState(null);
+  // Sharing changes a clip: the list shows the change at once, before it loads again.
+  const [shared, setShared] = useState({});
+  const withShare = (c) => (c.Id in shared ? { ...c, ShareToken: shared[c.Id] } : c);
+  const changed = (clip) => setShared((all) => ({ ...all, [clip.Id]: clip.ShareToken || null }));
 
   const download = async (clip) => {
     try {
@@ -74,6 +80,12 @@ function ClipsView() {
               </button>
               <span>
                 <strong>{c.Name}</strong>
+                {withShare(c).ShareToken ? (
+                  <span className="clip-shared" title={t('clips.sharedHelp')}>
+                    <Icon name="share" size={14} />
+                    {t('clips.shared')}
+                  </span>
+                ) : null}
                 {c.Status === 'Failed' ? <span className="text-danger clip-error">{c.StatusMessage || t('clips.failed')}</span> : null}
               </span>
             </span>
@@ -89,7 +101,8 @@ function ClipsView() {
       ]}
       extraActions={(c) => [
         { id: 'play', label: t('clips.play'), icon: 'play', disabled: c.Status !== 'Ready', onClick: () => setPlaying(c) },
-        { id: 'download', label: t('clips.download'), icon: 'download', disabled: c.Status !== 'Ready', onClick: () => download(c) }
+        { id: 'download', label: t('clips.download'), icon: 'download', disabled: c.Status !== 'Ready', onClick: () => download(c) },
+        { id: 'share', label: withShare(c).ShareToken ? t('clips.shareLink') : t('clips.share'), icon: 'share', disabled: c.Status === 'Failed', onClick: () => setSharing(withShare(c)) }
       ]}
     >
       <Modal
@@ -105,6 +118,10 @@ function ClipsView() {
                 <Icon name="history" />
                 {t('clips.openFootage')}
               </Link>
+              <button type="button" className="button button-secondary" onClick={() => setSharing(withShare(playing))}>
+                <Icon name="share" />
+                {t('clips.share')}
+              </button>
               <button type="button" className="button button-primary" onClick={() => download(playing)}>
                 <Icon name="download" />
                 {t('clips.download')}
@@ -115,6 +132,7 @@ function ClipsView() {
       >
         {playing ? <ClipPlayer clipId={playing.Id} label={playing.Name} /> : null}
       </Modal>
+      <ShareClipModal clip={sharing} onClose={() => setSharing(null)} onChange={changed} />
     </ResourceView>
   );
 }

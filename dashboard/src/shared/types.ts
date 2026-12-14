@@ -191,7 +191,24 @@ export interface Clip {
   CreatedBy: string | null;
   /** When the clip is deleted. Null when it is kept for good. */
   ExpiresUtc: string | null;
+  /** Key of the public link. Null when the clip is not shared. */
+  ShareToken?: string | null;
+  SharedUtc?: string | null;
   CreatedUtc: string;
+}
+
+/** What a public link shows of a clip. Anyone with the link can open it, without signing in. */
+export interface SharedClip {
+  Name: string;
+  CameraName: string;
+  StartUtc: string;
+  EndUtc: string;
+  DurationMs: number;
+  SizeBytes: number;
+  Status: ClipStatus;
+  ExpiresUtc: string | null;
+  /** The video, relative to the server. Null until the clip is ready. */
+  VideoUrl: string | null;
 }
 
 export interface ClipCreate {

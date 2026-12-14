@@ -128,7 +128,7 @@ def collection(spec):
                 "description": op.get("description", ""),
                 "url": {"raw": "{{base_url}}/" + "/".join(parts), "host": ["{{base_url}}"], "path": parts, "query": query, "variable": variables},
             }
-            if (method, path) in OPEN or tag["name"] == "Media":
+            if (method, path) in OPEN or tag["name"] in ("Media", "Shared clips"):
                 request["auth"] = {"type": "noauth"}
             body = media(op.get("requestBody"))
             if body:

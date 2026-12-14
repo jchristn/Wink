@@ -154,6 +154,7 @@ namespace Wink.Server
             new AiRoutes(_Context).Register(_Routes);
             new EventRoutes(_Context).Register(_Routes);
             new MediaRoutes(_Context).Register(_Routes);
+            new ShareRoutes(_Context).Register(_Routes);
             new SettingsRoutes(_Context).Register(_Routes);
             new RequestHistoryRoutes(_Context).Register(_Routes);
 
@@ -277,6 +278,7 @@ namespace Wink.Server
                 AddTag(openApi, "Events", "Motion and connection events.");
                 AddTag(openApi, "Media", "Temporary links to video and pictures.");
                 AddTag(openApi, "Clips", "Parts of recordings that were saved.");
+                AddTag(openApi, "Shared clips", "Public links to clips. They need no sign-in.");
                 AddTag(openApi, "Identity", "Users, API keys, and sessions.");
                 AddTag(openApi, "AI", "AI endpoints and harnesses for later use.");
                 AddTag(openApi, "Audit", "Security events.");

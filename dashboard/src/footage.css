@@ -482,6 +482,114 @@
   font-size: var(--fs-sm);
 }
 
+.clip-shared {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+
+/* The public link of a clip. */
+.share-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.share-link-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.share-link-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+/* The page that people open from a public link. */
+.shared-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shared-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.shared-logo {
+  height: 32px;
+}
+
+.shared-utilities {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shared-main {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.shared-header h1 {
+  margin: 0 0 var(--space-1);
+  font-size: 22px;
+}
+
+.shared-header p {
+  margin: 0;
+}
+
+.shared-video {
+  border-radius: var(--radius-lg);
+}
+
+.shared-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.shared-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+}
+
+.shared-message h1 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+@media (max-width: 600px) {
+  .share-link-row {
+    flex-wrap: wrap;
+  }
+  .share-link-row input {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 1100px) {
   .footage-layout {
     grid-template-columns: minmax(0, 1fr);

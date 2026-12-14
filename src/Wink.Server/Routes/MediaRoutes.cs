@@ -136,7 +136,14 @@ namespace Wink.Server.Routes
             await SendVideoAsync(context, file, recording!.Id).ConfigureAwait(false);
         }
 
-        private static async Task SendVideoAsync(HttpContextBase context, string file, string name)
+        /// <summary>
+        /// Send an MP4 file, or the byte range the request asks for. With ?download=true the browser saves it.
+        /// </summary>
+        /// <param name="context">HTTP context.</param>
+        /// <param name="file">Full path of the file.</param>
+        /// <param name="name">File name to save it as, without the extension.</param>
+        /// <returns>Task.</returns>
+        internal static async Task SendVideoAsync(HttpContextBase context, string file, string name)
         {
             using (FileStream stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 65536, true))
             {

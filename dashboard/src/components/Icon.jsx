@@ -57,6 +57,7 @@ const PATHS = {
   columns: 'M4 4h16v16H4z M10 4v16 M15 4v16',
   filter: 'M3 5h18l-7 8v6l-4 2v-8z',
   external: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+  share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M8.6 13.5l6.8 4 M15.4 6.5l-6.8 4',
   arrowUp: 'M12 19V5 M6 11l6-6 6 6',
   arrowDown: 'M12 5v14 M6 13l6 6 6-6',
   duplicate: 'M8 8h12v12H8z M4 16V4h12',

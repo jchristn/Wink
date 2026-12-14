@@ -96,6 +96,17 @@ namespace Wink.Core.Models
         public string? CreatedBy { get; set; } = null;
 
         /// <summary>
+        /// Key of the public link to the clip, or null when the clip is not shared. Anyone with the link can watch and
+        /// download the clip, without signing in.
+        /// </summary>
+        public string? ShareToken { get; set; } = null;
+
+        /// <summary>
+        /// When the clip was shared, or null when it is not shared.
+        /// </summary>
+        public DateTime? SharedUtc { get; set; } = null;
+
+        /// <summary>
         /// When the clip is removed, from Clips.RetentionDays in settings. Null when clips are kept for good. Not stored.
         /// </summary>
         public DateTime? ExpiresUtc { get; set; } = null;

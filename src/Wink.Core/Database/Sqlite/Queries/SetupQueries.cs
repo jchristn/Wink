@@ -92,6 +92,12 @@ namespace Wink.Core.Database.Sqlite.Queries
                     "CREATE INDEX IF NOT EXISTS idx_requesthistory_principalid ON requesthistory (principalid)",
                     "CREATE TABLE IF NOT EXISTS requesthistoryheaders (entryid TEXT NOT NULL, direction TEXT NOT NULL, ordinal INTEGER NOT NULL, "
                     + "name TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (entryid, direction, ordinal))"
+                }),
+                new SchemaMigration(2, "Public links to clips", new List<string>
+                {
+                    "ALTER TABLE clips ADD COLUMN sharetoken TEXT NULL",
+                    "ALTER TABLE clips ADD COLUMN sharedutc TEXT NULL",
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_clips_sharetoken ON clips (sharetoken)"
                 })
             };
         }

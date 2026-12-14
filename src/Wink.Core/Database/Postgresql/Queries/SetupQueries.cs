@@ -97,6 +97,12 @@ namespace Wink.Core.Database.Postgresql.Queries
                     "CREATE INDEX IF NOT EXISTS idx_requesthistory_principalid ON requesthistory (principalid)",
                     "CREATE TABLE IF NOT EXISTS requesthistoryheaders (entryid VARCHAR(64) NOT NULL, direction VARCHAR(16) NOT NULL, ordinal "
                     + "INTEGER NOT NULL, name VARCHAR(256) NOT NULL, value TEXT NOT NULL, PRIMARY KEY (entryid, direction, ordinal))"
+                }),
+                new SchemaMigration(2, "Public links to clips", new List<string>
+                {
+                    "ALTER TABLE clips ADD COLUMN IF NOT EXISTS sharetoken VARCHAR(64) NULL",
+                    "ALTER TABLE clips ADD COLUMN IF NOT EXISTS sharedutc TIMESTAMPTZ NULL",
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_clips_sharetoken ON clips (sharetoken)"
                 })
             };
         }

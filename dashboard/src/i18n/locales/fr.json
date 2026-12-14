@@ -1017,7 +1017,7 @@
     "scroll": "Partie du jour affichée",
     "timeline": "Heure du jour",
     "legendVideo": "Vidéo",
-    "hint": "Cliquez ou faites glisser pour aller à un moment. Les flèches déplacent de 10 secondes.",
+    "hint": "Cliquez pour aller à un moment, ou faites glisser sur la frise pour sélectionner une partie à enregistrer ou partager. Les flèches avancent de 10 secondes.",
     "dayEvents": "Événements de ce jour",
     "noEvents": "Il ne s'est rien passé.",
     "select": "Sélectionner une partie",
@@ -1033,6 +1033,7 @@
     "tooLong": "Un clip peut durer au plus {{time}}.",
     "saveClip": "Enregistrer le clip",
     "saveAndDownload": "Enregistrer et télécharger",
+    "shareLink": "Partager un lien",
     "preparing": "Préparation...",
     "playSelection": "Lire depuis le début",
     "clipSaved": "Clip enregistré",
@@ -1064,7 +1065,11 @@
     "size": "Taille",
     "expires": "Suppression",
     "savedBy": "Enregistré par",
-    "openFootage": "Ouvrir dans Enregistrements"
+    "openFootage": "Ouvrir dans Enregistrements",
+    "share": "Partager",
+    "shareLink": "Lien public",
+    "shared": "Partagé",
+    "sharedHelp": "Toute personne disposant du lien public peut regarder et télécharger ce clip."
   },
   "ai": {
     "title": "IA",
@@ -1143,5 +1148,27 @@
       "WorkspaceWrite": "Modifier les fichiers de son dossier",
       "Unrestricted": "Tout, sans demander"
     }
+  },
+  "share": {
+    "title": "Partager le clip",
+    "stop": "Arrêter le partage",
+    "making": "Création du lien…",
+    "failed": "Le lien n’a pas pu être créé",
+    "link": "Lien public",
+    "copy": "Copier le lien",
+    "open": "Ouvrir",
+    "help": "Toute personne disposant de ce lien peut regarder et télécharger le clip sans se connecter. Il fonctionne jusqu’à ce que vous arrêtiez le partage ou supprimiez le clip.",
+    "expires": "Le clip sera supprimé le {{time}}.",
+    "processing": "Le clip est encore en cours d’enregistrement. La vidéo apparaîtra sur la page dès qu’elle sera prête.",
+    "outside": "Les personnes en dehors de votre réseau domestique ne peuvent ouvrir le lien que si Wink est accessible depuis internet.",
+    "pageTitle": "Clip partagé",
+    "goneTitle": "Ce lien ne fonctionne plus",
+    "goneHelp": "Le clip a été supprimé ou n’est plus partagé. Demandez un nouveau lien à la personne qui vous l’a envoyé.",
+    "loadFailed": "Le clip n’a pas pu être chargé",
+    "loadFailedHelp": "Vérifiez votre connexion et rechargez la page.",
+    "preparing": "Préparation de la vidéo…",
+    "failedClip": "Ce clip n’a pas pu être enregistré.",
+    "download": "Télécharger",
+    "availableUntil": "Disponible jusqu’au {{time}}"
   }
 }

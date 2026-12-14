@@ -6,6 +6,10 @@ import { clamp, fitRange, fitView, ticks, toFraction, toTime, zoomView } from '.
 
 const SECOND = 1000;
 const LABEL_PX = 76;
+// A press that moves this far is a drag that selects, not a click.
+const DRAG_PX = 5;
+// A press this close to the moment being played moves it.
+const CURSOR_PX = 8;
 const TONES = { Motion: 'motion', CameraOffline: 'offline', CameraOnline: 'online', CameraDiscovered: 'online' };
 
 /** A handle at one end of the selection. */
@@ -41,8 +45,9 @@ function Handle({ side, value, day, label, text, style, onChange, onDrag }) {
 }
 
 /**
- * A day of one camera: where there is video, motion above it, and the moment being played. Click, drag, or use the arrow
- * keys to go to another moment. Time runs left to right in every language, like the video controls.
+ * A day of one camera: where there is video, motion above it, and the moment being played. Click or use the arrow keys to
+ * go to another moment, drag the moment being played to move it, and drag anywhere else to select a part of the day. Time
+ * runs left to right in every language, like the video controls.
  *
  * `day` and `view` are { from, to } in milliseconds. `selection` is the same, or null.
  */
@@ -51,6 +56,7 @@ function DayTimeline({ day, view, onViewChange, spans, events, time, now, select
   const [track, width] = useElementWidth();
   const [drag, setDrag] = useState(null);
   const [hover, setHover] = useState(null);
+  const press = useRef(null);
   const state = useRef({});
   state.current = { view, day, onViewChange };
 
@@ -123,17 +129,41 @@ function DayTimeline({ day, view, onViewChange, spans, events, time, now, select
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.currentTarget.setPointerCapture(e.pointerId);
-            setDrag(at(e.clientX));
+            const moment = at(e.clientX);
+            // Pressing on the moment being played moves it. Anywhere else, a click goes there and a drag selects.
+            const box = track.current.getBoundingClientRect();
+            const onCursor = time !== null && Math.abs(e.clientX - (box.left + toFraction(time, view) * box.width)) <= CURSOR_PX;
+            press.current = { x: e.clientX, time: moment, mode: onCursor ? 'scrub' : 'click' };
+            if (onCursor) setDrag(moment);
           }}
           onPointerMove={(e) => {
-            if (drag !== null) setDrag(at(e.clientX));
-            else if (e.pointerType === 'mouse') setHover(at(e.clientX));
+            const p = press.current;
+            if (!p) {
+              if (e.pointerType === 'mouse') setHover(at(e.clientX));
+              return;
+            }
+            if (p.mode === 'scrub') {
+              setDrag(at(e.clientX));
+              return;
+            }
+            if (p.mode === 'click' && Math.abs(e.clientX - p.x) < DRAG_PX) return;
+            p.mode = 'select';
+            const moment = at(e.clientX);
+            const from = Math.min(p.time, moment);
+            setHover(moment);
+            onSelect(fitRange(from, Math.max(p.time, moment, from + SECOND), day));
           }}
           onPointerUp={() => {
-            if (drag !== null) onSeek(drag);
+            const p = press.current;
+            press.current = null;
+            if (p && p.mode === 'scrub' && drag !== null) onSeek(drag);
+            else if (p && p.mode === 'click') onSeek(p.time);
             setDrag(null);
           }}
-          onPointerCancel={() => setDrag(null)}
+          onPointerCancel={() => {
+            press.current = null;
+            setDrag(null);
+          }}
           onPointerLeave={() => setHover(null)}
         >
           <div className="timeline-events">

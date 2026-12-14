@@ -17,7 +17,8 @@ records them all day, and lets you look back at any of them from a browser or a 
 
 - Finds ONVIF cameras on your network and shows their make and model when the camera gives them. You name them.
 - Records all day, only on motion, or not at all, per camera. Video is deleted after 7 days unless you choose another time.
-- Shows any camera at any time of a recorded day, and saves a part of it as a clip that you can download.
+- Shows any camera at any time of a recorded day, and saves a part of it as a clip that you can download or share with a
+  public link.
 - Notices motion and keeps a picture of each event.
 - Shows which cameras are online, and shows live video in the browser and in the mobile app.
 - Has a REST API for everything the dashboard does.
@@ -86,7 +87,11 @@ files of one minute.
 
 To keep something longer, save the range as a clip. Clips can be up to 60 minutes long and are kept for 30 days. They
 can be renamed and downloaded as MP4. A clip may start a few seconds early, because video can only be cut at certain
-pictures.
+pictures. To select a range, drag across the timeline, or press Select a part.
+
+Share link saves the range as a clip and gives you a public link to it. Anyone with the link can watch and download the clip
+without signing in, until you stop sharing it on the Clips page or the clip is deleted. People outside your home can open the
+link only if the dashboard can be reached from the internet, for example with `docker/compose.https.yaml`.
 
 You can delete the recordings of a camera, a period, or both. Clips made from them stay until you delete them too.
 

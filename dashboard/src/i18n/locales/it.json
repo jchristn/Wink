@@ -1017,7 +1017,7 @@
     "scroll": "Parte del giorno mostrata",
     "timeline": "Ora del giorno",
     "legendVideo": "Video",
-    "hint": "Fai clic o trascina per andare a un momento. Le frecce spostano di 10 secondi.",
+    "hint": "Fai clic per andare a un momento, oppure trascina sulla linea del tempo per selezionare una parte da salvare o condividere. Le frecce spostano di 10 secondi.",
     "dayEvents": "Eventi di questo giorno",
     "noEvents": "Non è successo nulla.",
     "select": "Seleziona una parte",
@@ -1033,6 +1033,7 @@
     "tooLong": "Una clip può durare al massimo {{time}}.",
     "saveClip": "Salva clip",
     "saveAndDownload": "Salva e scarica",
+    "shareLink": "Condividi link",
     "preparing": "Preparazione...",
     "playSelection": "Riproduci dall'inizio",
     "clipSaved": "Clip salvata",
@@ -1064,7 +1065,11 @@
     "size": "Dimensione",
     "expires": "Eliminazione",
     "savedBy": "Salvata da",
-    "openFootage": "Apri in Registrazioni"
+    "openFootage": "Apri in Registrazioni",
+    "share": "Condividi",
+    "shareLink": "Link pubblico",
+    "shared": "Condiviso",
+    "sharedHelp": "Chiunque abbia il link pubblico può guardare e scaricare questa clip."
   },
   "ai": {
     "title": "IA",
@@ -1143,5 +1148,27 @@
       "WorkspaceWrite": "Modificare i file nella sua cartella",
       "Unrestricted": "Tutto, senza chiedere"
     }
+  },
+  "share": {
+    "title": "Condividi clip",
+    "stop": "Interrompi condivisione",
+    "making": "Creazione del link…",
+    "failed": "Impossibile creare il link",
+    "link": "Link pubblico",
+    "copy": "Copia link",
+    "open": "Apri",
+    "help": "Chiunque abbia questo link può guardare e scaricare la clip senza accedere. Funziona finché non interrompi la condivisione o elimini la clip.",
+    "expires": "La clip verrà eliminata il {{time}}.",
+    "processing": "La clip è ancora in fase di salvataggio. Il video appare sulla pagina quando è pronto.",
+    "outside": "Le persone fuori dalla tua rete domestica possono aprire il link solo se Wink è raggiungibile da internet.",
+    "pageTitle": "Clip condivisa",
+    "goneTitle": "Questo link non funziona più",
+    "goneHelp": "La clip è stata eliminata o non è più condivisa. Chiedi un nuovo link a chi te l’ha inviato.",
+    "loadFailed": "Impossibile caricare la clip",
+    "loadFailedHelp": "Controlla la connessione e ricarica la pagina.",
+    "preparing": "Preparazione del video…",
+    "failedClip": "Questa clip non è stata salvata.",
+    "download": "Scarica",
+    "availableUntil": "Disponibile fino al {{time}}"
   }
 }

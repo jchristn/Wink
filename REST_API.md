@@ -65,7 +65,13 @@ start with `/api/v1/media/`, relative to the server.
 | Play from a moment | `POST /api/v1/cameras/{id}/playback` with `{"FromUtc":"2026-01-31T08:00:00Z"}` returns an HLS link |
 | Save a clip | `POST /api/v1/clips` with `CameraId`, `StartUtc`, and `EndUtc`, then read the clip until `Status` is `Ready` |
 | Download a clip | `POST /api/v1/clips/{id}/link`, then open the link with `?download=true` |
+| Share a clip with anyone | `POST /api/v1/clips/{id}/share` returns the clip with `ShareToken`. The public page is `/share/{ShareToken}` on the dashboard |
+| Stop sharing a clip | `DELETE /api/v1/clips/{id}/share`. The link stops working at once |
 | Delete video | `DELETE /api/v1/recordings?cameraId=...&fromUtc=...&toUtc=...` |
+
+A public link needs no sign-in and does not expire: it works until the clip is no longer shared or is deleted, also by
+`Clips.RetentionDays`. `GET /api/v1/shared/{ShareToken}` returns what the page shows, and
+`GET /api/v1/shared/{ShareToken}/clip.mp4` the video (add `?download=true` to save it).
 
 Gaps in a recording are skipped during playback. To turn the position of the player into a time, walk through `Spans` in the
 answer and add up `DurationSeconds`. The newest minute can be played when its segment is finished.
@@ -614,7 +620,7 @@ List clips. Returns one page.
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -629,7 +635,7 @@ Save a clip. Copies part of the recordings of a camera into one MP4 file, withou
 | `EndUtc` | date-time |
 | `Name` | string |
 
-Returns `201` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `201` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -639,7 +645,7 @@ List clips with a query in the body. Returns one page. Takes the same filters as
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -647,7 +653,7 @@ Errors: `400`.
 
 Get a clip. Returns one record.
 
-Returns `200` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `404`.
 
@@ -659,7 +665,7 @@ Rename a clip. Changes the name. Other fields are ignored.
 |---|---|
 | `Name` | string |
 
-Returns `200` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -676,6 +682,48 @@ Errors: `404`.
 Get a link to a clip. Returns a temporary link to the MP4 file. Add ?download=true to the link to save the file.
 
 Returns `200` with `Url`, `ExpiresUtc`, `ContentType`.
+
+### `POST /api/v1/clips/{id}/share`
+
+Share a clip. Makes a public link to the clip. Anyone with the link can watch and download the clip without signing in, at /share/{ShareToken} on the dashboard. A clip that is already shared keeps its link. A clip can be shared while it is being saved.
+
+Returns `200` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `400`, `404`.
+
+### `DELETE /api/v1/clips/{id}/share`
+
+Stop sharing a clip. The public link stops working at once. Sharing the clip again makes a new link.
+
+Returns `200` with `Id`, `CameraId`, `CameraName`, `Name`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `StatusMessage`, `CreatedBy`, `ShareToken`, `SharedUtc`, `ExpiresUtc`, `CreatedUtc`, `LastUpdateUtc`.
+
+Errors: `404`.
+
+## Shared clips
+
+Public links to clips. They need no sign-in.
+
+### `GET /api/v1/shared/{key}`
+
+Open a public link. The key comes from ShareToken on a clip, after POST /api/v1/clips/{id}/share. Needs no sign-in.
+
+Returns `200` with `Name`, `CameraName`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `Status`, `ExpiresUtc`, `VideoUrl`.
+
+Errors: `404`.
+
+### `GET /api/v1/shared/{key}/clip.mp4`
+
+Open the video of a public link. Needs no sign-in. Supports byte ranges.
+
+| Query parameter | Type |
+|---|---|
+| `download` | boolean |
+
+Returns `200`.
+
+Returns `206`.
+
+Errors: `404`.
 
 ## Identity
 

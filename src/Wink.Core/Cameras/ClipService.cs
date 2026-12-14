@@ -5,6 +5,7 @@ namespace Wink.Core.Cameras
     using System.Globalization;
     using System.IO;
     using System.Linq;
+    using System.Security.Cryptography;
     using System.Threading;
     using System.Threading.Channels;
     using System.Threading.Tasks;
@@ -136,6 +137,38 @@ namespace Wink.Core.Cameras
         }
 
         /// <summary>
+        /// Share a clip with a public link. A clip that is already shared keeps its link.
+        /// </summary>
+        /// <param name="clip">Clip.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>The clip with its link.</returns>
+        public async Task<Clip> ShareAsync(Clip clip, CancellationToken token = default)
+        {
+            if (clip == null) throw new ArgumentNullException(nameof(clip));
+            if (clip.Status == ClipStatusEnum.Failed) throw new ArgumentException("A clip that could not be saved cannot be shared.");
+            if (!String.IsNullOrEmpty(clip.ShareToken)) return clip;
+
+            // 24 random bytes: the link cannot be guessed, and it stays short enough to send in a message.
+            string shareToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)).Replace('+', '-').Replace('/', '_').TrimEnd('=');
+            await _Database.Clips.ShareAsync(clip.Id, shareToken, token).ConfigureAwait(false);
+            return await _Database.Clips.ReadAsync(clip.Id, token).ConfigureAwait(false) ?? clip;
+        }
+
+        /// <summary>
+        /// Stop sharing a clip. Its link stops working at once.
+        /// </summary>
+        /// <param name="clip">Clip.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>The clip without a link.</returns>
+        public async Task<Clip> UnshareAsync(Clip clip, CancellationToken token = default)
+        {
+            if (clip == null) throw new ArgumentNullException(nameof(clip));
+            if (String.IsNullOrEmpty(clip.ShareToken)) return clip;
+            await _Database.Clips.ShareAsync(clip.Id, null, token).ConfigureAwait(false);
+            return await _Database.Clips.ReadAsync(clip.Id, token).ConfigureAwait(false) ?? clip;
+        }
+
+        /// <summary>
         /// When a clip is removed under the current settings.
         /// </summary>
         /// <param name="clip">Clip.</param>
@@ -226,6 +259,8 @@ namespace Wink.Core.Cameras
                 }
 
                 clip.Name = latest.Name;
+                clip.ShareToken = latest.ShareToken;
+                clip.SharedUtc = latest.SharedUtc;
                 await _Database.Clips.UpdateAsync(clip, token).ConfigureAwait(false);
                 if (clip.Status == ClipStatusEnum.Ready) _Logging.Info(_Header + "saved " + clip.Name + " (" + clip.Id + ")");
             }

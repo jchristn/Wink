@@ -1002,7 +1002,7 @@
     "scroll": "显示的时段",
     "timeline": "时间",
     "legendVideo": "视频",
-    "hint": "点击或拖动以跳转。方向键每次移动 10 秒。",
+    "hint": "点击可跳到某个时刻，在时间轴上拖动可选择要保存或分享的片段。方向键每次移动 10 秒。",
     "dayEvents": "当天的事件",
     "noEvents": "没有发生任何事件。",
     "select": "选择一段",
@@ -1018,6 +1018,7 @@
     "tooLong": "片段最长为 {{time}}。",
     "saveClip": "保存片段",
     "saveAndDownload": "保存并下载",
+    "shareLink": "分享链接",
     "preparing": "正在准备...",
     "playSelection": "从头播放",
     "clipSaved": "片段已保存",
@@ -1049,7 +1050,11 @@
     "size": "大小",
     "expires": "删除时间",
     "savedBy": "保存者",
-    "openFootage": "在录像中打开"
+    "openFootage": "在录像中打开",
+    "share": "分享",
+    "shareLink": "公开链接",
+    "shared": "已分享",
+    "sharedHelp": "任何拥有公开链接的人都可以观看和下载此片段。"
   },
   "ai": {
     "title": "AI",
@@ -1128,5 +1133,27 @@
       "WorkspaceWrite": "更改其文件夹中的文件",
       "Unrestricted": "任何操作，无需询问"
     }
+  },
+  "share": {
+    "title": "分享片段",
+    "stop": "停止分享",
+    "making": "正在创建链接…",
+    "failed": "无法创建链接",
+    "link": "公开链接",
+    "copy": "复制链接",
+    "open": "打开",
+    "help": "任何拥有此链接的人无需登录即可观看和下载该片段。链接在你停止分享或删除片段之前一直有效。",
+    "expires": "片段将于 {{time}} 删除。",
+    "processing": "片段仍在保存中。准备好后，视频会显示在页面上。",
+    "outside": "只有当 Wink 可以从互联网访问时，家庭网络以外的人才能打开此链接。",
+    "pageTitle": "分享的片段",
+    "goneTitle": "此链接已失效",
+    "goneHelp": "片段已被删除或已停止分享。请向发送者索取新链接。",
+    "loadFailed": "无法加载片段",
+    "loadFailedHelp": "请检查网络连接并刷新页面。",
+    "preparing": "正在准备视频…",
+    "failedClip": "此片段未能保存。",
+    "download": "下载",
+    "availableUntil": "可观看至 {{time}}"
   }
 }

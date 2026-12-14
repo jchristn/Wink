@@ -2060,6 +2060,140 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Share a clip",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Makes a public link to the clip. Anyone with the link can watch and download the clip without signing in, at /share/{ShareToken} on the dashboard. A clip that is already shared keeps its link. A clip can be shared while it is being saved.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clips/:id/share",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clips",
+                ":id",
+                "share"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stop sharing a clip",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "The public link stops working at once. Sharing the clip again makes a new link.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clips/:id/share",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clips",
+                ":id",
+                "share"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shared clips",
+      "description": "Public links to clips. They need no sign-in.",
+      "item": [
+        {
+          "name": "Open a public link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The key comes from ShareToken on a clip, after POST /api/v1/clips/{id}/share. Needs no sign-in.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/shared/:key",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shared",
+                ":key"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open the video of a public link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Needs no sign-in. Supports byte ranges.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/shared/:key/clip.mp4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shared",
+                ":key",
+                "clip.mp4"
+              ],
+              "query": [
+                {
+                  "key": "download",
+                  "value": "",
+                  "description": "True to save the file instead of playing it.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
       ]
     },

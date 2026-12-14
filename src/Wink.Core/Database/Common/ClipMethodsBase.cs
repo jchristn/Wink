@@ -20,7 +20,7 @@ namespace Wink.Core.Database.Common
         private static readonly string[] _Columns = new string[]
         {
             "id", "cameraid", "cameraname", "name", "startutc", "endutc", "durationms", "sizebytes",
-            "status", "statusmessage", "filepath", "createdby", "createdutc", "lastupdateutc"
+            "status", "statusmessage", "filepath", "createdby", "sharetoken", "sharedutc", "createdutc", "lastupdateutc"
         };
 
         private static readonly string[] _SearchColumns = new string[] { "name", "cameraname" };
@@ -46,6 +46,29 @@ namespace Wink.Core.Database.Common
         {
             await Driver.ExecuteNonQueryAsync("UPDATE clips SET name = @name, lastupdateutc = @now WHERE id = @id",
                 new Dictionary<string, object?> { { "@id", id }, { "@name", name }, { "@now", Driver.ToDbDate(DateTime.UtcNow) } }, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async Task ShareAsync(string id, string? shareToken, CancellationToken token = default)
+        {
+            DateTime now = DateTime.UtcNow;
+            await Driver.ExecuteNonQueryAsync("UPDATE clips SET sharetoken = @sharetoken, sharedutc = @sharedutc, lastupdateutc = @now WHERE id = @id",
+                new Dictionary<string, object?>
+                {
+                    { "@id", id },
+                    { "@sharetoken", shareToken },
+                    { "@sharedutc", shareToken == null ? null : Driver.ToDbDate(now) },
+                    { "@now", Driver.ToDbDate(now) }
+                }, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async Task<Clip?> ReadByShareTokenAsync(string shareToken, CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(shareToken)) return null;
+            SqlWhere where = new SqlWhere();
+            where.Add("sharetoken = @sharetoken", "@sharetoken", shareToken);
+            return await ReadFirstAsync(where, token).ConfigureAwait(false);
         }
 
         /// <inheritdoc />
@@ -122,6 +145,8 @@ namespace Wink.Core.Database.Common
             spec.Add("@statusmessage", record.StatusMessage);
             spec.Add("@filepath", record.FilePath);
             spec.Add("@createdby", record.CreatedBy);
+            spec.Add("@sharetoken", record.ShareToken);
+            spec.Add("@sharedutc", record.SharedUtc == null ? null : Driver.ToDbDate(record.SharedUtc.Value));
             spec.Add("@createdutc", Driver.ToDbDate(record.CreatedUtc));
             spec.Add("@lastupdateutc", Driver.ToDbDate(record.LastUpdateUtc));
         }
@@ -143,6 +168,8 @@ namespace Wink.Core.Database.Common
                 StatusMessage = RowReader.GetString(row, "statusmessage"),
                 FilePath = RowReader.GetString(row, "filepath"),
                 CreatedBy = RowReader.GetString(row, "createdby"),
+                ShareToken = RowReader.GetString(row, "sharetoken"),
+                SharedUtc = RowReader.GetDate(row, "sharedutc"),
                 CreatedUtc = RowReader.GetDate(row, "createdutc") ?? DateTime.UtcNow,
                 LastUpdateUtc = RowReader.GetDate(row, "lastupdateutc") ?? DateTime.UtcNow
             };
