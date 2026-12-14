@@ -51,6 +51,12 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - Mobile app for iOS and Android, with the dashboard's live wall, camera preview, storage estimate, and public clip links.
   Not in the app stores yet: `src/Wink.Mobile/APP_STORE_SUBMISSION.md` is the submission checklist, with screenshots in
   `src/Wink.Mobile/store`.
+- Phone alerts in the app (More, then Alerts): the app asks for permission only there, registers this phone with an Expo
+  push token in the app's language (again when the token or the language changes), and removes it at sign-out. Each phone
+  chooses its cameras, motion and offline alerts, quiet hours, and a pause (1 hour, 8 hours, or until 07:00), and can send
+  a test alert. A tapped alert opens its event, or Alerts for a test alert. The screen says when the household admin needs
+  to turn on the relay, and when a build cannot get alerts. New native package `expo-notifications`; Android builds read
+  `google-services.json` from the `GOOGLE_SERVICES_JSON` EAS file variable.
 - A demo server with four simulated cameras in `docker/demo`, for trying Wink without cameras and for app store review.
 - The apps no longer ask which network the cameras are on while the camera search is turned off.
 - Privacy policy in `PRIVACY.md`, linked from the mobile app.

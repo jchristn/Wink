@@ -25,6 +25,11 @@ interface AuthValue {
   notice: string | null;
   signIn: (url: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /**
+   * Work that sign-out waits for while the session still works, such as removing this phone from alerts. A task that
+   * fails does not stop the sign-out. Returns a function that removes the task.
+   */
+  addSignOutTask: (task: SignOutTask) => () => void;
   /** Change the password and stay signed in on this device. Every other device is signed out. */
   changePassword: (current: string, next: string) => Promise<void>;
   retry: () => Promise<void>;
@@ -32,6 +37,9 @@ interface AuthValue {
   passwordPromptClosed: boolean;
   closePasswordPrompt: () => void;
 }
+
+/** Runs before sign-out ends the session, with the client of that session. */
+export type SignOutTask = (client: WinkClient) => Promise<void>;
 
 const AuthContext = createContext<AuthValue | null>(null);
 const REFRESH_BEFORE_MS = 30 * 60000;
@@ -115,7 +123,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [client, signIn, serverUrl, email, end]
   );
 
+  const signOutTasks = useRef(new Set<SignOutTask>());
+  const addSignOutTask = useCallback((task: SignOutTask) => {
+    signOutTasks.current.add(task);
+    return () => void signOutTasks.current.delete(task);
+  }, []);
   const signOut = useCallback(async () => {
+    if (client) await Promise.all([...signOutTasks.current].map((task) => task(client).catch(() => undefined)));
     await client?.signOut().catch(() => undefined);
     await end(null);
   }, [client, end]);
@@ -140,8 +154,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const closePasswordPrompt = useCallback(() => setPasswordPromptClosed(true), []);
   const value = useMemo<AuthValue>(
-    () => ({ status, principal: session?.principal ?? null, serverUrl, email, client, notice, signIn, signOut, changePassword, retry: restore, passwordPromptClosed, closePasswordPrompt }),
-    [status, session, serverUrl, email, client, notice, signIn, signOut, changePassword, restore, passwordPromptClosed, closePasswordPrompt]
+    () => ({ status, principal: session?.principal ?? null, serverUrl, email, client, notice, signIn, signOut, addSignOutTask, changePassword, retry: restore, passwordPromptClosed, closePasswordPrompt }),
+    [status, session, serverUrl, email, client, notice, signIn, signOut, addSignOutTask, changePassword, restore, passwordPromptClosed, closePasswordPrompt]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

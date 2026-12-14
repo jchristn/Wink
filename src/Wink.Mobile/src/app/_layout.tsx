@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { LockProvider } from '@/auth/LockContext';
 import { AutoRefreshProvider } from '@/data/AutoRefreshContext';
 import { HomeProvider } from '@/data/HomeContext';
+import { NotificationsProvider } from '@/notifications/NotificationsProvider';
 import { navigationTheme } from '@/navigation/navigationTheme';
 import { SidebarPreferenceProvider } from '@/navigation/SidebarPreferenceProvider';
 import { ThemeProvider, useTheme } from '@/theme/ThemeContext';
@@ -44,7 +45,9 @@ function Screens() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       <LockProvider active={signedIn}>{signedIn ? (
           <AutoRefreshProvider>
-            <HomeProvider>{stack}</HomeProvider>
+            <HomeProvider>
+              <NotificationsProvider>{stack}</NotificationsProvider>
+            </HomeProvider>
           </AutoRefreshProvider>
         ) : stack}</LockProvider>
     </NavigationThemeProvider>

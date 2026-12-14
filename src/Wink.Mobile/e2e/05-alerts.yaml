@@ -1,0 +1,133 @@
+# Signs in, opens More > Alerts, allows notifications, changes the settings, pauses, sends a test alert, and signs out,
+# against a running Wink server. A simulator, or a build without push, shows that it cannot get alerts; the flow then
+# checks that message and the relay notice instead. See README.md for the command.
+appId: ${APP_ID}
+name: 05-alerts
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: "server-url"
+    timeout: 60000
+- tapOn:
+    id: "server-url"
+- eraseText: 60
+- inputText: ${SERVER_URL}
+- pressKey: Enter
+- tapOn:
+    id: "sign-in-email"
+- inputText: ${EMAIL}
+- pressKey: Enter
+- tapOn:
+    id: "sign-in-password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+# iOS may offer to save the password.
+- tapOn:
+    text: "Not Now"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "tab-live"
+    timeout: 20000
+- tapOn:
+    id: "tab-more"
+- tapOn:
+    id: "more-alerts"
+- extendedWaitUntil:
+    visible:
+      id: "alerts-privacy"
+    timeout: 20000
+- takeScreenshot: alerts
+# The phone asks once. iOS and Android both name the button Allow.
+- runFlow:
+    when:
+      visible:
+        id: "alerts-enable"
+    commands:
+      - tapOn:
+          id: "alerts-enable"
+      - tapOn:
+          text: "Allow"
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: "alerts-test|alerts-unavailable|alerts-refused"
+    timeout: 30000
+- takeScreenshot: alerts-allowed
+# A home without the relay says that the admin needs to turn it on.
+- runFlow:
+    when:
+      visible:
+        id: "alerts-relay-off"
+    commands:
+      - takeScreenshot: alerts-relay-off
+- runFlow:
+    when:
+      visible:
+        id: "alerts-test"
+    commands:
+      - tapOn:
+          id: "alerts-offline"
+      - scrollUntilVisible:
+          element:
+            id: "alerts-quiet"
+      - tapOn:
+          id: "alerts-quiet"
+      - scrollUntilVisible:
+          element:
+            id: "alerts-save"
+          visibilityPercentage: 100
+      - tapOn:
+          id: "alerts-save"
+      - extendedWaitUntil:
+          visible:
+            id: "alerts-saved"
+          timeout: 15000
+      - takeScreenshot: alerts-saved
+      - scrollUntilVisible:
+          element:
+            id: "alerts-pause-1"
+          visibilityPercentage: 100
+      - tapOn:
+          id: "alerts-pause-1"
+      - extendedWaitUntil:
+          visible:
+            id: "alerts-resume"
+          timeout: 15000
+      - tapOn:
+          id: "alerts-resume"
+      - extendedWaitUntil:
+          visible:
+            id: "alerts-pause-1"
+          timeout: 15000
+      - scrollUntilVisible:
+          element:
+            id: "alerts-test"
+          visibilityPercentage: 100
+      - tapOn:
+          id: "alerts-test"
+      - extendedWaitUntil:
+          visible:
+            id: "alerts-test-result"
+          timeout: 30000
+      - takeScreenshot: alerts-test
+# Sign out, which also removes this phone from alerts.
+- tapOn:
+    id: "tab-more"
+- scrollUntilVisible:
+    element:
+      id: "sign-out"
+    visibilityPercentage: 100
+- tapOn:
+    id: "sign-out"
+- tapOn:
+    id: "confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "server-url"
+    timeout: 20000

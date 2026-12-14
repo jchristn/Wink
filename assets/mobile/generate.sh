@@ -33,6 +33,8 @@ glyph "$APP/splash-light.png" 768 480 $FOREST
 glyph "$APP/splash-dark.png" 768 480 $SAGE
 glyph "$APP/glyph-light.png" 192 180 $FOREST
 glyph "$APP/glyph-dark.png" 192 180 $SAGE
+# Android draws the notification icon from its shape alone, so it is white on transparent, with room around it.
+glyph "$APP/notification-icon.png" 96 80 $WHITE
 glyph play-icon-512.png 512 330 $FOREST $CHALK
 
 # Logos, cropped to the artwork.

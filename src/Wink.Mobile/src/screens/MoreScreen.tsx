@@ -23,6 +23,7 @@ export function MoreScreen() {
       <Section title={t('mobile.more.home')}>
         <ListRow testID="more-account" icon="person-circle-outline" title={t('account.title')} subtitle={principal?.PrincipalName} onPress={() => router.push('/account')} />
         <ListRow testID="more-server" icon="server-outline" title={t('mobile.server.title')} subtitle={serverUrl} onPress={() => router.push('/server')} />
+        <ListRow testID="more-alerts" icon="notifications-outline" title={t('mobile.alerts.title')} subtitle={t('mobile.alerts.summary')} onPress={() => router.push('/alerts')} />
         <ListRow testID="more-preferences" icon="options-outline" title={t('mobile.prefs.title')} subtitle={t('mobile.prefs.summary')} onPress={() => router.push('/preferences')} />
       </Section>
       <Section title={t('mobile.more.community')} footer={t('mobile.more.communityHelp')}>
