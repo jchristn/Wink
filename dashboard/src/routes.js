@@ -42,6 +42,16 @@ export const NAV_GROUPS = [
         ]
       },
       {
+        id: 'alerts',
+        icon: 'bell',
+        labelKey: 'nav.alerts',
+        tabs: [
+          { id: 'alerts', path: '/dashboard/alerts', labelKey: 'nav.phones' },
+          { id: 'alert-channels', path: '/dashboard/alerts/channels', labelKey: 'nav.otherWays' },
+          { id: 'alert-history', path: '/dashboard/alerts/history', labelKey: 'nav.recentAlerts' }
+        ]
+      },
+      {
         id: 'people',
         icon: 'users',
         labelKey: 'nav.groups.people',

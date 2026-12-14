@@ -13,6 +13,7 @@ import JsonViewer from '../components/JsonViewer';
 import Icon from '../components/Icon';
 import LanguageSelector from '../components/LanguageSelector';
 import { AppearancePanel } from '../components/AppearancePicker';
+import RelayPanel from '../components/RelayPanel';
 import { ErrorBanner, LoadingState, Notice } from '../components/States';
 import { getPath, isMasked, normalizeForSave, presentSections, setPath, validateSettings } from '../utils/settingsSchema';
 import useRemote from '../hooks/useRemote';
@@ -32,7 +33,14 @@ const HELP = {
   'Discovery.ScanAddresses': 'settings.help.scanAddresses',
   'Discovery.LearnFromRequests': 'settings.help.learnFromRequests',
   'Discovery.Subnets': 'settings.help.subnets',
-  'Analysis.Model': 'settings.help.analysisModel'
+  'Analysis.Model': 'settings.help.analysisModel',
+  'Notifications.Enable': 'settings.help.alertsEnable',
+  'Notifications.IncludeCameraNames': 'settings.help.alertCameraNames',
+  'Notifications.CooldownSeconds': 'settings.help.alertCooldown',
+  'Notifications.PublicUrl': 'settings.help.alertPublicUrl',
+  'Notifications.SnapshotWaitSeconds': 'settings.help.alertSnapshotWait',
+  'Notifications.WebhookLinkMinutes': 'settings.help.alertWebhookLink',
+  'Notifications.Relay.AccessKey': 'settings.help.relayAccessKey'
 };
 
 /** Time zones this browser knows, with the saved one first when the browser does not know it. */
@@ -224,7 +232,7 @@ function FieldControl({ field, path, value, original, onChange, disabled, error,
       control = (
         <input
           id={id}
-          className={/Path|Directory|Filename|Endpoint|Hostname/.test(path) ? 'mono' : ''}
+          className={/Path|Directory|Filename|Endpoint|Hostname|Url|AccessKey/.test(path) ? 'mono' : ''}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}
           disabled={locked}
@@ -345,6 +353,18 @@ function SettingsView() {
     } finally {
       setSaving(false);
     }
+  };
+
+  // The relay switch saves at once, from the settings on the server, and keeps any changes not saved yet in the form.
+  const saveNow = async (changes) => {
+    const fresh = await apiClient.getSettings();
+    let next = fresh.Settings;
+    for (const [path, value] of Object.entries(changes)) next = setPath(next, path, value);
+    const r = await apiClient.updateSettings(next);
+    setLoaded(r);
+    setDraft((d) => Object.entries(changes).reduce((acc, [path]) => setPath(acc, path, getPath(r.Settings, path)), d));
+    if (r.RestartRequired) setRestartRequired(true);
+    return r;
   };
 
   const pollUntilBack = useCallback(
@@ -486,6 +506,11 @@ function SettingsView() {
               <fieldset key={section.id} id={'settings-' + section.id} className="panel settings-section" disabled={busy}>
                 <legend className="panel-title">{t('settings.groups.' + section.id + '.title')}</legend>
                 <p className="help-text">{t('settings.groups.' + section.id + '.help')}</p>
+                {section.id === 'notifications' ? (
+                  <p className="help-text">
+                    <Link to="/dashboard/alerts">{t('settings.alertsLink')}</Link>
+                  </p>
+                ) : null}
                 {section.id === 'storage' && loaded.SettingsFile ? (
                   <div className="settings-file">
                     <Icon name="code" />
@@ -504,6 +529,7 @@ function SettingsView() {
                         <p className="help-text">{t('settings.subgroups.' + g.id + '.help')}</p>
                       </>
                     ) : null}
+                    {section.id === 'notifications' && g.id === 'relay' ? <RelayPanel includeNames={getPath(draft, 'Notifications.IncludeCameraNames')} onChange={saveNow} disabled={busy} /> : null}
                     <div className="settings-grid">
                       {g.fields.map((f) => (
                         <FieldControl

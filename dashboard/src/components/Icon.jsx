@@ -66,6 +66,7 @@ const PATHS = {
   server: 'M3 4h18v7H3z M3 13h18v7H3z M7 7.5h.01 M7 16.5h.01',
   activity: 'M3 12h4l3 8 4-16 3 8h4',
   zap: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4',
   film: 'M4 3h16v18H4z M8 3v18 M16 3v18 M4 8h4 M4 13h4 M4 17h4 M16 8h4 M16 13h4 M16 17h4',
   save: 'M5 3h12l4 4v14H5z M8 3v6h8 M8 21v-7h8v7',
   power: 'M12 2v10 M18.4 6.6a9 9 0 1 1-12.8 0',

@@ -62,7 +62,11 @@
     "ai": "AI",
     "timeline": "Timeline",
     "general": "General",
-    "recordings": "Recordings"
+    "recordings": "Recordings",
+    "alerts": "Alerts",
+    "phones": "Phones",
+    "otherWays": "Other ways",
+    "recentAlerts": "Recent alerts"
   },
   "status": {
     "active": "Active",
@@ -435,7 +439,9 @@
       "number": "Enter a number.",
       "duplicateName": "Names must be unique.",
       "summary_one": "{{count}} field needs attention.",
-      "summary_other": "{{count}} fields need attention."
+      "summary_other": "{{count}} fields need attention.",
+      "url": "Enter an address that starts with http:// or https://.",
+      "httpsUrl": "Enter an address that starts with https://."
     },
     "toast": {
       "savedLive": "Settings saved and applied.",
@@ -521,6 +527,10 @@
       "cameras": {
         "title": "Camera clocks",
         "help": "Wink sets the time zone of every camera, so the time on the picture is right."
+      },
+      "notifications": {
+        "title": "Alerts",
+        "help": "Alerts to phones, ntfy, and webhooks when a camera sees motion or goes offline."
       }
     },
     "fields": {
@@ -629,6 +639,22 @@
       "Cameras": {
         "TimeZone": "Time zone of the household",
         "KeepClocksSet": "Keep camera clocks set"
+      },
+      "Notifications": {
+        "Enable": "Alerts",
+        "IncludeCameraNames": "Camera names in alerts",
+        "CooldownSeconds": "Time between alerts for one camera (seconds)",
+        "DeliveryRetentionDays": "Keep recent alerts (days)",
+        "PublicUrl": "Address of this dashboard, for links in alerts",
+        "SendTimeoutMs": "Time to wait for each send (ms)",
+        "MaxAttempts": "Tries for each alert",
+        "SnapshotWaitSeconds": "Wait for the picture (seconds)",
+        "WebhookLinkMinutes": "Picture links in webhooks last (minutes)",
+        "Relay": {
+          "Url": "Relay address",
+          "AccessKey": "Access key at the relay",
+          "SecretKey": "Secret key at the relay"
+        }
       }
     },
     "readOnly": "Set in the settings file on the server. It cannot be changed here.",
@@ -647,7 +673,21 @@
       "subnets": "One network per line. Leave empty to choose automatically.",
       "analysisModel": "Leave empty to use the model of the connection.",
       "cameraTimeZone": "Such as America/Los_Angeles. Leave empty to leave the camera clocks alone.",
-      "keepClocksSet": "Checks every few hours, and sets any camera that shows another time zone."
+      "keepClocksSet": "Checks every few hours, and sets any camera that shows another time zone.",
+      "alertsEnable": "Off: no alerts go anywhere.",
+      "alertCameraNames": "Off: alerts say \"Motion detected\" instead of the name of the camera.",
+      "alertCooldown": "One alert per camera in this time. 0 sends every one.",
+      "alertPublicUrl": "Such as https://wink.example.net. Alerts by ntfy and webhook link to events with it.",
+      "alertSnapshotWait": "How long ntfy waits for the picture before it sends the alert without one.",
+      "alertWebhookLink": "How long the picture link in a webhook works.",
+      "relayAccessKey": "Set when this server registers with the relay."
+    },
+    "alertsLink": "Phones and other ways to get alerts",
+    "subgroups": {
+      "relay": {
+        "title": "Wink relay",
+        "help": "Carries alerts to the Wink app on phones. Off until you turn it on."
+      }
     }
   },
   "server": {
@@ -1305,5 +1345,177 @@
     "none": "None",
     "every_one": "{{count}} second",
     "every_other": "{{count}} seconds"
+  },
+  "alerts": {
+    "cameras": "Cameras",
+    "all": "All",
+    "allCamerasLong": "All cameras, including ones added later",
+    "chosenCameras": "Only the cameras I choose",
+    "noCameras": "There are no cameras yet.",
+    "chooseCamera": "Choose at least one camera.",
+    "cameraCount_one": "{{value}} camera",
+    "cameraCount_other": "{{value}} cameras",
+    "cameraNames": "Cameras: {{names}}",
+    "when": "Alert when",
+    "motion": "A camera sees motion",
+    "offline": "A camera goes offline",
+    "lastAlert": "Last alert",
+    "quietRange": "{{from}} to {{to}}",
+    "test": "Send a test alert",
+    "testing": "Sending...",
+    "testSent": "Test alert sent to {{name}}.",
+    "testNotSent": "The test alert to {{name}} did not arrive: {{outcome}}.",
+    "testFailed": "Could not send a test alert to {{name}}.",
+    "status": {
+      "title": "Status",
+      "receiving": "Receiving",
+      "pausedUntil": "Paused until {{time}}",
+      "failing": "Failing",
+      "expired": "Token expired",
+      "inactive": "Inactive",
+      "off": "Off",
+      "working": "Working"
+    },
+    "platforms": {
+      "Ios": "iPhone or iPad",
+      "Android": "Android"
+    },
+    "outcomes": {
+      "Delivered": "Delivered",
+      "Failed": "Failed",
+      "Gone": "Phone gone",
+      "RateLimited": "Too many",
+      "Skipped": "Skipped"
+    },
+    "eventTypes": {
+      "Motion": "Motion",
+      "CameraOffline": "Camera offline",
+      "CameraOnline": "Camera back online",
+      "Test": "Test alert"
+    },
+    "senders": {
+      "Relay": "Wink relay",
+      "Ntfy": "ntfy",
+      "Webhook": "Webhook"
+    },
+    "phones": {
+      "title": "Phones",
+      "summary": "Phones that get alerts in the Wink app. Choose the cameras, quiet hours, or a pause for each one.",
+      "person": "Person",
+      "platform": "Platform",
+      "appVersion": "App version",
+      "token": "Push token",
+      "tokenEnds": "Ends in {{last4}}",
+      "remove": "Remove",
+      "removed": "Removed {{name}}.",
+      "removeHelp": "This phone stops getting alerts. It comes back the next time someone turns on alerts in the Wink app on it.",
+      "emptyTitle": "No phones get alerts yet",
+      "emptyMessage": "Open the Wink app on a phone, sign in, and turn on Alerts in More.",
+      "nameHelp": "Signed in as {{person}}.",
+      "quietHours": "Quiet hours",
+      "quietHelp": "No alerts between these times, in the time zone of the cameras. Leave both empty for none.",
+      "quietStart": "From",
+      "quietEnd": "Until",
+      "noQuiet": "No quiet hours",
+      "quietBoth": "Set both times, or neither.",
+      "quietSame": "The start and the end must be different.",
+      "pause": "Pause alerts",
+      "pausedUntil": "Keep paused until {{time}}",
+      "pauseNone": "Not paused",
+      "pauseHour": "For 1 hour",
+      "pauseEight": "For 8 hours",
+      "pauseMorning": "Until morning ({{time}})"
+    },
+    "channels": {
+      "title": "Other ways",
+      "summary": "Send alerts to the ntfy app, or to your own service with a webhook. These do not use the Wink relay.",
+      "add": "Add a way to get alerts",
+      "type": "Type",
+      "types": {
+        "Ntfy": "ntfy",
+        "Webhook": "Webhook"
+      },
+      "destination": "Sends to",
+      "ntfyHelp": "ntfy is a free app for phones and computers. Subscribe to the topic in it to get the alerts.",
+      "ntfyLink": "About ntfy",
+      "webhookHelp": "Wink sends a signed POST request with the event as JSON to this address.",
+      "ntfyNamePlaceholder": "My phone through ntfy",
+      "webhookNamePlaceholder": "Home automation",
+      "server": "Server",
+      "topic": "Topic",
+      "randomTopic": "Make a random topic",
+      "topicHelp": "Anyone who knows a topic on ntfy.sh can read it, so use one that is hard to guess.",
+      "accessToken": "Access token",
+      "accessTokenHelp": "Only for a server or topic that needs one.",
+      "secret": "Signing secret",
+      "makeSecret": "Make one",
+      "copySecret": "Copy the secret",
+      "secretHelp": "Wink signs each request with it, so your service can check that the request came from Wink.",
+      "secretMadeHelp": "Copy this secret into your service now. After you save, Wink shows only its last four characters.",
+      "storedKeep": "Stored, ends in {{last4}}. Leave empty to keep it.",
+      "needSecret": "A webhook needs a signing secret.",
+      "badUrl": "Enter an address that starts with http:// or https://.",
+      "badTopic": "Use up to 64 letters, digits, hyphens, and underscores.",
+      "attach": "Attach the picture when it is ready within a few seconds",
+      "active": "On",
+      "samples": "What your service receives",
+      "samplesHelp": "Each request has the headers X-Wink-Timestamp and X-Wink-Signature. The signature is HMAC-SHA256, in hex, of the timestamp, a period, and the body, made with the signing secret.",
+      "sampleBody": "Body",
+      "sampleCheck": "Checking the signature (Python)",
+      "sampleCamera": "Driveway",
+      "copyBody": "Copy the body",
+      "copyCheck": "Copy the check",
+      "deleteHelp": "Alerts stop going here. Recent alerts keep their history.",
+      "emptyTitle": "No other ways yet",
+      "emptyMessage": "ntfy is a free app that shows the alerts sent to a topic, with no account. Add a topic here and subscribe to it in the app, or send alerts to your own service with a webhook.",
+      "webhookUrl": "Address"
+    },
+    "history": {
+      "title": "Recent alerts",
+      "summary": "Every alert sent to a phone or another way, and whether it arrived.",
+      "emptyTitle": "No alerts yet",
+      "emptyMessage": "Alerts show up here when a camera sees motion or goes offline, and when you send a test alert.",
+      "outcome": "Outcome",
+      "what": "What",
+      "sentTo": "Sent to",
+      "via": "Via",
+      "error": "Reason",
+      "attempts": "Tries",
+      "duration": "Time taken",
+      "statusCode": "Status code",
+      "openEvent": "Open the event",
+      "eventGone": "That event could not be opened."
+    },
+    "relay": {
+      "switch": "Send alerts to the Wink app through the Wink relay",
+      "states": {
+        "off": "Off",
+        "connected": "Connected",
+        "notRegistered": "Not registered",
+        "trouble": "Cannot reach the relay"
+      },
+      "explain": "When this is on, each alert goes from this computer to the Wink relay, which passes it to Apple or Google. The relay sees the phone's push address and the alert text (\"Motion at Driveway\"), and so does Expo's push service on the way to Apple or Google.",
+      "explainNot": "Neither sees pictures, video, or your address. ntfy and webhooks work without the relay.",
+      "statusFailed": "Could not get the status of the relay. {{message}}",
+      "lastError": "Last error from the relay: {{message}}",
+      "address": "Relay address",
+      "serverId": "This server at the relay",
+      "notRegistered": "Not registered",
+      "phones": "Phones at the relay",
+      "lastContact": "Last contact",
+      "registerAgain": "Register again",
+      "forget": "Forget this server at the relay",
+      "forgetTitle": "Forget this server?",
+      "forgetMessage": "The relay deletes this server and its phones. Phones get no alerts through the relay until you register again.",
+      "registered": "Registered with the Wink relay.",
+      "turnedOff": "Alerts no longer go through the relay.",
+      "forgotten": "The relay forgot this server.",
+      "confirmTitle": "Turn on the Wink relay?",
+      "confirmMessage": "Phones need the relay to get alerts in the Wink app.",
+      "includeNames": "Put camera names in alerts",
+      "includeNamesOn": "Alerts say \"Motion at Driveway\".",
+      "includeNamesOff": "Alerts say \"Motion detected\", so camera names do not leave the house.",
+      "turnOn": "Turn on"
+    }
   }
 }

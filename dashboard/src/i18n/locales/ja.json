@@ -62,7 +62,11 @@
     "ai": "AI",
     "timeline": "タイムライン",
     "general": "一般",
-    "recordings": "録画"
+    "recordings": "録画",
+    "alerts": "通知",
+    "phones": "スマートフォン",
+    "otherWays": "その他の方法",
+    "recentAlerts": "最近の通知"
   },
   "status": {
     "active": "有効",
@@ -428,7 +432,9 @@
       "required": "必須です。",
       "number": "数値を入力してください。",
       "duplicateName": "名前は一意にしてください。",
-      "summary_other": "{{count}} 個のフィールドに対応が必要です。"
+      "summary_other": "{{count}} 個のフィールドに対応が必要です。",
+      "url": "http:// または https:// で始まるアドレスを入力してください。",
+      "httpsUrl": "https:// で始まるアドレスを入力してください。"
     },
     "toast": {
       "savedLive": "設定を保存して適用しました。",
@@ -514,6 +520,10 @@
       "cameras": {
         "title": "カメラの時計",
         "help": "映像上の時刻が正しくなるよう、Wink が各カメラのタイムゾーンを設定します。"
+      },
+      "notifications": {
+        "title": "通知",
+        "help": "カメラが動きを検知したりオフラインになったときに、スマートフォン、ntfy、Webhook に通知します。"
       }
     },
     "fields": {
@@ -622,6 +632,22 @@
       "Cameras": {
         "TimeZone": "家庭のタイムゾーン",
         "KeepClocksSet": "カメラの時計を合わせ続ける"
+      },
+      "Notifications": {
+        "Enable": "通知",
+        "IncludeCameraNames": "通知にカメラ名を入れる",
+        "CooldownSeconds": "同じカメラの通知の間隔 (秒)",
+        "DeliveryRetentionDays": "最近の通知の保存期間 (日)",
+        "PublicUrl": "通知内のリンクに使うこのダッシュボードのアドレス",
+        "SendTimeoutMs": "送信ごとの待ち時間 (ms)",
+        "MaxAttempts": "通知ごとの試行回数",
+        "SnapshotWaitSeconds": "画像の待ち時間 (秒)",
+        "WebhookLinkMinutes": "Webhook の画像リンクの有効期間 (分)",
+        "Relay": {
+          "Url": "リレーのアドレス",
+          "AccessKey": "リレーのアクセスキー",
+          "SecretKey": "リレーのシークレットキー"
+        }
       }
     },
     "readOnly": "サーバーの設定ファイルで指定されています。ここでは変更できません。",
@@ -640,7 +666,21 @@
       "subnets": "1 行に 1 つのネットワーク。空欄にすると自動で選びます。",
       "analysisModel": "空欄にすると、接続に設定されたモデルを使います。",
       "cameraTimeZone": "例: Asia/Tokyo。空欄ならカメラの時計は変更しません。",
-      "keepClocksSet": "数時間ごとに確認し、別のタイムゾーンのカメラを設定し直します。"
+      "keepClocksSet": "数時間ごとに確認し、別のタイムゾーンのカメラを設定し直します。",
+      "alertsEnable": "オフにすると、どこにも通知しません。",
+      "alertCameraNames": "オフにすると、カメラ名の代わりに「動きを検知」と表示されます。",
+      "alertCooldown": "この時間内はカメラごとに1件だけ通知します。0 ならすべて通知します。",
+      "alertPublicUrl": "例: https://wink.example.net。ntfy と Webhook の通知はこれを使ってイベントにリンクします。",
+      "alertSnapshotWait": "ntfy が画像を待つ時間です。過ぎると画像なしで通知を送ります。",
+      "alertWebhookLink": "Webhook の画像リンクが使える時間です。",
+      "relayAccessKey": "このサーバーがリレーに登録したときに設定されます。"
+    },
+    "alertsLink": "スマートフォンとその他の通知方法",
+    "subgroups": {
+      "relay": {
+        "title": "Wink リレー",
+        "help": "スマートフォンの Wink アプリに通知を届けます。オンにするまではオフです。"
+      }
     }
   },
   "server": {
@@ -1292,5 +1332,176 @@
     "help": "このページがデータを再読み込みする間隔です。ページごとに設定が保存されます。",
     "none": "なし",
     "every_other": "{{count}} 秒"
+  },
+  "alerts": {
+    "cameras": "カメラ",
+    "all": "すべて",
+    "allCamerasLong": "すべてのカメラ (後から追加するカメラも含む)",
+    "chosenCameras": "選んだカメラのみ",
+    "noCameras": "まだカメラがありません。",
+    "chooseCamera": "カメラを1台以上選んでください。",
+    "cameraCount_other": "{{value}}台のカメラ",
+    "cameraNames": "カメラ: {{names}}",
+    "when": "通知するとき",
+    "motion": "カメラが動きを検知したとき",
+    "offline": "カメラがオフラインになったとき",
+    "lastAlert": "最後の通知",
+    "quietRange": "{{from}}から{{to}}まで",
+    "test": "テスト通知を送信",
+    "testing": "送信中...",
+    "testSent": "{{name}} にテスト通知を送信しました。",
+    "testNotSent": "{{name}} へのテスト通知は届きませんでした: {{outcome}}。",
+    "testFailed": "{{name}} にテスト通知を送信できませんでした。",
+    "status": {
+      "title": "状態",
+      "receiving": "受信中",
+      "pausedUntil": "{{time}} まで一時停止",
+      "failing": "失敗中",
+      "expired": "トークンの期限切れ",
+      "inactive": "無効",
+      "off": "オフ",
+      "working": "動作中"
+    },
+    "platforms": {
+      "Ios": "iPhone または iPad",
+      "Android": "Android"
+    },
+    "outcomes": {
+      "Delivered": "配信済み",
+      "Failed": "失敗",
+      "Gone": "端末がもうありません",
+      "RateLimited": "送信過多",
+      "Skipped": "スキップ"
+    },
+    "eventTypes": {
+      "Motion": "動き",
+      "CameraOffline": "カメラがオフライン",
+      "CameraOnline": "カメラがオンラインに復帰",
+      "Test": "テスト通知"
+    },
+    "senders": {
+      "Relay": "Wink リレー",
+      "Ntfy": "ntfy",
+      "Webhook": "Webhook"
+    },
+    "phones": {
+      "title": "スマートフォン",
+      "summary": "Wink アプリで通知を受け取るスマートフォンです。それぞれにカメラ、おやすみ時間、一時停止を選べます。",
+      "person": "ユーザー",
+      "platform": "プラットフォーム",
+      "appVersion": "アプリのバージョン",
+      "token": "プッシュトークン",
+      "tokenEnds": "末尾 {{last4}}",
+      "remove": "削除",
+      "removed": "{{name}} を削除しました。",
+      "removeHelp": "このスマートフォンには通知が届かなくなります。次にそのスマートフォンの Wink アプリで誰かが通知をオンにすると、また追加されます。",
+      "emptyTitle": "通知を受け取るスマートフォンはまだありません",
+      "emptyMessage": "スマートフォンで Wink アプリを開いてサインインし、「その他」で通知をオンにしてください。",
+      "nameHelp": "{{person}} としてサインイン中。",
+      "quietHours": "おやすみ時間",
+      "quietHelp": "この時間帯は通知しません。時刻はカメラのタイムゾーンです。設定しない場合は両方とも空欄にしてください。",
+      "quietStart": "開始",
+      "quietEnd": "終了",
+      "noQuiet": "おやすみ時間なし",
+      "quietBoth": "両方の時刻を入力するか、どちらも空欄にしてください。",
+      "quietSame": "開始と終了は別の時刻にしてください。",
+      "pause": "通知を一時停止",
+      "pausedUntil": "{{time}} まで一時停止を続ける",
+      "pauseNone": "一時停止しない",
+      "pauseHour": "1時間",
+      "pauseEight": "8時間",
+      "pauseMorning": "朝まで ({{time}})"
+    },
+    "channels": {
+      "title": "その他の方法",
+      "summary": "ntfy アプリや、Webhook で自分のサービスに通知を送ります。これらは Wink リレーを使いません。",
+      "add": "通知を受け取る方法を追加",
+      "type": "種類",
+      "types": {
+        "Ntfy": "ntfy",
+        "Webhook": "Webhook"
+      },
+      "destination": "送信先",
+      "ntfyHelp": "ntfy はスマートフォンとパソコン向けの無料アプリです。アプリでトピックを購読すると通知を受け取れます。",
+      "ntfyLink": "ntfy について",
+      "webhookHelp": "Wink はイベントを JSON にした署名付きの POST リクエストをこのアドレスに送ります。",
+      "webhookUrl": "アドレス",
+      "ntfyNamePlaceholder": "ntfy 経由のスマートフォン",
+      "webhookNamePlaceholder": "ホームオートメーション",
+      "server": "サーバー",
+      "topic": "トピック",
+      "randomTopic": "ランダムなトピックを作成",
+      "topicHelp": "ntfy.sh のトピックは名前を知っていれば誰でも読めるため、推測しにくいものにしてください。",
+      "accessToken": "アクセストークン",
+      "accessTokenHelp": "必要なサーバーやトピックの場合のみ。",
+      "secret": "署名用シークレット",
+      "makeSecret": "作成",
+      "copySecret": "シークレットをコピー",
+      "secretHelp": "Wink はこれで各リクエストに署名します。サービス側で Wink からのリクエストか確認できます。",
+      "secretMadeHelp": "このシークレットを今すぐサービスにコピーしてください。保存後、Wink は末尾4文字しか表示しません。",
+      "storedKeep": "保存済み (末尾 {{last4}})。そのままにするには空欄のままにしてください。",
+      "needSecret": "Webhook には署名用シークレットが必要です。",
+      "badUrl": "http:// または https:// で始まるアドレスを入力してください。",
+      "badTopic": "英数字、ハイフン、アンダースコアを64文字以内で使ってください。",
+      "attach": "数秒以内に用意できれば画像を添付",
+      "active": "オン",
+      "samples": "サービスが受け取る内容",
+      "samplesHelp": "各リクエストには X-Wink-Timestamp と X-Wink-Signature ヘッダーが付きます。署名は、タイムスタンプ、ピリオド、本文をつないだものに対する署名用シークレットでの HMAC-SHA256 (16進数) です。",
+      "sampleBody": "本文",
+      "sampleCheck": "署名の確認 (Python)",
+      "sampleCamera": "車庫前",
+      "copyBody": "本文をコピー",
+      "copyCheck": "確認コードをコピー",
+      "deleteHelp": "ここには通知が届かなくなります。最近の通知の履歴は残ります。",
+      "emptyTitle": "その他の方法はまだありません",
+      "emptyMessage": "ntfy はトピックに送られた通知を表示する無料アプリで、アカウントは不要です。ここでトピックを追加してアプリで購読するか、Webhook で自分のサービスに通知を送ってください。"
+    },
+    "history": {
+      "title": "最近の通知",
+      "summary": "スマートフォンやその他の方法に送ったすべての通知と、それが届いたかどうかです。",
+      "emptyTitle": "まだ通知はありません",
+      "emptyMessage": "カメラが動きを検知したりオフラインになったとき、またテスト通知を送ったときに、ここに表示されます。",
+      "outcome": "結果",
+      "what": "内容",
+      "sentTo": "送信先",
+      "via": "経路",
+      "error": "理由",
+      "attempts": "試行回数",
+      "duration": "所要時間",
+      "statusCode": "ステータスコード",
+      "openEvent": "イベントを開く",
+      "eventGone": "そのイベントを開けませんでした。"
+    },
+    "relay": {
+      "switch": "Wink リレー経由で Wink アプリに通知を送る",
+      "states": {
+        "off": "オフ",
+        "connected": "接続済み",
+        "notRegistered": "未登録",
+        "trouble": "リレーに接続できません"
+      },
+      "explain": "オンにすると、各通知はこのコンピューターから Wink リレーに送られ、リレーが Apple または Google に渡します。リレーはスマートフォンのプッシュ用アドレスと通知の文面 (「車庫前で動きを検知」) を見ます。Apple または Google に届くまでの途中で Expo のプッシュサービスも同じものを見ます。",
+      "explainNot": "どちらも画像、映像、あなたの住所は見ません。ntfy と Webhook はリレーなしで動作します。",
+      "statusFailed": "リレーの状態を取得できませんでした。{{message}}",
+      "lastError": "リレーからの最後のエラー: {{message}}",
+      "address": "リレーのアドレス",
+      "serverId": "リレー上のこのサーバー",
+      "notRegistered": "未登録",
+      "phones": "リレー上のスマートフォン",
+      "lastContact": "最後の通信",
+      "registerAgain": "再登録",
+      "forget": "リレーからこのサーバーを削除",
+      "forgetTitle": "リレーからこのサーバーを削除しますか?",
+      "forgetMessage": "リレーはこのサーバーとそのスマートフォンを削除します。再登録するまで、スマートフォンにはリレー経由の通知が届きません。",
+      "registered": "Wink リレーに登録しました。",
+      "turnedOff": "通知はリレーを通らなくなりました。",
+      "forgotten": "リレーからこのサーバーが削除されました。",
+      "confirmTitle": "Wink リレーをオンにしますか?",
+      "confirmMessage": "Wink アプリで通知を受け取るには、スマートフォンにリレーが必要です。",
+      "includeNames": "通知にカメラ名を入れる",
+      "includeNamesOn": "通知は「車庫前で動きを検知」のようになります。",
+      "includeNamesOff": "通知は「動きを検知」となり、カメラ名は家の外に出ません。",
+      "turnOn": "オンにする"
+    }
   }
 }

@@ -16,6 +16,9 @@ import CameraView from './views/CameraView';
 import FootageView from './views/FootageView';
 import ClipsView from './views/ClipsView';
 import AiView from './views/AiView';
+import AlertPhonesView from './views/AlertPhonesView';
+import AlertChannelsView from './views/AlertChannelsView';
+import AlertHistoryView from './views/AlertHistoryView';
 import UsersView from './views/UsersView';
 import CredentialsView from './views/CredentialsView';
 import SessionsView from './views/SessionsView';
@@ -84,6 +87,9 @@ export function AppRoutes() {
         <Route path="cameras" element={<CamerasView />} />
         <Route path="cameras/:id" element={<CameraView />} />
         <Route path="ai" element={<AiView />} />
+        <Route path="alerts" element={<AlertPhonesView />} />
+        <Route path="alerts/channels" element={<AlertChannelsView />} />
+        <Route path="alerts/history" element={<AlertHistoryView />} />
         <Route path="users" element={<UsersView />} />
         <Route path="credentials" element={<CredentialsView />} />
         <Route path="sessions" element={<SessionsView />} />

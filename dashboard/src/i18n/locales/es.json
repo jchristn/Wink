@@ -62,7 +62,11 @@
     "ai": "IA",
     "timeline": "Cronología",
     "general": "General",
-    "recordings": "Grabaciones"
+    "recordings": "Grabaciones",
+    "alerts": "Alertas",
+    "phones": "Teléfonos",
+    "otherWays": "Otras vías",
+    "recentAlerts": "Alertas recientes"
   },
   "status": {
     "active": "Activo",
@@ -435,7 +439,9 @@
       "number": "Introduzca un número.",
       "duplicateName": "Los nombres deben ser únicos.",
       "summary_one": "{{count}} campo requiere atención.",
-      "summary_other": "{{count}} campos requieren atención."
+      "summary_other": "{{count}} campos requieren atención.",
+      "url": "Escriba una dirección que empiece por http:// o https://.",
+      "httpsUrl": "Escriba una dirección que empiece por https://."
     },
     "toast": {
       "savedLive": "Configuración guardada y aplicada.",
@@ -521,6 +527,10 @@
       "cameras": {
         "title": "Relojes de las cámaras",
         "help": "Wink pone la zona horaria de cada cámara para que la hora en la imagen sea correcta."
+      },
+      "notifications": {
+        "title": "Alertas",
+        "help": "Alertas a teléfonos, ntfy y webhooks cuando una cámara detecta movimiento o se desconecta."
       }
     },
     "fields": {
@@ -629,6 +639,22 @@
       "Cameras": {
         "TimeZone": "Zona horaria del hogar",
         "KeepClocksSet": "Mantener los relojes en hora"
+      },
+      "Notifications": {
+        "Enable": "Alertas",
+        "IncludeCameraNames": "Nombres de cámaras en las alertas",
+        "CooldownSeconds": "Tiempo entre alertas de una cámara (segundos)",
+        "DeliveryRetentionDays": "Conservar alertas recientes (días)",
+        "PublicUrl": "Dirección de este panel, para los enlaces de las alertas",
+        "SendTimeoutMs": "Espera por cada envío (ms)",
+        "MaxAttempts": "Intentos por alerta",
+        "SnapshotWaitSeconds": "Espera por la imagen (segundos)",
+        "WebhookLinkMinutes": "Duración de los enlaces a imágenes en webhooks (minutos)",
+        "Relay": {
+          "Url": "Dirección del relé",
+          "AccessKey": "Clave de acceso en el relé",
+          "SecretKey": "Clave secreta en el relé"
+        }
       }
     },
     "readOnly": "Se define en el archivo de configuración del servidor. No se puede cambiar aquí.",
@@ -647,7 +673,21 @@
       "subnets": "Una red por línea. Déjelo vacío para elegir automáticamente.",
       "analysisModel": "Déjelo vacío para usar el modelo de la conexión.",
       "cameraTimeZone": "Por ejemplo America/Mexico_City. Déjalo vacío para no tocar los relojes.",
-      "keepClocksSet": "Revisa cada pocas horas y corrige cualquier cámara con otra zona horaria."
+      "keepClocksSet": "Revisa cada pocas horas y corrige cualquier cámara con otra zona horaria.",
+      "alertsEnable": "Apagado: no se envía ninguna alerta.",
+      "alertCameraNames": "Apagado: las alertas dicen «Movimiento detectado» en lugar del nombre de la cámara.",
+      "alertCooldown": "Una alerta por cámara en este tiempo. 0 las envía todas.",
+      "alertPublicUrl": "Por ejemplo https://wink.example.net. Las alertas por ntfy y webhook enlazan a los eventos con ella.",
+      "alertSnapshotWait": "Cuánto espera ntfy la imagen antes de enviar la alerta sin ella.",
+      "alertWebhookLink": "Cuánto tiempo funciona el enlace a la imagen de un webhook.",
+      "relayAccessKey": "Se fija cuando este servidor se registra en el relé."
+    },
+    "alertsLink": "Teléfonos y otras vías para recibir alertas",
+    "subgroups": {
+      "relay": {
+        "title": "Relé de Wink",
+        "help": "Lleva las alertas a la app Wink en los teléfonos. Apagado hasta que lo active."
+      }
     }
   },
   "server": {
@@ -1310,5 +1350,178 @@
     "every_one": "{{count}} segundo",
     "every_many": "{{count}} segundos",
     "every_other": "{{count}} segundos"
+  },
+  "alerts": {
+    "cameras": "Cámaras",
+    "all": "Todas",
+    "allCamerasLong": "Todas las cámaras, también las que se añadan después",
+    "chosenCameras": "Solo las cámaras que elija",
+    "noCameras": "Todavía no hay cámaras.",
+    "chooseCamera": "Elija al menos una cámara.",
+    "cameraCount_one": "{{value}} cámara",
+    "cameraCount_many": "{{value}} cámaras",
+    "cameraCount_other": "{{value}} cámaras",
+    "cameraNames": "Cámaras: {{names}}",
+    "when": "Avisar cuando",
+    "motion": "Una cámara detecta movimiento",
+    "offline": "Una cámara se desconecta",
+    "lastAlert": "Última alerta",
+    "quietRange": "De {{from}} a {{to}}",
+    "test": "Enviar una alerta de prueba",
+    "testing": "Enviando...",
+    "testSent": "Alerta de prueba enviada a {{name}}.",
+    "testNotSent": "La alerta de prueba a {{name}} no llegó: {{outcome}}.",
+    "testFailed": "No se pudo enviar una alerta de prueba a {{name}}.",
+    "status": {
+      "title": "Estado",
+      "receiving": "Recibe",
+      "pausedUntil": "En pausa hasta {{time}}",
+      "failing": "Con fallos",
+      "expired": "Token caducado",
+      "inactive": "Inactivo",
+      "off": "Apagado",
+      "working": "Funciona"
+    },
+    "platforms": {
+      "Ios": "iPhone o iPad",
+      "Android": "Android"
+    },
+    "outcomes": {
+      "Delivered": "Entregada",
+      "Failed": "Fallida",
+      "Gone": "Teléfono ya no existe",
+      "RateLimited": "Demasiadas",
+      "Skipped": "Omitida"
+    },
+    "eventTypes": {
+      "Motion": "Movimiento",
+      "CameraOffline": "Cámara desconectada",
+      "CameraOnline": "Cámara conectada de nuevo",
+      "Test": "Alerta de prueba"
+    },
+    "senders": {
+      "Relay": "Relé de Wink",
+      "Ntfy": "ntfy",
+      "Webhook": "Webhook"
+    },
+    "phones": {
+      "title": "Teléfonos",
+      "summary": "Teléfonos que reciben alertas en la app Wink. Elija las cámaras, las horas de silencio o una pausa para cada uno.",
+      "person": "Persona",
+      "platform": "Plataforma",
+      "appVersion": "Versión de la app",
+      "token": "Token de notificaciones",
+      "tokenEnds": "Termina en {{last4}}",
+      "remove": "Quitar",
+      "removed": "Se quitó {{name}}.",
+      "removeHelp": "Este teléfono deja de recibir alertas. Vuelve la próxima vez que alguien active las alertas en la app Wink de ese teléfono.",
+      "emptyTitle": "Ningún teléfono recibe alertas todavía",
+      "emptyMessage": "Abra la app Wink en un teléfono, inicie sesión y active Alertas en Más.",
+      "nameHelp": "Sesión iniciada como {{person}}.",
+      "quietHours": "Horas de silencio",
+      "quietHelp": "No hay alertas entre estas horas, en la zona horaria de las cámaras. Deje ambas vacías para no tener ninguna.",
+      "quietStart": "Desde",
+      "quietEnd": "Hasta",
+      "noQuiet": "Sin horas de silencio",
+      "quietBoth": "Indique las dos horas o ninguna.",
+      "quietSame": "El inicio y el final deben ser distintos.",
+      "pause": "Pausar alertas",
+      "pausedUntil": "Seguir en pausa hasta {{time}}",
+      "pauseNone": "Sin pausa",
+      "pauseHour": "Durante 1 hora",
+      "pauseEight": "Durante 8 horas",
+      "pauseMorning": "Hasta la mañana ({{time}})"
+    },
+    "channels": {
+      "title": "Otras vías",
+      "summary": "Envíe alertas a la app ntfy, o a su propio servicio con un webhook. No usan el relé de Wink.",
+      "add": "Añadir una vía para recibir alertas",
+      "type": "Tipo",
+      "types": {
+        "Ntfy": "ntfy",
+        "Webhook": "Webhook"
+      },
+      "destination": "Envía a",
+      "ntfyHelp": "ntfy es una app gratuita para teléfonos y ordenadores. Suscríbase al tema en ella para recibir las alertas.",
+      "ntfyLink": "Acerca de ntfy",
+      "webhookHelp": "Wink envía una solicitud POST firmada con el evento en JSON a esta dirección.",
+      "webhookUrl": "Dirección",
+      "ntfyNamePlaceholder": "Mi teléfono con ntfy",
+      "webhookNamePlaceholder": "Domótica",
+      "server": "Servidor",
+      "topic": "Tema",
+      "randomTopic": "Crear un tema aleatorio",
+      "topicHelp": "Cualquiera que conozca un tema de ntfy.sh puede leerlo, así que use uno difícil de adivinar.",
+      "accessToken": "Token de acceso",
+      "accessTokenHelp": "Solo para un servidor o tema que lo pida.",
+      "secret": "Secreto de firma",
+      "makeSecret": "Crear uno",
+      "copySecret": "Copiar el secreto",
+      "secretHelp": "Wink firma cada solicitud con él, para que su servicio pueda comprobar que viene de Wink.",
+      "secretMadeHelp": "Copie ahora este secreto en su servicio. Después de guardar, Wink solo muestra sus cuatro últimos caracteres.",
+      "storedKeep": "Guardado, termina en {{last4}}. Déjelo vacío para conservarlo.",
+      "needSecret": "Un webhook necesita un secreto de firma.",
+      "badUrl": "Escriba una dirección que empiece por http:// o https://.",
+      "badTopic": "Use hasta 64 letras, cifras, guiones y guiones bajos.",
+      "attach": "Adjuntar la imagen cuando esté lista en pocos segundos",
+      "active": "Activado",
+      "samples": "Lo que recibe su servicio",
+      "samplesHelp": "Cada solicitud lleva los encabezados X-Wink-Timestamp y X-Wink-Signature. La firma es HMAC-SHA256, en hexadecimal, de la marca de tiempo, un punto y el cuerpo, hecha con el secreto de firma.",
+      "sampleBody": "Cuerpo",
+      "sampleCheck": "Comprobar la firma (Python)",
+      "sampleCamera": "Entrada",
+      "copyBody": "Copiar el cuerpo",
+      "copyCheck": "Copiar la comprobación",
+      "deleteHelp": "Las alertas dejan de llegar aquí. Alertas recientes conserva su historial.",
+      "emptyTitle": "Todavía no hay otras vías",
+      "emptyMessage": "ntfy es una app gratuita que muestra las alertas enviadas a un tema, sin cuenta. Añada un tema aquí y suscríbase a él en la app, o envíe alertas a su propio servicio con un webhook."
+    },
+    "history": {
+      "title": "Alertas recientes",
+      "summary": "Cada alerta enviada a un teléfono o a otra vía, y si llegó.",
+      "emptyTitle": "Todavía no hay alertas",
+      "emptyMessage": "Las alertas aparecen aquí cuando una cámara detecta movimiento o se desconecta, y cuando envía una alerta de prueba.",
+      "outcome": "Resultado",
+      "what": "Qué",
+      "sentTo": "Enviada a",
+      "via": "Vía",
+      "error": "Motivo",
+      "attempts": "Intentos",
+      "duration": "Tiempo",
+      "statusCode": "Código de estado",
+      "openEvent": "Abrir el evento",
+      "eventGone": "No se pudo abrir ese evento."
+    },
+    "relay": {
+      "switch": "Enviar alertas a la app Wink a través del relé de Wink",
+      "states": {
+        "off": "Apagado",
+        "connected": "Conectado",
+        "notRegistered": "Sin registrar",
+        "trouble": "No se puede contactar con el relé"
+      },
+      "explain": "Cuando está activado, cada alerta va de este equipo al relé de Wink, que la pasa a Apple o Google. El relé ve la dirección de notificaciones del teléfono y el texto de la alerta («Movimiento en Entrada»), y también el servicio de notificaciones de Expo, de camino a Apple o Google.",
+      "explainNot": "Ninguno ve imágenes, vídeo ni su dirección. ntfy y los webhooks funcionan sin el relé.",
+      "statusFailed": "No se pudo obtener el estado del relé. {{message}}",
+      "lastError": "Último error del relé: {{message}}",
+      "address": "Dirección del relé",
+      "serverId": "Este servidor en el relé",
+      "notRegistered": "Sin registrar",
+      "phones": "Teléfonos en el relé",
+      "lastContact": "Último contacto",
+      "registerAgain": "Registrar de nuevo",
+      "forget": "Olvidar este servidor en el relé",
+      "forgetTitle": "¿Olvidar este servidor?",
+      "forgetMessage": "El relé borra este servidor y sus teléfonos. Los teléfonos no reciben alertas por el relé hasta que vuelva a registrarse.",
+      "registered": "Registrado en el relé de Wink.",
+      "turnedOff": "Las alertas ya no pasan por el relé.",
+      "forgotten": "El relé olvidó este servidor.",
+      "confirmTitle": "¿Activar el relé de Wink?",
+      "confirmMessage": "Los teléfonos necesitan el relé para recibir alertas en la app Wink.",
+      "includeNames": "Incluir los nombres de las cámaras en las alertas",
+      "includeNamesOn": "Las alertas dicen «Movimiento en Entrada».",
+      "includeNamesOff": "Las alertas dicen «Movimiento detectado», así los nombres de las cámaras no salen de casa.",
+      "turnOn": "Activar"
+    }
   }
 }

@@ -62,7 +62,11 @@
     "ai": "AI",
     "timeline": "时间线",
     "general": "常规",
-    "recordings": "录像"
+    "recordings": "录像",
+    "alerts": "提醒",
+    "phones": "手机",
+    "otherWays": "其他方式",
+    "recentAlerts": "最近的提醒"
   },
   "status": {
     "active": "活动",
@@ -428,7 +432,9 @@
       "required": "必填。",
       "number": "请输入数字。",
       "duplicateName": "名称必须唯一。",
-      "summary_other": "{{count}} 个字段需要处理。"
+      "summary_other": "{{count}} 个字段需要处理。",
+      "url": "请输入以 http:// 或 https:// 开头的地址。",
+      "httpsUrl": "请输入以 https:// 开头的地址。"
     },
     "toast": {
       "savedLive": "设置已保存并应用。",
@@ -514,6 +520,10 @@
       "cameras": {
         "title": "摄像头时钟",
         "help": "Wink 设置每个摄像头的时区，使画面上的时间正确。"
+      },
+      "notifications": {
+        "title": "提醒",
+        "help": "摄像头检测到移动或离线时，向手机、ntfy 和 Webhook 发送提醒。"
       }
     },
     "fields": {
@@ -622,6 +632,22 @@
       "Cameras": {
         "TimeZone": "家庭时区",
         "KeepClocksSet": "保持摄像头时钟正确"
+      },
+      "Notifications": {
+        "Enable": "提醒",
+        "IncludeCameraNames": "提醒中包含摄像头名称",
+        "CooldownSeconds": "同一摄像头两次提醒的间隔（秒）",
+        "DeliveryRetentionDays": "保留最近的提醒（天）",
+        "PublicUrl": "此控制台的地址，用于提醒中的链接",
+        "SendTimeoutMs": "每次发送的等待时间（毫秒）",
+        "MaxAttempts": "每条提醒的尝试次数",
+        "SnapshotWaitSeconds": "等待图片（秒）",
+        "WebhookLinkMinutes": "Webhook 中图片链接的有效期（分钟）",
+        "Relay": {
+          "Url": "中继地址",
+          "AccessKey": "中继访问密钥",
+          "SecretKey": "中继私密密钥"
+        }
       }
     },
     "readOnly": "在服务器的设置文件中设置，无法在此修改。",
@@ -640,7 +666,21 @@
       "subnets": "每行一个网络。留空则自动选择。",
       "analysisModel": "留空则使用该连接的模型。",
       "cameraTimeZone": "例如 Asia/Shanghai。留空则不更改摄像头时钟。",
-      "keepClocksSet": "每隔几小时检查一次，并设置显示其他时区的摄像头。"
+      "keepClocksSet": "每隔几小时检查一次，并设置显示其他时区的摄像头。",
+      "alertsEnable": "关闭后，不会发送任何提醒。",
+      "alertCameraNames": "关闭后，提醒显示“检测到移动”，而不是摄像头名称。",
+      "alertCooldown": "在这段时间内每个摄像头只发一条提醒。0 表示每次都发。",
+      "alertPublicUrl": "例如 https://wink.example.net。ntfy 和 Webhook 提醒用它链接到事件。",
+      "alertSnapshotWait": "ntfy 等待图片的时间，超时后发送不带图片的提醒。",
+      "alertWebhookLink": "Webhook 中图片链接的可用时长。",
+      "relayAccessKey": "此服务器在中继注册时设置。"
+    },
+    "alertsLink": "手机和其他接收提醒的方式",
+    "subgroups": {
+      "relay": {
+        "title": "Wink 中继",
+        "help": "把提醒送到手机上的 Wink 应用。在你开启之前保持关闭。"
+      }
     }
   },
   "server": {
@@ -1292,5 +1332,176 @@
     "help": "此页面重新加载数据的频率。每个页面分别保存自己的选择。",
     "none": "无",
     "every_other": "{{count}} 秒"
+  },
+  "alerts": {
+    "cameras": "摄像头",
+    "all": "全部",
+    "allCamerasLong": "所有摄像头，包括以后添加的",
+    "chosenCameras": "仅我选择的摄像头",
+    "noCameras": "还没有摄像头。",
+    "chooseCamera": "请至少选择一个摄像头。",
+    "cameraCount_other": "{{value}} 个摄像头",
+    "cameraNames": "摄像头：{{names}}",
+    "when": "提醒时机",
+    "motion": "摄像头检测到移动",
+    "offline": "摄像头离线",
+    "lastAlert": "上次提醒",
+    "quietRange": "{{from}} 至 {{to}}",
+    "test": "发送测试提醒",
+    "testing": "正在发送...",
+    "testSent": "已向 {{name}} 发送测试提醒。",
+    "testNotSent": "发给 {{name}} 的测试提醒未送达：{{outcome}}。",
+    "testFailed": "无法向 {{name}} 发送测试提醒。",
+    "status": {
+      "title": "状态",
+      "receiving": "正在接收",
+      "pausedUntil": "暂停至 {{time}}",
+      "failing": "发送失败",
+      "expired": "令牌已过期",
+      "inactive": "未启用",
+      "off": "已关闭",
+      "working": "正常"
+    },
+    "platforms": {
+      "Ios": "iPhone 或 iPad",
+      "Android": "Android"
+    },
+    "outcomes": {
+      "Delivered": "已送达",
+      "Failed": "失败",
+      "Gone": "手机已不存在",
+      "RateLimited": "过于频繁",
+      "Skipped": "已跳过"
+    },
+    "eventTypes": {
+      "Motion": "移动",
+      "CameraOffline": "摄像头离线",
+      "CameraOnline": "摄像头恢复在线",
+      "Test": "测试提醒"
+    },
+    "senders": {
+      "Relay": "Wink 中继",
+      "Ntfy": "ntfy",
+      "Webhook": "Webhook"
+    },
+    "phones": {
+      "title": "手机",
+      "summary": "在 Wink 应用中接收提醒的手机。可为每部手机选择摄像头、免打扰时段或暂停。",
+      "person": "用户",
+      "platform": "平台",
+      "appVersion": "应用版本",
+      "token": "推送令牌",
+      "tokenEnds": "末尾为 {{last4}}",
+      "remove": "移除",
+      "removed": "已移除 {{name}}。",
+      "removeHelp": "这部手机将不再收到提醒。下次有人在这部手机的 Wink 应用中开启提醒时，它会重新出现。",
+      "emptyTitle": "还没有手机接收提醒",
+      "emptyMessage": "在手机上打开 Wink 应用，登录后在“更多”中开启提醒。",
+      "nameHelp": "以 {{person}} 身份登录。",
+      "quietHours": "免打扰时段",
+      "quietHelp": "这两个时间之间不发送提醒，按摄像头所在时区计算。两项都留空表示不设置。",
+      "quietStart": "开始",
+      "quietEnd": "结束",
+      "noQuiet": "不设免打扰",
+      "quietBoth": "请同时设置两个时间，或都不设置。",
+      "quietSame": "开始和结束时间不能相同。",
+      "pause": "暂停提醒",
+      "pausedUntil": "继续暂停至 {{time}}",
+      "pauseNone": "不暂停",
+      "pauseHour": "1 小时",
+      "pauseEight": "8 小时",
+      "pauseMorning": "到早上（{{time}}）"
+    },
+    "channels": {
+      "title": "其他方式",
+      "summary": "把提醒发送到 ntfy 应用，或通过 Webhook 发送到你自己的服务。这些方式不经过 Wink 中继。",
+      "add": "添加接收提醒的方式",
+      "type": "类型",
+      "types": {
+        "Ntfy": "ntfy",
+        "Webhook": "Webhook"
+      },
+      "destination": "发送到",
+      "ntfyHelp": "ntfy 是一款适用于手机和电脑的免费应用。在其中订阅该主题即可收到提醒。",
+      "ntfyLink": "关于 ntfy",
+      "webhookHelp": "Wink 会向这个地址发送一个带签名的 POST 请求，事件以 JSON 格式提供。",
+      "webhookUrl": "地址",
+      "ntfyNamePlaceholder": "通过 ntfy 的手机",
+      "webhookNamePlaceholder": "家庭自动化",
+      "server": "服务器",
+      "topic": "主题",
+      "randomTopic": "生成随机主题",
+      "topicHelp": "任何知道 ntfy.sh 上某个主题的人都能读取它，所以请使用难以猜到的主题。",
+      "accessToken": "访问令牌",
+      "accessTokenHelp": "仅当服务器或主题需要时填写。",
+      "secret": "签名密钥",
+      "makeSecret": "生成一个",
+      "copySecret": "复制密钥",
+      "secretHelp": "Wink 用它为每个请求签名，你的服务可以据此确认请求来自 Wink。",
+      "secretMadeHelp": "请现在把这个密钥复制到你的服务中。保存后，Wink 只显示它的最后四个字符。",
+      "storedKeep": "已保存，末尾为 {{last4}}。留空即保留。",
+      "needSecret": "Webhook 需要签名密钥。",
+      "badUrl": "请输入以 http:// 或 https:// 开头的地址。",
+      "badTopic": "最多使用 64 个英文字母、数字、连字符和下划线。",
+      "attach": "如果图片在几秒内就绪，则附上图片",
+      "active": "开启",
+      "samples": "你的服务会收到什么",
+      "samplesHelp": "每个请求都带有 X-Wink-Timestamp 和 X-Wink-Signature 请求头。签名是用签名密钥对时间戳、一个句点和请求正文计算的 HMAC-SHA256，以十六进制表示。",
+      "sampleBody": "正文",
+      "sampleCheck": "校验签名（Python）",
+      "sampleCamera": "车道",
+      "copyBody": "复制正文",
+      "copyCheck": "复制校验代码",
+      "deleteHelp": "提醒将不再发送到这里。最近的提醒会保留记录。",
+      "emptyTitle": "还没有其他方式",
+      "emptyMessage": "ntfy 是一款免费应用，无需账号即可显示发送到某个主题的提醒。在这里添加主题并在应用中订阅，或通过 Webhook 把提醒发送到你自己的服务。"
+    },
+    "history": {
+      "title": "最近的提醒",
+      "summary": "发送到手机或其他方式的每条提醒，以及是否送达。",
+      "emptyTitle": "还没有提醒",
+      "emptyMessage": "当摄像头检测到移动或离线，以及你发送测试提醒时，提醒会显示在这里。",
+      "outcome": "结果",
+      "what": "内容",
+      "sentTo": "发送给",
+      "via": "途径",
+      "error": "原因",
+      "attempts": "尝试次数",
+      "duration": "用时",
+      "statusCode": "状态码",
+      "openEvent": "打开事件",
+      "eventGone": "无法打开该事件。"
+    },
+    "relay": {
+      "switch": "通过 Wink 中继向 Wink 应用发送提醒",
+      "states": {
+        "off": "已关闭",
+        "connected": "已连接",
+        "notRegistered": "未注册",
+        "trouble": "无法连接中继"
+      },
+      "explain": "开启后，每条提醒都会从这台电脑发送到 Wink 中继，再由中继转交给 Apple 或 Google。中继能看到手机的推送地址和提醒文字（“车道有移动”），在送往 Apple 或 Google 的途中，Expo 的推送服务也能看到。",
+      "explainNot": "它们都看不到图片、视频或你的住址。ntfy 和 Webhook 无需中继即可使用。",
+      "statusFailed": "无法获取中继状态。{{message}}",
+      "lastError": "中继最近的错误：{{message}}",
+      "address": "中继地址",
+      "serverId": "此服务器在中继上的 ID",
+      "notRegistered": "未注册",
+      "phones": "中继上的手机",
+      "lastContact": "上次联系",
+      "registerAgain": "重新注册",
+      "forget": "让中继忘记此服务器",
+      "forgetTitle": "让中继忘记此服务器？",
+      "forgetMessage": "中继会删除此服务器及其手机。在你重新注册之前，手机不会通过中继收到提醒。",
+      "registered": "已在 Wink 中继注册。",
+      "turnedOff": "提醒不再经过中继。",
+      "forgotten": "中继已忘记此服务器。",
+      "confirmTitle": "开启 Wink 中继？",
+      "confirmMessage": "手机需要中继才能在 Wink 应用中收到提醒。",
+      "includeNames": "在提醒中包含摄像头名称",
+      "includeNamesOn": "提醒内容为“车道有移动”。",
+      "includeNamesOff": "提醒内容为“检测到移动”，摄像头名称不会离开家。",
+      "turnOn": "开启"
+    }
   }
 }

@@ -62,7 +62,11 @@
     "ai": "AI",
     "timeline": "Garis masa",
     "general": "Umum",
-    "recordings": "Rakaman"
+    "recordings": "Rakaman",
+    "alerts": "Amaran",
+    "phones": "Telefon",
+    "otherWays": "Cara lain",
+    "recentAlerts": "Amaran terkini"
   },
   "status": {
     "active": "Aktif",
@@ -428,7 +432,9 @@
       "required": "Wajib.",
       "number": "Masukkan nombor.",
       "duplicateName": "Nama mestilah unik.",
-      "summary_other": "{{count}} medan perlu perhatian."
+      "summary_other": "{{count}} medan perlu perhatian.",
+      "url": "Masukkan alamat yang bermula dengan http:// atau https://.",
+      "httpsUrl": "Masukkan alamat yang bermula dengan https://."
     },
     "toast": {
       "savedLive": "Tetapan disimpan dan digunakan.",
@@ -514,6 +520,10 @@
       "cameras": {
         "title": "Jam kamera",
         "help": "Wink menetapkan zon waktu setiap kamera supaya masa pada gambar betul."
+      },
+      "notifications": {
+        "title": "Amaran",
+        "help": "Amaran ke telefon, ntfy dan webhook apabila kamera mengesan pergerakan atau di luar talian."
       }
     },
     "fields": {
@@ -622,6 +632,22 @@
       "Cameras": {
         "TimeZone": "Zon waktu rumah",
         "KeepClocksSet": "Pastikan jam kamera tepat"
+      },
+      "Notifications": {
+        "Enable": "Amaran",
+        "IncludeCameraNames": "Nama kamera dalam amaran",
+        "CooldownSeconds": "Masa antara amaran bagi satu kamera (saat)",
+        "DeliveryRetentionDays": "Simpan amaran terkini (hari)",
+        "PublicUrl": "Alamat papan pemuka ini, untuk pautan dalam amaran",
+        "SendTimeoutMs": "Masa menunggu setiap penghantaran (ms)",
+        "MaxAttempts": "Cubaan bagi setiap amaran",
+        "SnapshotWaitSeconds": "Tunggu gambar (saat)",
+        "WebhookLinkMinutes": "Tempoh pautan gambar dalam webhook (minit)",
+        "Relay": {
+          "Url": "Alamat geganti",
+          "AccessKey": "Kunci akses di geganti",
+          "SecretKey": "Kunci rahsia di geganti"
+        }
       }
     },
     "readOnly": "Ditetapkan dalam fail tetapan pada pelayan. Ia tidak boleh diubah di sini.",
@@ -640,7 +666,21 @@
       "subnets": "Satu rangkaian setiap baris. Biarkan kosong untuk pilihan automatik.",
       "analysisModel": "Biarkan kosong untuk menggunakan model sambungan.",
       "cameraTimeZone": "Contohnya Asia/Kuala_Lumpur. Biarkan kosong untuk tidak mengubah jam kamera.",
-      "keepClocksSet": "Menyemak setiap beberapa jam dan menetapkan kamera yang menunjukkan zon waktu lain."
+      "keepClocksSet": "Menyemak setiap beberapa jam dan menetapkan kamera yang menunjukkan zon waktu lain.",
+      "alertsEnable": "Mati: tiada amaran dihantar ke mana-mana.",
+      "alertCameraNames": "Mati: amaran berbunyi \"Pergerakan dikesan\" dan bukan nama kamera.",
+      "alertCooldown": "Satu amaran bagi setiap kamera dalam tempoh ini. 0 menghantar setiap satu.",
+      "alertPublicUrl": "Contohnya https://wink.example.net. Amaran ntfy dan webhook menggunakannya untuk memaut ke peristiwa.",
+      "alertSnapshotWait": "Berapa lama ntfy menunggu gambar sebelum menghantar amaran tanpanya.",
+      "alertWebhookLink": "Berapa lama pautan gambar dalam webhook berfungsi.",
+      "relayAccessKey": "Ditetapkan apabila pelayan ini mendaftar dengan geganti."
+    },
+    "alertsLink": "Telefon dan cara lain untuk menerima amaran",
+    "subgroups": {
+      "relay": {
+        "title": "Geganti Wink",
+        "help": "Membawa amaran ke aplikasi Wink pada telefon. Mati sehingga anda menghidupkannya."
+      }
     }
   },
   "server": {
@@ -1292,5 +1332,176 @@
     "help": "Kekerapan halaman ini memuatkan semula datanya. Setiap halaman menyimpan pilihannya sendiri.",
     "none": "Tiada",
     "every_other": "{{count}} saat"
+  },
+  "alerts": {
+    "cameras": "Kamera",
+    "all": "Semua",
+    "allCamerasLong": "Semua kamera, termasuk yang ditambah kemudian",
+    "chosenCameras": "Hanya kamera yang saya pilih",
+    "noCameras": "Belum ada kamera.",
+    "chooseCamera": "Pilih sekurang-kurangnya satu kamera.",
+    "cameraCount_other": "{{value}} kamera",
+    "cameraNames": "Kamera: {{names}}",
+    "when": "Beri amaran apabila",
+    "motion": "Kamera mengesan pergerakan",
+    "offline": "Kamera di luar talian",
+    "lastAlert": "Amaran terakhir",
+    "quietRange": "{{from}} hingga {{to}}",
+    "test": "Hantar amaran ujian",
+    "testing": "Menghantar...",
+    "testSent": "Amaran ujian dihantar kepada {{name}}.",
+    "testNotSent": "Amaran ujian kepada {{name}} tidak sampai: {{outcome}}.",
+    "testFailed": "Tidak dapat menghantar amaran ujian kepada {{name}}.",
+    "status": {
+      "title": "Status",
+      "receiving": "Menerima",
+      "pausedUntil": "Dijeda hingga {{time}}",
+      "failing": "Gagal",
+      "expired": "Token tamat tempoh",
+      "inactive": "Tidak aktif",
+      "off": "Mati",
+      "working": "Berfungsi"
+    },
+    "platforms": {
+      "Ios": "iPhone atau iPad",
+      "Android": "Android"
+    },
+    "outcomes": {
+      "Delivered": "Dihantar",
+      "Failed": "Gagal",
+      "Gone": "Telefon sudah tiada",
+      "RateLimited": "Terlalu banyak",
+      "Skipped": "Dilangkau"
+    },
+    "eventTypes": {
+      "Motion": "Pergerakan",
+      "CameraOffline": "Kamera di luar talian",
+      "CameraOnline": "Kamera kembali dalam talian",
+      "Test": "Amaran ujian"
+    },
+    "senders": {
+      "Relay": "Geganti Wink",
+      "Ntfy": "ntfy",
+      "Webhook": "Webhook"
+    },
+    "phones": {
+      "title": "Telefon",
+      "summary": "Telefon yang menerima amaran dalam aplikasi Wink. Pilih kamera, waktu senyap atau jeda bagi setiap telefon.",
+      "person": "Orang",
+      "platform": "Platform",
+      "appVersion": "Versi aplikasi",
+      "token": "Token tolak",
+      "tokenEnds": "Berakhir dengan {{last4}}",
+      "remove": "Alih keluar",
+      "removed": "{{name}} dialih keluar.",
+      "removeHelp": "Telefon ini berhenti menerima amaran. Ia kembali apabila seseorang menghidupkan amaran dalam aplikasi Wink pada telefon itu lagi.",
+      "emptyTitle": "Belum ada telefon yang menerima amaran",
+      "emptyMessage": "Buka aplikasi Wink pada telefon, log masuk dan hidupkan Amaran dalam Lagi.",
+      "nameHelp": "Log masuk sebagai {{person}}.",
+      "quietHours": "Waktu senyap",
+      "quietHelp": "Tiada amaran antara waktu ini, mengikut zon waktu kamera. Biarkan kedua-duanya kosong jika tidak mahu.",
+      "quietStart": "Dari",
+      "quietEnd": "Hingga",
+      "noQuiet": "Tiada waktu senyap",
+      "quietBoth": "Tetapkan kedua-dua waktu, atau tiada langsung.",
+      "quietSame": "Waktu mula dan tamat mesti berbeza.",
+      "pause": "Jeda amaran",
+      "pausedUntil": "Kekalkan jeda hingga {{time}}",
+      "pauseNone": "Tidak dijeda",
+      "pauseHour": "Selama 1 jam",
+      "pauseEight": "Selama 8 jam",
+      "pauseMorning": "Hingga pagi ({{time}})"
+    },
+    "channels": {
+      "title": "Cara lain",
+      "summary": "Hantar amaran ke aplikasi ntfy, atau ke perkhidmatan anda sendiri dengan webhook. Cara ini tidak menggunakan geganti Wink.",
+      "add": "Tambah cara untuk menerima amaran",
+      "type": "Jenis",
+      "types": {
+        "Ntfy": "ntfy",
+        "Webhook": "Webhook"
+      },
+      "destination": "Dihantar ke",
+      "ntfyHelp": "ntfy ialah aplikasi percuma untuk telefon dan komputer. Langgan topik itu di dalamnya untuk menerima amaran.",
+      "ntfyLink": "Tentang ntfy",
+      "webhookHelp": "Wink menghantar permintaan POST yang ditandatangani, dengan peristiwa dalam JSON, ke alamat ini.",
+      "webhookUrl": "Alamat",
+      "ntfyNamePlaceholder": "Telefon saya melalui ntfy",
+      "webhookNamePlaceholder": "Automasi rumah",
+      "server": "Pelayan",
+      "topic": "Topik",
+      "randomTopic": "Buat topik rawak",
+      "topicHelp": "Sesiapa yang tahu sesuatu topik di ntfy.sh boleh membacanya, jadi gunakan topik yang sukar diteka.",
+      "accessToken": "Token akses",
+      "accessTokenHelp": "Hanya untuk pelayan atau topik yang memerlukannya.",
+      "secret": "Rahsia tandatangan",
+      "makeSecret": "Buat satu",
+      "copySecret": "Salin rahsia",
+      "secretHelp": "Wink menandatangani setiap permintaan dengannya, supaya perkhidmatan anda boleh menyemak bahawa permintaan itu datang daripada Wink.",
+      "secretMadeHelp": "Salin rahsia ini ke perkhidmatan anda sekarang. Selepas disimpan, Wink hanya menunjukkan empat aksara terakhirnya.",
+      "storedKeep": "Disimpan, berakhir dengan {{last4}}. Biarkan kosong untuk mengekalkannya.",
+      "needSecret": "Webhook memerlukan rahsia tandatangan.",
+      "badUrl": "Masukkan alamat yang bermula dengan http:// atau https://.",
+      "badTopic": "Gunakan hingga 64 huruf, digit, tanda sempang dan garis bawah.",
+      "attach": "Lampirkan gambar jika ia siap dalam beberapa saat",
+      "active": "Hidup",
+      "samples": "Apa yang diterima perkhidmatan anda",
+      "samplesHelp": "Setiap permintaan mempunyai pengepala X-Wink-Timestamp dan X-Wink-Signature. Tandatangan ialah HMAC-SHA256, dalam heks, bagi cap masa, satu noktah dan badan permintaan, dibuat dengan rahsia tandatangan.",
+      "sampleBody": "Badan",
+      "sampleCheck": "Menyemak tandatangan (Python)",
+      "sampleCamera": "Laluan Masuk",
+      "copyBody": "Salin badan",
+      "copyCheck": "Salin semakan",
+      "deleteHelp": "Amaran tidak lagi dihantar ke sini. Amaran terkini menyimpan sejarahnya.",
+      "emptyTitle": "Belum ada cara lain",
+      "emptyMessage": "ntfy ialah aplikasi percuma yang menunjukkan amaran yang dihantar ke sesuatu topik, tanpa akaun. Tambah topik di sini dan langgan dalam aplikasi itu, atau hantar amaran ke perkhidmatan anda sendiri dengan webhook."
+    },
+    "history": {
+      "title": "Amaran terkini",
+      "summary": "Setiap amaran yang dihantar ke telefon atau cara lain, dan sama ada ia sampai.",
+      "emptyTitle": "Belum ada amaran",
+      "emptyMessage": "Amaran muncul di sini apabila kamera mengesan pergerakan atau di luar talian, dan apabila anda menghantar amaran ujian.",
+      "outcome": "Keputusan",
+      "what": "Apa",
+      "sentTo": "Dihantar kepada",
+      "via": "Melalui",
+      "error": "Sebab",
+      "attempts": "Cubaan",
+      "duration": "Masa diambil",
+      "statusCode": "Kod status",
+      "openEvent": "Buka peristiwa",
+      "eventGone": "Peristiwa itu tidak dapat dibuka."
+    },
+    "relay": {
+      "switch": "Hantar amaran ke aplikasi Wink melalui geganti Wink",
+      "states": {
+        "off": "Mati",
+        "connected": "Bersambung",
+        "notRegistered": "Tidak berdaftar",
+        "trouble": "Tidak dapat menghubungi geganti"
+      },
+      "explain": "Apabila ini dihidupkan, setiap amaran pergi dari komputer ini ke geganti Wink, yang menyerahkannya kepada Apple atau Google. Geganti melihat alamat tolak telefon dan teks amaran (\"Pergerakan di Laluan Masuk\"), begitu juga perkhidmatan tolak Expo dalam perjalanan ke Apple atau Google.",
+      "explainNot": "Kedua-duanya tidak melihat gambar, video atau alamat anda. ntfy dan webhook berfungsi tanpa geganti.",
+      "statusFailed": "Tidak dapat mendapatkan status geganti. {{message}}",
+      "lastError": "Ralat terakhir daripada geganti: {{message}}",
+      "address": "Alamat geganti",
+      "serverId": "Pelayan ini di geganti",
+      "notRegistered": "Tidak berdaftar",
+      "phones": "Telefon di geganti",
+      "lastContact": "Hubungan terakhir",
+      "registerAgain": "Daftar semula",
+      "forget": "Minta geganti melupakan pelayan ini",
+      "forgetTitle": "Lupakan pelayan ini?",
+      "forgetMessage": "Geganti memadam pelayan ini dan telefonnya. Telefon tidak menerima amaran melalui geganti sehingga anda mendaftar semula.",
+      "registered": "Berdaftar dengan geganti Wink.",
+      "turnedOff": "Amaran tidak lagi melalui geganti.",
+      "forgotten": "Geganti telah melupakan pelayan ini.",
+      "confirmTitle": "Hidupkan geganti Wink?",
+      "confirmMessage": "Telefon memerlukan geganti untuk menerima amaran dalam aplikasi Wink.",
+      "includeNames": "Letakkan nama kamera dalam amaran",
+      "includeNamesOn": "Amaran berbunyi \"Pergerakan di Laluan Masuk\".",
+      "includeNamesOff": "Amaran berbunyi \"Pergerakan dikesan\", jadi nama kamera tidak keluar dari rumah.",
+      "turnOn": "Hidupkan"
+    }
   }
 }

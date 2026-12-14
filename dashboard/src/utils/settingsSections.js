@@ -66,6 +66,26 @@ export const SETTINGS_SECTIONS = [
     ]
   },
   {
+    // Sent by servers that have alerts. The relay switch is a panel of its own in the relay group, not a field.
+    id: 'notifications',
+    key: 'Notifications',
+    optional: true,
+    fields: [
+      { path: 'Notifications.Enable', type: 'bool' },
+      { path: 'Notifications.IncludeCameraNames', type: 'bool' },
+      { path: 'Notifications.CooldownSeconds', type: 'number', min: 0, max: 3600 },
+      { path: 'Notifications.DeliveryRetentionDays', type: 'number', min: 1, max: 365, span: 24 },
+      { path: 'Notifications.PublicUrl', type: 'nullableText', url: 'http', wide: true },
+      { path: 'Notifications.SendTimeoutMs', type: 'number', min: 1000, max: 60000, unit: 'ms' },
+      { path: 'Notifications.MaxAttempts', type: 'number', min: 1, max: 5 },
+      { path: 'Notifications.SnapshotWaitSeconds', type: 'number', min: 0, max: 30 },
+      { path: 'Notifications.WebhookLinkMinutes', type: 'number', min: 5, max: 1440 },
+      { path: 'Notifications.Relay.Url', type: 'text', required: true, url: 'https', wide: true, group: 'relay' },
+      { path: 'Notifications.Relay.AccessKey', type: 'nullableText', group: 'relay' },
+      { path: 'Notifications.Relay.SecretKey', type: 'secret', nullable: true, group: 'relay' }
+    ]
+  },
+  {
     id: 'liveView',
     key: 'LiveView',
     fields: [

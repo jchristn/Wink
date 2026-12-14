@@ -27,6 +27,20 @@ export function isMasked(value) {
   return typeof value === 'string' && value.startsWith('****');
 }
 
+/** An http or https address, or with `kind` https, an https one (or http://127.0.0.1 for local tests). */
+export function isAllowedUrl(value, kind = 'http') {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (!url.hostname) return false;
+  if (url.protocol === 'https:') return true;
+  if (url.protocol !== 'http:') return false;
+  return kind !== 'https' || url.hostname === '127.0.0.1';
+}
+
 /** Client-side checks that mirror the server's guard clauses. Returns { path: messageKey }. */
 export function validateSettings(settings) {
   const errors = {};
@@ -40,6 +54,7 @@ export function validateSettings(settings) {
       if (f.required) need(f.path, v);
       if (f.type === 'networks' && (v || []).some((n) => n.trim() && !isNetwork(n.trim()))) errors[f.path] = 'discovery.badNetwork';
       if (f.type === 'number' && (v === '' || v === null || !Number.isFinite(Number(v)))) errors[f.path] = 'settings.errors.number';
+      if (f.url && v && !errors[f.path] && !isAllowedUrl(String(v).trim(), f.url)) errors[f.path] = f.url === 'https' ? 'settings.errors.httpsUrl' : 'settings.errors.url';
     }
     for (const arr of section.arrays || []) {
       const items = getPath(settings, arr.path) || [];
