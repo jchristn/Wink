@@ -2,6 +2,14 @@
 import type {
   AiCatalog,
   AiConnection,
+  NotificationCamera,
+  NotificationChannel,
+  NotificationChannelSave,
+  NotificationDelivery,
+  NotificationDevice,
+  NotificationDeviceRegister,
+  NotificationDeviceUpdate,
+  RelayStatus,
   AiTestResult,
   Camera,
   CameraClockResult,
@@ -34,7 +42,8 @@ import type {
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:8800';
 
 /** Kinds of records with the same list, read, create, update, and delete routes. */
-export type Collection = 'cameras' | 'recordings' | 'clips' | 'events' | 'ai/connections' | 'users' | 'credentials' | 'sessions' | 'audit';
+export type Collection = 'cameras' | 'recordings' | 'clips' | 'events' | 'ai/connections' | 'users' | 'credentials' | 'sessions' | 'audit'
+  | 'notifications/devices' | 'notifications/channels' | 'notifications/deliveries';
 
 interface ApiErrorDetails {
   status?: number;
@@ -404,6 +413,80 @@ export class WinkClient {
 
   testAiConnection(id: string): Promise<AiTestResult> {
     return this.request('POST', '/api/v1/ai/connections/' + encodeURIComponent(id) + '/test');
+  }
+
+  // Alerts
+  /** Called by the app after sign-in and when its push token or language changes. Returns this phone's record. */
+  registerNotificationDevice(body: NotificationDeviceRegister): Promise<NotificationDevice> {
+    return this.request('POST', '/api/v1/notifications/devices/register', { body });
+  }
+
+  listNotificationDevices(query: Query = {}): Promise<Page<NotificationDevice>> {
+    return this.list<NotificationDevice>('notifications/devices', { ordering: 'NameAscending', ...query });
+  }
+
+  getNotificationDevice(id: string): Promise<NotificationDevice> {
+    return this.get<NotificationDevice>('notifications/devices', id);
+  }
+
+  updateNotificationDevice(id: string, body: NotificationDeviceUpdate): Promise<NotificationDevice> {
+    return this.update<NotificationDevice>('notifications/devices', id, body);
+  }
+
+  removeNotificationDevice(id: string): Promise<void> {
+    return this.remove('notifications/devices', id);
+  }
+
+  testNotificationDevice(id: string): Promise<NotificationDelivery> {
+    return this.request('POST', '/api/v1/notifications/devices/' + encodeURIComponent(id) + '/test');
+  }
+
+  async listNotificationDeviceCameras(id: string, query: Query = {}): Promise<Page<NotificationCamera>> {
+    const r = await this.request<EnumerationResult<NotificationCamera>>('GET', '/api/v1/notifications/devices/' + encodeURIComponent(id) + '/cameras', { query: { maxResults: 1000, ...query } });
+    return { items: r.Objects || [], totalCount: Number(r.TotalRecords || 0), continuationToken: r.ContinuationToken || null, endOfResults: !!r.EndOfResults };
+  }
+
+  listNotificationChannels(query: Query = {}): Promise<Page<NotificationChannel>> {
+    return this.list<NotificationChannel>('notifications/channels', { ordering: 'NameAscending', ...query });
+  }
+
+  createNotificationChannel(body: NotificationChannelSave): Promise<NotificationChannel> {
+    return this.create<NotificationChannel>('notifications/channels', body);
+  }
+
+  updateNotificationChannel(id: string, body: NotificationChannelSave): Promise<NotificationChannel> {
+    return this.update<NotificationChannel>('notifications/channels', id, body);
+  }
+
+  removeNotificationChannel(id: string): Promise<void> {
+    return this.remove('notifications/channels', id);
+  }
+
+  testNotificationChannel(id: string): Promise<NotificationDelivery> {
+    return this.request('POST', '/api/v1/notifications/channels/' + encodeURIComponent(id) + '/test');
+  }
+
+  async listNotificationChannelCameras(id: string, query: Query = {}): Promise<Page<NotificationCamera>> {
+    const r = await this.request<EnumerationResult<NotificationCamera>>('GET', '/api/v1/notifications/channels/' + encodeURIComponent(id) + '/cameras', { query: { maxResults: 1000, ...query } });
+    return { items: r.Objects || [], totalCount: Number(r.TotalRecords || 0), continuationToken: r.ContinuationToken || null, endOfResults: !!r.EndOfResults };
+  }
+
+  listNotificationDeliveries(query: Query = {}): Promise<Page<NotificationDelivery>> {
+    return this.list<NotificationDelivery>('notifications/deliveries', { ordering: 'CreatedDescending', ...query });
+  }
+
+  getRelayStatus(): Promise<RelayStatus> {
+    return this.request('GET', '/api/v1/notifications/relay');
+  }
+
+  /** Registers this server with the relay. Idempotent. */
+  registerRelay(): Promise<RelayStatus> {
+    return this.request('POST', '/api/v1/notifications/relay/register');
+  }
+
+  /** Tells the relay to forget this server and its phones. */
+  forgetRelay(): Promise<RelayStatus> {
+    return this.request('DELETE', '/api/v1/notifications/relay/register');
   }
 
   // Events

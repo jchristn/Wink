@@ -7,6 +7,14 @@ export type CameraEventType = 'Motion' | 'CameraOffline' | 'CameraOnline' | 'Cam
 export type ClipStatus = 'Processing' | 'Ready' | 'Failed';
 export type AiConnectionKind = 'Endpoint' | 'Harness';
 export type AiFieldType = 'Text' | 'Url' | 'Choice' | 'Secret' | 'SecretText';
+export type NotificationPlatform = 'Ios' | 'Android';
+export type NotificationChannelType = 'Ntfy' | 'Webhook';
+export type NotificationSenderType = 'Relay' | 'Ntfy' | 'Webhook';
+export type NotificationOutcome = 'Delivered' | 'Failed' | 'Gone' | 'RateLimited' | 'Skipped';
+export type NotificationTargetType = 'Device' | 'Channel';
+/** What an alert is about. Test alerts come from "Send a test alert". */
+export type NotificationEventType = 'Motion' | 'CameraOffline' | 'CameraOnline' | 'Test';
+export type NotificationInactiveReason = 'TokenExpired' | 'SignedOut' | 'Removed';
 
 /** Values that may go in a query string. Null, undefined, and empty values are left out. */
 export type Query = Record<string, string | number | boolean | Date | null | undefined>;
@@ -466,4 +474,143 @@ export interface SignInDetails {
   password?: string;
   accessKey?: string;
   secretKey?: string;
+}
+
+/** A phone that gets alerts. It belongs to the person who signed in on it, not to one session. */
+export interface NotificationDevice {
+  Id: string;
+  UserId: string;
+  /** The person's name or email, for the Phones list. */
+  UserName: string | null;
+  Name: string;
+  Platform: NotificationPlatform;
+  /** The last four characters of the push token. The token itself is never returned. */
+  TokenLastFour: string | null;
+  AppVersion: string | null;
+  /** The app's language, such as en or pt. Alerts are written in it. */
+  Locale: string | null;
+  /** True: every camera, including ones added later. False: only the cameras in its camera list. */
+  AllCameras: boolean;
+  /** Number of chosen cameras when AllCameras is false. */
+  CameraCount: number;
+  MotionAlerts: boolean;
+  OfflineAlerts: boolean;
+  /** Quiet hours as minutes after midnight in the household time zone. Both null: none. A start after the end wraps midnight. */
+  QuietStartMinute: number | null;
+  QuietEndMinute: number | null;
+  PausedUntilUtc: string | null;
+  /** True when the relay knows this phone. */
+  RelayRegistered: boolean;
+  LastDeliveredUtc: string | null;
+  LastFailureUtc: string | null;
+  LastFailure: string | null;
+  Active: boolean;
+  InactiveReason: NotificationInactiveReason | null;
+  CreatedUtc: string;
+  LastUpdateUtc: string;
+}
+
+/** Sent by the app after sign-in and whenever the push token or the language changes. */
+export interface NotificationDeviceRegister {
+  /** An Expo push token, such as ExponentPushToken[xxxx]. */
+  PushToken: string;
+  Platform: NotificationPlatform;
+  Name: string;
+  AppVersion: string | null;
+  Locale: string | null;
+}
+
+export interface NotificationDeviceUpdate {
+  Name: string;
+  AllCameras: boolean;
+  /** The chosen cameras when AllCameras is false. Left out or null: keep the current list. */
+  CameraIds?: string[] | null;
+  MotionAlerts: boolean;
+  OfflineAlerts: boolean;
+  QuietStartMinute: number | null;
+  QuietEndMinute: number | null;
+  PausedUntilUtc: string | null;
+  /** Set by the app when the language changes. Left out: keep. */
+  Locale?: string | null;
+}
+
+/** One camera in a device's or a channel's camera list. */
+export interface NotificationCamera {
+  CameraId: string;
+  CameraName: string;
+}
+
+/** ntfy or a webhook: a way to get alerts that does not use the relay. */
+export interface NotificationChannel {
+  Id: string;
+  Name: string;
+  Type: NotificationChannelType;
+  /** ntfy: the server, such as https://ntfy.sh. Webhook: the URL that gets the POST. */
+  Url: string;
+  /** ntfy only. */
+  Topic: string | null;
+  /** ntfy: an access token. Webhook: the signing secret. Never returned, only whether it is set. */
+  SecretSet: boolean;
+  SecretLastFour: string | null;
+  AllCameras: boolean;
+  CameraCount: number;
+  MotionAlerts: boolean;
+  OfflineAlerts: boolean;
+  /** ntfy only: attach the event's picture when it is ready within a few seconds. */
+  AttachSnapshot: boolean;
+  Active: boolean;
+  LastDeliveredUtc: string | null;
+  LastFailureUtc: string | null;
+  LastFailure: string | null;
+  CreatedUtc: string;
+  LastUpdateUtc: string;
+}
+
+export interface NotificationChannelSave {
+  Name: string;
+  Type: NotificationChannelType;
+  Url: string;
+  Topic: string | null;
+  /** Left out: keep. Null: remove. Text: replace. */
+  Secret?: string | null;
+  AllCameras: boolean;
+  CameraIds?: string[] | null;
+  MotionAlerts: boolean;
+  OfflineAlerts: boolean;
+  AttachSnapshot: boolean;
+  Active: boolean;
+}
+
+/** One alert sent, or not sent, to one phone or channel. */
+export interface NotificationDelivery {
+  Id: string;
+  /** Null for a test alert. */
+  EventId: string | null;
+  CameraId: string | null;
+  CameraName: string | null;
+  EventType: NotificationEventType;
+  TargetType: NotificationTargetType;
+  TargetId: string;
+  TargetName: string | null;
+  Sender: NotificationSenderType;
+  Outcome: NotificationOutcome;
+  StatusCode: number | null;
+  Error: string | null;
+  Attempts: number;
+  DurationMs: number;
+  CreatedUtc: string;
+}
+
+/** Whether this server can send push alerts to the Wink app through the relay. */
+export interface RelayStatus {
+  /** Notifications.Relay.Enable in the settings. */
+  Enabled: boolean;
+  Url: string;
+  Registered: boolean;
+  /** This server's ID at the relay. */
+  ServerId: string | null;
+  LastContactUtc: string | null;
+  LastError: string | null;
+  /** Phones registered at the relay for this server. */
+  DeviceCount: number;
 }
