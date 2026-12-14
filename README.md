@@ -10,8 +10,7 @@
 Wink is a home security base station for PoE cameras. It runs on a computer you own, finds the cameras on your network,
 records them all day, and lets you look back at any of them from a browser or a phone. Video stays on your computer.
 
-> **Alpha (v0.1.0).** Settings and the API may change between versions. Wink has been tested with a simulated RTSP camera
-> and a simulated ONVIF camera. It has not been tested with physical cameras. Do not rely on it as your only security system.
+> **Alpha (v0.1.0).** Settings and the API may change between versions. Do not rely on it as your only security system.
 
 ## What it does
 
