@@ -1,0 +1,40 @@
+# OpenTelemetry Collector for the Wink relay stack.
+# Receives OTLP from wink-relay and sends traces to Tempo. Prometheus scrapes metrics straight from the relay's /metrics
+# endpoint, so OTLP metrics and logs are accepted and discarded here (exporting metrics as well would double-count every
+# series, and the relay stack keeps its logs in files only).
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 2s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  batch:
+    timeout: 5s
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  nop:
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    logs:
+      receivers: [otlp]
+      exporters: [nop]
+    metrics:
+      receivers: [otlp]
+      exporters: [nop]

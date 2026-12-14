@@ -13,6 +13,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "=== Building Wink server image ==="
 "${SCRIPT_DIR}/build-server.sh" "$TAG"
 
+echo "=== Building Wink relay image ==="
+"${SCRIPT_DIR}/build-relay.sh" "$TAG"
+
 echo "=== Building Wink dashboard image ==="
 "${SCRIPT_DIR}/build-dashboard.sh" "$TAG"
 

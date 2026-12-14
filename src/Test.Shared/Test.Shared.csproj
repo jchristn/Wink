@@ -9,6 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Wink.Core\Wink.Core.csproj" />
     <ProjectReference Include="..\Wink.Server\Wink.Server.csproj" />
+    <ProjectReference Include="..\Wink.Relay.Core\Wink.Relay.Core.csproj" />
+    <ProjectReference Include="..\Wink.Relay.Server\Wink.Relay.Server.csproj" />
   </ItemGroup>
 
   <ItemGroup>

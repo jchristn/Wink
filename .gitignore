@@ -29,6 +29,8 @@ artifacts/
 /docker/https/
 /docker/logs/
 /docker/media/
+/docker/relay/data/
+/docker/relay/logs/
 
 # Node, web, and mobile
 node_modules/

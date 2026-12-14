@@ -15,6 +15,7 @@
 dashboard/
 docker/
 !docker/wink.json
+!docker/relay/relay.json
 src/Wink.Mobile/
 src/Test.*/
 *.md

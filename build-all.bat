@@ -17,6 +17,11 @@ call "%~dp0build-server.bat" "%TAG%"
 set "EXIT_CODE=%ERRORLEVEL%"
 if not "%EXIT_CODE%"=="0" goto :done
 
+echo === Building Wink relay image ===
+call "%~dp0build-relay.bat" "%TAG%"
+set "EXIT_CODE=%ERRORLEVEL%"
+if not "%EXIT_CODE%"=="0" goto :done
+
 echo === Building Wink dashboard image ===
 call "%~dp0build-dashboard.bat" "%TAG%"
 set "EXIT_CODE=%ERRORLEVEL%"

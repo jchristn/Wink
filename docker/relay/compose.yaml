@@ -1,0 +1,203 @@
+# Wink notification relay: the relay behind Caddy (HTTPS), with optional monitoring (OpenTelemetry Collector, Prometheus,
+# Tempo, Grafana). Run by the publisher on one server. Households never run this. See README.md, the runbook.
+#
+#   docker compose up -d                          # relay and Caddy. This file and .env are enough.
+#   docker compose --profile telemetry up -d      # with monitoring. Needs the other files of this folder.
+#   docker compose restart wink-relay             # after a change to data/relay.json
+#
+# Next to this file, the relay keeps:
+#   data/     relay.json (settings) and relay.db (servers, devices, push outcomes, audit)
+#   logs/     log files
+#
+# Secrets go in a file named .env in this folder (mode 600). See .env.example.
+#
+# Host ports: 80 and 443 (Caddy). Monitoring, on this computer only: Grafana 3000, Prometheus 9090, Tempo 3200,
+# OTLP 4317 (gRPC) and 4318 (HTTP). The relay itself has no host port: only Caddy reaches it.
+
+name: wink-relay
+
+services:
+
+  wink-relay:
+    container_name: wink-relay
+    # The Prometheus endpoint answers only requests addressed to this hostname.
+    hostname: wink-relay
+    image: 'jchristn77/wink-relay:v0.1.0'
+    environment:
+      # The relay runs as this user, and this user owns data and logs.
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      # Encrypts push tokens and server secrets at rest. Changing it makes every stored token unreadable.
+      WINK_RELAY_ENCRYPTION_KEY: "${WINK_RELAY_ENCRYPTION_KEY:?Set WINK_RELAY_ENCRYPTION_KEY in .env}"
+      # The publisher's key for the admin routes (x-api-key).
+      WINK_RELAY_ADMIN_KEY: "${WINK_RELAY_ADMIN_KEY:?Set WINK_RELAY_ADMIN_KEY in .env}"
+      # Access token of the Expo robot user that may push to the Wink app.
+      WINK_RELAY_EXPO_ACCESS_TOKEN: "${WINK_RELAY_EXPO_ACCESS_TOKEN:?Set WINK_RELAY_EXPO_ACCESS_TOKEN in .env}"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8900/v1.0/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 2
+      start_period: 20s
+    # POST /v1.0/restart ends the process; Docker starts it again.
+    restart: unless-stopped
+
+  caddy:
+    container_name: wink-relay-caddy
+    image: caddy:2.10.2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # The relay's public name, for example relay.usewink.net. Its DNS A record must point at this server.
+      RELAY_DOMAIN: "${RELAY_DOMAIN:?Set RELAY_DOMAIN in .env}"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      wink-relay:
+        condition: service_healthy
+    healthcheck:
+      # Caddy's admin endpoint listens inside the container only.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Monitoring, only with the "telemetry" profile. The relay does not need it.
+  #
+  # The relay pushes traces over OTLP to the collector, which forwards them to Tempo. Prometheus scrapes the relay's
+  # in-process /metrics endpoint directly. Every port is bound to 127.0.0.1, because these services must never be
+  # reachable from the internet. Reach Grafana with: ssh -L 3000:127.0.0.1:3000 <relay host>
+  # ------------------------------------------------------------------
+  otel-collector:
+    profiles: ["telemetry"]
+    container_name: wink-relay-otel-collector
+    image: otel/opentelemetry-collector-contrib:0.135.0
+    command: ["--config=/etc/otel-collector.yaml"]
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - ./otel-collector.yaml:/etc/otel-collector.yaml:ro
+    depends_on:
+      tempo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    profiles: ["telemetry"]
+    container_name: wink-relay-prometheus
+    image: prom/prometheus:v3.5.4
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yaml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus:/prometheus
+    healthcheck:
+      # The prometheus image ships wget, not curl.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/healthy"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 20s
+    restart: unless-stopped
+
+  tempo:
+    profiles: ["telemetry"]
+    container_name: wink-relay-tempo
+    # Pinned: later tags reject the standard ingester and compactor configuration sections.
+    image: grafana/tempo:2.6.1
+    command: ["-config.file=/etc/tempo.yaml"]
+    ports:
+      - "127.0.0.1:3200:3200"
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml:ro
+      - tempo:/var/tempo
+    healthcheck:
+      # The tempo image ships wget, not curl. /ready returns 503 until ready, then 200.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 40s
+    restart: unless-stopped
+
+  grafana:
+    profiles: ["telemetry"]
+    container_name: wink-relay-grafana
+    image: grafana/grafana-oss:13.0.2
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GF_SECURITY_ADMIN_USER:-admin}"
+      # Used on the first start. Set your own in .env; Grafana is reachable only through SSH, but use a real password anyway.
+      GF_SECURITY_ADMIN_PASSWORD: "${GF_SECURITY_ADMIN_PASSWORD:-admin}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/wink-relay/wink-relay-overview.json
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards/wink-relay:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 30s
+    restart: unless-stopped
+
+configs:
+  # The same text as the Caddyfile in this folder, with each $ written as $$ so that Compose leaves it for Caddy.
+  caddyfile:
+    content: |
+      {$$RELAY_DOMAIN} {
+      	encode gzip
+
+      	# Admin routes answer only on this host, never from outside.
+      	@admin {
+      		path /api/v1/* /v1.0/settings* /v1.0/restart /v1.0/api/request-history* /swagger*
+      		not remote_ip 127.0.0.1
+      	}
+      	respond @admin 404
+
+      	header {
+      		Strict-Transport-Security "max-age=31536000"
+      		X-Content-Type-Options "nosniff"
+      		Referrer-Policy "no-referrer"
+      		-Server
+      	}
+
+      	request_body {
+      		max_size 64KB
+      	}
+
+      	reverse_proxy wink-relay:8900
+      }
+
+volumes:
+  caddy-data:
+  caddy-config:
+  prometheus:
+  tempo:
+  grafana:

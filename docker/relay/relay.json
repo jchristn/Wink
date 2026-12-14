@@ -1,0 +1,74 @@
+{
+  "Rest": {
+    "Hostname": "*",
+    "Port": 8900,
+    "Ssl": false,
+    "MaxRequestBodyBytes": 65536,
+    "TrustForwardedHeaders": true,
+    "TrustedProxies": [
+      "caddy"
+    ]
+  },
+  "Database": {
+    "Filename": "/app/data/relay.db",
+    "CommandTimeoutSeconds": 30
+  },
+  "Security": {
+    "EncryptionKey": null,
+    "AdminKey": null,
+    "ClockSkewSeconds": 300,
+    "RotationGraceSeconds": 300,
+    "MaxBadSignaturesPerMinute": 20,
+    "LockoutMinutes": 10
+  },
+  "Expo": {
+    "AccessToken": null,
+    "BaseUrl": "https://exp.host",
+    "ReceiptDelaySeconds": 900,
+    "ReceiptBatchSize": 1000,
+    "ReceiptIntervalSeconds": 60,
+    "TimeoutMs": 10000,
+    "ReceiptExpirySeconds": 86400
+  },
+  "Limits": {
+    "PushesPerServerPerHour": 600,
+    "PushesPerDevicePerHour": 120,
+    "DevicesPerServer": 25,
+    "RegistrationsPerIpPerHour": 5,
+    "MaxBatch": 50
+  },
+  "Retention": {
+    "PushRetentionDays": 7,
+    "AuditRetentionDays": 90
+  },
+  "RequestHistory": {
+    "Enable": false,
+    "MaxRequestBodyBytes": 65536,
+    "MaxResponseBodyBytes": 65536,
+    "RetentionDays": 30
+  },
+  "Logging": {
+    "ConsoleLogging": true,
+    "EnableColors": false,
+    "LogDirectory": "/app/logs/",
+    "LogFilename": "relay.log",
+    "MinimumSeverity": 1,
+    "Servers": []
+  },
+  "Telemetry": {
+    "Enable": true,
+    "ServiceName": "wink-relay",
+    "OtlpEnable": true,
+    "OtlpEndpoint": "http://otel-collector:4317",
+    "OtlpProtocol": "grpc",
+    "PrometheusEnable": true,
+    "PrometheusHostname": "wink-relay",
+    "PrometheusPort": 9466,
+    "PrometheusPath": "/metrics",
+    "LokiEnable": false,
+    "LokiEndpoint": "http://127.0.0.1:3100",
+    "ExportLogs": false,
+    "MetricExportIntervalMs": 15000,
+    "TraceSamplingRatio": 1
+  }
+}
