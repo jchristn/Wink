@@ -1,0 +1,1306 @@
+{
+  "Kind": "delivery",
+  "Dataset": "relay-synthetic",
+  "Label": "gate",
+  "HarnessFormat": "1",
+  "StartedUtc": "2026-12-14T23:44:45.818232Z",
+  "FinishedUtc": "2026-12-14T23:44:47.406225Z",
+  "Incomplete": false,
+  "IncompleteReasons": [],
+  "Provenance": {
+    "SutUrl": "http://127.0.0.1:39900",
+    "StubUrl": "http://127.0.0.1:39901",
+    "RelayVersion": "0.1.0",
+    "ProductCommit": "92b9858696aa22d8ef0964803b758cbad2218316",
+    "HarnessVersion": "0.1.0+92b9858696aa22d8ef0964803b758cbad2218316",
+    "HarnessCommit": "92b9858696aa22d8ef0964803b758cbad2218316",
+    "Machine": "(redacted)",
+    "Os": "macOS 26.6.0 Arm64",
+    "Cpu": "Apple M5 Max",
+    "Cores": 18,
+    "Runtime": ".NET 10.0.14",
+    "Images": [
+      {
+        "Container": "wink-relay-bench-expo-stub",
+        "Image": "wink-relay-bench-expo-stub:local",
+        "ImageId": "sha256:dd1f1c041fe038249d53fb110e422dde614da754af3fb2be0f9686672478a16a",
+        "RepoDigests": [
+          "wink-relay-bench-expo-stub@sha256:dd1f1c041fe038249d53fb110e422dde614da754af3fb2be0f9686672478a16a"
+        ],
+        "Created": "2026-12-14T23:44:30.751519754Z"
+      },
+      {
+        "Container": "wink-relay-bench-relay",
+        "Image": "jchristn77/wink-relay:v0.1.0",
+        "ImageId": "sha256:431e09c32623b33a29f67d1edd6f9737b480005194d9697e2216ad536850bde7",
+        "RepoDigests": [
+          "jchristn77/wink-relay@sha256:431e09c32623b33a29f67d1edd6f9737b480005194d9697e2216ad536850bde7"
+        ],
+        "Created": "2026-12-14T23:06:58.234735045Z"
+      }
+    ],
+    "ExternalServices": [
+      "Expo push service: replaced by the deterministic stub in this stack (http://127.0.0.1:39901); no real push is sent."
+    ],
+    "Dataset": "relay-synthetic",
+    "DatasetSha256": "9f75f8b2d6c015960ef6114f555f39dec473fb572e02f5d9b2182eb6cb9eb79c",
+    "CommandLine": "Wink.Relay.Benchmark delivery --label gate --redact-machine"
+  },
+  "Options": {
+    "compose-project": "wink-relay-bench",
+    "connection-lifetime": "120",
+    "dataset": "benchmarks/datasets/relay-synthetic.json",
+    "expo-token": "(set)",
+    "label": "gate",
+    "max-connections": "512",
+    "metrics-host": "wink-relay:9466",
+    "metrics-url": "http://127.0.0.1:39966/metrics",
+    "redact-machine": "true",
+    "relay-url": "http://127.0.0.1:39900",
+    "resamples": "2000",
+    "results-dir": "(none)",
+    "seed": "20261214",
+    "stub-url": "http://127.0.0.1:39901",
+    "timeout-ms": "30000",
+    "wait-timeout": "45"
+  },
+  "Http": {
+    "MaxConnectionsPerServer": 512,
+    "TimeoutMs": 30000,
+    "ConnectionLifetimeSeconds": 120
+  },
+  "Notes": [
+    "Published baselines: none listed in benchmarks/baselines.json.",
+    "Probes run in dataset order; some depend on earlier ones (a gone device stays gone). The bench relay asks for receipts at once and every 5 s, so the receipt probe waits up to one interval."
+  ],
+  "Delivery": {
+    "Summary": {
+      "Probes": 34,
+      "Passed": 34,
+      "PassRate": {
+        "Value": 1,
+        "Lower": 1,
+        "Upper": 1,
+        "Resamples": 2000,
+        "Seed": 20261214
+      },
+      "PositiveProbes": 15,
+      "PositivePassed": 15,
+      "NegativeProbes": 19,
+      "NegativePassed": 19,
+      "ExpectedDeliveries": 23,
+      "CorrectDeliveries": 23,
+      "Misroutes": 0,
+      "Duplicates": 0,
+      "PayloadMismatches": 0,
+      "CorrectRouteRate": 1,
+      "PayloadIntegrityRate": 1,
+      "NegativeRejectionRate": 1,
+      "TransportErrors": 0,
+      "Latency": {
+        "Count": 34,
+        "Mean": 3.422,
+        "P50": 2.68,
+        "P90": 4.744,
+        "P95": 5.078,
+        "P99": 30.096,
+        "Max": 30.096
+      }
+    },
+    "ByType": [
+      {
+        "Group": "bad-signature",
+        "Probes": 7,
+        "Passed": 7,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "cross-server",
+        "Probes": 3,
+        "Passed": 3,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "duplicate-device",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "gone-inactive",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "gone-ticket",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "invalid-request",
+        "Probes": 3,
+        "Passed": 3,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "max-length",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "mixed-batch",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "multi-device",
+        "Probes": 2,
+        "Passed": 2,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "partial-unknown",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "provider-error",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "provider-rate-limited",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "receipt-gone",
+        "Probes": 2,
+        "Passed": 2,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "replay",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "single-device",
+        "Probes": 3,
+        "Passed": 3,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "test-alert",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "ttl-bounds",
+        "Probes": 2,
+        "Passed": 2,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "unicode-payload",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "unknown-device",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      }
+    ],
+    "ByCategory": [
+      {
+        "Group": "authentication",
+        "Probes": 8,
+        "Passed": 8,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "isolation",
+        "Probes": 5,
+        "Passed": 5,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "motion",
+        "Probes": 9,
+        "Passed": 9,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "offline",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "provider",
+        "Probes": 7,
+        "Passed": 7,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "test",
+        "Probes": 1,
+        "Passed": 1,
+        "PassRate": 1,
+        "Indicative": true
+      },
+      {
+        "Group": "validation",
+        "Probes": 3,
+        "Passed": 3,
+        "PassRate": 1,
+        "Indicative": true
+      }
+    ],
+    "Probes": [
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a01",
+        "Type": "single-device",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 30.096,
+        "EventId": "bench_household-a_a01_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a02",
+        "Type": "single-device",
+        "Category": "offline",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-2": "Accepted"
+        },
+        "Outcomes": {
+          "phone-2": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 4.382,
+        "EventId": "bench_household-a_a02_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a03",
+        "Type": "multi-device",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 2,
+        "CorrectDeliveries": 2,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 3.857,
+        "EventId": "bench_household-a_a03_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a04",
+        "Type": "duplicate-device",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 2,
+        "CorrectDeliveries": 2,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 3.702,
+        "EventId": "bench_household-a_a04_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a05",
+        "Type": "unicode-payload",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-2": "Accepted"
+        },
+        "Outcomes": {
+          "phone-2": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 3.254,
+        "EventId": "bench_household-a_a05_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a06",
+        "Type": "max-length",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 3.426,
+        "EventId": "bench_household-a_a06_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a07",
+        "Type": "ttl-bounds",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.68,
+        "EventId": "bench_household-a_a07_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a08",
+        "Type": "ttl-bounds",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-2": "Accepted"
+        },
+        "Outcomes": {
+          "phone-2": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.55,
+        "EventId": "bench_household-a_a08_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a09",
+        "Type": "test-alert",
+        "Category": "test",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.506,
+        "EventId": "bench_household-a_a09_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a10",
+        "Type": "unknown-device",
+        "Category": "isolation",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "unknown:ghost": "NotFound"
+        },
+        "Outcomes": {
+          "unknown:ghost": "NotFound"
+        },
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.406,
+        "EventId": "bench_household-a_a10_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a11",
+        "Type": "partial-unknown",
+        "Category": "isolation",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted",
+          "unknown:ghost-2": "NotFound"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted",
+          "unknown:ghost-2": "NotFound"
+        },
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.546,
+        "EventId": "bench_household-a_a11_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a12",
+        "Type": "cross-server",
+        "Category": "isolation",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "household-b/phone-1": "NotFound"
+        },
+        "Outcomes": {
+          "household-b/phone-1": "NotFound"
+        },
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.375,
+        "EventId": "bench_household-a_a12_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a13",
+        "Type": "gone-ticket",
+        "Category": "provider",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "tablet-gone": "Gone"
+        },
+        "Outcomes": {
+          "tablet-gone": "Gone"
+        },
+        "ExpectedDelivered": [
+          "tablet-gone"
+        ],
+        "Delivered": [
+          "tablet-gone"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 4.764,
+        "EventId": "bench_household-a_a13_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a14",
+        "Type": "gone-inactive",
+        "Category": "provider",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "tablet-gone": "Gone"
+        },
+        "Outcomes": {
+          "tablet-gone": "Gone"
+        },
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.995,
+        "EventId": "bench_household-a_a14_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a15",
+        "Type": "provider-rate-limited",
+        "Category": "provider",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-rate": "RateLimited"
+        },
+        "Outcomes": {
+          "phone-rate": "RateLimited"
+        },
+        "ExpectedDelivered": [
+          "phone-rate"
+        ],
+        "Delivered": [
+          "phone-rate"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 3.022,
+        "EventId": "bench_household-a_a15_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a16",
+        "Type": "provider-error",
+        "Category": "provider",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-creds": "Failed"
+        },
+        "Outcomes": {
+          "phone-creds": "Failed"
+        },
+        "ExpectedDelivered": [
+          "phone-creds"
+        ],
+        "Delivered": [
+          "phone-creds"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.841,
+        "EventId": "bench_household-a_a16_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a17",
+        "Type": "receipt-gone",
+        "Category": "provider",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-late": "Accepted"
+        },
+        "Outcomes": {
+          "phone-late": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-late"
+        ],
+        "Delivered": [
+          "phone-late"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 4.5,
+        "EventId": "bench_household-a_a17_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a18",
+        "Type": "receipt-gone",
+        "Category": "provider",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-late": "Gone"
+        },
+        "Outcomes": {
+          "phone-late": "Gone"
+        },
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.852,
+        "EventId": "bench_household-a_a18_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a19",
+        "Type": "mixed-batch",
+        "Category": "provider",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted",
+          "tablet-gone": "Gone"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted",
+          "tablet-gone": "Gone"
+        },
+        "ExpectedDelivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 2,
+        "CorrectDeliveries": 2,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 4.281,
+        "EventId": "bench_household-a_a19_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a20",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "NoAuth",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 4.744,
+        "EventId": "bench_household-a_a20_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a21",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "BadSignature",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.148,
+        "EventId": "bench_household-a_a21_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a22",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "WrongSecret",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 0.894,
+        "EventId": "bench_household-a_a22_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a23",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "UnknownAccessKey",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 0.928,
+        "EventId": "bench_household-a_a23_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a24",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "StaleDate",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 0.888,
+        "EventId": "bench_household-a_a24_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a25",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "ChangedBody",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 0.922,
+        "EventId": "bench_household-a_a25_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a26",
+        "Type": "replay",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "ReusedNonce",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 401,
+        "Status": 401,
+        "PriorStatus": 200,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.117,
+        "EventId": "bench_household-a_a26_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a27",
+        "Type": "bad-signature",
+        "Category": "authentication",
+        "Negative": true,
+        "Tamper": "TwoSchemes",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 400,
+        "Status": 400,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 0.818,
+        "EventId": "bench_household-a_a27_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a28",
+        "Type": "invalid-request",
+        "Category": "validation",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 400,
+        "Status": 400,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.821,
+        "EventId": "bench_household-a_a28_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a29",
+        "Type": "invalid-request",
+        "Category": "validation",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 400,
+        "Status": 400,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 5.078,
+        "EventId": "bench_household-a_a29_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-a",
+        "ProbeId": "a30",
+        "Type": "invalid-request",
+        "Category": "validation",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 400,
+        "Status": 400,
+        "ExpectedOutcomes": {},
+        "Outcomes": {},
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.401,
+        "EventId": "bench_household-a_a30_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-b",
+        "ProbeId": "b01",
+        "Type": "single-device",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1"
+        ],
+        "Delivered": [
+          "phone-1"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 3.092,
+        "EventId": "bench_household-b_b01_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-b",
+        "ProbeId": "b02",
+        "Type": "cross-server",
+        "Category": "isolation",
+        "Negative": true,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "household-a/phone-2": "NotFound"
+        },
+        "Outcomes": {
+          "household-a/phone-2": "NotFound"
+        },
+        "ExpectedDelivered": [],
+        "Delivered": [],
+        "ExpectedDeliveries": 0,
+        "CorrectDeliveries": 0,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 1.159,
+        "EventId": "bench_household-b_b02_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-b",
+        "ProbeId": "b03",
+        "Type": "multi-device",
+        "Category": "motion",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted"
+        },
+        "Outcomes": {
+          "phone-1": "Accepted",
+          "phone-2": "Accepted"
+        },
+        "ExpectedDelivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-1",
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 2,
+        "CorrectDeliveries": 2,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.892,
+        "EventId": "bench_household-b_b03_20261214234445",
+        "Failures": []
+      },
+      {
+        "Corpus": "household-b",
+        "ProbeId": "b04",
+        "Type": "cross-server",
+        "Category": "isolation",
+        "Negative": false,
+        "Tamper": "None",
+        "Passed": true,
+        "Score": 1,
+        "ExpectedStatus": 200,
+        "Status": 200,
+        "ExpectedOutcomes": {
+          "phone-2": "Accepted",
+          "household-a/phone-1": "NotFound"
+        },
+        "Outcomes": {
+          "phone-2": "Accepted",
+          "household-a/phone-1": "NotFound"
+        },
+        "ExpectedDelivered": [
+          "phone-2"
+        ],
+        "Delivered": [
+          "phone-2"
+        ],
+        "ExpectedDeliveries": 1,
+        "CorrectDeliveries": 1,
+        "Misroutes": 0,
+        "Duplicates": 0,
+        "PayloadMismatches": 0,
+        "LatencyMs": 2.422,
+        "EventId": "bench_household-b_b04_20261214234445",
+        "Failures": []
+      }
+    ]
+  }
+}

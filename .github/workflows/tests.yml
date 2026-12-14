@@ -1,8 +1,11 @@
 name: Tests
 
-# Every push to every branch and every pull request runs every test project:
-# Test.Automated, Test.Xunit3, and Test.Nunit on Linux, Windows, and macOS (server database providers on Linux
-# through service containers), the dashboard, the mobile app, and the Docker images.
+# Every push to every branch and every pull request runs every test project on Linux, Windows, and macOS: the Wink and
+# relay suites once each, through Test.Automated (server database providers on Linux through service containers), and
+# the relay SDK harness. Test.Xunit3 and Test.Nunit run the same Test.Shared descriptors, so they are built with the
+# solution but not run (BACKEND_TEST_ARCHITECTURE.md, Continuous Integration, rule 2). Also the dashboard, the mobile
+# app, the Docker images and compose files, and the Grafana dashboard mirrors. The relay benchmark gate is
+# relay-benchmark.yml.
 
 on:
   push:
@@ -57,9 +60,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # The three runners (automated, xUnit, NUnit) open their own connection pools against the same server, which
-      # exceeds PostgreSQL's default of 100 connections ("53300: sorry, too many clients already"). Service containers
-      # take no server flags, so raise the limit with ALTER SYSTEM and restart the container before any test runs.
+      # The database suites open many connection pools against the same server, which can exceed PostgreSQL's default of
+      # 100 connections ("53300: sorry, too many clients already"). Service containers take no server flags, so raise the
+      # limit with ALTER SYSTEM and restart the container before any test runs.
       - name: Raise the PostgreSQL connection limit
         run: |
           docker exec ${{ job.services.postgresql.id }} psql -U postgres -c "ALTER SYSTEM SET max_connections = 500;"
@@ -87,18 +90,22 @@ jobs:
       - name: Build
         run: dotnet build src/Wink.sln -c Release --no-restore
 
+      # Test.Automated runs WinkSuites.All and RelaySuites.All, so the relay suites run here too. Test.Xunit3 and
+      # Test.Nunit are built above but not run: they repeat the same descriptors.
       - name: Run console tests
         run: dotnet run --project src/Test.Automated -c Release --no-build -- --results results-automated.json
 
-      - name: Run xUnit v3 tests
-        run: dotnet test src/Test.Xunit3 -c Release --no-build
+      - name: Run relay SDK tests
+        run: dotnet run --project sdk/csharp/Wink.Relay.Sdk.Test -c Release --no-build -- --results results-sdk.json
 
-      - name: Run NUnit tests
-        run: dotnet test src/Test.Nunit -c Release --no-build
-
-      - name: Check Grafana dashboard mirror
-        # assets/grafana is the source of truth; docker/grafana/dashboards must match it exactly.
-        run: diff -r assets/grafana docker/grafana/dashboards
+      - name: Check Grafana dashboard mirrors
+        # assets/grafana is the source of truth. docker/grafana/dashboards must match its Wink dashboards exactly, and
+        # docker/relay/grafana/dashboards its relay dashboards (wink-relay-*.json), with nothing else in either folder.
+        run: |
+          diff -r -x 'wink-relay-*' assets/grafana docker/grafana/dashboards
+          mkdir "$RUNNER_TEMP/relay-dashboards"
+          cp assets/grafana/wink-relay-*.json "$RUNNER_TEMP/relay-dashboards/"
+          diff -r "$RUNNER_TEMP/relay-dashboards" docker/relay/grafana/dashboards
 
       - name: Upload results
         if: always()
@@ -141,14 +148,13 @@ jobs:
       - name: Build
         run: dotnet build src/Wink.sln -c Release --no-restore
 
+      # Test.Automated runs WinkSuites.All and RelaySuites.All, so the relay suites run here too. Test.Xunit3 and
+      # Test.Nunit are built above but not run: they repeat the same descriptors.
       - name: Run console tests
         run: dotnet run --project src/Test.Automated -c Release --no-build -- --results results-automated.json
 
-      - name: Run xUnit v3 tests
-        run: dotnet test src/Test.Xunit3 -c Release --no-build
-
-      - name: Run NUnit tests
-        run: dotnet test src/Test.Nunit -c Release --no-build
+      - name: Run relay SDK tests
+        run: dotnet run --project sdk/csharp/Wink.Relay.Sdk.Test -c Release --no-build -- --results results-sdk.json
 
       - name: Upload results
         if: always()
@@ -213,8 +219,8 @@ jobs:
         run: npm run export
 
   docker:
-    # Builds both images with plain docker build under the names in compose.yaml, and starts the stack from them the way a
-    # person does. Nothing is pulled from or pushed to Docker Hub.
+    # Builds the server, dashboard, and relay images with plain docker build under the names in the compose files, and
+    # starts the Wink stack from them the way a person does. Nothing is pulled from or pushed to Docker Hub.
     name: Docker images and compose
     runs-on: ubuntu-latest
     steps:
@@ -226,15 +232,23 @@ jobs:
           docker compose -f docker/compose.yaml --profile telemetry config -q
           docker compose -f docker/compose.yaml -f docker/compose.host.yaml --profile telemetry config -q
           WINK_DOMAIN=wink.example.com docker compose -f docker/compose.yaml -f docker/compose.https.yaml config -q
+          docker compose -f docker/relay/compose.yaml --env-file docker/relay/.env.example config -q
+          docker compose -f docker/relay/compose.yaml --env-file docker/relay/.env.example --profile telemetry config -q
+          docker compose -f benchmarks/docker/compose.yaml config -q
 
       - name: Check scripts
-        run: shellcheck docker/*.sh docker/factory/*.sh src/Wink.Server/docker-entrypoint.sh build-*.sh
+        run: >-
+          shellcheck docker/*.sh docker/factory/*.sh src/Wink.Server/docker-entrypoint.sh build-*.sh
+          docker/relay/*.sh docker/relay/factory/*.sh src/Wink.Relay.Server/docker-entrypoint.sh benchmarks/*.sh
 
       - name: Build server image
         run: docker build -f src/Wink.Server/Dockerfile -t jchristn77/wink-server:v0.1.0 .
 
       - name: Build dashboard image
         run: docker build -t jchristn77/wink-dashboard:v0.1.0 dashboard
+
+      - name: Build relay image
+        run: docker build -f src/Wink.Relay.Server/Dockerfile -t jchristn77/wink-relay:v0.1.0 .
 
       - name: Start from compose.yaml alone
         run: |

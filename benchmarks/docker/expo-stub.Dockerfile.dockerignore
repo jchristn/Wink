@@ -1,0 +1,7 @@
+# Build context of expo-stub.Dockerfile: only the harness. This file takes the place of the repository's .dockerignore,
+# which leaves out every src/Test.* folder.
+*
+!src/Directory.Build.props
+!src/Test.Relay.Benchmark/
+src/Test.Relay.Benchmark/bin/
+src/Test.Relay.Benchmark/obj/

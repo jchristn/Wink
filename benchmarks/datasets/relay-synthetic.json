@@ -1,0 +1,902 @@
+{
+  "Name": "relay-synthetic",
+  "Description": "Synthetic households for the Wink relay delivery benchmark: every routing, payload, provider outcome, and authentication case the relay promises, with negative probes. Tokens are fictional; the Expo stub answers by the marker in each token.",
+  "Corpora": [
+    {
+      "Id": "household-a",
+      "Description": "A household with two working phones and four phones whose tokens make the stub answer each kind of provider error.",
+      "Devices": [
+        {
+          "Id": "phone-1",
+          "Platform": "Ios",
+          "Token": "ExponentPushToken[benchA-phone1-k3v9q2]",
+          "Behavior": "Ok"
+        },
+        {
+          "Id": "phone-2",
+          "Platform": "Android",
+          "Token": "ExponentPushToken[benchA-phone2-m7x4w1]",
+          "Behavior": "Ok"
+        },
+        {
+          "Id": "tablet-gone",
+          "Platform": "Ios",
+          "Token": "ExponentPushToken[benchA-tabletGone-p2s8]",
+          "Behavior": "TicketGone"
+        },
+        {
+          "Id": "phone-late",
+          "Platform": "Android",
+          "Token": "ExponentPushToken[benchA-phoneLate-r5t1]",
+          "Behavior": "ReceiptGone"
+        },
+        {
+          "Id": "phone-rate",
+          "Platform": "Ios",
+          "Token": "ExponentPushToken[benchA-phoneRate-c9d3]",
+          "Behavior": "TicketRateLimited"
+        },
+        {
+          "Id": "phone-creds",
+          "Platform": "Android",
+          "Token": "ExponentPushToken[benchA-phoneCreds-h6j2]",
+          "Behavior": "TicketCredentials"
+        }
+      ],
+      "Probes": [
+        {
+          "Id": "a01",
+          "Type": "single-device",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted"
+            },
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "a02",
+          "Type": "single-device",
+          "Category": "offline",
+          "Negative": false,
+          "Devices": [
+            "phone-2"
+          ],
+          "Title": "Front door camera is offline",
+          "Data": {
+            "EventType": "Offline",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-2": "Accepted"
+            },
+            "Delivered": [
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "a03",
+          "Type": "multi-device",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-1",
+            "phone-2"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted",
+              "phone-2": "Accepted"
+            },
+            "Delivered": [
+              "phone-1",
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "a04",
+          "Type": "duplicate-device",
+          "Category": "motion",
+          "Description": "The same device twice in one request gets one push.",
+          "Negative": false,
+          "Devices": [
+            "phone-1",
+            "phone-1",
+            "phone-2"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted",
+              "phone-2": "Accepted"
+            },
+            "Delivered": [
+              "phone-1",
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "a05",
+          "Type": "unicode-payload",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-2"
+          ],
+          "Title": "Bewegung an der Haustür 🚪",
+          "Body": "حركة عند الباب الأمامي. 现在打开应用。 ¿Quién está en la puerta?",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_garden"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-2": "Accepted"
+            },
+            "Delivered": [
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "a06",
+          "Type": "max-length",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at the side gate, seen by the garden camera at the far en",
+          "Body": "Someone walked from the street to the side gate and stood there for a while. The garden camera kept recording until the motion stopped. Open the app to watch it now please.......",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_side_gate"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted"
+            },
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "a07",
+          "Type": "ttl-bounds",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 0,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted"
+            },
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "a08",
+          "Type": "ttl-bounds",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-2"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 3600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-2": "Accepted"
+            },
+            "Delivered": [
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "a09",
+          "Type": "test-alert",
+          "Category": "test",
+          "Negative": false,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Test alert from Wink",
+          "Body": "If you can read this, alerts work.",
+          "Data": {
+            "EventType": "Test"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted"
+            },
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "a10",
+          "Type": "unknown-device",
+          "Category": "isolation",
+          "Negative": true,
+          "Devices": [
+            "unknown:ghost"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "unknown:ghost": "NotFound"
+            },
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a11",
+          "Type": "partial-unknown",
+          "Category": "isolation",
+          "Negative": false,
+          "Devices": [
+            "phone-1",
+            "unknown:ghost-2"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted",
+              "unknown:ghost-2": "NotFound"
+            },
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "a12",
+          "Type": "cross-server",
+          "Category": "isolation",
+          "Description": "A device of another server is not found, and nothing is sent to it.",
+          "Negative": true,
+          "Devices": [
+            "household-b/phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "household-b/phone-1": "NotFound"
+            },
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a13",
+          "Type": "gone-ticket",
+          "Category": "provider",
+          "Description": "Expo answers DeviceNotRegistered in the ticket.",
+          "Negative": true,
+          "Devices": [
+            "tablet-gone"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "tablet-gone": "Gone"
+            },
+            "Delivered": [
+              "tablet-gone"
+            ]
+          }
+        },
+        {
+          "Id": "a14",
+          "Type": "gone-inactive",
+          "Category": "provider",
+          "Description": "A device already gone is answered without calling Expo.",
+          "Negative": true,
+          "Devices": [
+            "tablet-gone"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "tablet-gone": "Gone"
+            },
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a15",
+          "Type": "provider-rate-limited",
+          "Category": "provider",
+          "Negative": true,
+          "Devices": [
+            "phone-rate"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-rate": "RateLimited"
+            },
+            "Delivered": [
+              "phone-rate"
+            ]
+          }
+        },
+        {
+          "Id": "a16",
+          "Type": "provider-error",
+          "Category": "provider",
+          "Negative": true,
+          "Devices": [
+            "phone-creds"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-creds": "Failed"
+            },
+            "Delivered": [
+              "phone-creds"
+            ]
+          }
+        },
+        {
+          "Id": "a17",
+          "Type": "receipt-gone",
+          "Category": "provider",
+          "Description": "Accepted now; the receipt will say DeviceNotRegistered.",
+          "Negative": false,
+          "Devices": [
+            "phone-late"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-late": "Accepted"
+            },
+            "Delivered": [
+              "phone-late"
+            ]
+          }
+        },
+        {
+          "Id": "a18",
+          "Type": "receipt-gone",
+          "Category": "provider",
+          "Description": "After the receipt check, the device is gone and Expo is not called.",
+          "Negative": true,
+          "Devices": [
+            "phone-late"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "WaitForInactive": "phone-late",
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-late": "Gone"
+            },
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a19",
+          "Type": "mixed-batch",
+          "Category": "provider",
+          "Negative": false,
+          "Devices": [
+            "phone-1",
+            "phone-2",
+            "tablet-gone"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted",
+              "phone-2": "Accepted",
+              "tablet-gone": "Gone"
+            },
+            "Delivered": [
+              "phone-1",
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "a20",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "NoAuth",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a21",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "BadSignature",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a22",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "WrongSecret",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a23",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "UnknownAccessKey",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a24",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "StaleDate",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a25",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "ChangedBody",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a26",
+          "Type": "replay",
+          "Category": "authentication",
+          "Description": "The first request is delivered once; the replay is refused and delivers nothing more.",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "ReusedNonce",
+          "Expect": {
+            "Status": 401,
+            "Outcomes": {},
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "a27",
+          "Type": "bad-signature",
+          "Category": "authentication",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Tamper": "TwoSchemes",
+          "Expect": {
+            "Status": 400,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a28",
+          "Type": "invalid-request",
+          "Category": "validation",
+          "Description": "A title of 65 characters is refused.",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at the side gate, seen by the garden camera at the far en!",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 400,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a29",
+          "Type": "invalid-request",
+          "Category": "validation",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 3601,
+          "Expect": {
+            "Status": 400,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "a30",
+          "Type": "invalid-request",
+          "Category": "validation",
+          "Negative": true,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 400,
+            "Outcomes": {},
+            "Delivered": []
+          }
+        }
+      ]
+    },
+    {
+      "Id": "household-b",
+      "Description": "A second household, to check that one server can never reach another's devices.",
+      "Devices": [
+        {
+          "Id": "phone-1",
+          "Platform": "Ios",
+          "Token": "ExponentPushToken[benchB-phone1-z8n4]",
+          "Behavior": "Ok"
+        },
+        {
+          "Id": "phone-2",
+          "Platform": "Android",
+          "Token": "ExponentPushToken[benchB-phone2-y3b6]",
+          "Behavior": "Ok"
+        }
+      ],
+      "Probes": [
+        {
+          "Id": "b01",
+          "Type": "single-device",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-1"
+          ],
+          "Title": "Motion at Driveway",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_driveway"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted"
+            },
+            "Delivered": [
+              "phone-1"
+            ]
+          }
+        },
+        {
+          "Id": "b02",
+          "Type": "cross-server",
+          "Category": "isolation",
+          "Negative": true,
+          "Devices": [
+            "household-a/phone-2"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "household-a/phone-2": "NotFound"
+            },
+            "Delivered": []
+          }
+        },
+        {
+          "Id": "b03",
+          "Type": "multi-device",
+          "Category": "motion",
+          "Negative": false,
+          "Devices": [
+            "phone-1",
+            "phone-2"
+          ],
+          "Title": "Motion at Driveway",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_driveway"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-1": "Accepted",
+              "phone-2": "Accepted"
+            },
+            "Delivered": [
+              "phone-1",
+              "phone-2"
+            ]
+          }
+        },
+        {
+          "Id": "b04",
+          "Type": "cross-server",
+          "Category": "isolation",
+          "Negative": false,
+          "Devices": [
+            "phone-2",
+            "household-a/phone-1"
+          ],
+          "Title": "Motion at Front door",
+          "Body": "Something moved in front of the camera.",
+          "Data": {
+            "EventType": "Motion",
+            "CameraId": "cam_front"
+          },
+          "TimeToLiveSeconds": 600,
+          "Expect": {
+            "Status": 200,
+            "Outcomes": {
+              "phone-2": "Accepted",
+              "household-a/phone-1": "NotFound"
+            },
+            "Delivered": [
+              "phone-2"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
