@@ -3996,6 +3996,1075 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Alerts",
+      "description": "Phones, ntfy and webhook channels, alert deliveries, and the relay.",
+      "item": [
+        {
+          "name": "Register this phone for alerts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Called by the Wink app after sign-in and whenever its push token or language changes. A phone is found by its push token: a known phone is refreshed and moves to the signed-in user, and keeps its cameras, switches, and quiet hours. When the relay is on and this server is registered with it, the phone is registered at the relay too; if the relay cannot take it, the registration here still succeeds and the error is the phone's LastFailure. Returns 201 for a new phone and 200 for a known one. The push token is encrypted and never returned.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"PushToken\": null,\n  \"Platform\": \"Ios\",\n  \"Name\": \"Front door\",\n  \"AppVersion\": null,\n  \"Locale\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List devices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Filter by UserId.",
+                  "disabled": true
+                },
+                {
+                  "key": "platform",
+                  "value": "",
+                  "description": "Filter by Platform.",
+                  "disabled": true
+                },
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
+                  "disabled": true
+                },
+                {
+                  "key": "relayRegistered",
+                  "value": "",
+                  "description": "Filter by RelayRegistered.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List devices with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List channels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "",
+                  "description": "Filter by Type.",
+                  "disabled": true
+                },
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "active",
+                  "value": "",
+                  "description": "Filter by Active.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret. It is encrypted and never returned.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Type\": \"Ntfy\",\n  \"Url\": \"rtsp://192.168.1.20:554/stream1\",\n  \"Topic\": null,\n  \"AllCameras\": true,\n  \"CameraIds\": [],\n  \"MotionAlerts\": true,\n  \"OfflineAlerts\": true,\n  \"AttachSnapshot\": true,\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List channels with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List deliveries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/deliveries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "deliveries"
+              ],
+              "query": [
+                {
+                  "key": "eventId",
+                  "value": "",
+                  "description": "Filter by EventId.",
+                  "disabled": true
+                },
+                {
+                  "key": "cameraId",
+                  "value": "",
+                  "description": "Filter by CameraId.",
+                  "disabled": true
+                },
+                {
+                  "key": "targetId",
+                  "value": "",
+                  "description": "Filter by TargetId.",
+                  "disabled": true
+                },
+                {
+                  "key": "outcome",
+                  "value": "",
+                  "description": "Filter by Outcome.",
+                  "disabled": true
+                },
+                {
+                  "key": "eventType",
+                  "value": "",
+                  "description": "Filter by EventType.",
+                  "disabled": true
+                },
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List deliveries with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page. Takes the same filters as the GET route.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/deliveries/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "deliveries",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get the relay status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Whether the relay is on and this server is registered with it, this server's identifier at the relay, when the relay last answered, the last error, and how many phones the relay knows. While the relay is on and this server is registered, the relay's record is asked for at most every 30 seconds. A relay that cannot be reached is shown in LastError, not as an error status.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/relay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "relay"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register with the relay",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, and the status is read again. The relay must be on.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/relay/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "relay",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leave the relay",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Tells the relay to forget this server and its phones, then clears the keys and every phone's link to the relay. Keys the relay no longer accepts and a server it no longer knows are not errors. Idempotent.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/relay/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "relay",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a phone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a phone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Name, cameras, motion and offline switches, quiet hours, pause, and language. CameraIds left out or null keeps the current list, and Locale left out keeps the current language.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"AllCameras\": true,\n  \"CameraIds\": [],\n  \"MotionAlerts\": true,\n  \"OfflineAlerts\": true,\n  \"QuietStartMinute\": 0,\n  \"QuietEndMinute\": 0,\n  \"PausedUntilUtc\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a phone",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Removes the phone and its camera list, here and at the relay. The app calls it at sign-out.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a test alert to a phone",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/:id/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                ":id",
+                "test"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List a phone's cameras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The cameras chosen for the phone, used when AllCameras is false. Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/:id/cameras",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                ":id",
+                "cameras"
+              ],
+              "query": [
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List a phone's cameras with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/devices/:id/cameras/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "devices",
+                ":id",
+                "cameras",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a channel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a channel",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. CameraIds left out or null keeps the current list.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Type\": \"Ntfy\",\n  \"Url\": \"rtsp://192.168.1.20:554/stream1\",\n  \"Topic\": null,\n  \"AllCameras\": true,\n  \"CameraIds\": [],\n  \"MotionAlerts\": true,\n  \"OfflineAlerts\": true,\n  \"AttachSnapshot\": true,\n  \"Active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a channel",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Deletes the channel with its secret and camera list.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a test alert to a channel",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/:id/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                ":id",
+                "test"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List a channel's cameras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The cameras chosen for the channel, used when AllCameras is false. Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/:id/cameras",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                ":id",
+                "cameras"
+              ],
+              "query": [
+                {
+                  "key": "maxResults",
+                  "value": "",
+                  "description": "Records per page, 1 to 1000. Default 100.",
+                  "disabled": true
+                },
+                {
+                  "key": "skip",
+                  "value": "",
+                  "description": "Records to skip. Ignored with a continuation token.",
+                  "disabled": true
+                },
+                {
+                  "key": "continuationToken",
+                  "value": "",
+                  "description": "ContinuationToken from the previous page.",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "",
+                  "description": "Result order.",
+                  "disabled": true
+                },
+                {
+                  "key": "createdAfterUtc",
+                  "value": "",
+                  "description": "Created at or after this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBeforeUtc",
+                  "value": "",
+                  "description": "Created before this time (ISO 8601).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Text to find, ignoring case.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List a channel's cameras with a query in the body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Returns one page.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/channels/:id/cameras/enumerate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "channels",
+                ":id",
+                "cameras",
+                "enumerate"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"MaxResults\": 25,\n  \"Skip\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a delivery",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns one record.",
+            "url": {
+              "raw": "{{base_url}}/api/v1/notifications/deliveries/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "deliveries",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
