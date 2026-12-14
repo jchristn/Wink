@@ -229,9 +229,11 @@ the relay knows for this server.
 
 `POST /api/v1/notifications/relay/register` registers this server with the relay, stores the keys it gets in
 `Notifications.Relay.AccessKey` and `Notifications.Relay.SecretKey`, and registers the phones that are already here. It is
-safe to call again. `DELETE /api/v1/notifications/relay/register` tells the relay to delete this server and its phones, and
-clears the keys. Both return the status. When the relay cannot be reached or refuses, they return an error whose `Message`
-says why. The relay's own API is in [RELAY_REST_API.md](RELAY_REST_API.md).
+safe to call again: a server that is already registered keeps its keys, registers any phone the relay does not know, and
+returns `200` with the status, whose `LastError` says why when the relay cannot be reached.
+`DELETE /api/v1/notifications/relay/register` tells the relay to delete this server and its phones, and clears the keys.
+Both return the status. Otherwise, when the relay cannot be reached or refuses, they return an error whose `Message` says
+why. The relay's own API is in [RELAY_REST_API.md](RELAY_REST_API.md).
 
 ### Webhooks
 
@@ -1549,7 +1551,7 @@ Returns `200` with `Enabled`, `Url`, `Registered`, `ServerId`, `LastContactUtc`,
 
 ### `POST /api/v1/notifications/relay/register`
 
-Register with the relay. Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, and the status is read again. The relay must be on.
+Register with the relay. Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, registers any active phone the relay does not know, and reads the status again, with LastError set when the relay cannot be reached. The relay must be on.
 
 Returns `200` with `Enabled`, `Url`, `Registered`, `ServerId`, `LastContactUtc`, `LastError`, `DeviceCount`.
 

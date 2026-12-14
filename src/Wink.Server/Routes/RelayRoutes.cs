@@ -68,7 +68,7 @@ namespace Wink.Server.Routes
                     .WithResponse(200, RouteRegistrar.Json("Status.", typeof(RelayStatus))));
             routes.Add(HttpMethod.POST, _BasePath + "/register", RequestTypeEnum.Authenticated, RegisterAsync,
                 RouteRegistrar.Meta("registerRelay", "Register with the relay", _Tag,
-                    "Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, and the status is read again. The relay must be on.")
+                    "Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, registers any active phone the relay does not know, and reads the status again, with LastError set when the relay cannot be reached. The relay must be on.")
                     .WithResponse(200, RouteRegistrar.Json("Status.", typeof(RelayStatus)))
                     .WithResponse(409, RouteRegistrar.Error(RelayOff))
                     .WithResponse(429, RouteRegistrar.Error("The relay allows only a few registrations from one address each hour."))
@@ -117,6 +117,13 @@ namespace Wink.Server.Routes
                 if (_Server.Relay.Registered)
                 {
                     status = await _Server.Relay.GetStatusAsync(true, context.Token).ConfigureAwait(false);
+                    if (status.LastError == null)
+                    {
+                        // Phones that the relay lost, or that joined while it could not be reached, join again now.
+                        int rejoined = await RegisterPendingAsync(context.Token).ConfigureAwait(false);
+                        if (rejoined > 0) status = await _Server.Relay.GetStatusAsync(true, context.Token).ConfigureAwait(false);
+                    }
+
                     _Server.Audit.Record(request, AuditEventTypeEnum.SettingsChanged, AuditOutcomeEnum.Success, "Already registered with the relay; kept the keys.", ResourceTypeEnum.Notification, OperationTypeEnum.Update, status.ServerId);
                     await RouteHelpers.JsonAsync(context, 200, status).ConfigureAwait(false);
                     return;
@@ -140,20 +147,7 @@ namespace Wink.Server.Routes
                 await _Server.SettingsManager.SetRelayCredentialAsync(keys.AccessKey, keys.SecretKey, context.Token).ConfigureAwait(false);
                 _Server.Logging.Info("[Alerts] registered with the relay at " + _Server.Settings.Notifications.Relay.Url + " as server " + keys.ServerId);
 
-                int phones = 0;
-                try
-                {
-                    using (CancellationTokenSource timeout = _Server.Relay.CallTimeout(context.Token))
-                    {
-                        phones = await _Server.Relay.RegisterPendingDevicesAsync(timeout.Token).ConfigureAwait(false);
-                    }
-                }
-                catch (OperationCanceledException) when (!context.Token.IsCancellationRequested)
-                {
-                    // The rest are registered when they are first needed.
-                    _Server.Logging.Warn("[Alerts] the relay did not take every phone in time; the rest join when they are next needed");
-                }
-
+                int phones = await RegisterPendingAsync(context.Token).ConfigureAwait(false);
                 _Server.Audit.Record(request, AuditEventTypeEnum.SettingsChanged, AuditOutcomeEnum.Success,
                     "Registered with the relay as server " + keys.ServerId + ", with " + phones + " phone" + (phones == 1 ? String.Empty : "s") + ".",
                     ResourceTypeEnum.Notification, OperationTypeEnum.Create, keys.ServerId);
@@ -198,6 +192,23 @@ namespace Wink.Server.Routes
             finally
             {
                 _Gate.Release();
+            }
+        }
+
+        private async Task<int> RegisterPendingAsync(CancellationToken token)
+        {
+            try
+            {
+                using (CancellationTokenSource timeout = _Server.Relay.CallTimeout(token))
+                {
+                    return await _Server.Relay.RegisterPendingDevicesAsync(timeout.Token).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                // The rest are registered when they are first needed.
+                _Server.Logging.Warn("[Alerts] the relay did not take every phone in time; the rest join when they are next needed");
+                return 0;
             }
         }
 

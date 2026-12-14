@@ -86,6 +86,13 @@ namespace Test.Shared
                 Check.True(same.ServerId == status.ServerId && same.DeviceCount == 2, "registering again keeps the server: " + same.DeviceCount);
                 Check.Equal(accessKey, f.Settings.Settings.Notifications.Relay.AccessKey, "keys kept");
 
+                // A phone that lost its link, as when the relay no longer knows it, joins again on Register again.
+                await f.Server.Context.Database.NotificationDevices.SetRelayDeviceIdAsync(later.Id, null, ct).ConfigureAwait(false);
+                Check.True(!await LinkedAsync(f, admin, later.Id, ct).ConfigureAwait(false), "the link is gone");
+                RelayStatus rejoined = await f.JsonAsync<RelayStatus>(HttpMethod.Post, _Relay + "/register", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(rejoined.ServerId == status.ServerId && await LinkedAsync(f, admin, later.Id, ct).ConfigureAwait(false), "registering again brings back a phone without a link");
+                laterRelayId = (await f.Server.Context.Database.NotificationDevices.ReadAsync(later.Id, ct).ConfigureAwait(false))!.RelayDeviceId!;
+
                 await f.ExpectAsync(HttpMethod.Delete, _Devices + "/" + later.Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
                 await RelayFixture.StatusAsync(await relay.SignedAsync(accessKey, secretKey, HttpMethod.Delete, "/v1.0/devices/" + laterRelayId, null, ct).ConfigureAwait(false), 404, "the relay forgot the deleted phone").ConfigureAwait(false);
                 RelayStatus fewer = await f.JsonAsync<RelayStatus>(HttpMethod.Get, _Relay, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);

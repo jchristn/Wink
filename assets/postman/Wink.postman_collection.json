@@ -4494,7 +4494,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "description": "Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, and the status is read again. The relay must be on.",
+            "description": "Registers this server with the relay, stores the keys, and registers every active phone. Idempotent: a server that already has keys keeps them, registers any active phone the relay does not know, and reads the status again, with LastError set when the relay cannot be reached. The relay must be on.",
             "url": {
               "raw": "{{base_url}}/api/v1/notifications/relay/register",
               "host": [

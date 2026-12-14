@@ -300,7 +300,7 @@ namespace Wink.Core.Notifications
             }
             catch (RelayException ex)
             {
-                Complete(chunk, FromException(ex, "The relay refused the alert"));
+                Complete(chunk, FromException(ex, "The alert did not go through the relay"));
                 return;
             }
 
