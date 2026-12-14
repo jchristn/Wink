@@ -1073,7 +1073,10 @@
     "deleteMessage": "O vídeo de {{name}} entre {{from}} e {{to}} em {{day}} será excluído para sempre.",
     "deleteDayMessage": "Todo o vídeo de {{name}} em {{day}} será excluído para sempre.",
     "deleteKeepsClips": "Os clipes salvos permanecem.",
-    "deleteEdges": "Até {{time}} antes e depois também podem ser excluídos, porque o vídeo é guardado em arquivos curtos. Os clipes salvos permanecem."
+    "deleteEdges": "Até {{time}} antes e depois também podem ser excluídos, porque o vídeo é guardado em arquivos curtos. Os clipes salvos permanecem.",
+    "openedEvent": "O evento que você abriu",
+    "backToEvents": "Voltar para os eventos",
+    "reviewEvent": "Marcar o evento das {{time}} como revisado"
   },
   "clips": {
     "summary": "Partes de vídeo que você salvou.",

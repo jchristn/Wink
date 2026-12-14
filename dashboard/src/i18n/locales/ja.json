@@ -1058,7 +1058,10 @@
     "deleteMessage": "{{name}} の {{day}} {{from}} から {{to}} までの映像を完全に削除します。",
     "deleteDayMessage": "{{name}} の {{day}} の映像をすべて完全に削除します。",
     "deleteKeepsClips": "保存したクリップは残ります。",
-    "deleteEdges": "映像は短いファイルに分けて保存されているため、前後最大 {{time}}も削除されることがあります。保存したクリップは残ります。"
+    "deleteEdges": "映像は短いファイルに分けて保存されているため、前後最大 {{time}}も削除されることがあります。保存したクリップは残ります。",
+    "openedEvent": "開いたイベント",
+    "backToEvents": "イベントに戻る",
+    "reviewEvent": "{{time}} のイベントを確認済みにする"
   },
   "clips": {
     "summary": "保存した映像の一部です。",

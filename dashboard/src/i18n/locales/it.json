@@ -1073,7 +1073,10 @@
     "deleteMessage": "Il video di {{name}} tra le {{from}} e le {{to}} di {{day}} viene eliminato per sempre.",
     "deleteDayMessage": "Tutto il video di {{name}} di {{day}} viene eliminato per sempre.",
     "deleteKeepsClips": "Le clip salvate restano.",
-    "deleteEdges": "Possono andare persi anche fino a {{time}} prima e dopo, perché il video è salvato in file brevi. Le clip salvate restano."
+    "deleteEdges": "Possono andare persi anche fino a {{time}} prima e dopo, perché il video è salvato in file brevi. Le clip salvate restano.",
+    "openedEvent": "L'evento aperto",
+    "backToEvents": "Torna agli eventi",
+    "reviewEvent": "Segna come visto l'evento delle {{time}}"
   },
   "clips": {
     "summary": "Parti di video che hai salvato.",

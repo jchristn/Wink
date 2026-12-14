@@ -1058,7 +1058,10 @@
     "deleteMessage": "{{name}} 在 {{day}} {{from}} 至 {{to}} 的视频将被永久删除。",
     "deleteDayMessage": "{{name}} 在 {{day}} 的所有视频将被永久删除。",
     "deleteKeepsClips": "已保存的片段会保留。",
-    "deleteEdges": "由于视频以短文件保存，前后最多 {{time}} 的视频也可能被删除。已保存的片段会保留。"
+    "deleteEdges": "由于视频以短文件保存，前后最多 {{time}} 的视频也可能被删除。已保存的片段会保留。",
+    "openedEvent": "您打开的事件",
+    "backToEvents": "返回事件",
+    "reviewEvent": "将 {{time}} 的事件标记为已查看"
   },
   "clips": {
     "summary": "您保存的视频片段。",

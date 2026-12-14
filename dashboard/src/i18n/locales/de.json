@@ -1069,7 +1069,10 @@
     "deleteMessage": "Das Video von {{name}} zwischen {{from}} und {{to}} am {{day}} wird endgültig gelöscht.",
     "deleteDayMessage": "Das gesamte Video von {{name}} am {{day}} wird endgültig gelöscht.",
     "deleteKeepsClips": "Gespeicherte Clips bleiben.",
-    "deleteEdges": "Bis zu {{time}} davor und danach können mit gelöscht werden, weil Video in kurzen Dateien gespeichert ist. Gespeicherte Clips bleiben."
+    "deleteEdges": "Bis zu {{time}} davor und danach können mit gelöscht werden, weil Video in kurzen Dateien gespeichert ist. Gespeicherte Clips bleiben.",
+    "openedEvent": "Das geöffnete Ereignis",
+    "backToEvents": "Zurück zu den Ereignissen",
+    "reviewEvent": "Ereignis um {{time}} als geprüft markieren"
   },
   "clips": {
     "summary": "Ausschnitte, die Sie gespeichert haben.",

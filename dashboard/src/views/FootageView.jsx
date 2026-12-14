@@ -47,6 +47,7 @@ function FootageView() {
   const camera = cameras.find((c) => c.Id === wantedCamera) || cameras.find((c) => !c.IsNew) || cameras[0] || null;
   const cameraId = camera && camera.Id;
   const today = dayKey(new Date());
+  const eventId = params.get('event');
   const at = params.get('at') && !Number.isNaN(ms(params.get('at'))) ? ms(params.get('at')) : null;
   const key = at !== null ? dayKey(at) : isDayKey(params.get('day')) ? params.get('day') : today;
   const isToday = key === today;
@@ -74,12 +75,32 @@ function FootageView() {
   const spans = useMemo(() => mergeRanges(timeline ? timeline.Spans : [], 3000), [timeline]);
   const events = useMemo(() => (timeline ? [...timeline.Events].sort((a, b) => ms(a.StartUtc) - ms(b.StartUtc)) : []), [timeline]);
 
+  // The event this page was opened for, from the events list: it may start on the day before the video shown.
+  const linked = useRemote(() => apiClient.get('events', eventId), [apiClient, eventId], { enabled: !!eventId });
+  const forEvent = eventId ? events.find((e) => e.Id === eventId) || (linked.data && linked.data.Id === eventId ? linked.data : null) : null;
+  const [reviewing, setReviewing] = useState(null);
+  const setLinked = linked.setData;
+  const review = async (event) => {
+    setReviewing(event.Id);
+    try {
+      const next = await apiClient.acknowledgeEvent(event.Id, !event.Acknowledged);
+      setData((d) => (d && d.Events ? { ...d, Events: d.Events.map((e) => (e.Id === next.Id ? { ...e, ...next } : e)) } : d));
+      setLinked((d) => (d && d.Id === next.Id ? { ...d, ...next } : d));
+    } catch (err) {
+      notify('error', 'form.failed', {}, describeError(t, err));
+    } finally {
+      setReviewing(null);
+    }
+  };
+
   const change = useCallback(
     (values) => {
       const next = { camera: cameraId, day: key, ...values };
+      // The event stays while the camera does.
+      if (eventId && next.camera === cameraId) next.event = eventId;
       setParams(Object.fromEntries(Object.entries(next).filter(([, v]) => v)), { replace: true });
     },
-    [cameraId, key, setParams]
+    [cameraId, key, eventId, setParams]
   );
 
   const refreshSpans = async () => {
@@ -246,6 +267,24 @@ function FootageView() {
         <ActionMenu label={t('footage.dayMenu')} items={[{ id: 'delete', label: t('footage.deleteDay'), icon: 'trash', danger: true, disabled: !spans.length, onClick: () => askDelete({ ...day, whole: true }) }]} />
       </div>
       {remote.error ? <ErrorBanner error={remote.error} onRetry={reload} /> : null}
+      {forEvent ? (
+        <div className="footage-event-bar" role="region" aria-label={t('footage.openedEvent')}>
+          <Icon name={forEvent.EventType === 'CameraOffline' ? 'alert' : 'activity'} />
+          <span className="footage-event-what">
+            <strong>{t('enums.eventType.' + forEvent.EventType)}</strong>
+            <span className="muted">{formatDate(forEvent.StartUtc, locale, { dateStyle: 'medium' }) + ', ' + formatTime(forEvent.StartUtc, locale)}</span>
+          </span>
+          {forEvent.Acknowledged ? <span className="footage-event-done">{t('events.reviewed')}</span> : null}
+          <button type="button" className={'button ' + (forEvent.Acknowledged ? 'button-secondary' : 'button-primary')} onClick={() => review(forEvent)} disabled={reviewing === forEvent.Id}>
+            <Icon name="check" />
+            {forEvent.Acknowledged ? t('events.unreview') : t('events.review')}
+          </button>
+          <Link to="/dashboard/events" className="button button-secondary">
+            <Icon name="chevronLeft" className="flip-rtl" />
+            {t('footage.backToEvents')}
+          </Link>
+        </div>
+      ) : null}
 
       <div className="footage-layout">
         <section className="footage-main" aria-label={t('footage.player')} onKeyDown={onStageKey}>
@@ -357,7 +396,7 @@ function FootageView() {
             {events.map((e) => {
               const current = time !== null && time >= ms(e.StartUtc) - LEAD_MS && time <= ms(e.EndUtc || e.StartUtc) + 1000;
               return (
-                <li key={e.Id}>
+                <li key={e.Id} className={'day-event-row' + (e.Acknowledged ? '' : ' is-unreviewed')}>
                   <button type="button" className={'day-event' + (current ? ' active' : '')} aria-current={current || undefined} onClick={() => jump(ms(e.StartUtc) - LEAD_MS, true)}>
                     {e.SnapshotUrl ? <img src={apiClient.mediaUrl(e.SnapshotUrl)} alt="" loading="lazy" /> : <span className="day-event-icon"><Icon name={e.EventType === 'CameraOffline' ? 'alert' : 'activity'} /></span>}
                     <span>
@@ -365,6 +404,19 @@ function FootageView() {
                       <span className="muted" dir="auto">{e.Summary || t('enums.eventType.' + e.EventType)}</span>
                     </span>
                   </button>
+                  {e.EventType === 'CameraDiscovered' ? null : (
+                    <button
+                      type="button"
+                      className={'icon-button day-event-review' + (e.Acknowledged ? ' is-done' : '')}
+                      aria-pressed={!!e.Acknowledged}
+                      aria-label={t('footage.reviewEvent', { time: formatTime(e.StartUtc, locale) })}
+                      title={e.Acknowledged ? t('events.unreview') : t('events.review')}
+                      disabled={reviewing === e.Id}
+                      onClick={() => review(e)}
+                    >
+                      <Icon name="check" />
+                    </button>
+                  )}
                 </li>
               );
             })}

@@ -1073,7 +1073,10 @@
     "deleteMessage": "La vidéo de {{name}} entre {{from}} et {{to}} le {{day}} est supprimée définitivement.",
     "deleteDayMessage": "Toute la vidéo de {{name}} du {{day}} est supprimée définitivement.",
     "deleteKeepsClips": "Les clips enregistrés sont conservés.",
-    "deleteEdges": "Jusqu'à {{time}} avant et après peuvent aussi disparaître, car la vidéo est stockée en fichiers courts. Les clips enregistrés sont conservés."
+    "deleteEdges": "Jusqu'à {{time}} avant et après peuvent aussi disparaître, car la vidéo est stockée en fichiers courts. Les clips enregistrés sont conservés.",
+    "openedEvent": "L'événement ouvert",
+    "backToEvents": "Retour aux événements",
+    "reviewEvent": "Marquer l'événement de {{time}} comme vu"
   },
   "clips": {
     "summary": "Les parties de vidéo que vous avez gardées.",

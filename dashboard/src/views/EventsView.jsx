@@ -78,7 +78,7 @@ function EventsView() {
       ]}
       extraActions={(e) => [
         { id: 'view', label: t('common.view'), icon: 'eye', onClick: () => setOpen(e) },
-        { id: 'watch', label: t('events.watch'), icon: 'history', hidden: e.EventType === 'CameraDiscovered', onClick: () => navigate(footagePath(e.CameraId, e.StartUtc)) },
+        { id: 'watch', label: t('events.watch'), icon: 'history', hidden: e.EventType === 'CameraDiscovered', onClick: () => navigate(footagePath(e.CameraId, e.StartUtc, e.Id)) },
         { id: 'review', label: e.Acknowledged ? t('events.unreview') : t('events.review'), icon: 'check', onClick: () => review(e) }
       ]}
     >

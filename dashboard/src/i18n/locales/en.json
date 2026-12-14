@@ -1069,7 +1069,10 @@
     "deleteMessage": "Video from {{name}} between {{from}} and {{to}} on {{day}} is deleted for good.",
     "deleteDayMessage": "All video from {{name}} on {{day}} is deleted for good.",
     "deleteKeepsClips": "Saved clips stay.",
-    "deleteEdges": "Up to {{time}} before and after can go too, because video is stored in short files. Saved clips stay."
+    "deleteEdges": "Up to {{time}} before and after can go too, because video is stored in short files. Saved clips stay.",
+    "openedEvent": "The event you opened",
+    "backToEvents": "Back to events",
+    "reviewEvent": "Mark the event at {{time}} as reviewed"
   },
   "clips": {
     "summary": "Parts of video that you saved.",

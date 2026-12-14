@@ -1058,7 +1058,10 @@
     "deleteMessage": "Video dari {{name}} antara {{from}} dan {{to}} pada {{day}} dipadam selama-lamanya.",
     "deleteDayMessage": "Semua video dari {{name}} pada {{day}} dipadam selama-lamanya.",
     "deleteKeepsClips": "Klip yang disimpan kekal.",
-    "deleteEdges": "Sehingga {{time}} sebelum dan selepas juga mungkin dipadam, kerana video disimpan dalam fail pendek. Klip yang disimpan kekal."
+    "deleteEdges": "Sehingga {{time}} sebelum dan selepas juga mungkin dipadam, kerana video disimpan dalam fail pendek. Klip yang disimpan kekal.",
+    "openedEvent": "Peristiwa yang anda buka",
+    "backToEvents": "Kembali ke peristiwa",
+    "reviewEvent": "Tandakan peristiwa pada {{time}} sebagai disemak"
   },
   "clips": {
     "summary": "Bahagian video yang anda simpan.",

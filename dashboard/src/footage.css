@@ -407,6 +407,31 @@
   margin-inline-start: auto;
 }
 
+/* The event the page was opened for */
+.footage-event-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.footage-event-what {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 160px;
+}
+
+.footage-event-done {
+  color: var(--success);
+  font-weight: 600;
+}
+
 /* Events of the day */
 .footage-events {
   max-height: calc(100vh - 220px);
@@ -426,6 +451,36 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.day-event-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.day-event-row .day-event {
+  flex: 1;
+  min-width: 0;
+}
+
+.day-event-row.is-unreviewed strong::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  vertical-align: middle;
+}
+
+.day-event-review {
+  color: var(--text-muted);
+}
+
+.day-event-review.is-done {
+  color: var(--success);
 }
 
 .day-event:hover {

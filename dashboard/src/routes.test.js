@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NAV_GROUPS, findWorkspace } from './routes';
+import { NAV_GROUPS, findWorkspace, footagePath } from './routes';
 
 describe('navigation workspaces', () => {
   it('shows few sidebar items', () => {
@@ -18,5 +18,12 @@ describe('navigation workspaces', () => {
     expect(findWorkspace('/dashboard/cameras/cam_1')).toMatchObject({ item: { id: 'cameras' }, tab: { id: 'cameras' } });
     expect(findWorkspace('/dashboard/motion')).toMatchObject({ item: { id: 'motion' }, tab: { id: 'motion' } });
     expect(findWorkspace('/dashboard/nowhere')).toBeNull();
+  });
+});
+
+describe('footage addresses', () => {
+  it('names the camera, and the moment and event when given', () => {
+    expect(footagePath('cam_1')).toBe('/dashboard/footage?camera=cam_1');
+    expect(footagePath('cam_1', Date.UTC(2026, 11, 14, 8), 'evt_1')).toBe('/dashboard/footage?camera=cam_1&at=2026-12-14T08%3A00%3A00.000Z&event=evt_1');
   });
 });

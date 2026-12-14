@@ -38,7 +38,7 @@ function EventModal({ event, cameraName, onClose, onReview }) {
       footer={
         <>
           {event.EventType === 'Motion' ? (
-            <Link to={footagePath(event.CameraId, new Date(event.StartUtc).getTime() - LEAD_MS)} className="button button-secondary" onClick={onClose}>
+            <Link to={footagePath(event.CameraId, new Date(event.StartUtc).getTime() - LEAD_MS, event.Id)} className="button button-secondary" onClick={onClose}>
               <Icon name="play" />
               {t('events.watch')}
             </Link>

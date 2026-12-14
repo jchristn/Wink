@@ -80,10 +80,11 @@ export function findWorkspace(pathname) {
   return null;
 }
 
-/** Address of the footage page for a camera, at a moment when one is given. */
-export function footagePath(cameraId, time = null) {
+/** Address of the footage page for a camera, at a moment when one is given, opened for an event when one is given. */
+export function footagePath(cameraId, time = null, eventId = null) {
   const query = new URLSearchParams({ camera: cameraId });
   if (time) query.set('at', new Date(time).toISOString());
+  if (eventId) query.set('event', eventId);
   return '/dashboard/footage?' + query;
 }
 
