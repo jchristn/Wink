@@ -242,6 +242,11 @@ namespace Wink.Server.Routes
             camera.AudioEnabled = body.AudioEnabled;
             camera.MotionEnabled = body.MotionEnabled || body.RecordingMode == RecordingModeEnum.Motion;
             camera.MotionSensitivity = body.MotionSensitivity;
+            if (body.MotionZones != null && !MotionDetector.IsValidZones(body.MotionZones))
+                throw new ArgumentException("MotionZones must be null or " + MotionDetector.ZoneCells + " characters of 0 and 1, one per cell of a grid of " + MotionDetector.ZoneColumns + " columns and " + MotionDetector.ZoneRows + " rows.");
+            if (body.MotionZones != null && body.MotionZones.IndexOf('1') < 0) throw new ArgumentException("Choose at least one part of the picture to watch.");
+            camera.MotionZones = body.MotionZones;
+            camera.StillRetentionHours = body.StillRetentionHours;
             camera.AnalysisEnabled = body.AnalysisEnabled;
             camera.Active = body.Active;
             camera.IsNew = false;

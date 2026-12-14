@@ -18,6 +18,11 @@ namespace Wink.Core.Requests
         public bool? HasMotion { get; set; } = null;
 
         /// <summary>
+        /// Match segments that were or were not recorded while motion detection ran.
+        /// </summary>
+        public bool? MotionWatched { get; set; } = null;
+
+        /// <summary>
         /// Segments that end at or after this time.
         /// </summary>
         public DateTime? FromUtc { get; set; } = null;

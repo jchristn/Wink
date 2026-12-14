@@ -28,7 +28,7 @@ const camera = (over: Partial<Camera>) =>
 const event = { Id: 'evt_1', CameraId: 'cam_1', EventType: 'Motion', StartUtc: iso(NOW - 90 * MINUTE), EndUtc: iso(NOW - 89 * MINUTE), Score: 40, Message: null, Summary: 'A person at the door.', SnapshotUrl: '/media/s.jpg', Acknowledged: false, AcknowledgedBy: null, AcknowledgedUtc: null };
 const clip: Clip = { Id: 'clp_1', CameraId: 'cam_1', CameraName: 'Front door', Name: 'Parcel', StartUtc: iso(NOW - 60 * MINUTE), EndUtc: iso(NOW - 59 * MINUTE), DurationMs: MINUTE, SizeBytes: 2300000, Status: 'Ready', StatusMessage: null, CreatedBy: null, ExpiresUtc: null, CreatedUtc: iso(NOW) };
 
-let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; needsNetwork: boolean };
+let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; needsNetwork: boolean; overview: Record<string, unknown> };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
 
 function answer({ method, path, auth: header, body }: Call): [number, unknown] {
@@ -47,10 +47,12 @@ function answer({ method, path, auth: header, body }: Call): [number, unknown] {
     return [204, null];
   }
   if (path === '/v1.0/api/server-info') return [200, { Version: '9.8.7', StartedUtc: iso(NOW), RecordingRetentionHours: 168, ClipRetentionDays: 0, StorageDirectory: '/data/media' }];
-  if (path === '/api/v1/overview') return [200, { CamerasTotal: s.cameras.length, CamerasOnline: 1, CamerasNew: 0, EventsUnacknowledged: s.event.Acknowledged ? 0 : 1, FreeBytes: 1e12, RecordingBytes: 5e9, ClipBytes: 0, RecordingBytesPerHour: 1e9, RecordingRetentionHours: 168, RecordingBytesNeeded: 168e9, RecordingBytesAvailable: 100e9 }];
+  if (path === '/api/v1/overview') return [200, { CamerasTotal: s.cameras.length, CamerasOnline: 1, CamerasNew: 0, EventsUnacknowledged: s.event.Acknowledged ? 0 : 1, FreeBytes: 1e12, RecordingBytes: 5e9, ClipBytes: 0, RecordingBytesPerHour: 1e9, RecordingRetentionHours: 168, RecordingBytesNeeded: 168e9, RecordingBytesAvailable: 100e9, ...s.overview }];
   if (path === '/api/v1/discovery') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: s.needsNetwork, Networks: [] }];
   if (path === '/api/v1/discovery/networks') return [200, { LastRunUtc: iso(NOW), NeedsNetwork: (s.needsNetwork = false), Networks: body?.Networks }];
   if (path === '/api/v1/cameras') return [200, page(s.cameras)];
+  const edited = /^\/api\/v1\/cameras\/(\w+)$/.exec(path);
+  if (edited && method === 'PUT') return [200, Object.assign(s.cameras.find((c) => c.Id === edited[1])!, body, { Password: undefined })];
   const one = /^\/api\/v1\/cameras\/(\w+)\/([\w-]+)$/.exec(path);
   if (one) {
     const found = s.cameras.find((c) => c.Id === one[1]);
@@ -92,7 +94,7 @@ beforeEach(() => {
   secure.__store.clear();
   calls.length = 0;
   players.length = 0;
-  server = { online: true, tokens: ['saved'], password: 'a-long-password', cameras: [camera({})], clips: [{ ...clip }], event: { ...event }, needsNetwork: false };
+  server = { online: true, tokens: ['saved'], password: 'a-long-password', cameras: [camera({})], clips: [{ ...clip }], event: { ...event }, needsNetwork: false, overview: {} };
   global.fetch = jest.fn(async (url: string, init: RequestInit) => {
     if (!server.online) throw new TypeError('Network request failed');
     const call = { method: String(init.method), path: new URL(url).pathname, auth: (init.headers as Record<string, string>).Authorization, body: init.body ? JSON.parse(String(init.body)) : undefined };
@@ -229,6 +231,68 @@ describe('cameras', () => {
   });
 });
 
+describe('camera settings', () => {
+  const count = () => screen.getByTestId('motion-count');
+  const cellsOf = (zones: unknown) => [...String(zones)].flatMap((c, i) => (c === '1' ? [i] : []));
+
+  it('changes the sensitivity, the area to watch, and how long video without motion is kept', async () => {
+    server.cameras = [camera({ MotionEnabled: true, MotionSensitivity: 50, MotionZones: null, StillRetentionHours: null })];
+    await open('/camera/cam_1');
+    await press('camera-settings-open');
+    expect(await screen.findByTestId('camera-settings')).toBeTruthy();
+    expect(count()).toHaveTextContent('144 of 144 parts watched');
+
+    await press('sensitivity-up');
+    await press('sensitivity-up');
+    await press('sensitivity-down');
+    expect(screen.getByTestId('sensitivity')).toHaveTextContent('55 of 100');
+
+    await press('motion-clear');
+    expect(count()).toHaveTextContent('0 of 144 parts watched');
+    await press('camera-settings-save');
+    expect(await screen.findByTestId('motion-area-error')).toHaveTextContent('Choose at least one part of the picture to watch.');
+    expect(sent('PUT', '/api/v1/cameras/cam_1')).toHaveLength(0);
+
+    // A finger drawn from the first cell to the fourth cell of the second row marks the rectangle between them.
+    const grid = screen.getByTestId('motion-grid');
+    await fireEvent(grid, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 160, height: 90 } } });
+    await fireEvent(grid, 'responderGrant', { nativeEvent: { locationX: 5, locationY: 5 } });
+    await fireEvent(grid, 'responderMove', { nativeEvent: { locationX: 35, locationY: 15 } });
+    await fireEvent(grid, 'responderRelease', { nativeEvent: { locationX: 35, locationY: 15 } });
+    expect(count()).toHaveTextContent('8 of 144 parts watched');
+    expect(screen.queryByTestId('motion-area-error')).toBeNull();
+
+    // Screen readers turn one cell on or off.
+    const corner = screen.getByTestId('motion-cell-143');
+    expect(corner.props.accessibilityLabel).toBe('Row 9, column 16');
+    await fireEvent(corner, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(count()).toHaveTextContent('9 of 144 parts watched');
+
+    await press('camera-still');
+    await press('camera-still-option-24');
+    await press('camera-settings-save');
+    await waitFor(() => expect(sent('PUT', '/api/v1/cameras/cam_1')).toHaveLength(1));
+    const body = sent('PUT', '/api/v1/cameras/cam_1')[0].body!;
+    expect(body).toMatchObject({ Name: 'Front door', Password: null, RecordingMode: 'Continuous', MotionEnabled: true, MotionSensitivity: 55, StillRetentionHours: 24 });
+    expect(cellsOf(body.MotionZones)).toEqual([0, 1, 2, 3, 16, 17, 18, 19, 143]);
+    expect(await screen.findByTestId('camera')).toBeTruthy();
+  });
+
+  it('turns motion on when recording only motion, and keeps the whole picture as no area', async () => {
+    server.cameras = [camera({ MotionEnabled: false, MotionSensitivity: 30, MotionZones: '0'.repeat(143) + '1', StillRetentionHours: 0 })];
+    await open('/camera-settings/cam_1');
+    expect(await screen.findByTestId('camera-settings')).toBeTruthy();
+    expect(screen.queryByTestId('motion-grid')).toBeNull();
+    expect(screen.getByText('Motion detection is off, so all video is kept.')).toBeTruthy();
+    await press('camera-mode-Motion');
+    expect(count()).toHaveTextContent('1 of 144 parts watched');
+    await press('motion-whole');
+    await press('camera-settings-save');
+    await waitFor(() => expect(sent('PUT', '/api/v1/cameras/cam_1')).toHaveLength(1));
+    expect(sent('PUT', '/api/v1/cameras/cam_1')[0].body).toMatchObject({ RecordingMode: 'Motion', MotionEnabled: true, MotionSensitivity: 30, MotionZones: null, StillRetentionHours: 0 });
+  });
+});
+
 describe('footage', () => {
   const footage = async () => {
     await waitFor(() => expect(players.find((p) => p.source?.uri.includes('/vod/'))).toBeTruthy());
@@ -356,6 +420,12 @@ describe('more', () => {
     expect(screen.getByText('/data/media')).toBeTruthy();
     expect(screen.getByText('1 GB an hour')).toBeTruthy();
     expect(screen.getByTestId('space-short')).toHaveTextContent(/^Room for only about 4 days of video\./);
+  });
+
+  it('counts that video without motion is deleted sooner when it tells how long the space lasts', async () => {
+    server.overview = { RecordingHoursAvailable: 300 };
+    await open('/server');
+    expect(await screen.findByTestId('space-short')).toHaveTextContent(/^Room for only about 13 days of video\./);
   });
 
   it('links to GitHub, Discord, and the privacy policy', async () => {

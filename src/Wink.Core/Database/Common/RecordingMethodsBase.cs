@@ -20,7 +20,7 @@ namespace Wink.Core.Database.Common
         private static readonly string[] _Columns = new string[]
         {
             "id", "cameraid", "startutc", "endutc", "durationms", "sizebytes", "filepath",
-            "hasmotion", "createdutc", "lastupdateutc"
+            "hasmotion", "motionwatched", "createdutc", "lastupdateutc"
         };
 
         private static readonly string[] _SearchColumns = new string[] { "cameraid" };
@@ -60,6 +60,40 @@ namespace Wink.Core.Database.Common
             intake.FirstStartUtc = RowReader.GetDate(table.Rows[0], "oldest");
             intake.LastEndUtc = RowReader.GetDate(table.Rows[0], "newest");
             return intake;
+        }
+
+        /// <inheritdoc />
+        public async Task<List<CameraIntake>> IntakeByCameraAsync(DateTime fromUtc, CancellationToken token = default)
+        {
+            DataTable table = await Driver.ExecuteQueryAsync(
+                "SELECT cameraid, SUM(sizebytes) AS total, SUM(CASE WHEN hasmotion = @motion THEN sizebytes ELSE 0 END) AS motionbytes, MIN(startutc) AS oldest, "
+                + "MAX(endutc) AS newest FROM recordings WHERE startutc >= @from GROUP BY cameraid",
+                new Dictionary<string, object?> { { "@from", Driver.ToDbDate(fromUtc) }, { "@motion", true } }, token).ConfigureAwait(false);
+            List<CameraIntake> found = new List<CameraIntake>();
+            foreach (DataRow row in table.Rows)
+            {
+                found.Add(new CameraIntake
+                {
+                    CameraId = RowReader.GetString(row, "cameraid") ?? String.Empty,
+                    Bytes = RowReader.GetNullableInt64(row, "total") ?? 0,
+                    MotionBytes = RowReader.GetNullableInt64(row, "motionbytes") ?? 0,
+                    FirstStartUtc = RowReader.GetDate(row, "oldest"),
+                    LastEndUtc = RowReader.GetDate(row, "newest")
+                });
+            }
+
+            return found;
+        }
+
+        /// <inheritdoc />
+        public async Task<int> MarkMotionAsync(string cameraId, DateTime fromUtc, DateTime toUtc, CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(cameraId)) throw new ArgumentNullException(nameof(cameraId));
+            return await Driver.ExecuteNonQueryAsync("UPDATE recordings SET hasmotion = @motion WHERE cameraid = @cameraid AND startutc < @to AND endutc > @from AND hasmotion = @none",
+                new Dictionary<string, object?>
+                {
+                    { "@motion", true }, { "@none", false }, { "@cameraid", cameraId }, { "@from", Driver.ToDbDate(fromUtc) }, { "@to", Driver.ToDbDate(toUtc) }
+                }, token).ConfigureAwait(false);
         }
 
         /// <inheritdoc />
@@ -142,6 +176,7 @@ namespace Wink.Core.Database.Common
             spec.Add("@sizebytes", record.SizeBytes);
             spec.Add("@filepath", record.FilePath);
             spec.Add("@hasmotion", record.HasMotion);
+            spec.Add("@motionwatched", record.MotionWatched);
             spec.Add("@createdutc", Driver.ToDbDate(record.CreatedUtc));
             spec.Add("@lastupdateutc", Driver.ToDbDate(record.LastUpdateUtc));
         }
@@ -159,6 +194,7 @@ namespace Wink.Core.Database.Common
                 SizeBytes = RowReader.GetInt64(row, "sizebytes"),
                 FilePath = RowReader.GetString(row, "filepath"),
                 HasMotion = RowReader.GetBoolean(row, "hasmotion"),
+                MotionWatched = RowReader.GetBoolean(row, "motionwatched"),
                 CreatedUtc = RowReader.GetDate(row, "createdutc") ?? DateTime.UtcNow,
                 LastUpdateUtc = RowReader.GetDate(row, "lastupdateutc") ?? DateTime.UtcNow
             };
@@ -169,6 +205,7 @@ namespace Wink.Core.Database.Common
         {
             if (!String.IsNullOrWhiteSpace(query.CameraId)) where.Add("cameraid = @f_cameraid", "@f_cameraid", query.CameraId);
             if (query.HasMotion != null) where.Add("hasmotion = @f_hasmotion", "@f_hasmotion", query.HasMotion.Value);
+            if (query.MotionWatched != null) where.Add("motionwatched = @f_motionwatched", "@f_motionwatched", query.MotionWatched.Value);
             if (query.FromUtc != null) where.Add("endutc >= @f_fromutc", "@f_fromutc", Driver.ToDbDate(query.FromUtc.Value));
             if (query.ToUtc != null) where.Add("startutc < @f_toutc", "@f_toutc", Driver.ToDbDate(query.ToUtc.Value));
         }

@@ -230,5 +230,28 @@
   },
   "share": {
     "send": "Send link"
+  },
+  "cameraSettings": {
+    "summary": "Motion, the area to watch, and how long video is kept",
+    "motionHelp": "Wink compares pictures from the camera to notice movement.",
+    "motionNeeded": "Recording only with motion needs motion detection.",
+    "sensitivityHelp": "Higher notices smaller or farther movement, but also leaves, rain, and changing light. Lower ignores small changes. Watching only part of the picture makes movement there count for more.",
+    "sensitivityValue": "{{n}} of 100",
+    "lower": "Less sensitive",
+    "higher": "More sensitive",
+    "area": "Where to look for motion",
+    "areaHelp": "Drag a finger across the picture to choose the parts to watch or ignore. Motion in ignored parts, such as a road or a tree, does not count.",
+    "areaCount": "{{n}} of {{total}} parts watched",
+    "wholePicture": "Whole picture",
+    "clear": "Clear",
+    "cell": "Row {{row}}, column {{column}}",
+    "noPicture": "No picture while the camera is offline. You can still choose the parts.",
+    "areaEmpty": "Choose at least one part of the picture to watch.",
+    "stillTitle": "Video without motion",
+    "stillHelp": "Video with motion is kept for {{time}}. Older video without motion is deleted to save space, while motion detection is on.",
+    "stillAll": "Keep it all",
+    "stillNone": "Keep only motion",
+    "stillHours": "Keep {{time}}",
+    "stillNeedsMotion": "Motion detection is off, so all video is kept."
   }
 }

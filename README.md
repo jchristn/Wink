@@ -16,10 +16,11 @@ records them all day, and lets you look back at any of them from a browser or a 
 ## What it does
 
 - Finds ONVIF cameras on your network and shows their make and model when the camera gives them. You name them.
-- Records all day, only on motion, or not at all, per camera. Video is deleted after 7 days unless you choose another time.
+- Records all day, only on motion, or not at all, per camera. Video is deleted after 7 days unless you choose another time,
+  and video without motion can go sooner, per camera.
 - Shows any camera at any time of a recorded day, and saves a part of it as a clip that you can download or share with a
   public link.
-- Notices motion and keeps a picture of each event.
+- Notices motion in the parts of the picture you choose, and keeps a picture of each event.
 - Shows which cameras are online, and shows live video in the browser and in the mobile app.
 - Has a REST API for everything the dashboard does.
 
@@ -83,6 +84,19 @@ Some cameras ship with ONVIF turned off, or need a separate ONVIF user. Look for
 without ONVIF can be added by the address of its stream, such as `rtsp://192.168.1.50:554/stream1`.
 
 Wink stores the camera's address. Reserve the address in your router so that it does not change.
+
+### Motion
+
+Each camera has a motion area and a sensitivity, in the camera's Motion tab in the dashboard and in its settings in the app.
+Paint the parts of the picture to watch, and leave out trees, a busy street, or a neighbour's door. Movement counts as a share
+of the area you paint, so a smaller area makes movement in it count for more. A higher sensitivity notices smaller or farther
+movement, and also more leaves, rain, and changes of light. Motion has to last about a second before Wink records an event.
+
+### Keep video without motion for less time
+
+Recording all day fills a disk fast. Under Keep video without motion, a camera can delete its video without motion after a
+few hours or a day, and keep the minutes around each event for the full retention. Only video that motion detection watched
+is deleted this way, and saved clips are never touched. The storage estimate on the Home page counts it.
 
 ## Look back, save, and delete
 

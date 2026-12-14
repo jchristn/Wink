@@ -21,7 +21,7 @@ namespace Wink.Core.Database.Common
         {
             "id", "name", "location", "manufacturer", "model", "firmwareversion", "serialnumber", "hostname", "detectedhostname", "onvifport", "endpointid",
             "username", "passwordencrypted", "mainstreamurl", "substreamurl", "recordingmode", "audioenabled", "motionenabled",
-            "motionsensitivity", "analysisenabled", "status", "statusmessage", "lastseenutc", "isnew", "discoveredutc", "active", "createdutc", "lastupdateutc"
+            "motionsensitivity", "motionzones", "stillretentionhours", "analysisenabled", "status", "statusmessage", "lastseenutc", "isnew", "discoveredutc", "active", "createdutc", "lastupdateutc"
         };
 
         private static readonly string[] _SearchColumns = new string[] { "name", "location", "hostname", "manufacturer", "model" };
@@ -147,6 +147,8 @@ namespace Wink.Core.Database.Common
             spec.Add("@audioenabled", record.AudioEnabled);
             spec.Add("@motionenabled", record.MotionEnabled);
             spec.Add("@motionsensitivity", record.MotionSensitivity);
+            spec.Add("@motionzones", record.MotionZones);
+            spec.Add("@stillretentionhours", record.StillRetentionHours);
             spec.Add("@analysisenabled", record.AnalysisEnabled);
             spec.Add("@status", record.Status.ToString());
             spec.Add("@statusmessage", record.StatusMessage);
@@ -182,6 +184,8 @@ namespace Wink.Core.Database.Common
                 AudioEnabled = RowReader.GetBoolean(row, "audioenabled"),
                 MotionEnabled = RowReader.GetBoolean(row, "motionenabled"),
                 MotionSensitivity = (int)RowReader.GetInt64(row, "motionsensitivity"),
+                MotionZones = RowReader.GetString(row, "motionzones"),
+                StillRetentionHours = (int?)RowReader.GetNullableInt64(row, "stillretentionhours"),
                 AnalysisEnabled = RowReader.GetBoolean(row, "analysisenabled"),
                 Status = RowReader.GetEnum<CameraStatusEnum>(row, "status", CameraStatusEnum.Unknown),
                 StatusMessage = RowReader.GetString(row, "statusmessage"),

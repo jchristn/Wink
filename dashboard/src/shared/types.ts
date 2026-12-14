@@ -72,6 +72,16 @@ export interface Camera {
   AudioEnabled: boolean;
   MotionEnabled: boolean;
   MotionSensitivity: number;
+  /**
+   * Parts of the picture that motion detection watches: 144 characters, one per cell of a grid of 16 columns and 9 rows,
+   * row by row from the top left, '1' for watched and '0' for ignored. Null watches the whole picture.
+   */
+  MotionZones?: string | null;
+  /**
+   * Hours to keep video without motion. Older video without motion near it is deleted, and video with motion stays for the
+   * full retention. Null keeps all video for the full retention, and 0 keeps only video with motion.
+   */
+  StillRetentionHours?: number | null;
   AnalysisEnabled: boolean;
   Status: CameraStatus;
   StatusMessage: string | null;
@@ -175,6 +185,8 @@ export interface Recording {
   DurationMs: number;
   SizeBytes: number;
   HasMotion: boolean;
+  /** True when motion detection was running while the segment was recorded. Only such segments can be deleted for having no motion. */
+  MotionWatched?: boolean;
 }
 
 export interface Clip {
@@ -311,6 +323,11 @@ export interface Overview {
   RecordingRetentionHours?: number;
   RecordingBytesNeeded?: number | null;
   RecordingBytesAvailable?: number | null;
+  /**
+   * Hours of video that fit in RecordingBytesAvailable, counting that video without motion is deleted sooner on some cameras.
+   * Null when the rate or the free space is not known.
+   */
+  RecordingHoursAvailable?: number | null;
 }
 
 export interface Health {

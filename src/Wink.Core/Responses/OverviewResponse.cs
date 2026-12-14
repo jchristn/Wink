@@ -61,7 +61,7 @@ namespace Wink.Core.Responses
         public long? FreeBytes { get; set; } = null;
 
         /// <summary>
-        /// Bytes of video that arrive per hour, from the recordings of the last hours, or null when there are too few to tell.
+        /// Bytes of video that arrive per hour, from the recordings of the last 6 hours of each camera, or null when there are too few to tell.
         /// </summary>
         public long? RecordingBytesPerHour { get; set; } = null;
 
@@ -71,7 +71,8 @@ namespace Wink.Core.Responses
         public int RecordingRetentionHours { get; set; } = 0;
 
         /// <summary>
-        /// Space that keeping video for RecordingRetentionHours takes at the current rate, or null when the rate is not known.
+        /// Space that keeping video for RecordingRetentionHours takes at the current rate, or null when the rate is not known. Cameras with
+        /// StillRetentionHours count all of their video for that many hours and only the video with motion after that.
         /// </summary>
         public long? RecordingBytesNeeded { get; set; } = null;
 
@@ -80,5 +81,12 @@ namespace Wink.Core.Responses
         /// Null when the free space is not known.
         /// </summary>
         public long? RecordingBytesAvailable { get; set; } = null;
+
+        /// <summary>
+        /// Hours of video that fit in RecordingBytesAvailable at the current rate, at most RecordingRetentionHours, counting
+        /// that cameras with StillRetentionHours delete video without motion sooner. Null when the rate or the free space is
+        /// not known.
+        /// </summary>
+        public double? RecordingHoursAvailable { get; set; } = null;
     }
 }

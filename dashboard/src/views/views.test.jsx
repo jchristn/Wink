@@ -55,6 +55,45 @@ describe('camera form', () => {
     expect(body).not.toHaveProperty('RetentionDays');
   });
 
+  it('sends the motion area and how long video without motion is kept', async () => {
+    const api = client();
+    open({ ...CAMERA, MotionEnabled: true, MotionSensitivity: 50, MotionZones: null, StillRetentionHours: null }, api);
+    fireEvent.click(screen.getByRole('tab', { name: 'Recording' }));
+    const still = await screen.findByLabelText('Keep video without motion');
+    await waitFor(() => expect(within(still).getByRole('option', { name: 'All of it, for 7 days' })).toBeInTheDocument());
+    fireEvent.change(still, { target: { value: '24' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Motion' }));
+    expect(screen.getByText(/Higher notices smaller or farther movement/)).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByRole('gridcell', { name: 'Row 1, column 1' }), { button: 0, pointerType: 'mouse' });
+    fireEvent.pointerUp(screen.getByRole('gridcell', { name: 'Row 1, column 1' }));
+    click('Save');
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    const body = api.update.mock.calls[0][2];
+    expect(body.StillRetentionHours).toBe(24);
+    expect(body.MotionZones).toBe('0' + '1'.repeat(143));
+  });
+
+  it('refuses to save a motion area with nothing in it', async () => {
+    const api = client();
+    open({ ...CAMERA, MotionEnabled: true }, api);
+    fireEvent.click(screen.getByRole('tab', { name: 'Motion' }));
+    click('Clear');
+    click('Save');
+    expect(await screen.findByText('Choose at least one part of the picture to watch.')).toBeInTheDocument();
+    expect(api.update).not.toHaveBeenCalled();
+    click('Whole picture');
+    click('Save');
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    expect(api.update.mock.calls[0][2].MotionZones).toBeNull();
+  });
+
+  it('keeps all video when motion detection is off', async () => {
+    open({ ...CAMERA, MotionEnabled: false }, client());
+    fireEvent.click(screen.getByRole('tab', { name: 'Recording' }));
+    expect(await screen.findByLabelText('Keep video without motion')).toBeDisabled();
+    expect(screen.getByText('Needs motion detection. While it is off, all video is kept.')).toBeInTheDocument();
+  });
+
   it('asks for the password again when the camera moves to another host', async () => {
     const api = client();
     open(CAMERA, api);

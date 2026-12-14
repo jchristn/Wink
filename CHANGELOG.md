@@ -11,6 +11,11 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - Drag across the timeline to select a part of the day, and share it as a public link that anyone can watch and download
   without signing in, until it is no longer shared.
 - Motion events with pictures, and optional AI descriptions.
+- A motion area per camera, painted over its picture in the dashboard and the app. Sensitivity 50 now needs 5% of the area to
+  change (it was 1.4% of the picture) and motion to last about a second, which removes most false alarms from compression,
+  leaves, and light.
+- Video without motion can be deleted sooner than the rest, per camera (`StillRetentionHours`), and the storage estimate
+  counts it. Schema migration 3 adds the motion area, the hours, and `MotionWatched` on recordings.
 - Connections to AI providers and command-line tools, stored for later features.
 - One household: everyone who signs in can do everything. The first sign-in is `admin@wink` / `password`.
 - Dashboard in 12 languages, with light and dark mode.

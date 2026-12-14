@@ -230,5 +230,28 @@
   },
   "share": {
     "send": "Enviar enlace"
+  },
+  "cameraSettings": {
+    "summary": "Movimiento, la zona que vigilar y cuánto tiempo se guarda el vídeo",
+    "motionHelp": "Wink compara imágenes de la cámara para notar el movimiento.",
+    "motionNeeded": "Grabar solo con movimiento necesita la detección de movimiento.",
+    "sensitivityHelp": "Más alta nota movimientos más pequeños o lejanos, pero también hojas, lluvia y cambios de luz. Más baja ignora los cambios pequeños. Vigilar solo una parte de la imagen hace que el movimiento allí cuente más.",
+    "sensitivityValue": "{{n}} de 100",
+    "lower": "Menos sensible",
+    "higher": "Más sensible",
+    "area": "Dónde buscar movimiento",
+    "areaHelp": "Arrastra un dedo por la imagen para elegir las partes que vigilar o ignorar. El movimiento en las partes ignoradas, como una calle o un árbol, no cuenta.",
+    "areaCount": "{{n}} de {{total}} partes vigiladas",
+    "wholePicture": "Toda la imagen",
+    "clear": "Borrar",
+    "cell": "Fila {{row}}, columna {{column}}",
+    "noPicture": "No hay imagen mientras la cámara está desconectada. Aun así puedes elegir las partes.",
+    "areaEmpty": "Elige al menos una parte de la imagen para vigilar.",
+    "stillTitle": "Vídeo sin movimiento",
+    "stillHelp": "El vídeo con movimiento se guarda {{time}}. El vídeo más antiguo sin movimiento se borra para ahorrar espacio, mientras la detección de movimiento esté activada.",
+    "stillAll": "Guardarlo todo",
+    "stillNone": "Guardar solo el movimiento",
+    "stillHours": "Guardar {{time}}",
+    "stillNeedsMotion": "La detección de movimiento está desactivada, así que se guarda todo el vídeo."
   }
 }

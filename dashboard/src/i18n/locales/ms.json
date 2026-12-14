@@ -870,7 +870,33 @@
     "noStreamHelp": "Log masuk ke kamera, atau masukkan alamat videonya dalam tetapan kamera.",
     "watchEarlier": "Tonton video terdahulu",
     "gone": "Kamera ini tidak wujud lagi.",
-    "all": "Semua kamera"
+    "all": "Semua kamera",
+    "motionTab": "Gerakan",
+    "motionNeeded": "Sentiasa hidup selagi kamera merakam gerakan sahaja.",
+    "sensitivityHelp": "Lebih tinggi mengesan gerakan yang lebih kecil atau jauh, tetapi juga lebih banyak penggera palsu daripada daun, hujan dan perubahan cahaya. Lebih rendah mengabaikan perubahan kecil. Gerakan mesti berlangsung kira-kira sesaat untuk dikira.",
+    "motionArea": {
+      "title": "Kawasan yang diawasi",
+      "help": "Seret di atas gambar untuk memilih tempat gerakan dikira. Mula pada bahagian yang diawasi untuk membuang, atau pada bahagian yang digelapkan untuk menambah. Gerakan dalam kawasan yang lebih kecil dikira lebih banyak.",
+      "keyboard": "Dengan papan kekunci, kekunci anak panah bergerak dan Space menghidupkan atau mematikan sesuatu bahagian.",
+      "grid": "Bahagian gambar",
+      "cell": "Baris {{row}}, lajur {{column}}",
+      "count": "Diawasi: {{count}} daripada {{total}} bahagian",
+      "whole": "Seluruh gambar",
+      "clear": "Kosongkan",
+      "noPicture": "Tiada gambar daripada kamera sekarang. Grid tetap meliputi seluruh gambar.",
+      "empty": "Pilih sekurang-kurangnya satu bahagian gambar untuk diawasi.",
+      "off": "Pengesanan gerakan dimatikan untuk kamera ini, jadi kawasan ini tidak digunakan sehingga anda menghidupkannya."
+    },
+    "stillRetention": {
+      "label": "Simpan video tanpa gerakan",
+      "all": "Semua, selama {{time}}",
+      "allPlain": "Semua, selagi video disimpan",
+      "none": "Tiada, video bergerak sahaja",
+      "hours": "Selama {{time}}",
+      "help": "Video dengan gerakan disimpan selama {{time}}. Video lama tanpa gerakan dipadam lebih awal, yang menjimatkan ruang.",
+      "helpPlain": "Video dengan gerakan disimpan selagi video disimpan. Video lama tanpa gerakan dipadam lebih awal, yang menjimatkan ruang.",
+      "needsMotion": "Memerlukan pengesanan gerakan. Selagi ia dimatikan, semua video disimpan."
+    }
   },
   "events": {
     "summary": "Gerakan, serta kamera yang terputus talian atau kembali.",

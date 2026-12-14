@@ -881,7 +881,33 @@
     "noStreamHelp": "Entre na câmera ou digite o endereço do vídeo nas configurações dela.",
     "watchEarlier": "Ver vídeo anterior",
     "gone": "Esta câmera não existe mais.",
-    "all": "Todas as câmeras"
+    "all": "Todas as câmeras",
+    "motionTab": "Movimento",
+    "motionNeeded": "Sempre ativa enquanto a câmera grava apenas movimento.",
+    "sensitivityHelp": "Mais alta percebe movimentos menores ou mais distantes, mas também mais alarmes falsos por folhas, chuva e mudanças de luz. Mais baixa ignora pequenas mudanças. O movimento precisa durar cerca de um segundo para contar.",
+    "motionArea": {
+      "title": "Área vigiada",
+      "help": "Arraste sobre a imagem para escolher onde o movimento conta. Comece numa parte vigiada para remover, ou numa parte escurecida para adicionar. Movimento numa área menor conta mais.",
+      "keyboard": "Com o teclado, as setas movem e a barra de espaço liga ou desliga uma parte.",
+      "grid": "Partes da imagem",
+      "cell": "Linha {{row}}, coluna {{column}}",
+      "count": "Vigiadas: {{count}} de {{total}} partes",
+      "whole": "Imagem inteira",
+      "clear": "Limpar",
+      "noPicture": "Sem imagem da câmera neste momento. A grade cobre a imagem inteira mesmo assim.",
+      "empty": "Escolha pelo menos uma parte da imagem para vigiar.",
+      "off": "A detecção de movimento está desligada nesta câmera, então a área não é usada até você ligá-la."
+    },
+    "stillRetention": {
+      "label": "Manter vídeo sem movimento",
+      "all": "Tudo, por {{time}}",
+      "allPlain": "Tudo, enquanto o vídeo for mantido",
+      "none": "Nada, só vídeo com movimento",
+      "hours": "Por {{time}}",
+      "help": "O vídeo com movimento é mantido por {{time}}. O vídeo mais antigo sem movimento é apagado antes, o que economiza espaço.",
+      "helpPlain": "O vídeo com movimento é mantido enquanto o vídeo for mantido. O vídeo mais antigo sem movimento é apagado antes, o que economiza espaço.",
+      "needsMotion": "Precisa da detecção de movimento. Enquanto estiver desligada, todo o vídeo é mantido."
+    }
   },
   "events": {
     "summary": "Movimento e câmeras que ficaram offline ou voltaram.",

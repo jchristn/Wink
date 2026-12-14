@@ -230,5 +230,28 @@
   },
   "share": {
     "send": "Invia link"
+  },
+  "cameraSettings": {
+    "summary": "Movimento, la zona da sorvegliare e per quanto tempo si conserva il video",
+    "motionHelp": "Wink confronta le immagini della telecamera per notare i movimenti.",
+    "motionNeeded": "Registrare solo con movimento richiede il rilevamento del movimento.",
+    "sensitivityHelp": "Più alta nota movimenti più piccoli o lontani, ma anche foglie, pioggia e cambi di luce. Più bassa ignora i piccoli cambiamenti. Sorvegliare solo una parte dell'immagine fa contare di più il movimento lì.",
+    "sensitivityValue": "{{n}} su 100",
+    "lower": "Meno sensibile",
+    "higher": "Più sensibile",
+    "area": "Dove cercare il movimento",
+    "areaHelp": "Trascina un dito sull'immagine per scegliere le parti da sorvegliare o ignorare. Il movimento nelle parti ignorate, come una strada o un albero, non conta.",
+    "areaCount": "{{n}} parti su {{total}} sorvegliate",
+    "wholePicture": "Tutta l'immagine",
+    "clear": "Cancella",
+    "cell": "Riga {{row}}, colonna {{column}}",
+    "noPicture": "Nessuna immagine mentre la telecamera è offline. Puoi comunque scegliere le parti.",
+    "areaEmpty": "Scegli almeno una parte dell'immagine da sorvegliare.",
+    "stillTitle": "Video senza movimento",
+    "stillHelp": "Il video con movimento viene conservato per {{time}}. Il video più vecchio senza movimento viene eliminato per risparmiare spazio, finché il rilevamento del movimento è attivo.",
+    "stillAll": "Conserva tutto",
+    "stillNone": "Conserva solo il movimento",
+    "stillHours": "Conserva {{time}}",
+    "stillNeedsMotion": "Il rilevamento del movimento è spento, quindi tutto il video viene conservato."
   }
 }

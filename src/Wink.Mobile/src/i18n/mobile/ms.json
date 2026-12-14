@@ -230,5 +230,28 @@
   },
   "share": {
     "send": "Hantar pautan"
+  },
+  "cameraSettings": {
+    "summary": "Gerakan, kawasan yang diawasi dan berapa lama video disimpan",
+    "motionHelp": "Wink membandingkan gambar daripada kamera untuk mengesan gerakan.",
+    "motionNeeded": "Merakam hanya ketika ada gerakan memerlukan pengesanan gerakan.",
+    "sensitivityHelp": "Lebih tinggi mengesan gerakan yang lebih kecil atau lebih jauh, tetapi juga daun, hujan dan perubahan cahaya. Lebih rendah mengabaikan perubahan kecil. Mengawasi sebahagian gambar sahaja menjadikan gerakan di situ lebih bermakna.",
+    "sensitivityValue": "{{n}} daripada 100",
+    "lower": "Kurang sensitif",
+    "higher": "Lebih sensitif",
+    "area": "Di mana gerakan dicari",
+    "areaHelp": "Seret jari merentasi gambar untuk memilih bahagian yang diawasi atau diabaikan. Gerakan di bahagian yang diabaikan, seperti jalan atau pokok, tidak dikira.",
+    "areaCount": "{{n}} daripada {{total}} bahagian diawasi",
+    "wholePicture": "Seluruh gambar",
+    "clear": "Kosongkan",
+    "cell": "Baris {{row}}, lajur {{column}}",
+    "noPicture": "Tiada gambar semasa kamera di luar talian. Anda masih boleh memilih bahagian.",
+    "areaEmpty": "Pilih sekurang-kurangnya satu bahagian gambar untuk diawasi.",
+    "stillTitle": "Video tanpa gerakan",
+    "stillHelp": "Video dengan gerakan disimpan selama {{time}}. Video lebih lama tanpa gerakan dipadam untuk menjimatkan ruang, selagi pengesanan gerakan dihidupkan.",
+    "stillAll": "Simpan semua",
+    "stillNone": "Simpan gerakan sahaja",
+    "stillHours": "Simpan {{time}}",
+    "stillNeedsMotion": "Pengesanan gerakan dimatikan, jadi semua video disimpan."
   }
 }

@@ -529,7 +529,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": \"llava\",\n  \"FirmwareVersion\": null,\n  \"SerialNumber\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": \"llava\",\n  \"FirmwareVersion\": null,\n  \"SerialNumber\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"MotionZones\": null,\n  \"StillRetentionHours\": null,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -717,7 +717,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": \"llava\",\n  \"FirmwareVersion\": null,\n  \"SerialNumber\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
+              "raw": "{\n  \"Name\": \"Front door\",\n  \"Location\": \"Porch\",\n  \"Manufacturer\": null,\n  \"Model\": \"llava\",\n  \"FirmwareVersion\": null,\n  \"SerialNumber\": null,\n  \"Hostname\": \"192.168.1.20\",\n  \"OnvifPort\": 80,\n  \"Username\": \"viewer\",\n  \"MainStreamUrl\": \"rtsp://192.168.1.20:554/stream1\",\n  \"SubStreamUrl\": null,\n  \"RecordingMode\": \"Continuous\",\n  \"AudioEnabled\": true,\n  \"MotionEnabled\": true,\n  \"MotionSensitivity\": 50,\n  \"MotionZones\": null,\n  \"StillRetentionHours\": null,\n  \"AnalysisEnabled\": true,\n  \"Active\": true,\n  \"Password\": \"change-me-please\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1024,6 +1024,12 @@
                   "key": "hasMotion",
                   "value": "",
                   "description": "Filter by HasMotion.",
+                  "disabled": true
+                },
+                {
+                  "key": "motionWatched",
+                  "value": "",
+                  "description": "Filter by MotionWatched.",
                   "disabled": true
                 },
                 {

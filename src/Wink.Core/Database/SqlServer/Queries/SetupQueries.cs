@@ -136,6 +136,11 @@ namespace Wink.Core.Database.SqlServer.Queries
                     "IF COL_LENGTH(N'dbo.clips', N'sharetoken') IS NULL ALTER TABLE dbo.clips ADD sharetoken NVARCHAR(64) NULL, sharedutc DATETIME2(7) NULL",
                     "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'uq_clips_sharetoken') CREATE UNIQUE INDEX uq_clips_sharetoken ON dbo.clips (sharetoken) "
                     + "WHERE sharetoken IS NOT NULL"
+                }),
+                new SchemaMigration(3, "Motion areas and keeping video without motion", new List<string>
+                {
+                    "IF COL_LENGTH(N'dbo.cameras', N'motionzones') IS NULL ALTER TABLE dbo.cameras ADD motionzones NVARCHAR(256) NULL, stillretentionhours INT NULL",
+                    "IF COL_LENGTH(N'dbo.recordings', N'motionwatched') IS NULL ALTER TABLE dbo.recordings ADD motionwatched BIT NOT NULL CONSTRAINT df_recordings_motionwatched DEFAULT 0"
                 })
             };
         }

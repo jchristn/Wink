@@ -3,6 +3,7 @@ namespace Wink.Core.Cameras
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using SyslogLogging;
@@ -53,7 +54,8 @@ namespace Wink.Core.Cameras
         #region Public-Methods
 
         /// <summary>
-        /// Remove what is past its retention or over the storage limits.
+        /// Remove what is past its retention or over the storage limits, and video without motion that is older than its
+        /// camera's StillRetentionHours.
         /// </summary>
         /// <param name="token">Cancellation token.</param>
         /// <returns>Recordings removed.</returns>
@@ -63,6 +65,7 @@ namespace Wink.Core.Cameras
             int expired = await RemoveRecordingsAsync(new RecordingQuery { ToUtc = cutoff }, cutoff, Int64.MaxValue, token).ConfigureAwait(false);
             await RemoveEventsAsync(cutoff, token).ConfigureAwait(false);
             int clips = await RemoveClipsAsync(token).ConfigureAwait(false);
+            int still = await RemoveStillVideoAsync(token).ConfigureAwait(false);
 
             int overLimit = 0;
             long excess = await ExcessBytesAsync(token).ConfigureAwait(false);
@@ -71,9 +74,10 @@ namespace Wink.Core.Cameras
             WinkMetrics.RecordPruned("retention", expired);
             WinkMetrics.RecordPruned("storage", overLimit);
             WinkMetrics.RecordPruned("clip_retention", clips);
-            if (expired + overLimit + clips > 0)
-                _Logging.Info("[Retention] removed " + expired + " expired recording(s), " + overLimit + " to free space, and " + clips + " expired clip(s)");
-            return expired + overLimit + clips;
+            WinkMetrics.RecordPruned("still", still);
+            if (expired + overLimit + clips + still > 0)
+                _Logging.Info("[Retention] removed " + expired + " expired recording(s), " + still + " without motion, " + overLimit + " to free space, and " + clips + " expired clip(s)");
+            return expired + overLimit + clips + still;
         }
 
         /// <summary>
@@ -125,6 +129,54 @@ namespace Wink.Core.Cameras
 
                 if (batch.EndOfResults) break;
                 query.ContinuationToken = batch.ContinuationToken;
+            }
+
+            return removed;
+        }
+
+        private async Task<int> RemoveStillVideoAsync(CancellationToken token)
+        {
+            WinkSettings settings = _Settings();
+            int padding = settings.Recording.MotionPaddingSeconds;
+            List<Camera> cameras = new List<Camera>();
+            CameraQuery cameraQuery = new CameraQuery { MaxResults = _BatchSize };
+            EnumerationResult<Camera> page;
+            do
+            {
+                page = await _Database.Cameras.EnumerateAsync(cameraQuery, token).ConfigureAwait(false);
+                cameras.AddRange(page.Objects.Where(c => c.StillRetentionHours != null && c.StillRetentionHours.Value < settings.Recording.RetentionHours));
+                cameraQuery.ContinuationToken = page.ContinuationToken;
+            }
+            while (!page.EndOfResults);
+
+            int removed = 0;
+            foreach (Camera camera in cameras)
+            {
+                // Only segments recorded while motion detection ran: without it, nobody knows whether something happened.
+                // Segments with motion, and segments next to motion, stay so that the video around an event plays.
+                DateTime cutoff = DateTime.UtcNow.AddHours(-camera.StillRetentionHours!.Value);
+                RecordingQuery query = new RecordingQuery
+                {
+                    CameraId = camera.Id, ToUtc = cutoff, HasMotion = false, MotionWatched = true, MaxResults = _BatchSize, Ordering = EnumerationOrderEnum.CreatedAscending
+                };
+
+                EnumerationResult<Recording> batch;
+                do
+                {
+                    token.ThrowIfCancellationRequested();
+                    batch = await _Database.Recordings.EnumerateAsync(query, token).ConfigureAwait(false);
+                    foreach (Recording recording in batch.Objects)
+                    {
+                        if (recording.EndUtc > cutoff) continue;
+                        if (await _Database.Events.HasMotionAsync(camera.Id, recording.StartUtc.AddSeconds(-padding), recording.EndUtc.AddSeconds(padding), token).ConfigureAwait(false)) continue;
+                        if (!TryDeleteFile(recording.FilePath)) continue;
+                        await _Database.Recordings.DeleteAsync(recording.Id, token).ConfigureAwait(false);
+                        removed++;
+                    }
+
+                    query.ContinuationToken = batch.ContinuationToken;
+                }
+                while (!batch.EndOfResults);
             }
 
             return removed;

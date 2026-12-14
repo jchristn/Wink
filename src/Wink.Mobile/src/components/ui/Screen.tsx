@@ -24,9 +24,11 @@ export interface ScreenProps {
    * they are reachable without scrolling, above the tab bar and the keyboard.
    */
   footer?: ReactNode;
+  /** False stops scrolling for a while, such as while a finger paints on a picture in the screen. */
+  scrollEnabled?: boolean;
 }
 
-export function Screen({ children, scroll = true, edges, refreshControl, scrollRef, testID, maxWidth = 720, footer }: ScreenProps) {
+export function Screen({ children, scroll = true, edges, refreshControl, scrollRef, testID, maxWidth = 720, footer, scrollEnabled = true }: ScreenProps) {
   const { colors } = useTheme();
   const { isTablet } = useLayout();
   const body = <View style={[styles.column, { maxWidth }]}>{children}</View>;
@@ -37,7 +39,7 @@ export function Screen({ children, scroll = true, edges, refreshControl, scrollR
           under-lifts by the header's height, leaving the footer's actions behind the keyboard). */}
       <KeyboardAvoidingPane testID={testID ? `${testID}-keyboard` : undefined}>
         {scroll ? (
-          <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+          <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl} scrollEnabled={scrollEnabled}>
             {body}
           </ScrollView>
         ) : body}

@@ -254,7 +254,8 @@ namespace Test.Shared
                 Check.True(motion.Objects.Count > 0, "motion on the moving camera");
                 DateTime watching = motion.Objects.Min(e => e.StartUtc);
                 List<Recording> afterwards = recordings.Objects.Where(r => r.EndUtc > watching).ToList();
-                Check.True(afterwards.Count >= 2 && afterwards.TrueForAll(r => r.HasMotion), "marked as motion: " + afterwards.Count(r => r.HasMotion) + " of " + afterwards.Count);
+                Check.True(afterwards.Count >= 2 && afterwards.TrueForAll(r => r.HasMotion), "marked as motion: " + afterwards.Count(r => r.HasMotion) + " of " + afterwards.Count + " after " + watching.ToString("HH:mm:ss.fff") + ": "
+                    + String.Join(", ", afterwards.Select(r => r.StartUtc.ToString("HH:mm:ss.fff") + "-" + r.EndUtc.ToString("HH:mm:ss.fff") + (r.HasMotion ? " motion" : " still"))));
                 EnumerationResult<Recording> none = new EnumerationResult<Recording> { TotalRecords = 99 };
                 // Recording and motion detection both read the first seconds of a stream before they start, then go through them
                 // at once. The first two segments can therefore start a moment before motion detection is watching, and are then
@@ -339,7 +340,9 @@ namespace Test.Shared
 
         private static Task<Camera> AddAsync(ServerFixture f, string admin, string url, RecordingModeEnum mode, CancellationToken ct)
         {
-            return f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera { Name = "Test " + mode, MainStreamUrl = url, RecordingMode = mode, AnalysisEnabled = true }, HttpStatusCode.Created, ct);
+            // The moving test picture changes 4% to 8% of the frame, around the 5% of the default sensitivity, like a small
+            // object far away. Sensitivity 80 (1.3%) sees all of it.
+            return f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera { Name = "Test " + mode, MainStreamUrl = url, RecordingMode = mode, AnalysisEnabled = true, MotionSensitivity = 80 }, HttpStatusCode.Created, ct);
         }
 
         private static async Task<EnumerationResult<T>> UntilAsync<T>(ServerFixture f, string token, string path, int count, CancellationToken ct) where T : class

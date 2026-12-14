@@ -3,6 +3,7 @@ namespace Wink.Server.Routes
     using System;
     using System.Runtime.InteropServices;
     using System.Threading.Tasks;
+    using Wink.Core.Cameras;
     using Wink.Core.Database;
     using Wink.Core.Enums;
     using Wink.Core.Requests;
@@ -19,9 +20,6 @@ namespace Wink.Server.Routes
     {
         #region Private-Members
 
-        // The data rate comes from the video of the last hours, and is shown once it covers at least a few minutes.
-        private const int _IntakeHours = 6;
-        private const int _IntakeMinimumMinutes = 10;
         private const long _Gigabyte = 1024L * 1024L * 1024L;
 
         private readonly ServerContext _Server;
@@ -132,16 +130,19 @@ namespace Wink.Server.Routes
                 FreeBytes = _Server.Cameras.Storage.FreeBytes()
             };
 
-            RecordingSettings recording = _Server.Settings.Recording;
-            RecordingIntake intake = await database.Recordings.IntakeAsync(DateTime.UtcNow.AddHours(-_IntakeHours), context.Token).ConfigureAwait(false);
-            overview.RecordingBytesPerHour = intake.BytesPerHour(TimeSpan.FromMinutes(_IntakeMinimumMinutes));
+            WinkSettings settings = _Server.Settings;
+            RecordingSettings recording = settings.Recording;
+            StorageEstimate estimate = await StorageEstimate.MeasureAsync(database, settings, DateTime.UtcNow, context.Token).ConfigureAwait(false);
+            overview.RecordingBytesPerHour = estimate.BytesPerHour;
             overview.RecordingRetentionHours = recording.RetentionHours;
-            if (overview.RecordingBytesPerHour != null) overview.RecordingBytesNeeded = overview.RecordingBytesPerHour.Value * recording.RetentionHours;
+            if (overview.RecordingBytesPerHour != null) overview.RecordingBytesNeeded = estimate.BytesFor(recording.RetentionHours);
             if (overview.FreeBytes != null)
             {
                 long available = (overview.RecordingBytes ?? 0) + overview.FreeBytes.Value - (recording.MinimumFreeGigabytes * _Gigabyte);
                 if (recording.MaxStorageGigabytes > 0) available = Math.Min(available, recording.MaxStorageGigabytes * _Gigabyte);
                 overview.RecordingBytesAvailable = Math.Max(0, available);
+                double? hours = estimate.HoursFor(overview.RecordingBytesAvailable.Value, recording.RetentionHours);
+                overview.RecordingHoursAvailable = hours == null ? null : Math.Round(hours.Value, 1);
             }
 
             await RouteHelpers.JsonAsync(context, 200, overview).ConfigureAwait(false);

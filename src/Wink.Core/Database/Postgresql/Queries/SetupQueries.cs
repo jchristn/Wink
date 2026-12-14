@@ -103,6 +103,12 @@ namespace Wink.Core.Database.Postgresql.Queries
                     "ALTER TABLE clips ADD COLUMN IF NOT EXISTS sharetoken VARCHAR(64) NULL",
                     "ALTER TABLE clips ADD COLUMN IF NOT EXISTS sharedutc TIMESTAMPTZ NULL",
                     "CREATE UNIQUE INDEX IF NOT EXISTS uq_clips_sharetoken ON clips (sharetoken)"
+                }),
+                new SchemaMigration(3, "Motion areas and keeping video without motion", new List<string>
+                {
+                    "ALTER TABLE cameras ADD COLUMN IF NOT EXISTS motionzones VARCHAR(256) NULL",
+                    "ALTER TABLE cameras ADD COLUMN IF NOT EXISTS stillretentionhours INTEGER NULL",
+                    "ALTER TABLE recordings ADD COLUMN IF NOT EXISTS motionwatched BOOLEAN NOT NULL DEFAULT FALSE"
                 })
             };
         }

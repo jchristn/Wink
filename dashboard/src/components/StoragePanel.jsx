@@ -24,6 +24,9 @@ function StoragePanel({ overview, info }) {
   const available = overview.RecordingBytesAvailable === null || overview.RecordingBytesAvailable === undefined ? null : Number(overview.RecordingBytesAvailable);
   const kept = Number(overview.RecordingRetentionHours || 0);
   const fits = needed === null || available === null ? null : needed <= available;
+  // The server counts that video without motion is deleted sooner on some cameras. Older servers only send the rate.
+  const hoursAvailable = overview.RecordingHoursAvailable === null || overview.RecordingHoursAvailable === undefined ? null : Number(overview.RecordingHoursAvailable);
+  const fitHours = hoursAvailable !== null ? hoursAvailable : rate > 0 && available !== null ? available / rate : 0;
 
   return (
     <section className="panel" aria-labelledby="storage-title">
@@ -88,7 +91,7 @@ function StoragePanel({ overview, info }) {
                 <span>
                   {fits
                     ? t('home.storage.fits', { size: formatBytes(available - needed, locale) })
-                    : t('home.storage.short', { time: formatSpan(roughHours(rate > 0 ? available / rate : 0), locale) })}
+                    : t('home.storage.short', { time: formatSpan(roughHours(fitHours), locale) })}
                 </span>
               </p>
             ) : null}

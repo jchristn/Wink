@@ -18,7 +18,7 @@ OPEN = {("head", "/"), ("get", "/"), ("get", "/v1.0/api/health"), ("post", "/v1.
 SAMPLES = {
     "Email": "{{email}}", "Name": "Front door", "Location": "Porch", "Hostname": "192.168.1.20", "Username": "viewer",
     "Password": "change-me-please", "MainStreamUrl": "rtsp://192.168.1.20:554/stream1", "Url": "rtsp://192.168.1.20:554/stream1",
-    "SubStreamUrl": None, "OnvifPort": 80, "MotionSensitivity": 50, "RecordingMode": "Continuous",
+    "SubStreamUrl": None, "OnvifPort": 80, "MotionSensitivity": 50, "MotionZones": None, "StillRetentionHours": None, "RecordingMode": "Continuous",
     "FirstName": "Sam", "LastName": "Doe", "FromUtc": "2026-01-31T08:00:00Z", "ToUtc": "2026-01-31T09:00:00Z", "StartUtc": "2026-01-31T08:00:00Z", "EndUtc": "2026-01-31T08:01:00Z",
     "Networks": ["192.168.1.0/24"], "Provider": "Ollama", "Model": "llava", "Kind": None, "MaxResults": 25, "Skip": 0,
 }

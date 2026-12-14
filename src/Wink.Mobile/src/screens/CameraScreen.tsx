@@ -87,6 +87,7 @@ export function CameraScreen({ id }: { id: string }) {
         <KeyValueRow label={t('mobile.camera.firmware')} value={camera.FirmwareVersion} />
         <KeyValueRow label={t('cameras.recording')} value={t('enums.recordingMode.' + camera.RecordingMode)} />
         <KeyValueRow label={t('cameras.lastSeen')} value={camera.LastSeenUtc ? formatDateTime(camera.LastSeenUtc, i18n.language) : t('common.never')} />
+        <ListRow testID="camera-settings-open" icon="options-outline" title={t('cameras.settings')} subtitle={t('mobile.cameraSettings.summary')} onPress={() => router.navigate({ pathname: '/camera-settings/[id]', params: { id: camera.Id } })} />
         <ListRow testID="camera-edit" icon="create-outline" title={t('mobile.camera.edit')} onPress={() => setSheet('rename')} />
         <ListRow testID="camera-sign-in" icon="key-outline" title={t('mobile.camera.signInAgain')} onPress={() => setSheet('signIn')} />
       </Section>

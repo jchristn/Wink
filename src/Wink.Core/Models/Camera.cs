@@ -2,6 +2,7 @@ namespace Wink.Core.Models
 {
     using System;
     using System.Text.Json.Serialization;
+    using Wink.Core.Cameras;
     using Wink.Core.Enums;
     using Wink.Core.Helpers;
 
@@ -136,7 +137,8 @@ namespace Wink.Core.Models
         public bool MotionEnabled { get; set; } = true;
 
         /// <summary>
-        /// Motion sensitivity, 1 (least) to 100 (most).
+        /// Motion sensitivity, 1 (least) to 100 (most). Default 50. A frame counts as motion when 25% of the watched part of
+        /// the picture changes at 1, 5% at 50, and 0.5% at 100, and an event starts when motion lasts about a second.
         /// </summary>
         public int MotionSensitivity
         {
@@ -147,6 +149,42 @@ namespace Wink.Core.Models
             set
             {
                 _MotionSensitivity = Math.Clamp(value, 1, 100);
+            }
+        }
+
+        /// <summary>
+        /// Parts of the picture that motion detection watches, or null for the whole picture. ZoneCells (144) characters, one
+        /// per cell of a grid of 16 columns and 9 rows, row by row from the top left: '1' for a watched cell and '0' for an
+        /// ignored one. Motion is the share of the watched part that changed, so a smaller area makes movement in it count
+        /// for more. A text of only '1' is stored as null.
+        /// </summary>
+        public string? MotionZones
+        {
+            get
+            {
+                return _MotionZones;
+            }
+            set
+            {
+                _MotionZones = String.IsNullOrEmpty(value) || (MotionDetector.IsValidZones(value) && value.IndexOf('0') < 0) ? null : value;
+            }
+        }
+
+        /// <summary>
+        /// Hours to keep video without motion, 0 to 87600, or null to keep all video for the full retention
+        /// (Recording.RetentionHours). Older segments with no motion event within Recording.MotionPaddingSeconds of them are
+        /// deleted, and segments with motion stay for the full retention. 0 keeps only video with motion. Applies only to
+        /// video that was recorded while motion detection ran. Default null.
+        /// </summary>
+        public int? StillRetentionHours
+        {
+            get
+            {
+                return _StillRetentionHours;
+            }
+            set
+            {
+                _StillRetentionHours = value == null ? null : Math.Clamp(value.Value, 0, 87600);
             }
         }
 
@@ -220,6 +258,8 @@ namespace Wink.Core.Models
         private string _Name = "Unnamed";
         private int _OnvifPort = 80;
         private int _MotionSensitivity = 50;
+        private string? _MotionZones = null;
+        private int? _StillRetentionHours = null;
 
         #endregion
     }

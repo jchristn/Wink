@@ -2,7 +2,38 @@ import { describe, expect, it, vi } from 'vitest';
 import { isEnvironmentName, isFieldShown } from './ai';
 import { addressChanged, isStreamUrl, streamHost } from './cameraUrl';
 import { ApiError, WinkClient, buildQuery, isInsecureUrl, isServerUrl, normalizeBaseUrl } from './client';
+import { MOTION_CELLS, countZones, formatZones, paintZones, parseZones, stillRetentionChoices, zoneIndex } from './motionZones';
 import { isNetwork, isPrivateIpv4, suggestNetwork } from './network';
+
+describe('motion areas', () => {
+  it('reads the whole picture from null, empty, or malformed text', () => {
+    for (const v of [null, undefined, '', '01', 'x'.repeat(MOTION_CELLS)]) expect(countZones(parseZones(v))).toBe(MOTION_CELLS);
+    const text = '0'.repeat(16) + '1'.repeat(MOTION_CELLS - 16);
+    expect(countZones(parseZones(text))).toBe(MOTION_CELLS - 16);
+    expect(formatZones(parseZones(text))).toBe(text);
+  });
+
+  it('writes the whole picture as null and keeps an empty area as text', () => {
+    expect(formatZones(new Array(MOTION_CELLS).fill(true))).toBeNull();
+    expect(formatZones(new Array(MOTION_CELLS).fill(false))).toBe('0'.repeat(MOTION_CELLS));
+    expect(() => formatZones([true])).toThrow();
+  });
+
+  it('paints the rectangle between two cells in either direction', () => {
+    const none = new Array(MOTION_CELLS).fill(false);
+    const painted = paintZones(none, zoneIndex(3, 5), zoneIndex(1, 2), true);
+    expect(countZones(painted)).toBe(3 * 4);
+    expect(painted[zoneIndex(2, 3)]).toBe(true);
+    expect(painted[zoneIndex(0, 3)]).toBe(false);
+    expect(countZones(paintZones(painted, zoneIndex(1, 2), zoneIndex(1, 2), false))).toBe(11);
+  });
+
+  it('offers still-video periods shorter than the retention, and keeps a custom one', () => {
+    expect(stillRetentionChoices(24, null)).toEqual([null, 0, 6, 12]);
+    expect(stillRetentionChoices(168, 30)).toEqual([null, 0, 6, 12, 24, 30, 48, 72]);
+    expect(stillRetentionChoices(null, undefined)).toContain(168);
+  });
+});
 
 describe('camera networks', () => {
   it('suggests the network of a private address only', () => {

@@ -230,5 +230,28 @@
   },
   "share": {
     "send": "Link senden"
+  },
+  "cameraSettings": {
+    "summary": "Bewegung, der überwachte Bereich und wie lange Video aufbewahrt wird",
+    "motionHelp": "Wink vergleicht Bilder der Kamera, um Bewegung zu bemerken.",
+    "motionNeeded": "Nur bei Bewegung aufzunehmen braucht die Bewegungserkennung.",
+    "sensitivityHelp": "Höher bemerkt kleinere oder entferntere Bewegungen, aber auch Blätter, Regen und wechselndes Licht. Niedriger übergeht kleine Änderungen. Wird nur ein Teil des Bildes überwacht, zählt Bewegung dort mehr.",
+    "sensitivityValue": "{{n}} von 100",
+    "lower": "Weniger empfindlich",
+    "higher": "Empfindlicher",
+    "area": "Wo nach Bewegung gesucht wird",
+    "areaHelp": "Ziehen Sie einen Finger über das Bild, um die Teile zu wählen, die überwacht oder übergangen werden. Bewegung in übergangenen Teilen, etwa auf einer Straße oder in einem Baum, zählt nicht.",
+    "areaCount": "{{n}} von {{total}} Teilen überwacht",
+    "wholePicture": "Ganzes Bild",
+    "clear": "Leeren",
+    "cell": "Zeile {{row}}, Spalte {{column}}",
+    "noPicture": "Kein Bild, solange die Kamera offline ist. Sie können die Teile trotzdem wählen.",
+    "areaEmpty": "Wählen Sie mindestens einen Teil des Bildes zum Überwachen.",
+    "stillTitle": "Video ohne Bewegung",
+    "stillHelp": "Video mit Bewegung wird {{time}} aufbewahrt. Älteres Video ohne Bewegung wird gelöscht, um Platz zu sparen, solange die Bewegungserkennung an ist.",
+    "stillAll": "Alles behalten",
+    "stillNone": "Nur Bewegung behalten",
+    "stillHours": "{{time}} behalten",
+    "stillNeedsMotion": "Die Bewegungserkennung ist aus, daher wird alles Video behalten."
   }
 }

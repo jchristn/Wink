@@ -64,6 +64,12 @@ namespace Wink.Core.Models
         public bool HasMotion { get; set; } = false;
 
         /// <summary>
+        /// True when motion detection was running for the whole segment. Only such a segment can be deleted for having no
+        /// motion, because without detection nobody knows whether something happened.
+        /// </summary>
+        public bool MotionWatched { get; set; } = false;
+
+        /// <summary>
         /// When the record was created.
         /// </summary>
         public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;

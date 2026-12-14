@@ -76,6 +76,22 @@ A public link needs no sign-in and does not expire: it works until the clip is n
 Gaps in a recording are skipped during playback. To turn the position of the player into a time, walk through `Spans` in the
 answer and add up `DurationSeconds`. The newest minute can be played when its segment is finished.
 
+## Motion and video without motion
+
+A camera watches the parts of the picture in `MotionZones`: 144 characters, one for each cell of a grid of 16 columns and 9
+rows, row by row from the top left, with `1` for a watched cell and `0` for an ignored one. `null` watches the whole picture,
+and a text of only `1` is stored as `null`. A text of another length or with other characters, or with no `1`, is refused
+with `400`. Motion is the share of the watched part that changed, so a small area makes movement in it count for more.
+
+`MotionSensitivity` (1 to 100) sets that share: 25% at 1, 5% at 50, and 0.5% at 100. An event starts once motion has lasted
+about a second.
+
+`StillRetentionHours` keeps video without motion for fewer hours than `Recording.RetentionHours`. Older segments with no
+motion event within `Recording.MotionPaddingSeconds` of them are deleted, and the rest stay for the full retention. `null`
+keeps all video, and `0` keeps only video with motion. Segments recorded while motion detection was not running are never
+deleted for this, and are marked by `MotionWatched` set to `false`. Saved clips are not affected. The timeline and playback
+skip the gaps. `GET /api/v1/overview` counts this in `RecordingBytesNeeded` and `RecordingHoursAvailable`.
+
 ## Lists
 
 `GET /api/v1/cameras` and the other list routes return one page. `POST .../enumerate` does the same with the parameters in
@@ -135,7 +151,7 @@ Returns `200` with `Version`, `StartedUtc`, `UptimeSeconds`, `Runtime`, `Operati
 
 Overview numbers. Numbers for the home page.
 
-Returns `200` with `CamerasTotal`, `CamerasOnline`, `CamerasOffline`, `CamerasNew`, `ClipsTotal`, `ClipBytes`, `EventsLast24Hours`, `EventsUnacknowledged`, `RecordingsTotal`, `RecordingBytes`, `FreeBytes`, `RecordingBytesPerHour`, `RecordingRetentionHours`, `RecordingBytesNeeded`, `RecordingBytesAvailable`.
+Returns `200` with `CamerasTotal`, `CamerasOnline`, `CamerasOffline`, `CamerasNew`, `ClipsTotal`, `ClipBytes`, `EventsLast24Hours`, `EventsUnacknowledged`, `RecordingsTotal`, `RecordingBytes`, `FreeBytes`, `RecordingBytesPerHour`, `RecordingRetentionHours`, `RecordingBytesNeeded`, `RecordingBytesAvailable`, `RecordingHoursAvailable`.
 
 ## Sign-in
 
@@ -236,7 +252,7 @@ List cameras. Returns one page.
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
 
 Errors: `400`.
 
@@ -261,11 +277,13 @@ Create a camera. Recording starts at once when the camera is active.
 | `AudioEnabled` | boolean |
 | `MotionEnabled` | boolean |
 | `MotionSensitivity` | integer |
+| `MotionZones` | string |
+| `StillRetentionHours` | integer |
 | `AnalysisEnabled` | boolean |
 | `Active` | boolean |
 | `Password` | string |
 
-Returns `201` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `201` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
 
 Errors: `400`.
 
@@ -275,7 +293,7 @@ List cameras with a query in the body. Returns one page. Takes the same filters 
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
 
 Errors: `400`.
 
@@ -307,7 +325,7 @@ Errors: `400`.
 
 Get a camera. Returns one record.
 
-Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
 
 Errors: `404`.
 
@@ -332,11 +350,13 @@ Change a camera. Replaces the editable fields and restarts the camera. Leave Pas
 | `AudioEnabled` | boolean |
 | `MotionEnabled` | boolean |
 | `MotionSensitivity` | integer |
+| `MotionZones` | string |
+| `StillRetentionHours` | integer |
 | `AnalysisEnabled` | boolean |
 | `Active` | boolean |
 | `Password` | string |
 
-Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
 
 Errors: `400`.
 
@@ -382,7 +402,7 @@ Sign in to a camera. Reads the manufacturer, model, and streams of the camera ov
 | `Username` | string |
 | `Password` | string |
 
-Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
+Returns `200` with `Id`, `Name`, `Location`, `Manufacturer`, `Model`, `FirmwareVersion`, `SerialNumber`, `Hostname`, `DetectedHostname`, `EndpointId`, `OnvifPort`, `Username`, `MainStreamUrl`, `SubStreamUrl`, `RecordingMode`, `AudioEnabled`, `MotionEnabled`, `MotionSensitivity`, `MotionZones`, `StillRetentionHours`, `AnalysisEnabled`, `Status`, `StatusMessage`, `LastSeenUtc`, `IsNew`, `DiscoveredUtc`, `Active`, `CreatedUtc`, `LastUpdateUtc`, `HasPassword`.
 
 Errors: `400`, `502`.
 
@@ -431,12 +451,13 @@ List recordings. Returns one page.
 |---|---|
 | `cameraId` | string |
 | `hasMotion` | boolean |
+| `motionWatched` | boolean |
 | `fromUtc` | date-time |
 | `toUtc` | date-time |
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `HasMotion`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `HasMotion`, `MotionWatched`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -458,7 +479,7 @@ List recordings with a query in the body. Returns one page. Takes the same filte
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `HasMotion`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `CameraId`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `HasMotion`, `MotionWatched`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -466,7 +487,7 @@ Errors: `400`.
 
 Get a recording. Returns one record.
 
-Returns `200` with `Id`, `CameraId`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `HasMotion`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `CameraId`, `StartUtc`, `EndUtc`, `DurationMs`, `SizeBytes`, `HasMotion`, `MotionWatched`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `404`.
 

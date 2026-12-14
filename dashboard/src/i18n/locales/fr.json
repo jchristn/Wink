@@ -881,7 +881,33 @@
     "noStreamHelp": "Connectez-vous à la caméra ou saisissez son adresse vidéo dans ses paramètres.",
     "watchEarlier": "Voir les vidéos précédentes",
     "gone": "Cette caméra n'existe plus.",
-    "all": "Toutes les caméras"
+    "all": "Toutes les caméras",
+    "motionTab": "Mouvement",
+    "motionNeeded": "Toujours active tant que la caméra n’enregistre que le mouvement.",
+    "sensitivityHelp": "Plus haute, elle remarque des mouvements plus petits ou plus lointains, mais aussi plus de fausses alertes dues aux feuilles, à la pluie et aux changements de lumière. Plus basse, elle ignore les petits changements. Un mouvement doit durer environ une seconde pour compter.",
+    "motionArea": {
+      "title": "Zone surveillée",
+      "help": "Faites glisser sur l’image pour choisir où le mouvement compte. Commencez sur une partie surveillée pour retirer, ou sur une partie assombrie pour ajouter. Un mouvement dans une zone plus petite compte davantage.",
+      "keyboard": "Au clavier, les flèches déplacent et la barre d’espace active ou désactive une partie.",
+      "grid": "Parties de l’image",
+      "cell": "Ligne {{row}}, colonne {{column}}",
+      "count": "Surveillées : {{count}} sur {{total}} parties",
+      "whole": "Toute l’image",
+      "clear": "Effacer",
+      "noPicture": "Pas d’image de la caméra pour le moment. La grille couvre tout de même l’image entière.",
+      "empty": "Choisissez au moins une partie de l’image à surveiller.",
+      "off": "La détection de mouvement est désactivée pour cette caméra : la zone ne sert pas tant qu’elle reste désactivée."
+    },
+    "stillRetention": {
+      "label": "Garder la vidéo sans mouvement",
+      "all": "Tout, pendant {{time}}",
+      "allPlain": "Tout, aussi longtemps que la vidéo est gardée",
+      "none": "Rien, seulement la vidéo avec mouvement",
+      "hours": "Pendant {{time}}",
+      "help": "La vidéo avec mouvement est gardée pendant {{time}}. La vidéo plus ancienne sans mouvement est supprimée plus tôt, ce qui libère de la place.",
+      "helpPlain": "La vidéo avec mouvement est gardée aussi longtemps que la vidéo. La vidéo plus ancienne sans mouvement est supprimée plus tôt, ce qui libère de la place.",
+      "needsMotion": "Nécessite la détection de mouvement. Tant qu’elle est désactivée, toute la vidéo est gardée."
+    }
   },
   "events": {
     "summary": "Mouvements, et caméras passées hors ligne ou revenues.",

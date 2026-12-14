@@ -40,7 +40,6 @@ namespace Wink.Core.Cameras
         // names overwrote each other. Names from older versions are still read when they are recovered.
         private const string _RunNameFormat = "yyyyMMdd'T'HHmmssfff'Z'";
         private const string _OldSegmentNameFormat = "yyyyMMdd'T'HHmmss'Z'";
-        private const int _FramesToStart = 2;
 
         private static readonly TimeSpan _StallTimeout = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan _MaxClockSkew = TimeSpan.FromSeconds(30);
@@ -261,10 +260,12 @@ namespace Wink.Core.Cameras
                 "-f", "rawvideo", "pipe:1"
             });
 
-            MotionDetector detector = new MotionDetector(Camera.MotionSensitivity);
+            MotionDetector detector = new MotionDetector(Camera.MotionSensitivity, Camera.MotionZones);
+            int framesToStart = MotionDetector.FramesToStart(rate);
             CameraEvent? current = null;
             DateTime lastMotion = DateTime.MinValue;
             int streak = 0;
+            DateTime streakStart = DateTime.MinValue;
             byte[] frame = new byte[MotionDetector.FrameBytes];
 
             using (MediaProcess process = MediaProcess.Start(_Host.Settings.Media.FfmpegPath, args, onUp))
@@ -280,20 +281,24 @@ namespace Wink.Core.Cameras
                         double score = detector.Score(frame);
                         bool moving = score >= detector.Threshold;
                         streak = moving ? streak + 1 : 0;
+                        if (streak == 1) streakStart = now;
 
                         if (current == null)
                         {
-                            if (streak < _FramesToStart) continue;
+                            if (streak < framesToStart) continue;
                             current = new CameraEvent
                             {
                                 CameraId = Camera.Id,
                                 EventType = CameraEventTypeEnum.Motion,
-                                StartUtc = now,
+                                // The event starts with the first frame of the streak, not when the streak was long enough.
+                                StartUtc = streakStart,
                                 Score = Math.Round(score, 4),
                                 Message = "Motion on " + Camera.Name
                             };
                             lastMotion = now;
                             await _Host.Database.Events.CreateAsync(current, CancellationToken.None).ConfigureAwait(false);
+                            // A segment that ended after the motion began was stored before the event existed.
+                            await _Host.Database.Recordings.MarkMotionAsync(Camera.Id, streakStart, now, CancellationToken.None).ConfigureAwait(false);
                             WinkMetrics.RecordEvent(current.EventType.ToString());
                             _Host.Logging.Info(_Header + "motion started");
                             _Host.OnMotionStarted(Camera, current);
@@ -422,11 +427,12 @@ namespace Wink.Core.Cameras
                 recording.EndUtc = start.AddMilliseconds(recording.DurationMs);
                 recording.SizeBytes = new FileInfo(target).Length;
                 recording.HasMotion = await _Host.Database.Events.HasMotionAsync(Camera.Id, recording.StartUtc, recording.EndUtc, CancellationToken.None).ConfigureAwait(false);
+                recording.MotionWatched = MotionWasWatching(start);
                 await _Host.Database.Recordings.CreateAsync(recording, CancellationToken.None).ConfigureAwait(false);
                 File.Delete(file);
                 WinkMetrics.RecordRecording(recording.SizeBytes);
 
-                if (Camera.RecordingMode == RecordingModeEnum.Motion && !recording.HasMotion && MotionWasWatching(start))
+                if (Camera.RecordingMode == RecordingModeEnum.Motion && !recording.HasMotion && recording.MotionWatched)
                     _ = DiscardWithoutMotionAsync(recording);
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Data.Common.DbException || ex is MediaProcessingException)

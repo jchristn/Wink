@@ -24,6 +24,8 @@ function SpaceNeeded({ overview, kept }: { overview: Overview; kept: (hours: num
   const hours = overview.RecordingRetentionHours ?? null;
   const needed = overview.RecordingBytesNeeded ?? null;
   const available = overview.RecordingBytesAvailable ?? null;
+  // The server counts that some cameras delete video without motion sooner, which a plain division by the rate does not.
+  const lasts = overview.RecordingHoursAvailable ?? null;
   const size = (bytes: number) => formatBytes(bytes, i18n.language);
   if (rate === null || needed === null || hours === null) {
     return (
@@ -46,7 +48,7 @@ function SpaceNeeded({ overview, kept }: { overview: Overview; kept: (hours: num
         {available !== null ? (
           <View style={styles.note}>
             <AppText testID={fits ? 'space-fits' : 'space-short'} color={fits ? 'text' : 'danger'} accessibilityRole={fits ? undefined : 'alert'}>
-              {fits ? t('home.storage.fits', { size: size(available - needed) }) : t('home.storage.short', { time: kept(roughHours(rate > 0 ? available / rate : 0)) })}
+              {fits ? t('home.storage.fits', { size: size(available - needed) }) : t('home.storage.short', { time: kept(roughHours(lasts ?? (rate > 0 ? available / rate : 0))) })}
             </AppText>
           </View>
         ) : null}

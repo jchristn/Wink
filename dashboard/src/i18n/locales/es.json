@@ -881,7 +881,33 @@
     "noStreamHelp": "Inicie sesión en la cámara o escriba la dirección del video en la configuración de la cámara.",
     "watchEarlier": "Ver video anterior",
     "gone": "Esta cámara ya no existe.",
-    "all": "Todas las cámaras"
+    "all": "Todas las cámaras",
+    "motionTab": "Movimiento",
+    "motionNeeded": "Siempre activa mientras la cámara graba solo movimiento.",
+    "sensitivityHelp": "Más alta detecta movimientos más pequeños o lejanos, pero también más falsas alarmas por hojas, lluvia y cambios de luz. Más baja ignora los cambios pequeños. El movimiento debe durar alrededor de un segundo para contar.",
+    "motionArea": {
+      "title": "Zona vigilada",
+      "help": "Arrastre sobre la imagen para elegir dónde cuenta el movimiento. Empiece en una parte vigilada para quitar, o en una parte oscurecida para añadir. El movimiento en una zona más pequeña cuenta más.",
+      "keyboard": "Con el teclado, las flechas mueven y la barra espaciadora activa o desactiva una parte.",
+      "grid": "Partes de la imagen",
+      "cell": "Fila {{row}}, columna {{column}}",
+      "count": "Vigiladas: {{count}} de {{total}} partes",
+      "whole": "Toda la imagen",
+      "clear": "Borrar",
+      "noPicture": "Ahora no hay imagen de la cámara. La cuadrícula cubre igualmente toda la imagen.",
+      "empty": "Elija al menos una parte de la imagen para vigilar.",
+      "off": "La detección de movimiento está desactivada en esta cámara, así que la zona no se usa hasta que la active."
+    },
+    "stillRetention": {
+      "label": "Conservar vídeo sin movimiento",
+      "all": "Todo, durante {{time}}",
+      "allPlain": "Todo, mientras se conserve el vídeo",
+      "none": "Nada, solo vídeo con movimiento",
+      "hours": "Durante {{time}}",
+      "help": "El vídeo con movimiento se conserva durante {{time}}. El vídeo antiguo sin movimiento se borra antes, lo que ahorra espacio.",
+      "helpPlain": "El vídeo con movimiento se conserva mientras se conserve el vídeo. El vídeo antiguo sin movimiento se borra antes, lo que ahorra espacio.",
+      "needsMotion": "Necesita la detección de movimiento. Mientras esté desactivada, se conserva todo el vídeo."
+    }
   },
   "events": {
     "summary": "Movimiento, y cámaras que se desconectaron o volvieron.",

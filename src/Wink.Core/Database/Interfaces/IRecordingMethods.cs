@@ -29,6 +29,24 @@ namespace Wink.Core.Database.Interfaces
         Task<RecordingIntake> IntakeAsync(DateTime fromUtc, CancellationToken token = default);
 
         /// <summary>
+        /// Video recorded by each camera since a time, with the part that had motion, to estimate the space each needs.
+        /// </summary>
+        /// <param name="fromUtc">Recordings that start at or after this time count.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>One entry for each camera with video in the period.</returns>
+        Task<List<CameraIntake>> IntakeByCameraAsync(DateTime fromUtc, CancellationToken token = default);
+
+        /// <summary>
+        /// Mark the segments of a camera that overlap a range as having motion.
+        /// </summary>
+        /// <param name="cameraId">Camera identifier.</param>
+        /// <param name="fromUtc">Start of the motion.</param>
+        /// <param name="toUtc">End of the motion.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Segments changed.</returns>
+        Task<int> MarkMotionAsync(string cameraId, DateTime fromUtc, DateTime toUtc, CancellationToken token = default);
+
+        /// <summary>
         /// Segments of a camera that overlap a range, oldest first.
         /// </summary>
         /// <param name="cameraId">Camera identifier.</param>

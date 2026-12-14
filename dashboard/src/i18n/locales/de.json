@@ -879,7 +879,33 @@
     "noStreamHelp": "Melden Sie sich bei der Kamera an oder geben Sie die Videoadresse in den Kameraeinstellungen ein.",
     "watchEarlier": "Früheres Video ansehen",
     "gone": "Diese Kamera gibt es nicht mehr.",
-    "all": "Alle Kameras"
+    "all": "Alle Kameras",
+    "motionTab": "Bewegung",
+    "motionNeeded": "Immer an, solange die Kamera nur Bewegung aufzeichnet.",
+    "sensitivityHelp": "Höher bemerkt kleinere oder weiter entfernte Bewegungen, aber auch mehr Fehlalarme durch Blätter, Regen und wechselndes Licht. Niedriger übergeht kleine Änderungen. Eine Bewegung muss etwa eine Sekunde dauern, um zu zählen.",
+    "motionArea": {
+      "title": "Beobachteter Bereich",
+      "help": "Ziehen Sie über das Bild, um zu wählen, wo Bewegung zählt. Beginnen Sie auf einem beobachteten Teil, um zu entfernen, oder auf einem abgedunkelten Teil, um hinzuzufügen. Bewegung in einem kleineren Bereich zählt mehr.",
+      "keyboard": "Mit der Tastatur bewegen die Pfeiltasten, und die Leertaste schaltet einen Teil ein oder aus.",
+      "grid": "Teile des Bildes",
+      "cell": "Zeile {{row}}, Spalte {{column}}",
+      "count": "Beobachtet: {{count}} von {{total}} Teilen",
+      "whole": "Ganzes Bild",
+      "clear": "Leeren",
+      "noPicture": "Gerade kein Bild von der Kamera. Das Raster deckt trotzdem das ganze Bild ab.",
+      "empty": "Wählen Sie mindestens einen Teil des Bildes aus.",
+      "off": "Die Bewegungserkennung ist für diese Kamera aus. Der Bereich wird erst verwendet, wenn Sie sie einschalten."
+    },
+    "stillRetention": {
+      "label": "Video ohne Bewegung behalten",
+      "all": "Alles, {{time}} lang",
+      "allPlain": "Alles, so lange wie Video behalten wird",
+      "none": "Nichts, nur Video mit Bewegung",
+      "hours": "{{time}} lang",
+      "help": "Video mit Bewegung wird {{time}} lang behalten. Älteres Video ohne Bewegung wird früher gelöscht, das spart Platz.",
+      "helpPlain": "Video mit Bewegung wird so lange behalten wie Video überhaupt. Älteres Video ohne Bewegung wird früher gelöscht, das spart Platz.",
+      "needsMotion": "Braucht die Bewegungserkennung. Solange sie aus ist, wird alles Video behalten."
+    }
   },
   "events": {
     "summary": "Bewegung sowie Kameras, die offline gegangen oder zurückgekehrt sind.",

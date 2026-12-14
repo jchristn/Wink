@@ -230,5 +230,28 @@
   },
   "share": {
     "send": "Envoyer le lien"
+  },
+  "cameraSettings": {
+    "summary": "Mouvement, la zone à surveiller et la durée de conservation de la vidéo",
+    "motionHelp": "Wink compare les images de la caméra pour remarquer les mouvements.",
+    "motionNeeded": "Enregistrer seulement lors d'un mouvement nécessite la détection de mouvement.",
+    "sensitivityHelp": "Plus élevée, elle remarque des mouvements plus petits ou plus lointains, mais aussi les feuilles, la pluie et les changements de lumière. Plus basse, elle ignore les petits changements. Ne surveiller qu'une partie de l'image donne plus de poids aux mouvements qui s'y produisent.",
+    "sensitivityValue": "{{n}} sur 100",
+    "lower": "Moins sensible",
+    "higher": "Plus sensible",
+    "area": "Où chercher les mouvements",
+    "areaHelp": "Faites glisser un doigt sur l'image pour choisir les parties à surveiller ou à ignorer. Les mouvements dans les parties ignorées, comme une route ou un arbre, ne comptent pas.",
+    "areaCount": "{{n}} parties sur {{total}} surveillées",
+    "wholePicture": "Toute l'image",
+    "clear": "Effacer",
+    "cell": "Ligne {{row}}, colonne {{column}}",
+    "noPicture": "Pas d'image tant que la caméra est hors ligne. Vous pouvez quand même choisir les parties.",
+    "areaEmpty": "Choisissez au moins une partie de l'image à surveiller.",
+    "stillTitle": "Vidéo sans mouvement",
+    "stillHelp": "La vidéo avec mouvement est conservée {{time}}. La vidéo plus ancienne sans mouvement est supprimée pour gagner de la place, tant que la détection de mouvement est activée.",
+    "stillAll": "Tout garder",
+    "stillNone": "Garder seulement les mouvements",
+    "stillHours": "Garder {{time}}",
+    "stillNeedsMotion": "La détection de mouvement est désactivée, donc toute la vidéo est conservée."
   }
 }

@@ -98,6 +98,12 @@ namespace Wink.Core.Database.Sqlite.Queries
                     "ALTER TABLE clips ADD COLUMN sharetoken TEXT NULL",
                     "ALTER TABLE clips ADD COLUMN sharedutc TEXT NULL",
                     "CREATE UNIQUE INDEX IF NOT EXISTS uq_clips_sharetoken ON clips (sharetoken)"
+                }),
+                new SchemaMigration(3, "Motion areas and keeping video without motion", new List<string>
+                {
+                    "ALTER TABLE cameras ADD COLUMN motionzones TEXT NULL",
+                    "ALTER TABLE cameras ADD COLUMN stillretentionhours INTEGER NULL",
+                    "ALTER TABLE recordings ADD COLUMN motionwatched INTEGER NOT NULL DEFAULT 0"
                 })
             };
         }

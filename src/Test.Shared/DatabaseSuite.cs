@@ -6,6 +6,7 @@ namespace Test.Shared
     using System.Threading;
     using System.Threading.Tasks;
     using Touchstone.Core;
+    using Wink.Core.Cameras;
     using Wink.Core.Database;
     using Wink.Core.Enums;
     using Wink.Core.Helpers;
@@ -123,6 +124,9 @@ namespace Test.Shared
                 camera.IsNew = true;
                 camera.DiscoveredUtc = camera.CreatedUtc;
                 camera.AudioEnabled = true;
+                string zones = new string('0', MotionDetector.ZoneCells - 16) + new string('1', 16);
+                camera.MotionZones = zones;
+                camera.StillRetentionHours = 12;
                 await db.Cameras.CreateAsync(camera, ct).ConfigureAwait(false);
                 await db.Cameras.SetStatusAsync(camera.Id, CameraStatusEnum.Online, "ok", DateTime.UtcNow, ct).ConfigureAwait(false);
                 Camera read = (await db.Cameras.ReadAsync(camera.Id, ct).ConfigureAwait(false))!;
@@ -132,6 +136,15 @@ namespace Test.Shared
                 Check.True(read.FirmwareVersion == "1.2" && read.IsNew && read.DiscoveredUtc != null, "discovery fields");
                 Check.True(read.AudioEnabled && read.HasPassword && read.Status == CameraStatusEnum.Online && read.LastSeenUtc != null, "other fields");
                 Check.True(read.CreatedUtc.Kind == DateTimeKind.Utc && Math.Abs((read.CreatedUtc - camera.CreatedUtc).TotalMilliseconds) < 5, "time");
+                Check.True(read.MotionZones == zones && read.StillRetentionHours == 12, "motion area and still video");
+                read.MotionZones = null;
+                read.StillRetentionHours = 0;
+                await db.Cameras.UpdateAsync(read, ct).ConfigureAwait(false);
+                read = (await db.Cameras.ReadAsync(camera.Id, ct).ConfigureAwait(false))!;
+                Check.True(read.MotionZones == null && read.StillRetentionHours == 0, "whole picture, and only motion kept");
+                read.StillRetentionHours = null;
+                await db.Cameras.UpdateAsync(read, ct).ConfigureAwait(false);
+                Check.True((await db.Cameras.ReadAsync(camera.Id, ct).ConfigureAwait(false))!.StillRetentionHours == null, "all video kept");
                 Check.Equal(1L, await db.Cameras.CountAsync(new CameraQuery { Search = "100%" }, ct).ConfigureAwait(false), "search with %");
                 Check.Equal(0L, await db.Cameras.CountAsync(new CameraQuery { Search = "100_" }, ct).ConfigureAwait(false), "search with _");
                 Check.Equal(1L, await db.Cameras.CountAsync(new CameraQuery { Search = "DOOR" }, ct).ConfigureAwait(false), "search ignores case");
@@ -206,6 +219,16 @@ namespace Test.Shared
                 Check.True(intake.BytesPerHour(TimeSpan.FromMinutes(10)) == null, "too short to tell");
                 intake = await db.Recordings.IntakeAsync(start.AddHours(1), ct).ConfigureAwait(false);
                 Check.True(intake.Bytes == 0 && intake.FirstStartUtc == null && intake.BytesPerHour(TimeSpan.Zero) == null, "nothing since");
+
+                Recording watched = await db.Recordings.CreateAsync(new Recording { CameraId = camera.Id, FilePath = "w.mp4", StartUtc = start.AddMinutes(5), EndUtc = start.AddMinutes(6), SizeBytes = 40, HasMotion = true, MotionWatched = true }, ct).ConfigureAwait(false);
+                Check.True((await db.Recordings.ReadAsync(watched.Id, ct).ConfigureAwait(false))!.MotionWatched, "watched by motion detection");
+                Check.Equal(1L, await db.Recordings.CountAsync(new RecordingQuery { CameraId = camera.Id, MotionWatched = true }, ct).ConfigureAwait(false), "filter by watched");
+                List<CameraIntake> byCamera = await db.Recordings.IntakeByCameraAsync(start.AddMinutes(2), ct).ConfigureAwait(false);
+                Check.True(byCamera.Count == 1 && byCamera[0].CameraId == camera.Id && byCamera[0].Bytes == 70 && byCamera[0].MotionBytes == 40, "intake by camera: " + String.Join(", ", byCamera.Select(c => c.Bytes + "/" + c.MotionBytes)));
+                Check.True(byCamera[0].Covered == TimeSpan.FromMinutes(4), "covers from the first start to the last end");
+                Check.Equal(2, await db.Recordings.MarkMotionAsync(camera.Id, start.AddSeconds(150), start.AddSeconds(200), ct).ConfigureAwait(false), "motion that began in one segment and went on in the next");
+                Check.Equal(2L, await db.Recordings.CountAsync(new RecordingQuery { CameraId = camera.Id, HasMotion = true, ToUtc = start.AddMinutes(5) }, ct).ConfigureAwait(false), "marked");
+                await db.Recordings.DeleteAsync(watched.Id, ct).ConfigureAwait(false);
 
                 Clip clip = await db.Clips.CreateAsync(new Clip { CameraId = camera.Id, CameraName = camera.Name, Name = "Parcel", StartUtc = start, EndUtc = start.AddMinutes(1), SizeBytes = 3000000000 }, ct).ConfigureAwait(false);
                 await db.Clips.RenameAsync(clip.Id, "Delivery", ct).ConfigureAwait(false);

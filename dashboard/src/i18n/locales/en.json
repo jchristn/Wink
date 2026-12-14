@@ -879,7 +879,33 @@
     "noStreamHelp": "Sign in to the camera, or enter its video address in the camera settings.",
     "watchEarlier": "Watch earlier video",
     "gone": "This camera does not exist any more.",
-    "all": "All cameras"
+    "all": "All cameras",
+    "motionTab": "Motion",
+    "motionNeeded": "Always on while the camera records only motion.",
+    "sensitivityHelp": "Higher notices smaller or farther movement, but also more false alarms from leaves, rain, and changing light. Lower ignores small changes. Movement must last about a second to count.",
+    "motionArea": {
+      "title": "Area to watch",
+      "help": "Drag over the picture to choose where movement counts. Start on a watched part to remove, or on a darkened part to add. Movement in a smaller area counts for more.",
+      "keyboard": "With the keyboard, the arrow keys move and Space switches a part on or off.",
+      "grid": "Parts of the picture",
+      "cell": "Row {{row}}, column {{column}}",
+      "count": "Watched: {{count}} of {{total}} parts",
+      "whole": "Whole picture",
+      "clear": "Clear",
+      "noPicture": "No picture from the camera right now. The grid covers the whole picture all the same.",
+      "empty": "Choose at least one part of the picture to watch.",
+      "off": "Motion detection is off for this camera, so the area is not used until you turn it on."
+    },
+    "stillRetention": {
+      "label": "Keep video without motion",
+      "all": "All of it, for {{time}}",
+      "allPlain": "All of it, for as long as video is kept",
+      "none": "None, only video with motion",
+      "hours": "For {{time}}",
+      "help": "Video with motion is kept for {{time}}. Older video without motion is deleted sooner, which saves space.",
+      "helpPlain": "Video with motion is kept for as long as video is kept. Older video without motion is deleted sooner, which saves space.",
+      "needsMotion": "Needs motion detection. While it is off, all video is kept."
+    }
   },
   "events": {
     "summary": "Motion, and cameras that went offline or came back.",

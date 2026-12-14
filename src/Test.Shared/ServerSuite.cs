@@ -2,6 +2,7 @@ namespace Test.Shared
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Net;
     using System.Net.Http;
@@ -9,6 +10,8 @@ namespace Test.Shared
     using System.Threading;
     using System.Threading.Tasks;
     using Touchstone.Core;
+    using Wink.Core.Cameras;
+    using Wink.Core.Database;
     using Wink.Core.Enums;
     using Wink.Core.Models;
     using Wink.Core.Requests;
@@ -35,7 +38,9 @@ namespace Test.Shared
                 new TestCaseDescriptor(_Id, "RateLimit", "Repeated wrong passwords are refused for a minute, and are audited", RateLimitAsync),
                 new TestCaseDescriptor(_Id, "SettingsRoutes", "Secrets in settings are masked", SettingsRoutesAsync),
                 new TestCaseDescriptor(_Id, "History", "Requests are captured without secrets, and lists accept both GET and POST", HistoryAsync),
-                new TestCaseDescriptor(_Id, "Cors", "Browsers on another origin may call the API", CorsAsync)
+                new TestCaseDescriptor(_Id, "Cors", "Browsers on another origin may call the API", CorsAsync),
+                new TestCaseDescriptor(_Id, "MotionSettings", "A camera keeps its motion area and still-video time, and bad areas are refused", MotionSettingsAsync),
+                new TestCaseDescriptor(_Id, "StillVideo", "Old video without motion is deleted, video near motion or not watched stays, and the estimate counts it", StillVideoAsync)
             });
         }
 
@@ -159,6 +164,76 @@ namespace Test.Shared
                     Check.Equal("*", response.Headers.GetValues("Access-Control-Allow-Origin").Single(), "origin");
                 }
             }
+        }
+
+        private static async Task MotionSettingsAsync(CancellationToken ct)
+        {
+            ServerFixture f = await ServerFixture.SharedAsync(ct).ConfigureAwait(false);
+            string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+            string top = new string('1', MotionDetector.ZoneColumns) + new string('0', MotionDetector.ZoneCells - MotionDetector.ZoneColumns);
+            Camera body = new Camera { Name = "Motion area", MainStreamUrl = "rtsp://127.0.0.1:9/none", Active = false, MotionSensitivity = 70, MotionZones = top, StillRetentionHours = 24 };
+            Camera created = await f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, body, HttpStatusCode.Created, ct).ConfigureAwait(false);
+            Check.True(created.MotionZones == top && created.StillRetentionHours == 24 && created.MotionSensitivity == 70, "created with an area");
+            Camera read = await f.JsonAsync<Camera>(HttpMethod.Get, "/api/v1/cameras/" + created.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+            Check.True(read.MotionZones == top && read.StillRetentionHours == 24, "read back");
+
+            read.MotionZones = new string('1', MotionDetector.ZoneCells);
+            read.StillRetentionHours = null;
+            Camera whole = await f.JsonAsync<Camera>(HttpMethod.Put, "/api/v1/cameras/" + created.Id, admin, read, HttpStatusCode.OK, ct).ConfigureAwait(false);
+            Check.True(whole.MotionZones == null && whole.StillRetentionHours == null, "every cell is the whole picture, and all video is kept");
+
+            foreach (string bad in new string[] { "101", new string('2', MotionDetector.ZoneCells), new string('0', MotionDetector.ZoneCells) })
+            {
+                await f.ExpectAsync(HttpMethod.Put, "/api/v1/cameras/" + created.Id, admin, "{\"Name\":\"Motion area\",\"MainStreamUrl\":\"rtsp://127.0.0.1:9/none\",\"Active\":false,\"MotionZones\":\"" + bad + "\"}", HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            }
+
+            read.StillRetentionHours = -5;
+            Check.True(read.StillRetentionHours == 0, "hours are at least 0");
+            await f.ExpectAsync(HttpMethod.Delete, "/api/v1/cameras/" + created.Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
+        }
+
+        private static async Task StillVideoAsync(CancellationToken ct)
+        {
+            using (ServerFixture f = await ServerFixture.StartAsync(s => s.Recording.MotionPaddingSeconds = 10, null, ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera { Name = "Yard", MainStreamUrl = "rtsp://127.0.0.1:9/none", Active = false, StillRetentionHours = 1 }, HttpStatusCode.Created, ct).ConfigureAwait(false);
+                DatabaseDriverBase database = f.Server.Context.Database;
+                DateTime start = DateTime.UtcNow.AddHours(-3);
+
+                Recording quiet = await AddSegmentAsync(f, camera, start, false, true, ct).ConfigureAwait(false);
+                Recording beforeMotion = await AddSegmentAsync(f, camera, start.AddMinutes(1), false, true, ct).ConfigureAwait(false);
+                Recording motion = await AddSegmentAsync(f, camera, start.AddMinutes(2), true, true, ct).ConfigureAwait(false);
+                Recording unwatched = await AddSegmentAsync(f, camera, start.AddMinutes(10), false, false, ct).ConfigureAwait(false);
+                Recording recent = await AddSegmentAsync(f, camera, DateTime.UtcNow.AddMinutes(-20), false, true, ct).ConfigureAwait(false);
+                CameraEvent cameraEvent = await database.Events.CreateAsync(new CameraEvent { CameraId = camera.Id, EventType = CameraEventTypeEnum.Motion, StartUtc = start.AddMinutes(2).AddSeconds(5) }, ct).ConfigureAwait(false);
+                await database.Events.SetEndAsync(cameraEvent.Id, start.AddMinutes(2).AddSeconds(30), 0.4, ct).ConfigureAwait(false);
+
+                Check.Equal(1, await f.Server.Context.Retention.RunAsync(ct).ConfigureAwait(false), "removed");
+                List<string> left = (await database.Recordings.EnumerateAsync(new RecordingQuery { CameraId = camera.Id, MaxResults = 100 }, ct).ConfigureAwait(false)).Objects.Select(r => r.Id).ToList();
+                Check.True(!left.Contains(quiet.Id), "old video without motion is gone");
+                Check.True(left.Contains(beforeMotion.Id), "the segment that ends seconds before the motion stays");
+                Check.True(left.Contains(motion.Id) && left.Contains(unwatched.Id) && left.Contains(recent.Id), "motion, unwatched, and recent video stay");
+                Check.True(!File.Exists(f.Server.Context.Cameras.Storage.Resolve(quiet.FilePath!)) && File.Exists(f.Server.Context.Cameras.Storage.Resolve(recent.FilePath!)), "files");
+
+                TimelineResponse timeline = await f.JsonAsync<TimelineResponse>(HttpMethod.Get, "/api/v1/cameras/" + camera.Id + "/timeline?fromUtc=" + start.AddMinutes(-5).ToString("O") + "&toUtc=" + DateTime.UtcNow.ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(timeline.Spans.Count == 3 && timeline.Spans[0].StartUtc == beforeMotion.StartUtc, "the timeline shows the gap: " + timeline.Spans.Count + " spans");
+
+                OverviewResponse overview = await f.JsonAsync<OverviewResponse>(HttpMethod.Get, "/api/v1/overview", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(overview.RecordingBytesPerHour != null && overview.RecordingBytesNeeded != null, "estimate");
+                Check.True(overview.RecordingBytesNeeded!.Value < overview.RecordingBytesPerHour!.Value * overview.RecordingRetentionHours, "video without motion needs less space: " + overview.RecordingBytesNeeded + " of " + (overview.RecordingBytesPerHour * overview.RecordingRetentionHours));
+                Check.True(overview.FreeBytes == null || overview.RecordingHoursAvailable != null, "hours that fit");
+            }
+        }
+
+        private static async Task<Recording> AddSegmentAsync(ServerFixture f, Camera camera, DateTime start, bool motion, bool watched, CancellationToken ct)
+        {
+            Recording recording = new Recording { CameraId = camera.Id, StartUtc = start, EndUtc = start.AddMinutes(1), DurationMs = 60000, SizeBytes = 1000000, HasMotion = motion, MotionWatched = watched };
+            recording.FilePath = MediaStorage.RecordingPath(camera.Id, recording.Id, start);
+            string file = f.Server.Context.Cameras.Storage.Resolve(recording.FilePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            await File.WriteAllBytesAsync(file, new byte[16], ct).ConfigureAwait(false);
+            return await f.Server.Context.Database.Recordings.CreateAsync(recording, ct).ConfigureAwait(false);
         }
     }
 }

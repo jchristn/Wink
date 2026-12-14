@@ -881,7 +881,33 @@
     "noStreamHelp": "Accedi alla telecamera o inserisci l'indirizzo video nelle sue impostazioni.",
     "watchEarlier": "Guarda video precedenti",
     "gone": "Questa telecamera non esiste più.",
-    "all": "Tutte le telecamere"
+    "all": "Tutte le telecamere",
+    "motionTab": "Movimento",
+    "motionNeeded": "Sempre attivo finché la telecamera registra solo il movimento.",
+    "sensitivityHelp": "Più alta nota movimenti più piccoli o lontani, ma anche più falsi allarmi per foglie, pioggia e cambi di luce. Più bassa ignora i piccoli cambiamenti. Un movimento deve durare circa un secondo per contare.",
+    "motionArea": {
+      "title": "Area sorvegliata",
+      "help": "Trascina sull’immagine per scegliere dove conta il movimento. Inizia su una parte sorvegliata per toglierla, o su una parte scurita per aggiungerla. Il movimento in un’area più piccola conta di più.",
+      "keyboard": "Con la tastiera, le frecce spostano e la barra spaziatrice attiva o disattiva una parte.",
+      "grid": "Parti dell’immagine",
+      "cell": "Riga {{row}}, colonna {{column}}",
+      "count": "Sorvegliate: {{count}} di {{total}} parti",
+      "whole": "Tutta l’immagine",
+      "clear": "Cancella",
+      "noPicture": "Al momento nessuna immagine dalla telecamera. La griglia copre comunque tutta l’immagine.",
+      "empty": "Scegli almeno una parte dell’immagine da sorvegliare.",
+      "off": "Il rilevamento del movimento è disattivato per questa telecamera, quindi l’area non viene usata finché non lo attivi."
+    },
+    "stillRetention": {
+      "label": "Conserva video senza movimento",
+      "all": "Tutto, per {{time}}",
+      "allPlain": "Tutto, finché il video viene conservato",
+      "none": "Niente, solo video con movimento",
+      "hours": "Per {{time}}",
+      "help": "Il video con movimento viene conservato per {{time}}. Il video più vecchio senza movimento viene eliminato prima, risparmiando spazio.",
+      "helpPlain": "Il video con movimento viene conservato finché si conserva il video. Il video più vecchio senza movimento viene eliminato prima, risparmiando spazio.",
+      "needsMotion": "Richiede il rilevamento del movimento. Finché è disattivato, tutto il video viene conservato."
+    }
   },
   "events": {
     "summary": "Movimento, e telecamere andate offline o tornate online.",

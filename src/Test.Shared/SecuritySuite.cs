@@ -2,6 +2,7 @@ namespace Test.Shared
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Threading;
     using System.Threading.Tasks;
@@ -35,6 +36,8 @@ namespace Test.Shared
                 new TestCaseDescriptor(_Id, "StreamUrls", "Credentials are added, removed, and redacted, and unsafe schemes are refused", StreamUrlsAsync),
                 new TestCaseDescriptor(_Id, "Ranges", "Byte ranges follow the HTTP rules", RangesAsync),
                 new TestCaseDescriptor(_Id, "MotionScoring", "A moving object scores high, and a still or evenly brighter picture does not", MotionScoringAsync),
+                new TestCaseDescriptor(_Id, "MotionArea", "Only the motion area counts, its score is relative to its size, and a short blip does not start an event", MotionAreaAsync),
+                new TestCaseDescriptor(_Id, "StorageEstimate", "Video without motion that is deleted sooner shrinks the space needed and lengthens what fits", StorageEstimateAsync),
                 new TestCaseDescriptor(_Id, "OnvifParsing", "A discovery answer gives the address, name, and hardware", OnvifParsingAsync)
             });
         }
@@ -130,6 +133,87 @@ namespace Test.Shared
             for (int y = 20; y < 70; y++) Array.Fill(person, (byte)220, (y * MotionDetector.FrameWidth) + 60, 30);
             Check.True(detector.Score(person) > detector.Threshold, "a person");
             Check.True(new MotionDetector(100).Threshold < new MotionDetector(1).Threshold, "more sensitive means a lower threshold");
+            return Task.CompletedTask;
+        }
+
+        private static Task MotionAreaAsync(CancellationToken ct)
+        {
+            // The left half of the picture: columns 0 to 7 of every row.
+            string left = String.Concat(Enumerable.Repeat(new string('1', 8) + new string('0', 8), MotionDetector.ZoneRows));
+            Check.True(MotionDetector.IsValidZones(left) && !MotionDetector.IsValidZones("101") && !MotionDetector.IsValidZones(left.Replace('0', '2')), "valid areas");
+
+            byte[] still = new byte[MotionDetector.FrameBytes];
+            Array.Fill(still, (byte)80);
+            byte[] right = (byte[])still.Clone();
+            byte[] leftMoving = (byte[])still.Clone();
+            for (int y = 0; y < MotionDetector.FrameHeight; y++)
+            {
+                for (int x = 0; x < 20; x++)
+                {
+                    right[(y * MotionDetector.FrameWidth) + 130 + x] = 220;
+                    leftMoving[(y * MotionDetector.FrameWidth) + 10 + x] = 220;
+                }
+            }
+
+            MotionDetector whole = new MotionDetector(50);
+            MotionDetector half = new MotionDetector(50, left);
+            Check.Equal(MotionDetector.FrameBytes, whole.WatchedPixels, "whole picture");
+            Check.Equal(MotionDetector.FrameBytes / 2, half.WatchedPixels, "half of the picture");
+            for (int i = 0; i < 5; i++)
+            {
+                whole.Score(still);
+                half.Score(still);
+            }
+
+            Check.True(whole.Score(right) > whole.Threshold, "movement on the right counts for the whole picture");
+            Check.Equal(0.0, half.Score(right), "movement outside the area is ignored");
+
+            whole = new MotionDetector(50);
+            half = new MotionDetector(50, left);
+            for (int i = 0; i < 5; i++)
+            {
+                whole.Score(still);
+                half.Score(still);
+            }
+
+            double wholeScore = whole.Score(leftMoving);
+            double halfScore = half.Score(leftMoving);
+            Check.True(Math.Abs(wholeScore - (20.0 / 160)) < 0.001 && Math.Abs(halfScore - (20.0 / 80)) < 0.001, "the score is the share of the area: " + wholeScore + " and " + halfScore);
+
+            Check.True(new MotionDetector(50, new string('0', MotionDetector.ZoneCells)).WatchedPixels == MotionDetector.FrameBytes, "an empty area watches the whole picture");
+            Check.True(new MotionDetector(50, "garbage").WatchedPixels == MotionDetector.FrameBytes, "a malformed area watches the whole picture");
+
+            // Production scores of false alarms were 0.02 to 0.03, and of people 0.29 to 0.73.
+            Check.True(Math.Abs(new MotionDetector(1).Threshold - 0.25) < 1e-9 && Math.Abs(new MotionDetector(50).Threshold - 0.05) < 1e-9 && Math.Abs(new MotionDetector(100).Threshold - 0.005) < 1e-9, "thresholds");
+            Check.True(new MotionDetector(50).Threshold > 0.03 && new MotionDetector(1).Threshold < 0.29, "the default ignores the false alarms seen, and the least sensitive still sees a person");
+            Check.True(new MotionDetector(1).PixelThreshold > new MotionDetector(50).PixelThreshold && new MotionDetector(50).PixelThreshold == new MotionDetector(100).PixelThreshold, "pixels must change more at low sensitivity");
+
+            Check.Equal(3, MotionDetector.FramesToStart(2), "at 2 frames a second, motion must be seen in 3 frames in a row, one second");
+            Check.Equal(2, MotionDetector.FramesToStart(1), "at least 2 frames");
+            Check.Equal(11, MotionDetector.FramesToStart(10), "one second at 10 frames a second");
+            return Task.CompletedTask;
+        }
+
+        private static Task StorageEstimateAsync(CancellationToken ct)
+        {
+            CameraVideoRate all = new CameraVideoRate { CameraId = "a", BytesPerHour = 1000, MotionBytesPerHour = 100 };
+            CameraVideoRate still = new CameraVideoRate { CameraId = "b", BytesPerHour = 1000, MotionBytesPerHour = 100, StillHours = 24 };
+            CameraVideoRate motionOnly = new CameraVideoRate { CameraId = "c", BytesPerHour = 1000, MotionBytesPerHour = 100, StillHours = 0 };
+            Check.Equal(168000.0, all.BytesFor(168), "all video for the full week");
+            Check.Equal(24000.0 + 14400.0, still.BytesFor(168), "a day of everything, then motion only");
+            Check.Equal(16800.0, motionOnly.BytesFor(168), "motion only");
+            Check.Equal(0.0, still.BytesFor(-1), "no history");
+            Check.Equal(100L, new CameraVideoRate { BytesPerHour = 100, MotionBytesPerHour = 500 }.MotionBytesPerHour, "motion is part of all video");
+
+            StorageEstimate estimate = new StorageEstimate();
+            Check.True(estimate.BytesPerHour == null && estimate.HoursFor(1000, 168) == null, "no rate yet");
+            estimate.Cameras.Add(all);
+            estimate.Cameras.Add(still);
+            Check.Equal(2000L, estimate.BytesPerHour ?? 0, "arriving");
+            Check.Equal(168000L + 38400L, estimate.BytesFor(168), "needed");
+            Check.Equal(168.0, estimate.HoursFor(Int64.MaxValue, 168) ?? 0, "everything fits");
+            Check.True(Math.Abs((estimate.HoursFor(48000, 168) ?? 0) - 24) < 0.01, "a day fits at 2000 an hour");
+            Check.True(Math.Abs((estimate.HoursFor(48000 + 11000, 168) ?? 0) - 34) < 0.01, "after a day, 1100 an hour");
             return Task.CompletedTask;
         }
 

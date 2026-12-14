@@ -86,6 +86,11 @@ namespace Wink.Core.Database.Mysql.Queries
                 new SchemaMigration(2, "Public links to clips", new List<string>
                 {
                     "ALTER TABLE clips ADD COLUMN sharetoken VARCHAR(64) NULL, ADD COLUMN sharedutc DATETIME(6) NULL, ADD UNIQUE INDEX uq_clips_sharetoken (sharetoken)"
+                }),
+                new SchemaMigration(3, "Motion areas and keeping video without motion", new List<string>
+                {
+                    "ALTER TABLE cameras ADD COLUMN motionzones VARCHAR(256) NULL, ADD COLUMN stillretentionhours INT NULL",
+                    "ALTER TABLE recordings ADD COLUMN motionwatched BOOLEAN NOT NULL DEFAULT FALSE"
                 })
             };
         }
