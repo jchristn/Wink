@@ -6,11 +6,11 @@ import { withEntitlementsPlist, type ConfigPlugin } from 'expo/config-plugins';
 // public. See APP_STORE_SUBMISSION.md.
 //   - BUNDLE_ID: the iOS bundle identifier and Android application id. Permanent once a store record exists.
 //   - WINK_MOBILE_EAS_OWNER / WINK_MOBILE_EAS_PROJECT_ID: the Expo account and project from `npx eas-cli init`. The
-//     owner defaults to the Lattice AI Expo account. Put the project id here as the default once it exists, so that a
-//     build cannot create a second project.
+//     owner defaults to the Lattice AI Expo account and the project to @joel-christner/wink-mobile, so that a build
+//     cannot create a second project.
 const BUNDLE_ID = process.env.WINK_MOBILE_BUNDLE_ID || 'ai.latticetech.wink';
 const EAS_OWNER: string | undefined = process.env.WINK_MOBILE_EAS_OWNER || 'joel-christner';
-const EAS_PROJECT_ID: string | undefined = process.env.WINK_MOBILE_EAS_PROJECT_ID || undefined;
+const EAS_PROJECT_ID: string | undefined = process.env.WINK_MOBILE_EAS_PROJECT_ID || 'a245e16d-19ad-49d3-bfa3-b3f89a797da9';
 
 // development, preview, or production; set per build profile in eas.json.
 const APP_VARIANT = process.env.APP_VARIANT || 'development';

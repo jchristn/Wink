@@ -12,10 +12,9 @@ from a terminal once the human steps before it are done.
 
 Decisions first:
 
-- [ ] **[HUMAN]** Choose the store name (section 1). "Wink" alone is taken on the App Store by an unrelated smart home
-      app, and a store name must be unique there. Check the trademark question in section 1 before paying for anything
-      that carries the name.
-- [ ] **[HUMAN]** Choose where the reviewer demo server runs and its domain name (section 8).
+- [x] Store name: **Wink Base Station** (owner, 2026-12-13).
+- [x] Reviewer server: the owner's own Wink, reachable from the internet (owner, 2026-12-13). The address and account are
+      in the git-ignored `store-private.local.md` and the private operations folder, not here (section 8).
 
 In the repository (done 2026-12-13 unless unchecked):
 
@@ -28,13 +27,13 @@ In the repository (done 2026-12-13 unless unchecked):
 - [x] Demo server with simulated cameras for review and screenshots: [`docker/demo`](../../docker/demo/README.md).
 - [x] Screenshots and Google Play graphics in [`store/`](store/README.md).
 - [x] `eas.json` build profiles (development, preview, production) and submit profiles, with the Apple Team ID.
-- [ ] **[AGENT]** Create the Expo project: `npx eas-cli init` in this folder, signed in as `joel-christner`. Put the
-      project ID in `app.config.ts` (`EAS_PROJECT_ID` default), so the first build cannot create a second project.
+- [x] Expo project `@joel-christner/wink-mobile` (`a245e16d-19ad-49d3-bfa3-b3f89a797da9`), the default in
+      `app.config.ts` (2026-12-13).
 
 Apple, in this order (see `~/Code/Agents/requirements/INSTALLERS.md`, "Apple App Store"):
 
-- [ ] **[HUMAN]** Register the App ID `ai.latticetech.wink` under team `U34NDPAH3K` (developer.apple.com, Identifiers).
-      No capabilities are needed: the app has no push notifications, no Sign in with Apple, and no associated domains.
+- [x] App ID `ai.latticetech.wink` registered under team `U34NDPAH3K` through the App Store Connect API (2026-12-13).
+      No capabilities: the app has no push notifications, no Sign in with Apple, and no associated domains.
 - [ ] **[HUMAN]** Create the app in App Store Connect: platform iOS, the store name from section 1, primary language
       English (U.S.), bundle ID `ai.latticetech.wink`, SKU `wink-ios`. Copy its Apple ID (about ten digits).
 - [ ] **[AGENT]** Put that Apple ID in `eas.json` as `ascAppId` in both submit profiles.
@@ -69,7 +68,7 @@ Google, in this order:
 | Field | Value |
 |---|---|
 | Bundle ID / package | `ai.latticetech.wink` |
-| Store name (30 max) | [PLACEHOLDER: decision]. Proposed: `Wink Base Station` (17). Fallback: `Wink for PoE Cameras` (20). |
+| Store name (30 max) | `Wink Base Station` (17). Fallback if taken: `Wink for PoE Cameras` (20). |
 | Home screen name | `Wink` (the `name` in `app.config.ts`) |
 | App Store subtitle (30 max) | `Your cameras, on your server` (28) |
 | Google Play title (30 max) | The store name |
@@ -150,16 +149,16 @@ camera,security,nvr,poe,onvif,rtsp,surveillance,selfhosted,cctv,motion,recording
 
 ```
 Wink is the mobile app for a Wink server: free software that the user runs on a computer at home, which records their PoE
-security cameras. The app connects to that server and does nothing without one. For review, we run a demo server with four
-simulated cameras (drawings with things that move), so no hardware is needed.
+security cameras. The app connects to that server and does nothing without one. For review, you can sign in to a running Wink server
+with real cameras, so no hardware is needed.
 
-Server address: [PLACEHOLDER: https://demo.example.com]
-Email: [PLACEHOLDER: in the console's sign-in fields]
-Password: [PLACEHOLDER: in the console's sign-in fields]
+Server address: [in the console; see store-private.local.md]
+Email: [in the console's sign-in fields]
+Password: [in the console's sign-in fields]
 
 To try it:
 1. Open the app, enter the server address, then the email and password.
-2. Live: the four cameras play. Tap Full screen to see them all on the whole screen.
+2. Live: the cameras play. Tap Full screen to see them all on the whole screen.
 3. Tap a camera, then Watch recordings, to play the recording of today. Tap Save a clip, or touch and hold the timeline
    and drag to select a part, then Save clip or Share link.
 4. Clips and Events show what was saved and what moved. More shows the account, the server, and the settings.
@@ -218,19 +217,19 @@ In [`store/`](store/README.md), taken from Release builds against the demo serve
 | Google Play | Feature graphic | 1024 x 500 | `assets/mobile/play-feature-1024x500.png` |
 | Google Play | Icon | 512 x 512 | `assets/mobile/play-icon-512.png` |
 
-## 8. Reviewer demo server
+## 8. Reviewer server
 
-Reviewers need a Wink server they can reach from the internet, with cameras on it. Use the demo in
-[`docker/demo`](../../docker/demo/README.md): four simulated cameras, recording and detecting motion, behind HTTPS.
+The owner chose to let reviewers sign in to the owner's own Wink (2026-12-13). Its address, email, and password are in
+the git-ignored `store-private.local.md` next to this file and in the private operations folder; enter them in App Store
+Connect (App Review Information, sign-in required) and Play Console (App content, App access). Before each submission,
+sign in from the app on a phone that is not on the home network.
 
-| Item | Value |
-|---|---|
-| Where | [PLACEHOLDER: a small server that is not the home Wink, such as a rented Linux server] |
-| Address | [PLACEHOLDER: https://demo.example.com] |
-| Account | [PLACEHOLDER: email; the password is in the private operations folder] |
+What this means: reviewers see the owner's real cameras, and can do everything the owner can, including deleting video
+and changing the password. The server is reached over plain HTTP, so the password crosses the internet unencrypted. Change
+the password after review, and consider HTTPS (`docker/compose.https.yaml`) first.
 
-Before each submission, sign in to the demo from the app on a phone that is not on the demo's network, and run
-`./seed.sh` on the demo server to put back any camera a reviewer deleted.
+The demo server in [`docker/demo`](../../docker/demo/README.md) (four simulated cameras) remains the alternative, and
+the screenshots come from it.
 
 ## 9. Build and submit
 
