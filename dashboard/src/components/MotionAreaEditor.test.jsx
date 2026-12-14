@@ -32,7 +32,7 @@ describe('motion area editor', () => {
   it('paints a rectangle out of the picture by dragging, and back in from an ignored cell', () => {
     const onValue = vi.fn();
     show(<Harness onValue={onValue} />);
-    expect(screen.getByText('Watched: 144 of 144 parts')).toBeInTheDocument();
+    expect(screen.getByText('Ignored: 0 of 144 parts')).toBeInTheDocument();
     fireEvent.pointerDown(cell(0, 0), { button: 0, pointerType: 'mouse' });
     fireEvent.pointerMove(cell(2, 3), { pointerType: 'mouse' });
     fireEvent.pointerUp(cell(2, 3));
@@ -40,7 +40,7 @@ describe('motion area editor', () => {
     expect(countZones(cells)).toBe(MOTION_CELLS - 12);
     expect(cells[zoneIndex(2, 3)]).toBe(false);
     expect(cell(1, 1)).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByText('Watched: 132 of 144 parts')).toBeInTheDocument();
+    expect(screen.getByText('Ignored: 12 of 144 parts')).toBeInTheDocument();
 
     fireEvent.pointerDown(cell(1, 1), { button: 0, pointerType: 'mouse' });
     fireEvent.pointerUp(cell(1, 1));
@@ -74,10 +74,10 @@ describe('motion area editor', () => {
   it('clears the area and takes the whole picture again', () => {
     const onValue = vi.fn();
     show(<Harness onValue={onValue} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ignore everything' }));
     expect(onValue).toHaveBeenLastCalledWith('0'.repeat(MOTION_CELLS));
-    expect(screen.getByText('Watched: 0 of 144 parts')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Whole picture' }));
+    expect(screen.getByText('Ignored: 144 of 144 parts')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Watch everything' }));
     expect(onValue).toHaveBeenLastCalledWith(null);
   });
 
@@ -88,9 +88,9 @@ describe('motion area editor', () => {
     const first = show(<Harness />, apiClient({ getSnapshot }));
     expect(await screen.findByAltText('Latest picture from Front door')).toHaveAttribute('src', 'blob:picture');
     first.unmount();
-    show(<Harness camera={{ Name: '' }} error="Choose at least one part of the picture to watch." />);
+    show(<Harness camera={{ Name: '' }} error="Leave at least one part of the picture watched." />);
     expect(screen.getByText(/No picture from the camera right now/)).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('Choose at least one part');
+    expect(screen.getByRole('alert')).toHaveTextContent('Leave at least one part');
     expect(screen.getByRole('grid', { name: 'Parts of the picture' })).toHaveAttribute('aria-invalid', 'true');
   });
 });

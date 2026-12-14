@@ -895,19 +895,19 @@
     "all": "Toutes les caméras",
     "motionTab": "Mouvement",
     "motionNeeded": "Toujours active tant que la caméra n’enregistre que le mouvement.",
-    "sensitivityHelp": "Plus haute, elle remarque des mouvements plus petits ou plus lointains, mais aussi plus de fausses alertes dues aux feuilles, à la pluie et aux changements de lumière. Plus basse, elle ignore les petits changements. Un mouvement doit durer environ une seconde pour compter.",
+    "sensitivityHelp": "Plus haut est plus sensible, plus bas l'est moins. Utilisez 50 pour une sensibilité équilibrée : environ 5 % de l'image surveillée doit changer, comme une personne qui traverse le jardin. Utilisez 75 ou plus pour repérer les changements petits, rapides ou discrets, comme un animal ou une personne au loin, avec plus de fausses alertes dues aux feuilles, à la pluie et aux variations de lumière. Utilisez 25 ou moins pour ne repérer que les grands changements évidents, comme une voiture ou une personne près de la caméra. Un mouvement doit durer environ une seconde pour compter.",
     "motionArea": {
-      "title": "Zone surveillée",
-      "help": "Faites glisser sur l’image pour choisir où le mouvement compte. Commencez sur une partie surveillée pour retirer, ou sur une partie assombrie pour ajouter. Un mouvement dans une zone plus petite compte davantage.",
+      "title": "Zones à ignorer",
+      "help": "Cliquez ou faites glisser sur l'image pour en ignorer des parties, comme une rue passante, un arbre qui bouge au vent ou le jardin du voisin. Les parties ignorées sont sombres et hachurées, et un mouvement à cet endroit ne déclenche jamais d'événement. Cliquez sur une partie ignorée pour la surveiller de nouveau. Pour ne surveiller qu'une petite partie, sélectionnez Tout ignorer, puis cliquez sur les parties à surveiller. Moins il y a de parties surveillées, plus un mouvement y compte.",
       "keyboard": "Au clavier, les flèches déplacent et la barre d’espace active ou désactive une partie.",
       "grid": "Parties de l’image",
       "cell": "Ligne {{row}}, colonne {{column}}",
-      "count": "Surveillées : {{count}} sur {{total}} parties",
-      "whole": "Toute l’image",
-      "clear": "Effacer",
+      "count": "Ignorées : {{count}} parties sur {{total}}",
+      "whole": "Tout surveiller",
+      "clear": "Tout ignorer",
       "noPicture": "Pas d’image de la caméra pour le moment. La grille couvre tout de même l’image entière.",
-      "empty": "Choisissez au moins une partie de l’image à surveiller.",
-      "off": "La détection de mouvement est désactivée pour cette caméra : la zone ne sert pas tant qu’elle reste désactivée."
+      "empty": "Laissez au moins une partie de l'image surveillée.",
+      "off": "La détection de mouvement est désactivée pour cette caméra : ces zones ne servent qu'une fois qu'elle est activée."
     },
     "stillRetention": {
       "label": "Garder la vidéo sans mouvement",

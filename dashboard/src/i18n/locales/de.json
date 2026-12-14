@@ -893,19 +893,19 @@
     "all": "Alle Kameras",
     "motionTab": "Bewegung",
     "motionNeeded": "Immer an, solange die Kamera nur Bewegung aufzeichnet.",
-    "sensitivityHelp": "Höher bemerkt kleinere oder weiter entfernte Bewegungen, aber auch mehr Fehlalarme durch Blätter, Regen und wechselndes Licht. Niedriger übergeht kleine Änderungen. Eine Bewegung muss etwa eine Sekunde dauern, um zu zählen.",
+    "sensitivityHelp": "Höher ist empfindlicher, niedriger weniger empfindlich. 50 ist ausgewogen: Etwa 5 % des beobachteten Bildes müssen sich ändern, etwa wenn eine Person durch den Garten geht. Ab 75 werden kleine, schnelle oder feine Änderungen erkannt, etwa ein Haustier oder eine Person in der Ferne, mit mehr Fehlalarmen durch Blätter, Regen und wechselndes Licht. Bis 25 werden nur große, deutliche Änderungen erkannt, etwa ein Auto oder eine Person nah an der Kamera. Eine Bewegung muss etwa eine Sekunde dauern, um zu zählen.",
     "motionArea": {
-      "title": "Beobachteter Bereich",
-      "help": "Ziehen Sie über das Bild, um zu wählen, wo Bewegung zählt. Beginnen Sie auf einem beobachteten Teil, um zu entfernen, oder auf einem abgedunkelten Teil, um hinzuzufügen. Bewegung in einem kleineren Bereich zählt mehr.",
+      "title": "Zu ignorierende Bereiche",
+      "help": "Klicken oder ziehen Sie über das Bild, um Teile davon zu ignorieren, etwa eine belebte Straße, einen Baum im Wind oder den Garten des Nachbarn. Ignorierte Teile sind dunkel und schraffiert, und Bewegung dort löst nie ein Ereignis aus. Klicken Sie auf einen ignorierten Teil, um ihn wieder zu beobachten. Um nur einen kleinen Teil zu beobachten, wählen Sie Alles ignorieren und klicken dann auf die Teile, die beobachtet werden sollen. Je weniger Teile beobachtet werden, desto mehr zählt Bewegung darin.",
       "keyboard": "Mit der Tastatur bewegen die Pfeiltasten, und die Leertaste schaltet einen Teil ein oder aus.",
       "grid": "Teile des Bildes",
       "cell": "Zeile {{row}}, Spalte {{column}}",
-      "count": "Beobachtet: {{count}} von {{total}} Teilen",
-      "whole": "Ganzes Bild",
-      "clear": "Leeren",
+      "count": "Ignoriert: {{count}} von {{total}} Teilen",
+      "whole": "Alles beobachten",
+      "clear": "Alles ignorieren",
       "noPicture": "Gerade kein Bild von der Kamera. Das Raster deckt trotzdem das ganze Bild ab.",
-      "empty": "Wählen Sie mindestens einen Teil des Bildes aus.",
-      "off": "Die Bewegungserkennung ist für diese Kamera aus. Der Bereich wird erst verwendet, wenn Sie sie einschalten."
+      "empty": "Lassen Sie mindestens einen Teil des Bildes beobachtet.",
+      "off": "Die Bewegungserkennung ist für diese Kamera aus, daher werden diese Bereiche erst verwendet, wenn Sie sie einschalten."
     },
     "stillRetention": {
       "label": "Video ohne Bewegung behalten",

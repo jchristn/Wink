@@ -893,19 +893,19 @@
     "all": "All cameras",
     "motionTab": "Motion",
     "motionNeeded": "Always on while the camera records only motion.",
-    "sensitivityHelp": "Higher notices smaller or farther movement, but also more false alarms from leaves, rain, and changing light. Lower ignores small changes. Movement must last about a second to count.",
+    "sensitivityHelp": "Higher is more sensitive, lower is less sensitive. Use 50 for balanced sensitivity: about 5% of the watched picture must change, such as a person crossing the yard. Use 75 or more to pick up small, quick, or subtle changes, such as a pet or someone far away, with more false alarms from leaves, rain, and changing light. Use 25 or less to pick up only large, obvious changes, such as a car or someone close to the camera. Movement must last about a second to count.",
     "motionArea": {
-      "title": "Area to watch",
-      "help": "Drag over the picture to choose where movement counts. Start on a watched part to remove, or on a darkened part to add. Movement in a smaller area counts for more.",
+      "title": "Areas to ignore",
+      "help": "Click or drag over the picture to ignore parts of it, such as a busy road, a tree that moves in the wind, or a neighbor's yard. Ignored parts are dark and striped, and movement there never starts an event. Click an ignored part to watch it again. To watch only a small part, select Ignore everything, then click the parts to watch. The fewer parts are watched, the more movement in them counts.",
       "keyboard": "With the keyboard, the arrow keys move and Space switches a part on or off.",
       "grid": "Parts of the picture",
       "cell": "Row {{row}}, column {{column}}",
-      "count": "Watched: {{count}} of {{total}} parts",
-      "whole": "Whole picture",
-      "clear": "Clear",
+      "count": "Ignored: {{count}} of {{total}} parts",
+      "whole": "Watch everything",
+      "clear": "Ignore everything",
       "noPicture": "No picture from the camera right now. The grid covers the whole picture all the same.",
-      "empty": "Choose at least one part of the picture to watch.",
-      "off": "Motion detection is off for this camera, so the area is not used until you turn it on."
+      "empty": "Leave at least one part of the picture watched.",
+      "off": "Motion detection is off for this camera, so these areas are not used until you turn it on."
     },
     "stillRetention": {
       "label": "Keep video without motion",

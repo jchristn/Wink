@@ -115,7 +115,7 @@ export function MotionAreaEditor({ cameraId, picture, cells, onChange, onPaintin
         </View>
       </View>
       <AppText testID="motion-count" variant="caption" muted accessibilityLiveRegion="polite">
-        {t('mobile.cameraSettings.areaCount', { n: watched, total: MOTION_CELLS })}
+        {t('mobile.cameraSettings.areaCount', { n: MOTION_CELLS - watched, total: MOTION_CELLS })}
       </AppText>
       <View style={styles.buttons}>
         <Button testID="motion-whole" label={t('mobile.cameraSettings.wholePicture')} icon="scan-outline" variant="secondary" onPress={() => onChange(new Array<boolean>(MOTION_CELLS).fill(true))} disabled={disabled} style={styles.fill} />

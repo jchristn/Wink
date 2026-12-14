@@ -895,19 +895,19 @@
     "all": "Tutte le telecamere",
     "motionTab": "Movimento",
     "motionNeeded": "Sempre attivo finché la telecamera registra solo il movimento.",
-    "sensitivityHelp": "Più alta nota movimenti più piccoli o lontani, ma anche più falsi allarmi per foglie, pioggia e cambi di luce. Più bassa ignora i piccoli cambiamenti. Un movimento deve durare circa un secondo per contare.",
+    "sensitivityHelp": "Più alto è più sensibile, più basso è meno sensibile. Usa 50 per una sensibilità equilibrata: deve cambiare circa il 5% dell'immagine osservata, come una persona che attraversa il giardino. Usa 75 o più per rilevare cambiamenti piccoli, rapidi o sottili, come un animale o qualcuno lontano, con più falsi allarmi per foglie, pioggia e luce che cambia. Usa 25 o meno per rilevare solo cambiamenti grandi ed evidenti, come un'auto o qualcuno vicino alla telecamera. Il movimento deve durare circa un secondo per contare.",
     "motionArea": {
-      "title": "Area sorvegliata",
-      "help": "Trascina sull’immagine per scegliere dove conta il movimento. Inizia su una parte sorvegliata per toglierla, o su una parte scurita per aggiungerla. Il movimento in un’area più piccola conta di più.",
+      "title": "Zone da ignorare",
+      "help": "Fai clic o trascina sull'immagine per ignorarne delle parti, come una strada trafficata, un albero mosso dal vento o il giardino del vicino. Le parti ignorate sono scure e tratteggiate, e il movimento lì non avvia mai un evento. Fai clic su una parte ignorata per osservarla di nuovo. Per osservare solo una piccola parte, seleziona Ignora tutto, poi fai clic sulle parti da osservare. Meno parti sono osservate, più conta il movimento in esse.",
       "keyboard": "Con la tastiera, le frecce spostano e la barra spaziatrice attiva o disattiva una parte.",
       "grid": "Parti dell’immagine",
       "cell": "Riga {{row}}, colonna {{column}}",
-      "count": "Sorvegliate: {{count}} di {{total}} parti",
-      "whole": "Tutta l’immagine",
-      "clear": "Cancella",
+      "count": "Ignorate: {{count}} di {{total}} parti",
+      "whole": "Osserva tutto",
+      "clear": "Ignora tutto",
       "noPicture": "Al momento nessuna immagine dalla telecamera. La griglia copre comunque tutta l’immagine.",
-      "empty": "Scegli almeno una parte dell’immagine da sorvegliare.",
-      "off": "Il rilevamento del movimento è disattivato per questa telecamera, quindi l’area non viene usata finché non lo attivi."
+      "empty": "Lascia osservata almeno una parte dell'immagine.",
+      "off": "Il rilevamento del movimento è disattivato per questa telecamera, quindi queste zone non vengono usate finché non lo attivi."
     },
     "stillRetention": {
       "label": "Conserva video senza movimento",

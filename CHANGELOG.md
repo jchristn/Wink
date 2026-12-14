@@ -14,6 +14,9 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - A motion area per camera, painted over its picture in the dashboard and the app. Sensitivity 50 now needs 5% of the area to
   change (it was 1.4% of the picture) and motion to last about a second, which removes most false alarms from compression,
   leaves, and light.
+- The motion grid is now "Areas to ignore": the whole picture is watched, and the parts marked dark are ignored, with
+  buttons to watch or ignore everything. The sensitivity help gives examples: 50 for balance, 75 or more for small or
+  distant movement, 25 or less for only large, obvious movement.
 - Video without motion can be deleted sooner than the rest, per camera (`StillRetentionHours`), and the storage estimate
   counts it. Schema migration 3 adds the motion area, the hours, and `MotionWatched` on recordings.
 - The storage estimate measures a camera that records only with motion over the last 24 hours, counting only video with

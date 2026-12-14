@@ -895,19 +895,19 @@
     "all": "Todas las cámaras",
     "motionTab": "Movimiento",
     "motionNeeded": "Siempre activa mientras la cámara graba solo movimiento.",
-    "sensitivityHelp": "Más alta detecta movimientos más pequeños o lejanos, pero también más falsas alarmas por hojas, lluvia y cambios de luz. Más baja ignora los cambios pequeños. El movimiento debe durar alrededor de un segundo para contar.",
+    "sensitivityHelp": "Más alto es más sensible y más bajo, menos sensible. Use 50 para una sensibilidad equilibrada: debe cambiar cerca del 5 % de la imagen vigilada, como una persona que cruza el jardín. Use 75 o más para detectar cambios pequeños, rápidos o sutiles, como una mascota o alguien lejos, con más falsas alarmas por hojas, lluvia y cambios de luz. Use 25 o menos para detectar solo cambios grandes y evidentes, como un coche o alguien cerca de la cámara. El movimiento debe durar cerca de un segundo para contar.",
     "motionArea": {
-      "title": "Zona vigilada",
-      "help": "Arrastre sobre la imagen para elegir dónde cuenta el movimiento. Empiece en una parte vigilada para quitar, o en una parte oscurecida para añadir. El movimiento en una zona más pequeña cuenta más.",
+      "title": "Zonas que ignorar",
+      "help": "Haga clic o arrastre sobre la imagen para ignorar partes, como una calle con tráfico, un árbol que se mueve con el viento o el jardín del vecino. Las partes ignoradas aparecen oscuras y rayadas, y el movimiento en ellas nunca inicia un evento. Haga clic en una parte ignorada para vigilarla de nuevo. Para vigilar solo una parte pequeña, seleccione Ignorar todo y luego haga clic en las partes que quiere vigilar. Cuantas menos partes se vigilan, más cuenta el movimiento en ellas.",
       "keyboard": "Con el teclado, las flechas mueven y la barra espaciadora activa o desactiva una parte.",
       "grid": "Partes de la imagen",
       "cell": "Fila {{row}}, columna {{column}}",
-      "count": "Vigiladas: {{count}} de {{total}} partes",
-      "whole": "Toda la imagen",
-      "clear": "Borrar",
+      "count": "Ignoradas: {{count}} de {{total}} partes",
+      "whole": "Vigilar todo",
+      "clear": "Ignorar todo",
       "noPicture": "Ahora no hay imagen de la cámara. La cuadrícula cubre igualmente toda la imagen.",
-      "empty": "Elija al menos una parte de la imagen para vigilar.",
-      "off": "La detección de movimiento está desactivada en esta cámara, así que la zona no se usa hasta que la active."
+      "empty": "Deje al menos una parte de la imagen vigilada.",
+      "off": "La detección de movimiento está desactivada en esta cámara, así que estas zonas no se usan hasta que la active."
     },
     "stillRetention": {
       "label": "Conservar vídeo sin movimiento",

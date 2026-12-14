@@ -63,7 +63,7 @@ describe('camera form', () => {
     await waitFor(() => expect(within(still).getByRole('option', { name: 'All of it, for 7 days' })).toBeInTheDocument());
     fireEvent.change(still, { target: { value: '24' } });
     fireEvent.click(screen.getByRole('tab', { name: 'Motion' }));
-    expect(screen.getByText(/Higher notices smaller or farther movement/)).toBeInTheDocument();
+    expect(screen.getByText(/Use 50 for balanced sensitivity/)).toBeInTheDocument();
     fireEvent.pointerDown(screen.getByRole('gridcell', { name: 'Row 1, column 1' }), { button: 0, pointerType: 'mouse' });
     fireEvent.pointerUp(screen.getByRole('gridcell', { name: 'Row 1, column 1' }));
     click('Save');
@@ -77,11 +77,11 @@ describe('camera form', () => {
     const api = client();
     open({ ...CAMERA, MotionEnabled: true }, api);
     fireEvent.click(screen.getByRole('tab', { name: 'Motion' }));
-    click('Clear');
+    click('Ignore everything');
     click('Save');
-    expect(await screen.findByText('Choose at least one part of the picture to watch.')).toBeInTheDocument();
+    expect(await screen.findByText('Leave at least one part of the picture watched.')).toBeInTheDocument();
     expect(api.update).not.toHaveBeenCalled();
-    click('Whole picture');
+    click('Watch everything');
     click('Save');
     await waitFor(() => expect(api.update).toHaveBeenCalled());
     expect(api.update.mock.calls[0][2].MotionZones).toBeNull();

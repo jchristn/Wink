@@ -895,19 +895,19 @@
     "all": "Todas as câmeras",
     "motionTab": "Movimento",
     "motionNeeded": "Sempre ativa enquanto a câmera grava apenas movimento.",
-    "sensitivityHelp": "Mais alta percebe movimentos menores ou mais distantes, mas também mais alarmes falsos por folhas, chuva e mudanças de luz. Mais baixa ignora pequenas mudanças. O movimento precisa durar cerca de um segundo para contar.",
+    "sensitivityHelp": "Mais alto é mais sensível, mais baixo é menos sensível. Use 50 para uma sensibilidade equilibrada: cerca de 5% da imagem vigiada precisa mudar, como uma pessoa atravessando o quintal. Use 75 ou mais para detectar mudanças pequenas, rápidas ou sutis, como um animal ou alguém longe, com mais alarmes falsos por folhas, chuva e mudanças de luz. Use 25 ou menos para detectar apenas mudanças grandes e evidentes, como um carro ou alguém perto da câmera. O movimento precisa durar cerca de um segundo para contar.",
     "motionArea": {
-      "title": "Área vigiada",
-      "help": "Arraste sobre a imagem para escolher onde o movimento conta. Comece numa parte vigiada para remover, ou numa parte escurecida para adicionar. Movimento numa área menor conta mais.",
+      "title": "Áreas a ignorar",
+      "help": "Clique ou arraste sobre a imagem para ignorar partes dela, como uma rua movimentada, uma árvore que balança com o vento ou o quintal do vizinho. As partes ignoradas ficam escuras e listradas, e o movimento nelas nunca inicia um evento. Clique numa parte ignorada para vigiá-la de novo. Para vigiar só uma parte pequena, selecione Ignorar tudo e depois clique nas partes a vigiar. Quanto menos partes forem vigiadas, mais conta o movimento nelas.",
       "keyboard": "Com o teclado, as setas movem e a barra de espaço liga ou desliga uma parte.",
       "grid": "Partes da imagem",
       "cell": "Linha {{row}}, coluna {{column}}",
-      "count": "Vigiadas: {{count}} de {{total}} partes",
-      "whole": "Imagem inteira",
-      "clear": "Limpar",
+      "count": "Ignoradas: {{count}} de {{total}} partes",
+      "whole": "Vigiar tudo",
+      "clear": "Ignorar tudo",
       "noPicture": "Sem imagem da câmera neste momento. A grade cobre a imagem inteira mesmo assim.",
-      "empty": "Escolha pelo menos uma parte da imagem para vigiar.",
-      "off": "A detecção de movimento está desligada nesta câmera, então a área não é usada até você ligá-la."
+      "empty": "Deixe pelo menos uma parte da imagem vigiada.",
+      "off": "A detecção de movimento está desligada nesta câmera, então estas áreas só são usadas quando você a ligar."
     },
     "stillRetention": {
       "label": "Manter vídeo sem movimento",

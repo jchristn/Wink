@@ -8,7 +8,8 @@ const ALL = new Array(MOTION_CELLS).fill(true);
 const NONE = new Array(MOTION_CELLS).fill(false);
 
 /**
- * The parts of a camera's picture that motion detection watches: a grid of 16 by 9 cells over a still picture. Drag to
+ * The parts of a camera's picture that motion detection ignores: a grid of 16 by 9 cells over a still picture, all watched
+ * until the user marks some to ignore. Drag to
  * paint a rectangle in or out; the first cell decides which. With the keyboard, the arrow keys move and Space switches a cell.
  * value is the server's text (null for the whole picture), and onChange receives the new text.
  */
@@ -131,7 +132,7 @@ function MotionAreaEditor({ camera, value, onChange, error = null, disabled = fa
           {t('cameras.motionArea.title')}
         </span>
         <span className="motion-area-count muted" aria-live="polite">
-          {t('cameras.motionArea.count', { count, total: MOTION_CELLS })}
+          {t('cameras.motionArea.count', { count: MOTION_CELLS - count, total: MOTION_CELLS })}
         </span>
       </div>
       <p id={ids + 'help'} className="help-text">

@@ -884,19 +884,19 @@
     "all": "Semua kamera",
     "motionTab": "Gerakan",
     "motionNeeded": "Sentiasa hidup selagi kamera merakam gerakan sahaja.",
-    "sensitivityHelp": "Lebih tinggi mengesan gerakan yang lebih kecil atau jauh, tetapi juga lebih banyak penggera palsu daripada daun, hujan dan perubahan cahaya. Lebih rendah mengabaikan perubahan kecil. Gerakan mesti berlangsung kira-kira sesaat untuk dikira.",
+    "sensitivityHelp": "Lebih tinggi lebih sensitif, lebih rendah kurang sensitif. Gunakan 50 untuk kepekaan seimbang: kira-kira 5% gambar yang diawasi mesti berubah, seperti orang melintasi halaman. Gunakan 75 atau lebih untuk mengesan perubahan kecil, pantas atau halus, seperti haiwan peliharaan atau orang di kejauhan, dengan lebih banyak penggera palsu daripada daun, hujan dan cahaya yang berubah. Gunakan 25 atau kurang untuk mengesan perubahan besar dan jelas sahaja, seperti kereta atau orang dekat kamera. Pergerakan mesti berlangsung kira-kira sesaat untuk dikira.",
     "motionArea": {
-      "title": "Kawasan yang diawasi",
-      "help": "Seret di atas gambar untuk memilih tempat gerakan dikira. Mula pada bahagian yang diawasi untuk membuang, atau pada bahagian yang digelapkan untuk menambah. Gerakan dalam kawasan yang lebih kecil dikira lebih banyak.",
+      "title": "Kawasan untuk diabaikan",
+      "help": "Klik atau seret pada gambar untuk mengabaikan bahagiannya, seperti jalan yang sibuk, pokok yang bergoyang ditiup angin atau halaman jiran. Bahagian yang diabaikan kelihatan gelap dan berjalur, dan pergerakan di situ tidak pernah memulakan peristiwa. Klik bahagian yang diabaikan untuk mengawasinya semula. Untuk mengawasi bahagian kecil sahaja, pilih Abaikan semua, kemudian klik bahagian yang hendak diawasi. Semakin sedikit bahagian diawasi, semakin banyak pergerakan di dalamnya dikira.",
       "keyboard": "Dengan papan kekunci, kekunci anak panah bergerak dan Space menghidupkan atau mematikan sesuatu bahagian.",
       "grid": "Bahagian gambar",
       "cell": "Baris {{row}}, lajur {{column}}",
-      "count": "Diawasi: {{count}} daripada {{total}} bahagian",
-      "whole": "Seluruh gambar",
-      "clear": "Kosongkan",
+      "count": "Diabaikan: {{count}} daripada {{total}} bahagian",
+      "whole": "Awasi semua",
+      "clear": "Abaikan semua",
       "noPicture": "Tiada gambar daripada kamera sekarang. Grid tetap meliputi seluruh gambar.",
-      "empty": "Pilih sekurang-kurangnya satu bahagian gambar untuk diawasi.",
-      "off": "Pengesanan gerakan dimatikan untuk kamera ini, jadi kawasan ini tidak digunakan sehingga anda menghidupkannya."
+      "empty": "Biarkan sekurang-kurangnya satu bahagian gambar diawasi.",
+      "off": "Pengesanan pergerakan dimatikan untuk kamera ini, jadi kawasan ini tidak digunakan sehingga anda menghidupkannya."
     },
     "stillRetention": {
       "label": "Simpan video tanpa gerakan",

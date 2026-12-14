@@ -299,7 +299,7 @@ describe('camera settings', () => {
     await open('/camera/cam_1');
     await press('camera-settings-open');
     expect(await screen.findByTestId('camera-settings')).toBeTruthy();
-    expect(count()).toHaveTextContent('144 of 144 parts watched');
+    expect(count()).toHaveTextContent('0 of 144 parts ignored');
 
     await press('sensitivity-up');
     await press('sensitivity-up');
@@ -307,9 +307,9 @@ describe('camera settings', () => {
     expect(screen.getByTestId('sensitivity')).toHaveTextContent('55 of 100');
 
     await press('motion-clear');
-    expect(count()).toHaveTextContent('0 of 144 parts watched');
+    expect(count()).toHaveTextContent('144 of 144 parts ignored');
     await press('camera-settings-save');
-    expect(await screen.findByTestId('motion-area-error')).toHaveTextContent('Choose at least one part of the picture to watch.');
+    expect(await screen.findByTestId('motion-area-error')).toHaveTextContent('Leave at least one part of the picture watched.');
     expect(sent('PUT', '/api/v1/cameras/cam_1')).toHaveLength(0);
 
     // A finger drawn from the first cell to the fourth cell of the second row marks the rectangle between them.
@@ -318,14 +318,14 @@ describe('camera settings', () => {
     await fireEvent(grid, 'responderGrant', { nativeEvent: { locationX: 5, locationY: 5 } });
     await fireEvent(grid, 'responderMove', { nativeEvent: { locationX: 35, locationY: 15 } });
     await fireEvent(grid, 'responderRelease', { nativeEvent: { locationX: 35, locationY: 15 } });
-    expect(count()).toHaveTextContent('8 of 144 parts watched');
+    expect(count()).toHaveTextContent('136 of 144 parts ignored');
     expect(screen.queryByTestId('motion-area-error')).toBeNull();
 
     // Screen readers turn one cell on or off.
     const corner = screen.getByTestId('motion-cell-143');
     expect(corner.props.accessibilityLabel).toBe('Row 9, column 16');
     await fireEvent(corner, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
-    expect(count()).toHaveTextContent('9 of 144 parts watched');
+    expect(count()).toHaveTextContent('135 of 144 parts ignored');
 
     await press('camera-still');
     await press('camera-still-option-24');
@@ -344,7 +344,7 @@ describe('camera settings', () => {
     expect(screen.queryByTestId('motion-grid')).toBeNull();
     expect(screen.getByText('Motion detection is off, so all video is kept.')).toBeTruthy();
     await press('camera-mode-Motion');
-    expect(count()).toHaveTextContent('1 of 144 parts watched');
+    expect(count()).toHaveTextContent('143 of 144 parts ignored');
     await press('motion-whole');
     await press('camera-settings-save');
     await waitFor(() => expect(sent('PUT', '/api/v1/cameras/cam_1')).toHaveLength(1));
