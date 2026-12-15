@@ -53,7 +53,18 @@ namespace Test.Shared
             Check.Equal("GMT-08:00", pacific.Format(TimeZoneStyleEnum.Gmt), "GMT");
             Check.Equal("UTC-08:00", pacific.Format(TimeZoneStyleEnum.Utc), "UTC");
             Check.True(pacific.Format(TimeZoneStyleEnum.GmtNow) == "GMT-08:00" || pacific.Format(TimeZoneStyleEnum.GmtNow) == "GMT-07:00", "offset now");
-            Check.Equal("CET-1CEST,M3.5.0,M10.5.0/3", PosixTimeZone.FromId("Europe/Berlin").Format(TimeZoneStyleEnum.Posix), "Berlin");
+            string berlin = PosixTimeZone.FromId("Europe/Berlin").Format(TimeZoneStyleEnum.Posix);
+            if (OperatingSystem.IsWindows())
+            {
+                // Windows has no zone files, so the short names are made from its long ones ("W. Europe Standard Time").
+                // Cameras use the offsets and the dates of the changes, which must still match.
+                PosixTimeZone? read = PosixTimeZone.Parse(berlin);
+                Check.True(read != null && read.StandardOffset == TimeSpan.FromHours(1) && read.DaylightOffset == TimeSpan.FromHours(2) && read.DaylightStart == "M3.5.0" && read.DaylightEnd == "M10.5.0/3", "Berlin: " + berlin);
+            }
+            else
+            {
+                Check.Equal("CET-1CEST,M3.5.0,M10.5.0/3", berlin, "Berlin");
+            }
             Check.Equal("GMT+05:30", PosixTimeZone.FromId(_Zone).Format(TimeZoneStyleEnum.Gmt), "half hours");
             Check.Equal("STD3", PosixTimeZone.FromId("America/Sao_Paulo").Format(TimeZoneStyleEnum.Posix), "numeric names become letters");
             PosixTimeZone? parsed = PosixTimeZone.Parse("EST5EDT");
