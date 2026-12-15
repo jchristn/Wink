@@ -206,8 +206,11 @@ namespace Wink.Core.Cameras.Devices
 
         private static string Transition(TimeZoneInfo.TransitionTime time)
         {
+            string rule = "M" + time.Month + "." + time.Week + "." + (int)time.DayOfWeek;
+            // 2:00 is the POSIX default, and the zone files leave it out: write it the same way from Windows' own rules.
+            if (time.TimeOfDay.TimeOfDay == TimeSpan.FromHours(2)) return rule;
             string at = time.TimeOfDay.Minute == 0 && time.TimeOfDay.Second == 0 ? time.TimeOfDay.Hour.ToString(CultureInfo.InvariantCulture) : time.TimeOfDay.ToString("H:mm", CultureInfo.InvariantCulture);
-            return "M" + time.Month + "." + time.Week + "." + (int)time.DayOfWeek + "/" + at;
+            return rule + "/" + at;
         }
 
         private static string Abbreviate(string name, string fallback)

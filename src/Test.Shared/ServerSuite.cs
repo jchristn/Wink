@@ -218,7 +218,8 @@ namespace Test.Shared
                 Check.True(!File.Exists(f.Server.Context.Cameras.Storage.Resolve(quiet.FilePath!)) && File.Exists(f.Server.Context.Cameras.Storage.Resolve(recent.FilePath!)), "files");
 
                 TimelineResponse timeline = await f.JsonAsync<TimelineResponse>(HttpMethod.Get, "/api/v1/cameras/" + camera.Id + "/timeline?fromUtc=" + start.AddMinutes(-5).ToString("O") + "&toUtc=" + DateTime.UtcNow.ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
-                Check.True(timeline.Spans.Count == 3 && timeline.Spans[0].StartUtc == beforeMotion.StartUtc, "the timeline shows the gap: " + timeline.Spans.Count + " spans");
+                // The database keeps times to the microsecond or millisecond, and Linux and Windows clocks are finer than that.
+                Check.True(timeline.Spans.Count == 3 && Math.Abs((timeline.Spans[0].StartUtc - beforeMotion.StartUtc).TotalMilliseconds) < 1, "the timeline shows the gap: " + timeline.Spans.Count + " spans");
 
                 OverviewResponse overview = await f.JsonAsync<OverviewResponse>(HttpMethod.Get, "/api/v1/overview", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.True(overview.RecordingBytesPerHour != null && overview.RecordingBytesNeeded != null, "estimate");
