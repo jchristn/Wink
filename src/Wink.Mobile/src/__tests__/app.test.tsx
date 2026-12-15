@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import type { Camera, Clip, NotificationDevice, RelayStatus } from '@dashboard/shared/types';
+import type { Camera, Clip, NotificationDelivery, NotificationDevice, RelayStatus } from '@dashboard/shared/types';
 import i18n from '@/i18n';
 
 const secure = jest.requireMock('expo-secure-store') as { __store: Map<string, string> };
@@ -83,10 +83,12 @@ interface AlertsServer {
   cameraIds: string[];
   relay: RelayStatus;
   channels: { Id: string; Active: boolean }[];
+  /** Changes to the delivery a test alert returns, such as another reason. */
+  test?: Partial<NotificationDelivery>;
 }
 const device = (over: Partial<NotificationDevice>): NotificationDevice => ({
   Id: 'ntd_1', UserId: 'usr_1', UserName: 'admin@wink', Name: 'iPhone', Platform: 'Ios', TokenLastFour: 'ne-1', AppVersion: '0.1.0', Locale: 'en', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: true,
-  QuietStartMinute: null, QuietEndMinute: null, PausedUntilUtc: null, RelayRegistered: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, Active: true, InactiveReason: null, CreatedUtc: iso(NOW), LastUpdateUtc: iso(NOW), ...over,
+  QuietStartMinute: null, QuietEndMinute: null, PausedUntilUtc: null, RelayRegistered: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, LastFailureReason: null, Active: true, InactiveReason: null, CreatedUtc: iso(NOW), LastUpdateUtc: iso(NOW), ...over,
 });
 
 let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; needsNetwork: boolean; overview: Record<string, unknown>; alerts: AlertsServer };
@@ -147,7 +149,7 @@ function answer(call: Call): [number, unknown] {
     return [200, s.alerts.device];
   }
   if (path === '/api/v1/notifications/devices/ntd_1/cameras') return [200, page(s.alerts.cameraIds.map((id) => ({ CameraId: id, CameraName: s.cameras.find((c) => c.Id === id)?.Name })))];
-  if (path === '/api/v1/notifications/devices/ntd_1/test') return [200, { Id: 'ntf_1', EventId: null, CameraId: null, CameraName: null, EventType: 'Test', TargetType: 'Device', TargetId: 'ntd_1', TargetName: 'iPhone', Sender: 'Relay', Outcome: s.alerts.relay.Enabled ? 'Delivered' : 'Skipped', StatusCode: null, Error: null, Attempts: 1, DurationMs: 40, CreatedUtc: iso(NOW) }];
+  if (path === '/api/v1/notifications/devices/ntd_1/test') return [200, { Id: 'ntf_1', EventId: null, CameraId: null, CameraName: null, EventType: 'Test', TargetType: 'Device', TargetId: 'ntd_1', TargetName: 'iPhone', Sender: 'Relay', Outcome: s.alerts.relay.Enabled ? 'Delivered' : 'Skipped', StatusCode: null, Error: s.alerts.relay.Enabled ? null : 'The relay is off. Turn it on in Settings to send alerts to the Wink app.', Reason: s.alerts.relay.Enabled ? null : 'RelayOff', ReasonUntilUtc: null, Attempts: 1, DurationMs: 40, CreatedUtc: iso(NOW), ...s.alerts.test }];
   if (path === '/api/v1/notifications/relay') return [200, s.alerts.relay];
   if (path === '/api/v1/notifications/channels') return [200, page(s.alerts.channels)];
   if (path === '/api/v1/events/heatmap') return [200, heatmapFor(new Date(String(call.query?.get('fromUtc'))).getTime(), Number(call.query?.get('bucketMinutes')))];
@@ -899,7 +901,35 @@ describe('alerts', () => {
     expect(banner.props.accessibilityLabel).toMatch(/1 ntfy or webhook channel\./);
     await press('alerts-test');
     await settle();
-    expect(await screen.findByTestId('alerts-test-result')).toHaveTextContent(/did not go out/);
+    const result = await screen.findByTestId('alerts-test-result');
+    expect(result).toHaveTextContent(/did not go out/);
+    expect(result).toHaveTextContent(/Phone alerts are off for this home/);
+    expect(result).not.toHaveTextContent(/Turn it on in Settings/);
+  });
+
+  it('says why a test alert did not go out in the app language, or shows the server text for a reason it does not know', async () => {
+    allowed();
+    server.alerts.test = { Outcome: 'Failed', StatusCode: 503, Reason: 'HttpStatus', Error: 'The alert did not go through the relay: HTTP 503' };
+    await begin('/alerts');
+    await press('alerts-test');
+    await settle();
+    expect(await screen.findByTestId('alerts-test-result')).toHaveTextContent(/The alert was refused with HTTP 503\./);
+    try {
+      await act(async () => {
+        await i18n.changeLanguage('es');
+      });
+      await settle();
+      expect(await screen.findByTestId('alerts-test-result')).toHaveTextContent(/La alerta fue rechazada con HTTP 503\./);
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('en');
+      });
+    }
+
+    server.alerts.test = { Outcome: 'Failed', StatusCode: null, Reason: 'FromANewerServer', Error: 'Something only a newer server says.' };
+    await press('alerts-test');
+    await settle();
+    await waitFor(() => expect(screen.getByTestId('alerts-test-result')).toHaveTextContent(/Wink could not deliver it\. Something only a newer server says\./));
   });
 });
 

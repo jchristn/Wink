@@ -58,6 +58,8 @@ export const DYNAMIC = {
   'settings.subgroups': ['relay.title', 'relay.help'],
   'alerts.platforms': ['Ios', 'Android'],
   'alerts.outcomes': ['Delivered', 'Failed', 'Gone', 'RateLimited', 'Skipped'],
+  // REASON_KEYS in src/shared/alertReasons.ts; a test keeps the two lists the same.
+  'alerts.reasons': ['Paused', 'QuietHours', 'RelayOff', 'RelayNotRegistered', 'SenderUnavailable', 'TokenUnreadable', 'TokenExpired', 'RelayUnknownPhone', 'RelayRegistrationFailed', 'RelayRefused', 'RelayUnreachable', 'RelayNoAnswer', 'RateLimited', 'HttpStatus', 'HttpError', 'Timeout', 'Unreachable', 'NoTopic', 'NotSent', 'Unexpected'],
   'alerts.eventTypes': ['Motion', 'CameraOffline', 'CameraOnline', 'Test'],
   'alerts.senders': ['Relay', 'Ntfy', 'Webhook'],
   'alerts.status': ['receiving', 'expired', 'inactive', 'relayOff', 'notAtRelay', 'off', 'working', 'failing'],

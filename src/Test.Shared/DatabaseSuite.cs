@@ -400,6 +400,10 @@ namespace Test.Shared
                 Check.Equal(0L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery(), ct).ConfigureAwait(false), "phones table");
                 Check.Equal(0L, await db.NotificationChannels.CountAsync(new NotificationChannelQuery(), ct).ConfigureAwait(false), "channels table");
                 Check.Equal(0L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery(), ct).ConfigureAwait(false), "deliveries table");
+                DateTime until = new DateTime(2026, 12, 15, 7, 0, 0, DateTimeKind.Utc);
+                NotificationDelivery skipped = await db.NotificationDeliveries.CreateAsync(new NotificationDelivery { EventType = NotificationEventTypeEnum.Test, TargetId = "ntd_x", Outcome = NotificationOutcomeEnum.Skipped, Error = "Paused.", Reason = NotificationReasonEnum.Paused, ReasonUntilUtc = until }, ct).ConfigureAwait(false);
+                NotificationDelivery read = (await db.NotificationDeliveries.ReadAsync(skipped.Id, ct).ConfigureAwait(false))!;
+                Check.True(read.Reason == NotificationReasonEnum.Paused && read.ReasonUntilUtc == until, "the upgraded deliveries table keeps the reason");
             }
         }
 
@@ -441,10 +445,10 @@ namespace Test.Shared
                 Check.Equal(6L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { CameraId = b.Id }, ct).ConfigureAwait(false), "one phone chose only A");
                 Check.Equal(4L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { Platform = NotificationPlatformEnum.Ios }, ct).ConfigureAwait(false), "platform");
 
-                await db.NotificationDevices.SetResultAsync(devices[0].Id, false, "boom", when, ct).ConfigureAwait(false);
+                await db.NotificationDevices.SetResultAsync(devices[0].Id, false, "boom", NotificationReasonEnum.RelayRefused, when, ct).ConfigureAwait(false);
                 await db.NotificationDevices.SetInactiveAsync(devices[0].Id, NotificationInactiveReasonEnum.TokenExpired, ct).ConfigureAwait(false);
                 NotificationDevice inactive = (await db.NotificationDevices.ReadAsync(devices[0].Id, ct).ConfigureAwait(false))!;
-                Check.True(!inactive.Active && inactive.InactiveReason == NotificationInactiveReasonEnum.TokenExpired && inactive.LastFailure == "boom" && inactive.LastFailureUtc == when, "result and inactive");
+                Check.True(!inactive.Active && inactive.InactiveReason == NotificationInactiveReasonEnum.TokenExpired && inactive.LastFailure == "boom" && inactive.LastFailureReason == NotificationReasonEnum.RelayRefused && inactive.LastFailureUtc == when, "result and inactive");
                 Check.Equal(6L, await db.NotificationDevices.CountAsync(new NotificationDeviceQuery { Active = true }, ct).ConfigureAwait(false), "active filter");
                 devices[1].RelayDeviceId = "rd_1";
                 await db.NotificationDevices.UpdateAsync(devices[1], ct).ConfigureAwait(false);
@@ -494,15 +498,20 @@ namespace Test.Shared
                 Check.True(read.Topic == "wink" && read.SecretSet && read.SecretLastFour == "abcd" && read.AttachSnapshot && read.CameraCount == 1, "fields");
                 Check.Equal(1L, await db.NotificationChannels.CountAsync(new NotificationChannelQuery { Type = NotificationChannelTypeEnum.Webhook }, ct).ConfigureAwait(false), "type");
                 Check.Equal(1L, await db.NotificationChannels.CountAsync(new NotificationChannelQuery { Active = true, CameraId = a.Id }, ct).ConfigureAwait(false), "active for camera");
-                await db.NotificationChannels.SetResultAsync(hook.Id, true, null, DateTime.UtcNow, ct).ConfigureAwait(false);
+                await db.NotificationChannels.SetResultAsync(hook.Id, true, null, null, DateTime.UtcNow, ct).ConfigureAwait(false);
                 Check.True((await db.NotificationChannels.ReadAsync(hook.Id, ct).ConfigureAwait(false))!.LastDeliveredUtc != null, "result");
+                await db.NotificationChannels.SetResultAsync(ntfy.Id, false, "HTTP 401", NotificationReasonEnum.HttpStatus, DateTime.UtcNow, ct).ConfigureAwait(false);
+                NotificationChannel refused = (await db.NotificationChannels.ReadAsync(ntfy.Id, ct).ConfigureAwait(false))!;
+                Check.True(refused.LastFailure == "HTTP 401" && refused.LastFailureReason == NotificationReasonEnum.HttpStatus && refused.LastFailureUtc != null, "failure and reason");
 
                 DateTime old = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-                await db.NotificationDeliveries.CreateAsync(new NotificationDelivery { EventId = "evt_1", CameraId = a.Id, EventType = NotificationEventTypeEnum.Motion, TargetType = NotificationTargetTypeEnum.Channel, TargetId = ntfy.Id, Sender = NotificationSenderTypeEnum.Ntfy, Outcome = NotificationOutcomeEnum.Failed, StatusCode = 503, Error = "busy", Attempts = 3, DurationMs = 12345, CreatedUtc = old }, ct).ConfigureAwait(false);
+                await db.NotificationDeliveries.CreateAsync(new NotificationDelivery { EventId = "evt_1", CameraId = a.Id, EventType = NotificationEventTypeEnum.Motion, TargetType = NotificationTargetTypeEnum.Channel, TargetId = ntfy.Id, Sender = NotificationSenderTypeEnum.Ntfy, Outcome = NotificationOutcomeEnum.Failed, StatusCode = 503, Error = "busy", Reason = NotificationReasonEnum.QuietHours, ReasonUntilUtc = old.AddHours(7), Attempts = 3, DurationMs = 12345, CreatedUtc = old }, ct).ConfigureAwait(false);
                 await db.NotificationDeliveries.CreateAsync(new NotificationDelivery { EventType = NotificationEventTypeEnum.Test, TargetType = NotificationTargetTypeEnum.Channel, TargetId = hook.Id, Sender = NotificationSenderTypeEnum.Webhook, Outcome = NotificationOutcomeEnum.Delivered, Attempts = 1 }, ct).ConfigureAwait(false);
                 EnumerationResult<NotificationDelivery> failed = await db.NotificationDeliveries.EnumerateAsync(new NotificationDeliveryQuery { Outcome = NotificationOutcomeEnum.Failed }, ct).ConfigureAwait(false);
                 NotificationDelivery row = failed.Objects.Single();
                 Check.True(row.StatusCode == 503 && row.Attempts == 3 && row.DurationMs == 12345 && row.EventId == "evt_1" && row.Sender == NotificationSenderTypeEnum.Ntfy, "delivery fields");
+                Check.True(row.Reason == NotificationReasonEnum.QuietHours && row.ReasonUntilUtc == old.AddHours(7), "delivery reason");
+                Check.True(failed.Objects.Concat((await db.NotificationDeliveries.EnumerateAsync(new NotificationDeliveryQuery { Outcome = NotificationOutcomeEnum.Delivered }, ct).ConfigureAwait(false)).Objects).Count(d => d.Reason == null && d.ReasonUntilUtc == null) == 1, "a delivered alert has no reason");
                 Check.Equal(1L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery { CameraId = a.Id }, ct).ConfigureAwait(false), "camera filter");
                 Check.Equal(1L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery { EventType = NotificationEventTypeEnum.Test }, ct).ConfigureAwait(false), "event type filter");
                 Check.Equal(1L, await db.NotificationDeliveries.CountAsync(new NotificationDeliveryQuery { CreatedAfterUtc = old.AddDays(1) }, ct).ConfigureAwait(false), "created filter");

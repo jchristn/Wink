@@ -1,4 +1,7 @@
-// Helpers for the Alerts pages: quiet hours, pauses, the status of a phone, and the values a channel form makes up.
+// Helpers for the Alerts pages: quiet hours, pauses, the status of a phone, why an alert did not arrive, and the values a
+// channel form makes up.
+import { reasonText } from '../shared/alertReasons';
+import { formatDateTime } from '../i18n/formatters';
 
 export const PLATFORMS = ['Ios', 'Android'];
 export const OUTCOMES = ['Delivered', 'Failed', 'Gone', 'RateLimited', 'Skipped'];
@@ -61,6 +64,45 @@ export function pauseUntil(choice, current = null, now = new Date()) {
     default:
       return null;
   }
+}
+
+/** A time zone this browser can format in, such as America/Los_Angeles, or undefined for the browser's own. */
+export function knownZone(zone) {
+  if (!zone || typeof zone !== 'string') return undefined;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+    return zone;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The household time zone from the settings response, or undefined when it is not set or not known here. */
+export function householdZone(settings) {
+  return knownZone(settings && settings.Settings && settings.Settings.Cameras && settings.Settings.Cameras.TimeZone);
+}
+
+/**
+ * Why an alert did not arrive, in this language: `reason` and `untilUtc` as the server sent them, with the end of a pause
+ * or of quiet hours in the household time zone `zone`. Falls back to `error`, the English detail, for a reason this
+ * dashboard does not know, and to '' when there is neither.
+ */
+export function describeReason(t, locale, { reason, untilUtc = null, statusCode = null, error = null }, zone) {
+  const text = reasonText(reason, untilUtc, statusCode, (d) => formatDateTime(d, locale, { dateStyle: 'short', timeStyle: 'short', timeZone: knownZone(zone) }));
+  if (text) return t('alerts.reasons.' + text.key, text.values);
+  return error || '';
+}
+
+/** Why a delivery did not arrive. */
+export function deliveryReason(t, locale, delivery, zone) {
+  if (!delivery) return '';
+  return describeReason(t, locale, { reason: delivery.Reason, untilUtc: delivery.ReasonUntilUtc, statusCode: delivery.StatusCode, error: delivery.Error }, zone);
+}
+
+/** Why the last alert to a phone or channel failed. */
+export function lastFailureReason(t, locale, target) {
+  if (!target) return '';
+  return describeReason(t, locale, { reason: target.LastFailureReason, error: target.LastFailure });
 }
 
 /** True when a pause is still running. */

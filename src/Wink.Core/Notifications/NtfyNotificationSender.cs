@@ -61,7 +61,7 @@ namespace Wink.Core.Notifications
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
             if (target == null) throw new ArgumentNullException(nameof(target));
-            if (target.Channel == null || String.IsNullOrWhiteSpace(target.Channel.Topic)) return NotificationSendResult.Failed("The channel has no ntfy topic.", null, false);
+            if (target.Channel == null || String.IsNullOrWhiteSpace(target.Channel.Topic)) return NotificationSendResult.Failed(NotificationReasonEnum.NoTopic, "The channel has no ntfy topic.", null, false);
 
             string root = target.Channel.Url.TrimEnd('/');
             string topic = target.Channel.Topic!;

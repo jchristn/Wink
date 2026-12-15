@@ -204,7 +204,9 @@ server registers the token with the relay too, and `RelayRegistered` becomes `tr
 `PUT /api/v1/notifications/devices/{id}` changes `Name`, `AllCameras`, `CameraIds`, `MotionAlerts`, `OfflineAlerts`,
 `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, and `Locale`. Quiet hours are minutes after midnight in the
 household time zone (`Cameras.TimeZone`), 0 to 1439. Set both or neither. A start later than the end runs past midnight, so
-1320 and 420 mean 22:00 to 07:00. `CameraIds` or `Locale` left out keeps what is there.
+1320 and 420 mean 22:00 to 07:00. `Locale` left out keeps what is there. With `AllCameras` false, `CameraIds` must list
+at least one camera, because a phone with no cameras could never get an alert; the server answers `400` otherwise. With
+`AllCameras` true, `CameraIds` left out keeps the list. Channels follow the same rule when they are created or changed.
 
 `DELETE /api/v1/notifications/devices/{id}` removes the phone here and asks the relay to forget it. The app calls it when
 someone signs out. A phone whose token Apple or Google no longer accepts turns inactive by itself, with `InactiveReason`
@@ -220,6 +222,36 @@ whether it arrived:
 | `Gone` | The phone's push token no longer works. |
 | `RateLimited` | Too many alerts in a short time. |
 | `Skipped` | Not sent, for example because of quiet hours, a pause, or the relay being off. `Error` says why. |
+
+A delivery that did not arrive says why twice. `Error` is English detail for logs and people reading the API. `Reason` is
+a fixed word for apps, which show it in the person's language, and falls back to `Error` for a word they do not know. A
+delivered alert has neither. `ReasonUntilUtc` is the end of the pause or of the quiet hours for `Paused` and
+`QuietHours`, and `StatusCode` the HTTP status for `HttpStatus`. A phone and a channel keep the reason of their last
+failure in `LastFailureReason`, beside `LastFailure`.
+
+| Reason | Meaning |
+|---|---|
+| `Paused` | The phone's alerts are paused until `ReasonUntilUtc`. |
+| `QuietHours` | The phone is in its quiet hours until `ReasonUntilUtc`. |
+| `RelayOff` | The relay is off in the settings, so phones get no alerts. |
+| `RelayNotRegistered` | This server is not registered with the relay. |
+| `SenderUnavailable` | This build of Wink cannot send this kind of alert. |
+| `TokenUnreadable` | The phone's push token cannot be decrypted. The app registers it again when it opens. |
+| `TokenExpired` | Apple or Google no longer accept the push token. The app registers again when it opens. |
+| `RelayUnknownPhone` | The relay does not know the phone. The app registers again when it opens. |
+| `RelayRegistrationFailed` | The relay could not register the phone. |
+| `RelayRefused` | The relay refused the alert or could not send it. |
+| `RelayUnreachable` | The relay could not be reached. |
+| `RelayNoAnswer` | The relay answered without a result for the phone. |
+| `RateLimited` | The relay, ntfy, or the webhook asked for fewer alerts. |
+| `HttpStatus` | ntfy or the webhook answered with an HTTP error, in `StatusCode`. |
+| `Timeout` | No answer within `Notifications.SendTimeoutMs`. |
+| `Unreachable` | ntfy or the webhook could not be reached. |
+| `NoTopic` | The ntfy channel has no topic. |
+| `NotSent` | The alert was not sent, for example because the server was stopping. |
+| `Unexpected` | Something else went wrong. `Error` has the detail. |
+
+Wink may add reasons later, so treat an unknown one like `Unexpected`.
 
 ### The relay
 
@@ -1434,9 +1466,9 @@ Register this phone for alerts. Called by the Wink app after sign-in and wheneve
 | `AppVersion` | string |
 | `Locale` | string |
 
-Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
 
-Returns `201` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `201` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -1454,7 +1486,7 @@ List devices. Returns one page.
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -1464,7 +1496,7 @@ List devices with a query in the body. Returns one page. Takes the same filters 
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -1480,13 +1512,13 @@ List channels. Returns one page.
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
 ### `POST /api/v1/notifications/channels`
 
-Create a channel. An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret. It is encrypted and never returned.
+Create a channel. An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret, and a webhook may have none. It is encrypted and never returned. With AllCameras false, CameraIds must list at least one camera.
 
 | Body field | Type |
 |---|---|
@@ -1501,7 +1533,7 @@ Create a channel. An ntfy topic or a webhook. Secret is the ntfy access token or
 | `AttachSnapshot` | boolean |
 | `Active` | boolean |
 
-Returns `201` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `201` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -1511,7 +1543,7 @@ List channels with a query in the body. Returns one page. Takes the same filters
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`.
 
@@ -1529,7 +1561,7 @@ List deliveries. Returns one page.
 
 Also takes the [paging parameters](#lists).
 
-Returns `200` and a [page](#lists) of records with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Reason`, `ReasonUntilUtc`, `Attempts`, `DurationMs`, `CreatedUtc`.
 
 Errors: `400`.
 
@@ -1539,7 +1571,7 @@ List deliveries with a query in the body. Returns one page. Takes the same filte
 
 Body: the query parameters of the `GET` route, with their names in PascalCase.
 
-Returns `200` and a [page](#lists) of records with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+Returns `200` and a [page](#lists) of records with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Reason`, `ReasonUntilUtc`, `Attempts`, `DurationMs`, `CreatedUtc`.
 
 Errors: `400`.
 
@@ -1569,13 +1601,13 @@ Errors: `502`.
 
 Get a phone. Returns one record.
 
-Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `404`.
 
 ### `PUT /api/v1/notifications/devices/{id}`
 
-Change a phone. Name, cameras, motion and offline switches, quiet hours, pause, and language. CameraIds left out or null keeps the current list, and Locale left out keeps the current language.
+Change a phone. Name, cameras, motion and offline switches, quiet hours, pause, and language. With AllCameras false, CameraIds must list at least one camera; with AllCameras true, CameraIds left out or null keeps the current list. Locale left out keeps the current language.
 
 | Body field | Type |
 |---|---|
@@ -1588,7 +1620,7 @@ Change a phone. Name, cameras, motion and offline switches, quiet hours, pause, 
 | `QuietEndMinute` | integer |
 | `PausedUntilUtc` | date-time |
 
-Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `UserId`, `UserName`, `Name`, `Platform`, `TokenLastFour`, `AppVersion`, `Locale`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `QuietStartMinute`, `QuietEndMinute`, `PausedUntilUtc`, `RelayRegistered`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `Active`, `InactiveReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`, `404`.
 
@@ -1602,9 +1634,9 @@ Errors: `404`.
 
 ### `POST /api/v1/notifications/devices/{id}/test`
 
-Send a test alert to a phone. Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived.
+Send a test alert to a phone. Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived, and when it did not, why: Reason for apps and Error in English.
 
-Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Reason`, `ReasonUntilUtc`, `Attempts`, `DurationMs`, `CreatedUtc`.
 
 Errors: `404`.
 
@@ -1632,13 +1664,13 @@ Errors: `404`.
 
 Get a channel. Returns one record.
 
-Returns `200` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `404`.
 
 ### `PUT /api/v1/notifications/channels/{id}`
 
-Change a channel. Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. CameraIds left out or null keeps the current list.
+Change a channel. Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. With AllCameras false, CameraIds must list at least one camera; with AllCameras true, CameraIds left out or null keeps the current list.
 
 | Body field | Type |
 |---|---|
@@ -1653,7 +1685,7 @@ Change a channel. Replaces everything except Secret and CameraIds. Secret left o
 | `AttachSnapshot` | boolean |
 | `Active` | boolean |
 
-Returns `200` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `CreatedUtc`, `LastUpdateUtc`.
+Returns `200` with `Id`, `Name`, `Type`, `Url`, `Topic`, `SecretSet`, `SecretLastFour`, `AllCameras`, `CameraCount`, `MotionAlerts`, `OfflineAlerts`, `AttachSnapshot`, `Active`, `LastDeliveredUtc`, `LastFailureUtc`, `LastFailure`, `LastFailureReason`, `CreatedUtc`, `LastUpdateUtc`.
 
 Errors: `400`, `404`.
 
@@ -1667,9 +1699,9 @@ Errors: `404`.
 
 ### `POST /api/v1/notifications/channels/{id}/test`
 
-Send a test alert to a channel. Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived.
+Send a test alert to a channel. Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived, and when it did not, why: Reason for apps and Error in English.
 
-Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Reason`, `ReasonUntilUtc`, `Attempts`, `DurationMs`, `CreatedUtc`.
 
 Errors: `404`.
 
@@ -1697,6 +1729,6 @@ Errors: `404`.
 
 Get a delivery. Returns one record.
 
-Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Attempts`, `DurationMs`, `CreatedUtc`.
+Returns `200` with `Id`, `EventId`, `CameraId`, `CameraName`, `EventType`, `TargetType`, `TargetId`, `TargetName`, `Sender`, `Outcome`, `StatusCode`, `Error`, `Reason`, `ReasonUntilUtc`, `Attempts`, `DurationMs`, `CreatedUtc`.
 
 Errors: `404`.

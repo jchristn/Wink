@@ -54,8 +54,11 @@ namespace Test.Shared
             Check.True(QuietHours.IsQuiet(60, 120, day.AddMinutes(90), utc), "inside a range in one day");
             Check.True(!QuietHours.IsQuiet(null, 120, day.AddMinutes(90), utc), "half set");
             Check.True(!QuietHours.IsQuiet(60, 60, day.AddMinutes(60), utc), "empty range");
+            Check.Equal(day.AddDays(1).AddHours(7), QuietHours.EndUtc(420, day.AddHours(23), utc), "22:00 to 07:00 seen at 23:00 ends the next morning");
+            Check.Equal(day.AddHours(7), QuietHours.EndUtc(420, day.AddHours(3), utc), "seen at 03:00 ends the same morning");
             TimeZoneInfo zone = QuietHours.Zone("Asia/Tokyo");
             Check.True(QuietHours.IsQuiet(1320, 420, day.AddHours(14), zone), "23:00 in Tokyo is 14:00 UTC");
+            Check.Equal(day.AddHours(22), QuietHours.EndUtc(420, day.AddHours(14), zone), "07:00 in Tokyo is 22:00 UTC the day before");
             Check.Equal(TimeZoneInfo.Local, QuietHours.Zone("Not/AZone"), "unknown zone");
             return Task.CompletedTask;
         }
@@ -150,9 +153,11 @@ namespace Test.Shared
                 await h.FlushAsync(ct).ConfigureAwait(false);
                 Check.True(h.Relay.Targets.Select(t => t.Id).SequenceEqual(new string[] { awake.Id }), "only the awake phone");
                 NotificationDelivery q = (await h.DeliveriesAsync(quiet.Id, ct).ConfigureAwait(false)).Single();
-                Check.True(q.Outcome == NotificationOutcomeEnum.Skipped && q.Error == "Quiet hours." && q.Attempts == 0, "quiet skipped");
+                Check.True(q.Outcome == NotificationOutcomeEnum.Skipped && q.Error!.StartsWith("Quiet hours", StringComparison.Ordinal) && q.Attempts == 0, "quiet skipped");
+                Check.True(q.Reason == NotificationReasonEnum.QuietHours && q.ReasonUntilUtc != null && q.ReasonUntilUtc.Value > now && q.ReasonUntilUtc.Value <= now.AddMinutes(11), "quiet reason and end: " + q.ReasonUntilUtc);
                 NotificationDelivery p = (await h.DeliveriesAsync(paused.Id, ct).ConfigureAwait(false)).Single();
                 Check.True(p.Outcome == NotificationOutcomeEnum.Skipped && p.Error!.StartsWith("Paused", StringComparison.Ordinal), "paused skipped");
+                Check.True(p.Reason == NotificationReasonEnum.Paused && p.ReasonUntilUtc != null && Math.Abs((p.ReasonUntilUtc.Value - paused.PausedUntilUtc!.Value).TotalSeconds) < 1, "paused reason and end");
                 NotificationDevice read = (await h.Database.NotificationDevices.ReadAsync(quiet.Id, ct).ConfigureAwait(false))!;
                 Check.True(read.LastDeliveredUtc == null && read.LastFailureUtc == null, "a skip is neither a delivery nor a failure");
             }
@@ -167,7 +172,7 @@ namespace Test.Shared
                 h.Service.Enqueue(a, await h.EventAsync(a, CameraEventTypeEnum.Motion, ct).ConfigureAwait(false));
                 await h.FlushAsync(ct).ConfigureAwait(false);
                 NotificationDelivery off = (await h.DeliveriesAsync(phone.Id, ct).ConfigureAwait(false)).Single();
-                Check.True(off.Outcome == NotificationOutcomeEnum.Skipped && off.Sender == NotificationSenderTypeEnum.Relay && off.Error!.Contains("relay is off"), "relay off");
+                Check.True(off.Outcome == NotificationOutcomeEnum.Skipped && off.Sender == NotificationSenderTypeEnum.Relay && off.Error!.Contains("relay is off") && off.Reason == NotificationReasonEnum.RelayOff && off.ReasonUntilUtc == null, "relay off");
                 Check.Equal(0, h.Relay.Targets.Count, "nothing sent");
             }
 
@@ -176,7 +181,7 @@ namespace Test.Shared
                 Camera a = await h.CameraAsync("A", ct).ConfigureAwait(false);
                 NotificationDevice phone = await h.DeviceAsync("phone", ct).ConfigureAwait(false);
                 NotificationDelivery? test = await h.Service.SendTestAsync(NotificationTargetTypeEnum.Device, phone.Id, ct).ConfigureAwait(false);
-                Check.True(test != null && test.Outcome == NotificationOutcomeEnum.Skipped && test.Error == "The relay is not available in this build.", "no relay sender in the build");
+                Check.True(test != null && test.Outcome == NotificationOutcomeEnum.Skipped && test.Error == "The relay is not available in this build." && test.Reason == NotificationReasonEnum.SenderUnavailable, "no relay sender in the build");
             }
         }
 
@@ -187,19 +192,19 @@ namespace Test.Shared
                 Camera a = await h.CameraAsync("A", ct).ConfigureAwait(false);
                 NotificationDevice phone = await h.DeviceAsync("phone", ct).ConfigureAwait(false);
 
-                h.Relay.Answer(NotificationSendResult.Failed("busy", 503, true), NotificationSendResult.Failed("busy", 503, true));
+                h.Relay.Answer(NotificationSendResult.Failed(NotificationReasonEnum.HttpStatus, "busy", 503, true), NotificationSendResult.Failed(NotificationReasonEnum.HttpStatus, "busy", 503, true));
                 await h.Service.SendTestAsync(NotificationTargetTypeEnum.Device, phone.Id, ct).ConfigureAwait(false);
                 NotificationDelivery retried = (await h.DeliveriesAsync(phone.Id, ct).ConfigureAwait(false)).Single();
-                Check.True(retried.Outcome == NotificationOutcomeEnum.Delivered && retried.Attempts == 3 && retried.Error == null, "delivered on the third attempt");
+                Check.True(retried.Outcome == NotificationOutcomeEnum.Delivered && retried.Attempts == 3 && retried.Error == null && retried.Reason == null, "delivered on the third attempt");
 
                 h.Clear();
-                h.Relay.Answer(NotificationSendResult.Failed("bad", 400, false));
+                h.Relay.Answer(NotificationSendResult.Failed(NotificationReasonEnum.HttpStatus, "bad", 400, false));
                 NotificationDelivery permanent = (await h.Service.SendTestAsync(NotificationTargetTypeEnum.Device, phone.Id, ct).ConfigureAwait(false))!;
-                Check.True(permanent.Outcome == NotificationOutcomeEnum.Failed && permanent.Attempts == 1 && permanent.StatusCode == 400, "not retried");
+                Check.True(permanent.Outcome == NotificationOutcomeEnum.Failed && permanent.Attempts == 1 && permanent.StatusCode == 400 && permanent.Reason == NotificationReasonEnum.HttpStatus, "not retried");
                 NotificationDevice failed = (await h.Database.NotificationDevices.ReadAsync(phone.Id, ct).ConfigureAwait(false))!;
-                Check.True(failed.LastFailure == "bad" && failed.LastFailureUtc != null, "failure stored");
+                Check.True(failed.LastFailure == "bad" && failed.LastFailureReason == NotificationReasonEnum.HttpStatus && failed.LastFailureUtc != null, "failure stored");
 
-                h.Relay.Answer(NotificationSendResult.Failed("x", 503, true), NotificationSendResult.Failed("x", 503, true), NotificationSendResult.Failed("x", 503, true));
+                h.Relay.Answer(NotificationSendResult.Failed(NotificationReasonEnum.HttpStatus, "x", 503, true), NotificationSendResult.Failed(NotificationReasonEnum.HttpStatus, "x", 503, true), NotificationSendResult.Failed(NotificationReasonEnum.HttpStatus, "x", 503, true));
                 NotificationDelivery exhausted = (await h.Service.SendTestAsync(NotificationTargetTypeEnum.Device, phone.Id, ct).ConfigureAwait(false))!;
                 Check.True(exhausted.Outcome == NotificationOutcomeEnum.Failed && exhausted.Attempts == 3, "gives up after MaxAttempts");
 
@@ -207,7 +212,7 @@ namespace Test.Shared
                 h.Service.Enqueue(a, await h.EventAsync(a, CameraEventTypeEnum.Motion, ct).ConfigureAwait(false));
                 await h.FlushAsync(ct).ConfigureAwait(false);
                 NotificationDevice gone = (await h.Database.NotificationDevices.ReadAsync(phone.Id, ct).ConfigureAwait(false))!;
-                Check.True(!gone.Active && gone.InactiveReason == NotificationInactiveReasonEnum.TokenExpired, "phone turned off");
+                Check.True(!gone.Active && gone.InactiveReason == NotificationInactiveReasonEnum.TokenExpired && gone.LastFailureReason == NotificationReasonEnum.TokenExpired, "phone turned off, with the reason picked from the outcome");
 
                 int before = h.Relay.Targets.Count;
                 h.Service.ResetCooldowns();

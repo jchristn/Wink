@@ -155,6 +155,11 @@ namespace Wink.Core.Models
         public string? LastFailure { get; set; } = null;
 
         /// <summary>
+        /// Why the last alert failed, for apps to show in the person's language. LastFailure is the English detail.
+        /// </summary>
+        public NotificationReasonEnum? LastFailureReason { get; set; } = null;
+
+        /// <summary>
         /// Whether it gets alerts.
         /// </summary>
         public bool Active { get; set; } = true;

@@ -1390,6 +1390,28 @@
       "RateLimited": "Too many",
       "Skipped": "Skipped"
     },
+    "reasons": {
+      "Paused": "Paused until {{time}}.",
+      "QuietHours": "Quiet hours until {{time}}.",
+      "RelayOff": "The relay is off. Turn it on in Settings to send alerts to the Wink app.",
+      "RelayNotRegistered": "This server is not registered with the relay. Register it in Settings, under Alerts.",
+      "SenderUnavailable": "This copy of Wink cannot send this kind of alert.",
+      "TokenUnreadable": "The phone's push token cannot be read. Open the Wink app on the phone to register it again.",
+      "TokenExpired": "Apple or Google no longer accept this phone's push token. The app registers again when it opens.",
+      "RelayUnknownPhone": "The relay does not know this phone. The app registers again when it opens.",
+      "RelayRegistrationFailed": "The relay could not register this phone.",
+      "RelayRefused": "The relay could not send the alert.",
+      "RelayUnreachable": "The relay could not be reached.",
+      "RelayNoAnswer": "The relay did not answer for this phone.",
+      "RateLimited": "Too many alerts in a short time.",
+      "HttpStatus": "The receiver answered with HTTP {{status}}.",
+      "HttpError": "The receiver refused the alert.",
+      "Timeout": "No answer in time.",
+      "Unreachable": "The receiver could not be reached.",
+      "NoTopic": "The channel has no ntfy topic.",
+      "NotSent": "The alert was not sent.",
+      "Unexpected": "Something went wrong while sending the alert."
+    },
     "eventTypes": {
       "Motion": "Motion",
       "CameraOffline": "Camera offline",

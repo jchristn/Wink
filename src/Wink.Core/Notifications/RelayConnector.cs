@@ -479,15 +479,33 @@ namespace Wink.Core.Notifications
         {
             if (String.IsNullOrEmpty(deviceId) || error == null) return;
             string message = "The relay could not register this phone: " + Describe(error);
+            NotificationReasonEnum reason = Reason(error, NotificationReasonEnum.RelayRegistrationFailed);
             _Logging.Warn(_Header + "could not register phone " + deviceId + ": " + Describe(error));
             try
             {
-                await _Database.NotificationDevices.SetResultAsync(deviceId, false, message, DateTime.UtcNow, token).ConfigureAwait(false);
+                await _Database.NotificationDevices.SetResultAsync(deviceId, false, message, reason, DateTime.UtcNow, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (!(ex is OperationCanceledException && token.IsCancellationRequested))
             {
                 _Logging.Warn(_Header + "could not store the failure of phone " + deviceId + ": " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// The reason to show for a relay error: RateLimited for HTTP 429, RelayUnreachable when the relay did not answer,
+        /// Timeout for a timeout, and otherwise the fallback.
+        /// </summary>
+        /// <param name="error">Error.</param>
+        /// <param name="fallback">Reason for any other error.</param>
+        /// <returns>Reason.</returns>
+        public static NotificationReasonEnum Reason(Exception error, NotificationReasonEnum fallback)
+        {
+            if (error is TimeoutException) return NotificationReasonEnum.Timeout;
+            RelayException? relay = error as RelayException;
+            if (relay == null) return fallback;
+            if (relay.StatusCode == 429) return NotificationReasonEnum.RateLimited;
+            if (relay.StatusCode == 0) return NotificationReasonEnum.RelayUnreachable;
+            return fallback;
         }
 
         /// <summary>

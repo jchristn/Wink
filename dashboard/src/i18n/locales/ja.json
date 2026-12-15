@@ -1376,6 +1376,28 @@
       "RateLimited": "送信過多",
       "Skipped": "スキップ"
     },
+    "reasons": {
+      "Paused": "{{time}} まで一時停止中です。",
+      "QuietHours": "{{time}} までおやすみ時間です。",
+      "RelayOff": "リレーがオフです。Wink アプリに通知を送るには「設定」でオンにしてください。",
+      "RelayNotRegistered": "このサーバーはリレーに登録されていません。「設定」の「通知」で登録してください。",
+      "SenderUnavailable": "このバージョンの Wink はこの種類の通知を送れません。",
+      "TokenUnreadable": "スマートフォンのプッシュトークンを読み取れません。スマートフォンで Wink アプリを開くと登録し直します。",
+      "TokenExpired": "Apple または Google がこのスマートフォンのプッシュトークンを受け付けなくなりました。アプリを開くと登録し直します。",
+      "RelayUnknownPhone": "リレーはこのスマートフォンを認識していません。アプリを開くと登録し直します。",
+      "RelayRegistrationFailed": "リレーはこのスマートフォンを登録できませんでした。",
+      "RelayRefused": "リレーは通知を送れませんでした。",
+      "RelayUnreachable": "リレーに接続できません。",
+      "RelayNoAnswer": "リレーはこのスマートフォンについて応答しませんでした。",
+      "RateLimited": "短時間に通知が多すぎます。",
+      "HttpStatus": "受信側が HTTP {{status}} を返しました。",
+      "HttpError": "受信側が通知を拒否しました。",
+      "Timeout": "時間内に応答がありませんでした。",
+      "Unreachable": "受信側に接続できません。",
+      "NoTopic": "チャンネルに ntfy トピックがありません。",
+      "NotSent": "通知は送信されませんでした。",
+      "Unexpected": "通知の送信中に問題が発生しました。"
+    },
     "eventTypes": {
       "Motion": "動き",
       "CameraOffline": "カメラがオフライン",

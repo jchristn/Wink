@@ -55,14 +55,14 @@ namespace Wink.Server.Routes
         {
             RegisterRead(routes, RequestTypeEnum.Authenticated);
             routes.Add(HttpMethod.POST, BasePath, RequestTypeEnum.Authenticated, CreateAsync,
-                Describe("createChannel", "Create a channel", "An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret. It is encrypted and never returned.", typeof(NotificationChannelSaveRequest), 201, typeof(NotificationChannel)));
+                Describe("createChannel", "Create a channel", "An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret, and a webhook may have none. It is encrypted and never returned. With AllCameras false, CameraIds must list at least one camera.", typeof(NotificationChannelSaveRequest), 201, typeof(NotificationChannel)));
             routes.Add(HttpMethod.PUT, BasePath + "/{id}", RequestTypeEnum.Authenticated, UpdateAsync,
-                Describe("updateChannel", "Change a channel", "Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. CameraIds left out or null keeps the current list.", typeof(NotificationChannelSaveRequest), 200, typeof(NotificationChannel))
+                Describe("updateChannel", "Change a channel", "Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. With AllCameras false, CameraIds must list at least one camera; with AllCameras true, CameraIds left out or null keeps the current list.", typeof(NotificationChannelSaveRequest), 200, typeof(NotificationChannel))
                     .WithResponse(404, RouteRegistrar.Error("Not found.")));
             routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync,
                 DescribeDelete("Deletes the channel with its secret and camera list."));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/test", RequestTypeEnum.Authenticated, TestAsync,
-                RouteRegistrar.Meta("testChannel", "Send a test alert to a channel", Tag, "Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived.")
+                RouteRegistrar.Meta("testChannel", "Send a test alert to a channel", Tag, "Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived, and when it did not, why: Reason for apps and Error in English.")
                     .WithResponse(200, RouteRegistrar.Json("Delivery.", typeof(NotificationDelivery)))
                     .WithResponse(404, RouteRegistrar.Error("Not found.")));
             routes.Add(HttpMethod.GET, BasePath + "/{id}/cameras", RequestTypeEnum.Authenticated, context => CamerasAsync(context, QueryBinder.Bind<EnumerationQuery>(context)),

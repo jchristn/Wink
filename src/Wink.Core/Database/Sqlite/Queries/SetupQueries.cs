@@ -111,7 +111,7 @@ namespace Wink.Core.Database.Sqlite.Queries
                     + "platform TEXT NOT NULL, pushtokenencrypted TEXT NULL, pushtokenhash TEXT NOT NULL, tokenlastfour TEXT NULL, appversion TEXT "
                     + "NULL, locale TEXT NULL, allcameras INTEGER NOT NULL, motionalerts INTEGER NOT NULL, offlinealerts INTEGER NOT NULL, "
                     + "quietstartminute INTEGER NULL, quietendminute INTEGER NULL, pauseduntilutc TEXT NULL, relaydeviceid TEXT NULL, "
-                    + "lastdeliveredutc TEXT NULL, lastfailureutc TEXT NULL, lastfailure TEXT NULL, active INTEGER NOT NULL, inactivereason TEXT "
+                    + "lastdeliveredutc TEXT NULL, lastfailureutc TEXT NULL, lastfailure TEXT NULL, lastfailurereason TEXT NULL, active INTEGER NOT NULL, inactivereason TEXT "
                     + "NULL, createdutc TEXT NOT NULL, lastupdateutc TEXT NOT NULL)",
                     "CREATE UNIQUE INDEX IF NOT EXISTS uq_notificationdevices_pushtokenhash ON notificationdevices (pushtokenhash)",
                     "CREATE INDEX IF NOT EXISTS idx_notificationdevices_userid ON notificationdevices (userid)",
@@ -123,7 +123,7 @@ namespace Wink.Core.Database.Sqlite.Queries
                     "CREATE TABLE IF NOT EXISTS notificationchannels (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, url "
                     + "TEXT NOT NULL, topic TEXT NULL, secretencrypted TEXT NULL, secretlastfour TEXT NULL, allcameras INTEGER NOT NULL, motionalerts"
                     + " INTEGER NOT NULL, offlinealerts INTEGER NOT NULL, attachsnapshot INTEGER NOT NULL, lastdeliveredutc TEXT NULL, lastfailureutc"
-                    + " TEXT NULL, lastfailure TEXT NULL, active INTEGER NOT NULL, createdutc TEXT NOT NULL, lastupdateutc TEXT NOT NULL)",
+                    + " TEXT NULL, lastfailure TEXT NULL, lastfailurereason TEXT NULL, active INTEGER NOT NULL, createdutc TEXT NOT NULL, lastupdateutc TEXT NOT NULL)",
                     "CREATE INDEX IF NOT EXISTS idx_notificationchannels_name ON notificationchannels (name)",
                     "CREATE INDEX IF NOT EXISTS idx_notificationchannels_createdutc ON notificationchannels (createdutc)",
                     "CREATE TABLE IF NOT EXISTS notificationchannelcameras (channelid TEXT NOT NULL, cameraid TEXT NOT NULL, PRIMARY KEY "
@@ -131,7 +131,7 @@ namespace Wink.Core.Database.Sqlite.Queries
                     "CREATE INDEX IF NOT EXISTS idx_notificationchannelcameras_cameraid ON notificationchannelcameras (cameraid)",
                     "CREATE TABLE IF NOT EXISTS notificationdeliveries (id TEXT NOT NULL PRIMARY KEY, eventid TEXT NULL, cameraid TEXT NULL, "
                     + "eventtype TEXT NOT NULL, targettype TEXT NOT NULL, targetid TEXT NOT NULL, sender TEXT NOT NULL, outcome TEXT NOT NULL, "
-                    + "statuscode INTEGER NULL, error TEXT NULL, attempts INTEGER NOT NULL, durationms INTEGER NOT NULL, createdutc TEXT NOT NULL, "
+                    + "statuscode INTEGER NULL, error TEXT NULL, reason TEXT NULL, reasonuntilutc TEXT NULL, attempts INTEGER NOT NULL, durationms INTEGER NOT NULL, createdutc TEXT NOT NULL, "
                     + "lastupdateutc TEXT NOT NULL)",
                     "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_createdutc ON notificationdeliveries (createdutc)",
                     "CREATE INDEX IF NOT EXISTS idx_notificationdeliveries_eventid ON notificationdeliveries (eventid)",

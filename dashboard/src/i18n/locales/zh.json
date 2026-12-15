@@ -1376,6 +1376,28 @@
       "RateLimited": "过于频繁",
       "Skipped": "已跳过"
     },
+    "reasons": {
+      "Paused": "暂停至 {{time}}。",
+      "QuietHours": "免打扰时段至 {{time}}。",
+      "RelayOff": "中继已关闭。在“设置”中打开它，才能向 Wink 应用发送提醒。",
+      "RelayNotRegistered": "此服务器尚未注册到中继。请在“设置”的“提醒”中注册。",
+      "SenderUnavailable": "此版本的 Wink 无法发送这类提醒。",
+      "TokenUnreadable": "无法读取手机的推送令牌。在手机上打开 Wink 应用即可重新注册。",
+      "TokenExpired": "Apple 或 Google 不再接受这台手机的推送令牌。应用下次打开时会重新注册。",
+      "RelayUnknownPhone": "中继不认识这台手机。应用下次打开时会重新注册。",
+      "RelayRegistrationFailed": "中继无法注册这台手机。",
+      "RelayRefused": "中继无法发送这条提醒。",
+      "RelayUnreachable": "无法连接中继。",
+      "RelayNoAnswer": "中继没有对这台手机作出回应。",
+      "RateLimited": "短时间内提醒太多。",
+      "HttpStatus": "接收方返回了 HTTP {{status}}。",
+      "HttpError": "接收方拒绝了这条提醒。",
+      "Timeout": "未能及时收到回应。",
+      "Unreachable": "无法连接接收方。",
+      "NoTopic": "该渠道没有 ntfy 主题。",
+      "NotSent": "提醒没有发出。",
+      "Unexpected": "发送提醒时出错。"
+    },
     "eventTypes": {
       "Motion": "移动",
       "CameraOffline": "摄像头离线",

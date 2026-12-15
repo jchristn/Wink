@@ -15,7 +15,7 @@ import useCameras from '../hooks/useCameras';
 import useAlertTest from '../hooks/useAlertTest';
 import useRemote from '../hooks/useRemote';
 import { describeError } from '../utils/errors';
-import { PLATFORMS, clockDate, deviceStatus, relayReady } from '../utils/alerts';
+import { PLATFORMS, clockDate, deviceStatus, lastFailureReason, relayReady } from '../utils/alerts';
 
 /**
  * The status of a phone: receiving, paused until a time, failing with the reason, cut off from the relay, or no longer
@@ -24,14 +24,15 @@ import { PLATFORMS, clockDate, deviceStatus, relayReady } from '../utils/alerts'
 export function DeviceStatus({ device, relay = null }) {
   const { t, locale } = useLocale();
   const { state, tone } = deviceStatus(device, Date.now(), relay);
+  const reason = lastFailureReason(t, locale, device);
   if (state === 'paused') return <StatusBadge tone={tone} label={t('alerts.status.pausedUntil', { time: formatDateTime(device.PausedUntilUtc, locale, { dateStyle: 'short', timeStyle: 'short' }) })} />;
   if (state === 'failing') {
     return (
       <span className="alert-status">
         <StatusBadge tone={tone} label={t('alerts.status.failing')} />
-        {device.LastFailure ? (
-          <span className="alert-reason" title={device.LastFailure}>
-            {device.LastFailure}
+        {reason ? (
+          <span className="alert-reason" title={device.LastFailure && device.LastFailure !== reason ? device.LastFailure : reason}>
+            {reason}
           </span>
         ) : null}
       </span>

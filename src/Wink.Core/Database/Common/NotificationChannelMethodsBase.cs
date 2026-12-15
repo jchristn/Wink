@@ -24,7 +24,7 @@ namespace Wink.Core.Database.Common
         private static readonly string[] _Columns = new string[]
         {
             "id", "name", "type", "url", "topic", "secretencrypted", "secretlastfour", "allcameras", "motionalerts", "offlinealerts",
-            "attachsnapshot", "lastdeliveredutc", "lastfailureutc", "lastfailure", "active", "createdutc", "lastupdateutc"
+            "attachsnapshot", "lastdeliveredutc", "lastfailureutc", "lastfailure", "lastfailurereason", "active", "createdutc", "lastupdateutc"
         };
 
         private static readonly string[] _SearchColumns = new string[] { "name", "url", "topic" };
@@ -76,18 +76,23 @@ namespace Wink.Core.Database.Common
         }
 
         /// <inheritdoc />
-        public async Task SetResultAsync(string id, bool delivered, string? failure, DateTime whenUtc, CancellationToken token = default)
+        public async Task SetResultAsync(string id, bool delivered, string? failure, NotificationReasonEnum? reason, DateTime whenUtc, CancellationToken token = default)
         {
             if (String.IsNullOrWhiteSpace(id)) throw new ArgumentNullException(nameof(id));
 
             string sql = delivered
                 ? "UPDATE " + _Table + " SET lastdeliveredutc = @when WHERE id = @id"
-                : "UPDATE " + _Table + " SET lastfailureutc = @when, lastfailure = @failure WHERE id = @id";
+                : "UPDATE " + _Table + " SET lastfailureutc = @when, lastfailure = @failure, lastfailurereason = @reason WHERE id = @id";
             Dictionary<string, object?> parameters = new Dictionary<string, object?>
             {
-                { "@id", id }, { "@when", Driver.ToDbDate(whenUtc) }, { "@failure", Clip(failure, 512) }
+                { "@id", id }, { "@when", Driver.ToDbDate(whenUtc) }, { "@failure", Clip(failure, 512) }, { "@reason", reason?.ToString() }
             };
-            if (delivered) parameters.Remove("@failure");
+            if (delivered)
+            {
+                parameters.Remove("@failure");
+                parameters.Remove("@reason");
+            }
+
             await Driver.ExecuteNonQueryAsync(sql, parameters, token).ConfigureAwait(false);
         }
 
@@ -178,6 +183,7 @@ namespace Wink.Core.Database.Common
             spec.Add("@lastdeliveredutc", Driver.ToDbDate(record.LastDeliveredUtc));
             spec.Add("@lastfailureutc", Driver.ToDbDate(record.LastFailureUtc));
             spec.Add("@lastfailure", Clip(record.LastFailure, 512));
+            spec.Add("@lastfailurereason", record.LastFailureReason?.ToString());
             spec.Add("@active", record.Active);
             spec.Add("@createdutc", Driver.ToDbDate(record.CreatedUtc));
             spec.Add("@lastupdateutc", Driver.ToDbDate(record.LastUpdateUtc));
@@ -203,6 +209,7 @@ namespace Wink.Core.Database.Common
                 LastDeliveredUtc = RowReader.GetDate(row, "lastdeliveredutc"),
                 LastFailureUtc = RowReader.GetDate(row, "lastfailureutc"),
                 LastFailure = RowReader.GetString(row, "lastfailure"),
+                LastFailureReason = Reason(RowReader.GetString(row, "lastfailurereason")),
                 Active = RowReader.GetBoolean(row, "active"),
                 CreatedUtc = RowReader.GetDate(row, "createdutc") ?? DateTime.UtcNow,
                 LastUpdateUtc = RowReader.GetDate(row, "lastupdateutc") ?? DateTime.UtcNow
@@ -220,6 +227,13 @@ namespace Wink.Core.Database.Common
         #endregion
 
         #region Private-Methods
+
+        private static NotificationReasonEnum? Reason(string? value)
+        {
+            NotificationReasonEnum parsed;
+            if (String.IsNullOrEmpty(value) || !Enum.TryParse<NotificationReasonEnum>(value, true, out parsed)) return null;
+            return parsed;
+        }
 
         private static string? Clip(string? value, int max)
         {

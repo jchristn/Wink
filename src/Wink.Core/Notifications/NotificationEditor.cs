@@ -122,7 +122,7 @@ namespace Wink.Core.Notifications
             string name = CheckName(request.Name, errors);
             CheckQuietHours(request.QuietStartMinute, request.QuietEndMinute, errors);
             string? locale = request.LocaleProvided ? CheckLocale(request.Locale, errors) : device.Locale;
-            List<string>? cameras = await CheckCamerasAsync(request.CameraIds, errors, token).ConfigureAwait(false);
+            List<string>? cameras = await CheckCamerasAsync(request.AllCameras, request.CameraIds, errors, token).ConfigureAwait(false);
             if (errors.Count > 0) throw new RequestValidationException(errors);
 
             device.Name = name;
@@ -215,7 +215,7 @@ namespace Wink.Core.Notifications
                 errors.Add("Send the access token again when the ntfy server changes.");
             if (keepsSecret && request.Type != channel.Type) errors.Add("Send the secret again when the type changes.");
 
-            List<string>? cameras = await CheckCamerasAsync(request.CameraIds, errors, token).ConfigureAwait(false);
+            List<string>? cameras = await CheckCamerasAsync(request.AllCameras, request.CameraIds, errors, token).ConfigureAwait(false);
             if (errors.Count > 0) throw new RequestValidationException(errors);
 
             channel.Name = name;
@@ -236,10 +236,17 @@ namespace Wink.Core.Notifications
             return cameras;
         }
 
-        private async Task<List<string>?> CheckCamerasAsync(List<string>? cameraIds, List<string> errors, CancellationToken token)
+        private async Task<List<string>?> CheckCamerasAsync(bool allCameras, List<string>? cameraIds, List<string> errors, CancellationToken token)
         {
+            // Without every camera and without a chosen camera, nothing could ever raise an alert.
+            List<string> distinct = (cameraIds ?? new List<string>()).Where(c => !String.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct(StringComparer.Ordinal).ToList();
+            if (!allCameras && distinct.Count < 1)
+            {
+                errors.Add("Choose at least one camera in CameraIds, or set AllCameras to true.");
+                return null;
+            }
+
             if (cameraIds == null) return null;
-            List<string> distinct = cameraIds.Where(c => !String.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct(StringComparer.Ordinal).ToList();
             if (distinct.Count > MaxCameras)
             {
                 errors.Add("CameraIds must have at most " + MaxCameras + " cameras.");

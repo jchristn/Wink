@@ -67,12 +67,12 @@ namespace Wink.Server.Routes
                     .WithResponse(400, RouteRegistrar.Error("The body is not valid.")));
             RegisterRead(routes, RequestTypeEnum.Authenticated);
             routes.Add(HttpMethod.PUT, BasePath + "/{id}", RequestTypeEnum.Authenticated, UpdateAsync,
-                Describe("updatePhone", "Change a phone", "Name, cameras, motion and offline switches, quiet hours, pause, and language. CameraIds left out or null keeps the current list, and Locale left out keeps the current language.", typeof(NotificationDeviceUpdateRequest), 200, typeof(NotificationDevice))
+                Describe("updatePhone", "Change a phone", "Name, cameras, motion and offline switches, quiet hours, pause, and language. With AllCameras false, CameraIds must list at least one camera; with AllCameras true, CameraIds left out or null keeps the current list. Locale left out keeps the current language.", typeof(NotificationDeviceUpdateRequest), 200, typeof(NotificationDevice))
                     .WithResponse(404, RouteRegistrar.Error("Not found.")));
             routes.Add(HttpMethod.DELETE, BasePath + "/{id}", RequestTypeEnum.Authenticated, DeleteAsync,
                 DescribeDelete("Removes the phone and its camera list, here and at the relay. The app calls it at sign-out."));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/test", RequestTypeEnum.Authenticated, TestAsync,
-                RouteRegistrar.Meta("testPhone", "Send a test alert to a phone", Tag, "Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived.")
+                RouteRegistrar.Meta("testPhone", "Send a test alert to a phone", Tag, "Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived, and when it did not, why: Reason for apps and Error in English.")
                     .WithResponse(200, RouteRegistrar.Json("Delivery.", typeof(NotificationDelivery)))
                     .WithResponse(404, RouteRegistrar.Error("Not found.")));
             routes.Add(HttpMethod.GET, BasePath + "/{id}/cameras", RequestTypeEnum.Authenticated, context => CamerasAsync(context, QueryBinder.Bind<EnumerationQuery>(context)),

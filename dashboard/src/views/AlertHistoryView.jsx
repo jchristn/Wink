@@ -9,7 +9,8 @@ import EventModal from '../components/EventModal';
 import { JsonViewerModal } from '../components/JsonViewer';
 import useCameras from '../hooks/useCameras';
 import { describeError } from '../utils/errors';
-import { OUTCOMES, OUTCOME_TONES } from '../utils/alerts';
+import useRemote from '../hooks/useRemote';
+import { OUTCOMES, OUTCOME_TONES, deliveryReason, householdZone } from '../utils/alerts';
 
 /** Every alert sent, or not sent, to a phone or a channel, newest first. A row with an event opens it. */
 function AlertHistoryView() {
@@ -19,6 +20,8 @@ function AlertHistoryView() {
   const { cameras, nameOf } = useCameras();
   const [event, setEvent] = useState(null);
   const [json, setJson] = useState(null);
+  // The end of a pause or of quiet hours is shown in the household time zone, as the phone's quiet hours are set in it.
+  const zone = householdZone(useRemote(() => apiClient.getSettings(), [apiClient]).data);
 
   const openEvent = async (delivery) => {
     try {
@@ -58,7 +61,20 @@ function AlertHistoryView() {
         { key: 'TargetName', label: t('alerts.history.sentTo'), render: (d) => d.TargetName || d.TargetId },
         { key: 'Sender', label: t('alerts.history.via'), nowrap: true, render: (d) => t('alerts.senders.' + d.Sender) },
         { key: 'Outcome', label: t('alerts.history.outcome'), render: (d) => <StatusBadge tone={OUTCOME_TONES[d.Outcome] || 'neutral'} label={t('alerts.outcomes.' + d.Outcome, { defaultValue: d.Outcome })} /> },
-        { key: 'Error', label: t('alerts.history.error'), render: (d) => (d.Error ? <span className="alert-reason" title={d.Error}>{d.Error}</span> : '') },
+        {
+          key: 'Error',
+          label: t('alerts.history.error'),
+          render: (d) => {
+            const text = deliveryReason(t, locale, d, zone);
+            return text ? (
+              <span className="alert-reason" title={d.Error && d.Error !== text ? d.Error : text}>
+                {text}
+              </span>
+            ) : (
+              ''
+            );
+          }
+        },
         { key: 'Attempts', label: t('alerts.history.attempts'), align: 'right', defaultHidden: true, render: (d) => formatNumber(d.Attempts, locale) },
         { key: 'DurationMs', label: t('alerts.history.duration'), align: 'right', nowrap: true, defaultHidden: true, render: (d) => formatDuration(d.DurationMs, locale) },
         { key: 'StatusCode', label: t('alerts.history.statusCode'), defaultHidden: true, render: (d) => (d.StatusCode ? <StatusBadge kind="http" value={d.StatusCode} /> : '') }

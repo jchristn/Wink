@@ -61,7 +61,8 @@ namespace Wink.Core.Requests
         public bool AllCameras { get; set; } = true;
 
         /// <summary>
-        /// The chosen cameras when AllCameras is false, at most 1000. Left out or null: keep the current list.
+        /// The chosen cameras when AllCameras is false: at least 1 and at most 1000, and required then. When AllCameras is
+        /// true, left out or null keeps the current list.
         /// </summary>
         public List<string>? CameraIds { get; set; } = null;
 

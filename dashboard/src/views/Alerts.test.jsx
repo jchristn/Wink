@@ -11,6 +11,7 @@ import AlertChannelsView from './AlertChannelsView';
 import AlertHistoryView from './AlertHistoryView';
 import SettingsView from './SettingsView';
 import RelayPanel from '../components/RelayPanel';
+import { formatDateTime } from '../i18n/formatters';
 
 const CAMERAS = [
   { Id: 'cam_1', Name: 'Driveway' },
@@ -26,8 +27,8 @@ const PHONES = [
 ];
 const CHANNEL = { Id: 'nch_1', Name: 'Hooks', Type: 'Webhook', Url: 'https://hooks.example.net/wink', Topic: null, SecretSet: true, SecretLastFour: 'f00d', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: false, AttachSnapshot: false, Active: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, CreatedUtc: '2026-12-01T00:00:00Z', LastUpdateUtc: '2026-12-01T00:00:00Z' };
 const DELIVERIES = [
-  { Id: 'ntf_1', EventId: 'evt_1', CameraId: 'cam_1', CameraName: 'Driveway', EventType: 'CameraOffline', TargetType: 'Device', TargetId: 'ntd_1', TargetName: 'Pat iPhone', Sender: 'Relay', Outcome: 'Delivered', StatusCode: 200, Error: null, Attempts: 1, DurationMs: 240, CreatedUtc: '2026-12-14T02:14:07Z' },
-  { Id: 'ntf_2', EventId: null, CameraId: null, CameraName: null, EventType: 'Test', TargetType: 'Channel', TargetId: 'nch_1', TargetName: 'Hooks', Sender: 'Webhook', Outcome: 'Failed', StatusCode: 500, Error: 'Server error', Attempts: 3, DurationMs: 1200, CreatedUtc: '2026-12-14T02:10:00Z' }
+  { Id: 'ntf_1', EventId: 'evt_1', CameraId: 'cam_1', CameraName: 'Driveway', EventType: 'CameraOffline', TargetType: 'Device', TargetId: 'ntd_1', TargetName: 'Pat iPhone', Sender: 'Relay', Outcome: 'Delivered', StatusCode: 200, Error: null, Reason: null, ReasonUntilUtc: null, Attempts: 1, DurationMs: 240, CreatedUtc: '2026-12-14T02:14:07Z' },
+  { Id: 'ntf_2', EventId: null, CameraId: null, CameraName: null, EventType: 'Test', TargetType: 'Channel', TargetId: 'nch_1', TargetName: 'Hooks', Sender: 'Webhook', Outcome: 'Failed', StatusCode: 500, Error: 'HTTP 500: Server error', Reason: 'HttpStatus', ReasonUntilUtc: null, Attempts: 3, DurationMs: 1200, CreatedUtc: '2026-12-14T02:10:00Z' }
 ];
 const RELAY = { Enabled: false, Url: 'https://relay.usewink.net', Registered: false, ServerId: null, LastContactUtc: null, LastError: null, DeviceCount: 0 };
 const READY = { ...RELAY, Enabled: true, Registered: true, ServerId: 'srv_1', DeviceCount: 4 };
@@ -183,6 +184,20 @@ describe('phones', () => {
     expect(testNotificationDevice).toHaveBeenCalledWith('ntd_1');
   });
 
+  it('says why a phone fails in the person language, with the English detail as a fallback', async () => {
+    const phones = [
+      { ...PHONES[2], Id: 'ntd_5', Name: 'Den phone', LastFailureReason: 'RelayUnreachable', LastFailure: 'The relay could not register this phone: connection refused' },
+      { ...PHONES[2], Id: 'ntd_6', Name: 'Hall phone', LastFailureReason: 'SomethingNewer', LastFailure: 'A reason from a newer server' }
+    ];
+    show(<AlertPhonesView />, client({ list: vi.fn(async () => page(phones)), getRelayStatus: vi.fn(async () => READY) }));
+    await screen.findByText('Den phone');
+    const reason = await within(row('Den phone')).findByText('The relay could not be reached.');
+    expect(reason).toHaveAttribute('title', 'The relay could not register this phone: connection refused');
+    expect(within(row('Hall phone')).getByText('A reason from a newer server')).toBeInTheDocument();
+    await setActiveLocale('ar');
+    expect(await within(row('Den phone')).findByText(TRANSLATIONS.ar.alerts.reasons.RelayUnreachable)).toBeInTheDocument();
+  });
+
   it('reads right to left in Arabic', async () => {
     await setActiveLocale('ar');
     show(<AlertPhonesView />, client());
@@ -246,11 +261,28 @@ describe('other ways', () => {
     fireEvent.click(within(row('Hooks')).getByRole('button', { name: /actions/i }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Send a test alert' }));
     expect(await screen.findByText('The test alert to Hooks did not arrive: Failed.')).toBeInTheDocument();
-    expect(screen.getByText('Server error')).toBeInTheDocument();
+    expect(screen.getByText('The receiver answered with HTTP 500.')).toBeInTheDocument();
   });
 });
 
 describe('recent alerts', () => {
+  it('says why in the person language, with the end of quiet hours in the household time zone', async () => {
+    const quiet = { ...DELIVERIES[0], Id: 'ntf_3', EventId: null, TargetName: 'Night phone', Outcome: 'Skipped', StatusCode: null, Error: 'Quiet hours until 2026-12-14 15:00:00Z.', Reason: 'QuietHours', ReasonUntilUtc: '2026-12-14T15:00:00Z' };
+    const odd = { ...DELIVERIES[1], Id: 'ntf_4', TargetName: 'Odd hook', Error: 'Something only a newer server knows', Reason: 'SomethingNewer' };
+    const api = client({ list: vi.fn(async () => page([quiet, odd, DELIVERIES[1]])), getSettings: vi.fn(async () => ({ Settings: { Cameras: { TimeZone: 'Asia/Tokyo' } } })) });
+    show(<AlertHistoryView />, api);
+    const time = formatDateTime('2026-12-14T15:00:00Z', 'en', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tokyo' });
+    expect(time).toMatch(/12\/15\/26/);
+    await screen.findByText('Night phone');
+    expect(await within(row('Night phone')).findByText('Quiet hours until ' + time + '.')).toBeInTheDocument();
+    expect(within(row('Odd hook')).getByText('Something only a newer server knows')).toBeInTheDocument();
+    expect(within(row('Hooks')).getByText('The receiver answered with HTTP 500.')).toHaveAttribute('title', 'HTTP 500: Server error');
+
+    await setActiveLocale('ar');
+    const arabic = TRANSLATIONS.ar.alerts.reasons.HttpStatus.replace('{{status}}', '500');
+    expect(await within(row('Hooks')).findByText(arabic)).toBeInTheDocument();
+  });
+
   it('filters by outcome and camera, and opens the event of a row', async () => {
     const api = client();
     show(<AlertHistoryView />, api);

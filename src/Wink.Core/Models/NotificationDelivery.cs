@@ -79,9 +79,19 @@ namespace Wink.Core.Models
         public int? StatusCode { get; set; } = null;
 
         /// <summary>
-        /// Why it failed or was skipped.
+        /// Why it failed or was skipped, as English technical detail for logs and API users. Apps show Reason instead.
         /// </summary>
         public string? Error { get; set; } = null;
+
+        /// <summary>
+        /// Why it failed or was skipped, for apps to show in the person's language. Null when it was delivered.
+        /// </summary>
+        public NotificationReasonEnum? Reason { get; set; } = null;
+
+        /// <summary>
+        /// When the pause or quiet hours end, for the Paused and QuietHours reasons. Null otherwise.
+        /// </summary>
+        public DateTime? ReasonUntilUtc { get; set; } = null;
 
         /// <summary>
         /// Attempts made, 0 when skipped.

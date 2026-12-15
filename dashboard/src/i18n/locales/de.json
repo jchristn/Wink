@@ -1390,6 +1390,28 @@
       "RateLimited": "Zu viele",
       "Skipped": "Übersprungen"
     },
+    "reasons": {
+      "Paused": "Pausiert bis {{time}}.",
+      "QuietHours": "Ruhezeit bis {{time}}.",
+      "RelayOff": "Das Relay ist aus. Schalte es in den Einstellungen ein, um Benachrichtigungen an die Wink-App zu senden.",
+      "RelayNotRegistered": "Dieser Server ist nicht beim Relay registriert. Registriere ihn in den Einstellungen unter Benachrichtigungen.",
+      "SenderUnavailable": "Diese Wink-Version kann diese Art von Benachrichtigung nicht senden.",
+      "TokenUnreadable": "Das Push-Token des Telefons ist nicht lesbar. Öffne die Wink-App auf dem Telefon, um es neu zu registrieren.",
+      "TokenExpired": "Apple oder Google nimmt das Push-Token dieses Telefons nicht mehr an. Die App registriert sich beim nächsten Öffnen neu.",
+      "RelayUnknownPhone": "Das Relay kennt dieses Telefon nicht. Die App registriert sich beim nächsten Öffnen neu.",
+      "RelayRegistrationFailed": "Das Relay konnte dieses Telefon nicht registrieren.",
+      "RelayRefused": "Das Relay konnte die Benachrichtigung nicht senden.",
+      "RelayUnreachable": "Das Relay ist nicht erreichbar.",
+      "RelayNoAnswer": "Das Relay hat für dieses Telefon nicht geantwortet.",
+      "RateLimited": "Zu viele Benachrichtigungen in kurzer Zeit.",
+      "HttpStatus": "Der Empfänger antwortete mit HTTP {{status}}.",
+      "HttpError": "Der Empfänger hat die Benachrichtigung abgelehnt.",
+      "Timeout": "Keine Antwort in der vorgesehenen Zeit.",
+      "Unreachable": "Der Empfänger ist nicht erreichbar.",
+      "NoTopic": "Der Kanal hat kein ntfy-Thema.",
+      "NotSent": "Die Benachrichtigung wurde nicht gesendet.",
+      "Unexpected": "Beim Senden der Benachrichtigung ist etwas schiefgegangen."
+    },
     "eventTypes": {
       "Motion": "Bewegung",
       "CameraOffline": "Kamera offline",
