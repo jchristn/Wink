@@ -80,20 +80,29 @@ The code of the relay is public, in the Wink project on GitHub, so anyone can ch
 
 ## Notifications permission
 
-The app asks for permission to show notifications only when you turn on alerts, in More, then Alerts. It never asks when it
-starts. If you say no, the app works as before and gets no alerts. You can change your answer at any time in the
-phone's settings, and the Alerts screen has a button that opens them.
+The app asks for permission to show notifications only when you turn on alerts, in More, then Alerts, and it says first
+what your phone is about to ask. It never asks when it starts. If you say no, the app works as before and gets no alerts.
+You can change your answer at any time in the phone's settings, and the Alerts screen has a button that opens them.
 
-## Removing a phone, and signing out
+## Deleting your data
 
-When you sign out of the app, it first asks your Wink server to remove this phone from alerts, and the server tells the
-relay to delete its push token. Someone who can sign in to the dashboard can also remove a phone, under Alerts, then Phones,
-with the same effect. The app registers the phone again whenever it is signed in and the phone allows notifications from
-Wink, so to stop alerts on a phone for good, sign out or turn off notifications for Wink in the phone's settings.
+Your video, recordings, events, and account are on your own Wink server, and you delete them there, in the dashboard. We
+have none of them.
 
-If your household turns the relay off, the relay gets no more alerts, but it keeps the push tokens until your household
-uses "Forget this server at the relay" in the dashboard. That deletes your server's record and every push token of your
-household at the relay at once. Records of past alerts are deleted after 7 days in any case.
+The only data about you that we hold is at the Wink relay, and only when your household has turned it on: the push token of
+each phone that gets alerts, your server's internet address, name, and version, and a 7-day record of the alerts it passed
+on. To delete it:
+
+1. **One phone.** In the app, open More, then Alerts, and tap "Turn off alerts on this device", or sign out of the app.
+   Turning off notifications for Wink in the phone's settings does the same the next time the app opens. Your Wink server
+   then tells the relay to delete that phone's push token.
+2. **Any phone of your household.** In the dashboard, open Alerts, then Phones, and remove the phone.
+3. **Everything of your household.** In the dashboard, open Settings, then Alerts, and use "Forget this server at the
+   relay". The relay deletes your server's record and every push token of your household at once.
+4. **By email.** Write to hello@latticetech.ai. We will delete what the relay holds for your server, and tell you when it is
+   done.
+
+Records of past alerts are deleted after 7 days in any case. Backups of the relay are kept for 7 days, and then deleted.
 
 ## Face ID, Touch ID, and fingerprints
 
