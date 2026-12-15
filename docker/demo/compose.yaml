@@ -30,7 +30,7 @@ services:
   winkdemo-server:
     container_name: winkdemo-server
     hostname: winkdemo-server
-    image: 'jchristn77/wink-server:v0.1.0'
+    image: 'jchristn77/wink-server:v0.2.0'
     ports:
       - "127.0.0.1:8810:8800"
     environment:
@@ -54,7 +54,7 @@ services:
 
   winkdemo-dashboard:
     container_name: winkdemo-dashboard
-    image: 'jchristn77/wink-dashboard:v0.1.0'
+    image: 'jchristn77/wink-dashboard:v0.2.0'
     ports:
       - "8811:8801"
     environment:

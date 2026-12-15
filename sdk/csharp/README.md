@@ -14,7 +14,7 @@ using Wink.Relay.Sdk;
 using (RelayClient client = new RelayClient("https://relay.usewink.net"))
 {
     // Once, at first use. Store both keys: the secret key is shown only here.
-    RegisterServerResponse keys = await client.RegisterAsync("Home", "0.1.0");
+    RegisterServerResponse keys = await client.RegisterAsync("Home", "0.2.0");
 
     // When the app sends the phone's Expo push token.
     DeviceRegistration phone = await client.RegisterDeviceAsync(PlatformEnum.Ios, "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]");
@@ -54,7 +54,7 @@ Task<RegisterServerResponse> RegisterAsync(string name, string? version = null, 
 the keys. The relay allows a few registrations per address per hour, so register once and store the keys.
 
 ```csharp
-RegisterServerResponse keys = await client.RegisterAsync("Home", "0.1.0");
+RegisterServerResponse keys = await client.RegisterAsync("Home", "0.2.0");
 Save(keys.AccessKey, keys.SecretKey);
 ```
 

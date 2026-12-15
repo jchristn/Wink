@@ -8,7 +8,7 @@ namespace Test.Relay.Benchmark.Client
     public class RegisterServerBody
     {
         /// <summary>
-        /// Server name, for example "Wink 0.1.0".
+        /// Server name, for example "Wink 0.2.0".
         /// </summary>
         public string Name { get; set; } = String.Empty;
 

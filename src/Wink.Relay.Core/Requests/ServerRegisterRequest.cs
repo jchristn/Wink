@@ -8,7 +8,7 @@ namespace Wink.Relay.Core.Requests
     public class ServerRegisterRequest
     {
         /// <summary>
-        /// Name for the publisher to read, for example "Wink 0.1.0". Required, 1 to 128 characters.
+        /// Name for the publisher to read, for example "Wink 0.2.0". Required, 1 to 128 characters.
         /// </summary>
         public string Name { get; set; } = String.Empty;
 

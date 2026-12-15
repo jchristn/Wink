@@ -10,7 +10,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
-image="${WINK_RELAY_BENCH_IMAGE:-jchristn77/wink-relay:v0.1.0}"
+image="${WINK_RELAY_BENCH_IMAGE:-jchristn77/wink-relay:v0.2.0}"
 
 echo "Building $image from $root"
 docker build -f "$root/src/Wink.Relay.Server/Dockerfile" -t "$image" "$root"

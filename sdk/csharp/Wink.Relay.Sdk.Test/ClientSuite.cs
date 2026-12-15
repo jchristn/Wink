@@ -41,13 +41,13 @@ namespace Wink.Relay.Sdk.Test
                 {
                     using (RelayClient client = new RelayClient(host.BaseUrl + "/"))
                     {
-                        RegisterServerResponse keys = await client.RegisterAsync("Home", "0.1.0", ct).ConfigureAwait(false);
+                        RegisterServerResponse keys = await client.RegisterAsync("Home", "0.2.0", ct).ConfigureAwait(false);
                         Check.Equal(keys.AccessKey, client.AccessKey, "access key kept");
                         Check.Equal(keys.SecretKey, client.SecretKey, "secret key kept");
                         ServerSelf self = await client.GetSelfAsync(ct).ConfigureAwait(false);
                         Check.Equal(keys.ServerId, self.Id, "identifier");
                         Check.Equal("Home", self.Name, "name");
-                        Check.Equal("0.1.0", self.Version, "version");
+                        Check.Equal("0.2.0", self.Version, "version");
                         Check.True(self.Active, "active");
 
                         using (RelayClient stored = new RelayClient(host.BaseUrl, keys.AccessKey, keys.SecretKey))

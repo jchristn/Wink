@@ -1,7 +1,7 @@
 // Route metadata drives the navigation. Labels are i18n keys.
 export const REPOSITORY_URL = 'https://github.com/jchristn/Wink';
 export const DISCORD_URL = 'https://discord.gg/tRAN8HgvK5';
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 // The sidebar shows a few workspaces. A workspace with more than one tab shows them as a tab strip above the page.
 // Each tab keeps its own address, so links and bookmarks to /dashboard/clips and the like still work, and the

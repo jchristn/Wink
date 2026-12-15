@@ -123,7 +123,7 @@ jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock
 // The parts of app.config.ts that the app reads while it runs. Push tokens belong to the Expo project.
 jest.mock('expo-constants', () => {
   const actual = jest.requireActual('expo-constants');
-  const expoConfig = { name: 'Wink', slug: 'wink-mobile', version: '0.1.0', extra: { pushAvailable: true, eas: { projectId: 'test-project' } } };
+  const expoConfig = { name: 'Wink', slug: 'wink-mobile', version: '0.2.0', extra: { pushAvailable: true, eas: { projectId: 'test-project' } } };
   return { ...actual, __esModule: true, default: { ...actual.default, expoConfig } };
 });
 

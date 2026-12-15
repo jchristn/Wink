@@ -143,7 +143,7 @@ namespace Test.Shared
         /// <returns>Keys.</returns>
         public async Task<ServerRegisterResponse> RegisterAsync(string name = "Test home", CancellationToken token = default)
         {
-            using (HttpResponseMessage response = await SendAsync(HttpMethod.Post, "/v1.0/servers", "{\"Name\":\"" + name + "\",\"Version\":\"0.1.0\"}", null, null, token).ConfigureAwait(false))
+            using (HttpResponseMessage response = await SendAsync(HttpMethod.Post, "/v1.0/servers", "{\"Name\":\"" + name + "\",\"Version\":\"0.2.0\"}", null, null, token).ConfigureAwait(false))
             {
                 Check.Equal(201, (int)response.StatusCode, "registration status");
                 return Read<ServerRegisterResponse>(await response.Content.ReadAsStringAsync(token).ConfigureAwait(false));

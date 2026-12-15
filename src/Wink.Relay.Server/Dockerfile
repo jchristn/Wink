@@ -1,5 +1,5 @@
 # Wink notification relay image. Build from the repository root:
-#   docker build -f src/Wink.Relay.Server/Dockerfile -t jchristn77/wink-relay:v0.1.0 .
+#   docker build -f src/Wink.Relay.Server/Dockerfile -t jchristn77/wink-relay:v0.2.0 .
 #
 #   /app          published relay and the first-start settings (relay.default.json), read only for the relay
 #   /app/data     settings (relay.json) and database (relay.db)

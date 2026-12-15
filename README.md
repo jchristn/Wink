@@ -5,12 +5,12 @@
   </picture>
 </p>
 
-<p align="center"><strong>v0.1.0</strong> · Alpha · <a href="https://usewink.net">usewink.net</a> · <a href="https://apps.apple.com/us/app/wink-base-station/id6846924989">App Store</a> · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
+<p align="center"><strong>v0.2.0</strong> · Alpha · <a href="https://usewink.net">usewink.net</a> · <a href="https://apps.apple.com/us/app/wink-base-station/id6846924989">App Store</a> · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
 
 Wink is a home security base station for PoE cameras. It runs on a computer you own, finds the cameras on your network,
 records them all day, and lets you look back at any of them from a browser or a phone. Video stays on your computer.
 
-> **Alpha (v0.1.0).** Settings and the API may change between versions. Do not rely on it as your only security system.
+> **Alpha (v0.2.0).** Settings and the API may change between versions. Do not rely on it as your only security system.
 
 ## What it does
 

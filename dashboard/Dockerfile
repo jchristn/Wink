@@ -1,5 +1,5 @@
 # Wink dashboard: Node build stage, nginx runtime on port 8801.
-# Build from the repository root:  docker build -t jchristn77/wink-dashboard:v0.1.0 dashboard
+# Build from the repository root:  docker build -t jchristn77/wink-dashboard:v0.2.0 dashboard
 
 FROM node:22.21.1-alpine3.22 AS build
 WORKDIR /app

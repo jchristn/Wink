@@ -8,7 +8,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Client for the Wink notification relay: registration, request signing, devices, and alerts.</Description>
     <PackageTags>wink;push;notifications;relay;expo</PackageTags>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Joel Christner</Authors>
     <PackageProjectUrl>https://github.com/jchristn/Wink</PackageProjectUrl>
     <RepositoryUrl>https://github.com/jchristn/Wink</RepositoryUrl>

@@ -28,7 +28,7 @@ Needs Docker with Compose and the .NET 10 SDK.
 
 | Port | Service |
 |---|---|
-| 39900 | Relay API (`jchristn77/wink-relay:v0.1.0`, the tag `docker/relay/compose.yaml` ships, built from this tree by `start-bench-server`) |
+| 39900 | Relay API (`jchristn77/wink-relay:v0.2.0`, the tag `docker/relay/compose.yaml` ships, built from this tree by `start-bench-server`) |
 | 39901 | Expo stub: `/--/api/v2/push/send`, `/--/api/v2/push/getReceipts`, and the control routes under `/stub` |
 | 39966 | Relay Prometheus endpoint; it answers only with `Host: wink-relay:9466`, which the harness sends |
 

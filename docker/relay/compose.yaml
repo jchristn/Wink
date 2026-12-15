@@ -22,7 +22,7 @@ services:
     container_name: wink-relay
     # The Prometheus endpoint answers only requests addressed to this hostname.
     hostname: wink-relay
-    image: 'jchristn77/wink-relay:v0.1.0'
+    image: 'jchristn77/wink-relay:v0.2.0'
     environment:
       # The relay runs as this user, and this user owns data and logs.
       PUID: "${PUID:-1000}"

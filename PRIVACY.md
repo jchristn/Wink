@@ -55,7 +55,7 @@ When the relay is on, it receives from your Wink server:
 - the IDs of the event and the camera that the alert is about, and whether it is about motion, a camera going offline or
   coming back, or a test
 - the internet address your server calls from
-- a name and version number for your server, such as "Wink 0.1.0"
+- a name and version number for your server, such as "Wink 0.2.0"
 
 The relay keeps the push tokens, encrypted, until the phone is removed or your server tells the relay to forget it. It keeps
 the address and the name and version with your server's record until then too. It keeps a record of each alert it passed on

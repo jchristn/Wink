@@ -21,7 +21,7 @@ This folder is everything the relay needs:
 It keeps, in `data/relay.db`:
 
 - Each registered Wink server: an ID, its access key, its secret encrypted with the relay's key, the last four characters
-  of the secret, the name and version it sent (for example "Wink 0.1.0"), and the address it registered and last called from.
+  of the secret, the name and version it sent (for example "Wink 0.2.0"), and the address it registered and last called from.
 - Each phone's Expo push token, encrypted, with a hash for finding duplicates, its platform, and when it last got a push or
   last failed.
 - One row per push: which server, which device, the outcome, Expo's ticket ID and reason, and how long it took. Kept for

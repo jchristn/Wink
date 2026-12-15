@@ -1,5 +1,5 @@
 # Wink server image. Build from the repository root:
-#   docker build -f src/Wink.Server/Dockerfile -t jchristn77/wink-server:v0.1.0 .
+#   docker build -f src/Wink.Server/Dockerfile -t jchristn77/wink-server:v0.2.0 .
 #
 #   /app          published server and the first-start settings (wink.default.json), read only for the server
 #   /app/data     settings (wink.json) and database

@@ -87,7 +87,7 @@ interface AlertsServer {
   test?: Partial<NotificationDelivery>;
 }
 const device = (over: Partial<NotificationDevice>): NotificationDevice => ({
-  Id: 'ntd_1', UserId: 'usr_1', UserName: 'admin@wink', Name: 'iPhone', Platform: 'Ios', TokenLastFour: 'ne-1', AppVersion: '0.1.0', Locale: 'en', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: true,
+  Id: 'ntd_1', UserId: 'usr_1', UserName: 'admin@wink', Name: 'iPhone', Platform: 'Ios', TokenLastFour: 'ne-1', AppVersion: '0.2.0', Locale: 'en', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: true,
   QuietStartMinute: null, QuietEndMinute: null, PausedUntilUtc: null, RelayRegistered: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, LastFailureReason: null, Active: true, InactiveReason: null, CreatedUtc: iso(NOW), LastUpdateUtc: iso(NOW), ...over,
 });
 

@@ -279,5 +279,5 @@ npx eas-cli build -p android --profile production
 npx eas-cli submit -p android --profile production --latest    # to Internal testing, as a draft
 ```
 
-Build numbers come from EAS (`appVersionSource` remote, `autoIncrement`). The version, `0.1.0`, follows the Wink release
+Build numbers come from EAS (`appVersionSource` remote, `autoIncrement`). The version, `0.2.0`, follows the Wink release
 and changes only when the owner says so.

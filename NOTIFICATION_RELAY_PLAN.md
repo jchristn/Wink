@@ -1,6 +1,6 @@
 # Phone alerts and the Wink notification relay: plan
 
-Status: proposed. Nothing in this plan is built yet. Version numbers stay at 0.1.0 throughout; nothing here changes them.
+Status: proposed. Nothing in this plan is built yet. Built for v0.2.0.
 
 ## 1. What we are building
 
@@ -537,7 +537,7 @@ and `forgetRelay`, and the `Collection` union gains `notifications/devices`, `no
 
 `docker/relay/compose.yaml` works when it is the only file downloaded (with `.env` beside it):
 
-- `wink-relay`: image `jchristn77/wink-relay:v0.1.0`, `restart: unless-stopped`, port 8900 on the internal network only,
+- `wink-relay`: image `jchristn77/wink-relay:v0.2.0`, `restart: unless-stopped`, port 8900 on the internal network only,
   `./data:/app/data`, the environment from `.env`, and a healthcheck
   `["CMD", "curl", "-f", "http://127.0.0.1:8900/v1.0/api/health"]` with `interval: 5s`, `timeout: 5s`, `retries: 2`. The
   image installs `curl`.
@@ -674,7 +674,7 @@ roles, and the report says so. The report goes in `user-testing/<date>-alerts.md
 - **DOCKERHUB_README.md**: the relay image under Images, with a pointer to `docker/relay/README.md` and a note that
   households do not run it.
 - **TESTING.md**: running the relay locally, the SDK harness, the fakes, and the benchmark.
-- **CHANGELOG.md**: entries under v0.1.0 for alerts, channels, the relay, the SDK, migration 4, and the settings.
+- **CHANGELOG.md**: entries under v0.2.0 for alerts, channels, the relay, the SDK, migration 4, and the settings.
 - **Store listings**: App Store privacy answers gain Device ID (push token) used for App Functionality and not linked to
   identity; Play Data safety gains Device or other IDs, collected, not shared, for App functionality. App Review notes say
   how to trigger a test alert with the demo server.

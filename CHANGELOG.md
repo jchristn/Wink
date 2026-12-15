@@ -2,7 +2,7 @@
 
 All notable changes to Wink are recorded in this file. Wink follows [Semantic Versioning](https://semver.org).
 
-## v0.1.0 (alpha, not released)
+## v0.2.0 (alpha, not released)
 
 - Alerts. Motion, a camera going offline, and a camera coming back can send an alert to phones with the Wink app, to an
   ntfy topic, and to a webhook.
@@ -50,6 +50,9 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
     `AllCameras` false and no camera in `CameraIds` is refused with `400`, since it could never get an alert.
   - The README explains alerts under "Alerts on your phone", `GETTING_STARTED.md` has a step for them, and `PRIVACY.md`
     says what the relay, Expo, Apple, and Google receive and how long the relay keeps it.
+
+## v0.1.0 (alpha)
+
 - Finds ONVIF cameras on the network, reads their make and model, and shows which are online.
 - Records all day or on motion, and deletes recordings after `Recording.RetentionHours` (7 days by default).
 - Playback of any camera at any recorded time, saved clips with their own retention, downloads, and deleting video by camera

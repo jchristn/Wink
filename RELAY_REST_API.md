@@ -210,7 +210,7 @@ Anonymous. The relay's status, version, and uptime. It says nothing about server
 ```json
 {
   "Status": "Healthy",
-  "Version": "0.1.0",
+  "Version": "0.2.0",
   "StartedUtc": "2026-12-14T21:00:00.000Z",
   "UptimeSeconds": 840
 }
@@ -228,13 +228,13 @@ Anonymous. Registers a Wink server and returns its keys. Store both at once: the
 
 | Body field | Type | |
 |---|---|---|
-| `Name` | string | Required, 1 to 128 characters. For the publisher to read, such as `Wink 0.1.0`. |
+| `Name` | string | Required, 1 to 128 characters. For the publisher to read, such as `Wink 0.2.0`. |
 | `Version` | string | Optional, at most 64 characters. The Wink server's version. |
 
 ```bash
 curl -X POST https://relay.usewink.net/v1.0/servers \
   -H 'Content-Type: application/json' \
-  -d '{"Name":"Wink 0.1.0","Version":"0.1.0"}'
+  -d '{"Name":"Wink 0.2.0","Version":"0.2.0"}'
 ```
 
 Returns `201` with a `Location` of `/v1.0/servers/self`:

@@ -242,13 +242,13 @@ jobs:
           docker/relay/*.sh docker/relay/factory/*.sh src/Wink.Relay.Server/docker-entrypoint.sh benchmarks/*.sh
 
       - name: Build server image
-        run: docker build -f src/Wink.Server/Dockerfile -t jchristn77/wink-server:v0.1.0 .
+        run: docker build -f src/Wink.Server/Dockerfile -t jchristn77/wink-server:v0.2.0 .
 
       - name: Build dashboard image
-        run: docker build -t jchristn77/wink-dashboard:v0.1.0 dashboard
+        run: docker build -t jchristn77/wink-dashboard:v0.2.0 dashboard
 
       - name: Build relay image
-        run: docker build -f src/Wink.Relay.Server/Dockerfile -t jchristn77/wink-relay:v0.1.0 .
+        run: docker build -f src/Wink.Relay.Server/Dockerfile -t jchristn77/wink-relay:v0.2.0 .
 
       - name: Start from compose.yaml alone
         run: |

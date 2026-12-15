@@ -24,7 +24,7 @@ services:
     container_name: wink-server
     # The Prometheus endpoint answers only requests addressed to this hostname.
     hostname: wink-server
-    image: 'jchristn77/wink-server:v0.1.0'
+    image: 'jchristn77/wink-server:v0.2.0'
     ports:
       # For scripts on this computer. Everything else, also video and downloads, goes through the dashboard on 8801.
       - "127.0.0.1:8800:8800"
@@ -59,7 +59,7 @@ services:
 
   wink-dashboard:
     container_name: wink-dashboard
-    image: 'jchristn77/wink-dashboard:v0.1.0'
+    image: 'jchristn77/wink-dashboard:v0.2.0'
     ports:
       - "8801:8801"
     environment:

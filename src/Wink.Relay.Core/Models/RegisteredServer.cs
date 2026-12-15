@@ -45,7 +45,7 @@ namespace Wink.Relay.Core.Models
         public DateTime? PreviousSecretExpiresUtc { get; set; } = null;
 
         /// <summary>
-        /// Name the server sent, for example "Wink 0.1.0".
+        /// Name the server sent, for example "Wink 0.2.0".
         /// </summary>
         public string Name { get; set; } = String.Empty;
 

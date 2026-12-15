@@ -193,7 +193,7 @@ The app calls this after sign-in, and again when its push token or its language 
 ```bash
 curl -X POST http://127.0.0.1:8800/api/v1/notifications/devices/register \
   -H 'Authorization: Bearer TOKEN' -H 'Content-Type: application/json' \
-  -d '{"PushToken":"ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]","Platform":"Ios","Name":"Sam'\''s iPhone","AppVersion":"0.1.0","Locale":"en"}'
+  -d '{"PushToken":"ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]","Platform":"Ios","Name":"Sam'\''s iPhone","AppVersion":"0.2.0","Locale":"en"}'
 ```
 
 `PushToken` is an Expo push token, at most 512 characters. A phone is found by its token: a new token returns `201`, and a
