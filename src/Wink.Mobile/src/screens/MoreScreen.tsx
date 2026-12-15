@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
+import { AppVersion } from '@/components/app/AppVersion';
 import { DefaultPasswordBanner } from '@/components/app/DefaultPasswordBanner';
 import { useSignOut } from '@/components/app/useSignOut';
 import { ListRow, Screen, Section } from '@/components/ui';
@@ -34,6 +35,7 @@ export function MoreScreen() {
       <Section>
         <ListRow testID="sign-out" icon="log-out-outline" title={t('topbar.logout')} destructive onPress={signOut} />
       </Section>
+      <AppVersion />
       {dialog}
     </Screen>
   );

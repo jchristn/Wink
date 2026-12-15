@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Camera, DiscoveryStatus } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { AlertsHint } from '@/components/app/AlertsHint';
+import { AppVersion } from '@/components/app/AppVersion';
 import { CameraBadge } from '@/components/app/badges';
 import { CameraSheet, cameraModel } from '@/components/app/CameraSheet';
 import { DefaultPasswordBanner } from '@/components/app/DefaultPasswordBanner';
@@ -110,7 +111,12 @@ export function LiveScreen() {
         refreshControl={<RefreshControl refreshing={loading && cameras.length > 0} onRefresh={reload} tintColor={colors.primary} />}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
-        ListFooterComponent={loading && !cameras.length ? null : <Search />}
+        ListFooterComponent={
+          <>
+            {loading && !cameras.length ? null : <Search />}
+            <AppVersion />
+          </>
+        }
         onViewableItemsChanged={onViewable}
         viewabilityConfig={VIEWABILITY}
         renderItem={({ item }) => <Tile camera={item} width={columns > 1 ? `${100 / columns}%` : '100%'} playing={focused && !wallOpen && visible.includes(item.Id)} />}

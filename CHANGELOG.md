@@ -13,6 +13,7 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 - `wink.json` and the relay's `relay.json` are written back after they are loaded, so settings that a new version adds
   appear in them with their defaults. Values from environment variables are still never written. Comments and unknown
   settings in the file are removed by this.
+- The app shows its version at the bottom of Live and More.
 - Alerts. Motion, a camera going offline, and a camera coming back can send an alert to phones with the Wink app, to an
   ntfy topic, and to a webhook.
   - The server decides every alert. Each phone and channel chooses its cameras and whether it wants motion or offline

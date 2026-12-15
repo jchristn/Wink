@@ -676,6 +676,11 @@ describe('more', () => {
     expect(await screen.findByTestId('space-short')).toHaveTextContent(/^Room for only about 13 days of video\./);
   });
 
+  it.each(['/more', '/'])('shows the version of the app at the bottom of %s', async (path) => {
+    await open(path);
+    expect(await screen.findByTestId('app-version')).toHaveTextContent('Wink v0.2.0');
+  });
+
   it('links to GitHub, Discord, and the privacy policy', async () => {
     const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     await open('/more');
