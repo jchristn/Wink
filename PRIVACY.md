@@ -98,7 +98,8 @@ on. To delete it:
    then tells the relay to delete that phone's push token.
 2. **Any phone of your household.** In the dashboard, open Alerts, then Phones, and remove the phone.
 3. **Everything of your household.** In the dashboard, open Settings, then Alerts, and use "Forget this server at the
-   relay". The relay deletes your server's record and every push token of your household at once.
+   relay". The relay deletes your server's record and every push token of your household at once. Turning the
+   relay off only stops alerts: the push tokens stay, so that alerts work again when it is turned back on.
 4. **By email.** Write to hello@latticetech.ai. We will delete what the relay holds for your server, and tell you when it is
    done.
 
