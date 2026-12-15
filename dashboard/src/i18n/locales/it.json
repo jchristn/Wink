@@ -651,9 +651,7 @@
         "SnapshotWaitSeconds": "Attesa dell'immagine (secondi)",
         "WebhookLinkMinutes": "Durata dei link alle immagini nei webhook (minuti)",
         "Relay": {
-          "Url": "Indirizzo del relay",
-          "AccessKey": "Chiave di accesso sul relay",
-          "SecretKey": "Chiave segreta sul relay"
+          "Url": "Indirizzo del relay"
         }
       }
     },
@@ -679,8 +677,7 @@
       "alertCooldown": "Un avviso per telecamera in questo tempo. 0 li invia tutti.",
       "alertPublicUrl": "Per esempio https://wink.example.net. Gli avvisi ntfy e webhook lo usano nei link agli eventi.",
       "alertSnapshotWait": "Quanto ntfy aspetta l'immagine prima di inviare l'avviso senza.",
-      "alertWebhookLink": "Per quanto tempo funziona il link all'immagine in un webhook.",
-      "relayAccessKey": "Impostata quando questo server si registra sul relay."
+      "alertWebhookLink": "Per quanto tempo funziona il link all'immagine in un webhook."
     },
     "alertsLink": "Telefoni e altri modi per ricevere avvisi",
     "subgroups": {

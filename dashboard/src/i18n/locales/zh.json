@@ -644,9 +644,7 @@
         "SnapshotWaitSeconds": "等待图片（秒）",
         "WebhookLinkMinutes": "Webhook 中图片链接的有效期（分钟）",
         "Relay": {
-          "Url": "中继地址",
-          "AccessKey": "中继访问密钥",
-          "SecretKey": "中继私密密钥"
+          "Url": "中继地址"
         }
       }
     },
@@ -672,8 +670,7 @@
       "alertCooldown": "在这段时间内每个摄像头只发一条提醒。0 表示每次都发。",
       "alertPublicUrl": "例如 https://wink.example.net。ntfy 和 Webhook 提醒用它链接到事件。",
       "alertSnapshotWait": "ntfy 等待图片的时间，超时后发送不带图片的提醒。",
-      "alertWebhookLink": "Webhook 中图片链接的可用时长。",
-      "relayAccessKey": "此服务器在中继注册时设置。"
+      "alertWebhookLink": "Webhook 中图片链接的可用时长。"
     },
     "alertsLink": "手机和其他接收提醒的方式",
     "subgroups": {

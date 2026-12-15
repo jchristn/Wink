@@ -24,3 +24,12 @@ describe('settings form', () => {
     expect(saved.Clips).toEqual({ RetentionDays: 0, MaxMinutes: 720 });
   });
 });
+
+describe('settings sections', () => {
+  it('does not show the relay keys, which the server gets when it registers', async () => {
+    const { SETTINGS_SECTIONS } = await import('./settingsSections');
+    const paths = SETTINGS_SECTIONS.flatMap((s) => s.fields.map((f) => f.path));
+    expect(paths).toContain('Notifications.Relay.Url');
+    expect(paths.filter((p) => /^Notifications\.Relay\.(AccessKey|SecretKey)$/.test(p))).toEqual([]);
+  });
+});

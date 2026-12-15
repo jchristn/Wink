@@ -644,9 +644,7 @@
         "SnapshotWaitSeconds": "Tunggu gambar (saat)",
         "WebhookLinkMinutes": "Tempoh pautan gambar dalam webhook (minit)",
         "Relay": {
-          "Url": "Alamat geganti",
-          "AccessKey": "Kunci akses di geganti",
-          "SecretKey": "Kunci rahsia di geganti"
+          "Url": "Alamat geganti"
         }
       }
     },
@@ -672,8 +670,7 @@
       "alertCooldown": "Satu amaran bagi setiap kamera dalam tempoh ini. 0 menghantar setiap satu.",
       "alertPublicUrl": "Contohnya https://wink.example.net. Amaran ntfy dan webhook menggunakannya untuk memaut ke peristiwa.",
       "alertSnapshotWait": "Berapa lama ntfy menunggu gambar sebelum menghantar amaran tanpanya.",
-      "alertWebhookLink": "Berapa lama pautan gambar dalam webhook berfungsi.",
-      "relayAccessKey": "Ditetapkan apabila pelayan ini mendaftar dengan geganti."
+      "alertWebhookLink": "Berapa lama pautan gambar dalam webhook berfungsi."
     },
     "alertsLink": "Telefon dan cara lain untuk menerima amaran",
     "subgroups": {

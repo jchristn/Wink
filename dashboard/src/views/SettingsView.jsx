@@ -39,8 +39,7 @@ const HELP = {
   'Notifications.CooldownSeconds': 'settings.help.alertCooldown',
   'Notifications.PublicUrl': 'settings.help.alertPublicUrl',
   'Notifications.SnapshotWaitSeconds': 'settings.help.alertSnapshotWait',
-  'Notifications.WebhookLinkMinutes': 'settings.help.alertWebhookLink',
-  'Notifications.Relay.AccessKey': 'settings.help.relayAccessKey'
+  'Notifications.WebhookLinkMinutes': 'settings.help.alertWebhookLink'
 };
 
 /** Time zones this browser knows, with the saved one first when the browser does not know it. */

@@ -80,9 +80,9 @@ export const SETTINGS_SECTIONS = [
       { path: 'Notifications.MaxAttempts', type: 'number', min: 1, max: 5 },
       { path: 'Notifications.SnapshotWaitSeconds', type: 'number', min: 0, max: 30 },
       { path: 'Notifications.WebhookLinkMinutes', type: 'number', min: 5, max: 1440 },
-      { path: 'Notifications.Relay.Url', type: 'text', required: true, url: 'https', wide: true, group: 'relay' },
-      { path: 'Notifications.Relay.AccessKey', type: 'nullableText', group: 'relay' },
-      { path: 'Notifications.Relay.SecretKey', type: 'secret', nullable: true, group: 'relay' }
+      // The relay's access and secret keys are not shown: the server gets them when it registers, and the relay panel
+      // registers again or forgets them.
+      { path: 'Notifications.Relay.Url', type: 'text', required: true, url: 'https', wide: true, group: 'relay' }
     ]
   },
   {

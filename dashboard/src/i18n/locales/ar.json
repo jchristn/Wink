@@ -679,9 +679,7 @@
         "SnapshotWaitSeconds": "انتظار الصورة (بالثواني)",
         "WebhookLinkMinutes": "مدة صلاحية روابط الصور في Webhook (بالدقائق)",
         "Relay": {
-          "Url": "عنوان المُرحّل",
-          "AccessKey": "مفتاح الوصول لدى المُرحّل",
-          "SecretKey": "المفتاح السري لدى المُرحّل"
+          "Url": "عنوان المُرحّل"
         }
       }
     },
@@ -707,8 +705,7 @@
       "alertCooldown": "تنبيه واحد لكل كاميرا خلال هذه المدة. القيمة 0 ترسل كل تنبيه.",
       "alertPublicUrl": "مثل https://wink.example.net. تستخدمه تنبيهات ntfy و Webhook في روابط الأحداث.",
       "alertSnapshotWait": "المدة التي ينتظر فيها ntfy الصورة قبل إرسال التنبيه دونها.",
-      "alertWebhookLink": "المدة التي يعمل فيها رابط الصورة في Webhook.",
-      "relayAccessKey": "يُضبط عندما يسجّل هذا الخادم لدى المُرحّل."
+      "alertWebhookLink": "المدة التي يعمل فيها رابط الصورة في Webhook."
     },
     "alertsLink": "الهواتف والطرق الأخرى لتلقي التنبيهات",
     "subgroups": {

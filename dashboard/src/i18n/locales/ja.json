@@ -644,9 +644,7 @@
         "SnapshotWaitSeconds": "画像の待ち時間 (秒)",
         "WebhookLinkMinutes": "Webhook の画像リンクの有効期間 (分)",
         "Relay": {
-          "Url": "リレーのアドレス",
-          "AccessKey": "リレーのアクセスキー",
-          "SecretKey": "リレーのシークレットキー"
+          "Url": "リレーのアドレス"
         }
       }
     },
@@ -672,8 +670,7 @@
       "alertCooldown": "この時間内はカメラごとに1件だけ通知します。0 ならすべて通知します。",
       "alertPublicUrl": "例: https://wink.example.net。ntfy と Webhook の通知はこれを使ってイベントにリンクします。",
       "alertSnapshotWait": "ntfy が画像を待つ時間です。過ぎると画像なしで通知を送ります。",
-      "alertWebhookLink": "Webhook の画像リンクが使える時間です。",
-      "relayAccessKey": "このサーバーがリレーに登録したときに設定されます。"
+      "alertWebhookLink": "Webhook の画像リンクが使える時間です。"
     },
     "alertsLink": "スマートフォンとその他の通知方法",
     "subgroups": {
