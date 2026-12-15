@@ -17,14 +17,12 @@ import { useAutoRefreshTick } from '../context/AutoRefreshContext';
 import usePersistedState from '../hooks/usePersistedState';
 import useRemote from '../hooks/useRemote';
 import { addDays, dayKey, dayRange, isDayKey } from '../shared/localDay';
-import { adjacentEvent, mergeRanges } from '../shared/playback';
+import { adjacentEvent, EVENT_LEAD_MS, mergeRanges } from '../shared/playback';
 import { describeError } from '../utils/errors';
 import { clamp, fitRange, followView, zoomView } from '../utils/timeline';
 
 const RATES = [0.5, 1, 2, 4, 8, 16];
 const STEP_MS = 10000;
-// Start the video a little before an event.
-const LEAD_MS = 3000;
 const ms = (value) => new Date(value).getTime();
 
 /** Recorded video of one camera, a day at a time: watch it, save parts of it, and delete it. */
@@ -166,8 +164,8 @@ function FootageView() {
   };
   const step = (delta) => time !== null && jump(time + delta);
   const toEvent = (direction) => {
-    const event = adjacentEvent(events, time === null ? day.from : time + (direction === 1 ? LEAD_MS : 0), direction, LEAD_MS + 3000);
-    if (event) jump(ms(event.StartUtc) - LEAD_MS);
+    const event = adjacentEvent(events, time === null ? day.from : time + (direction === 1 ? EVENT_LEAD_MS : 0), direction);
+    if (event) jump(ms(event.StartUtc) - EVENT_LEAD_MS);
   };
 
   const select = () => {
@@ -396,10 +394,10 @@ function FootageView() {
           {timeline && !events.length ? <p className="muted">{t('footage.noEvents')}</p> : null}
           <ol>
             {events.map((e) => {
-              const current = time !== null && time >= ms(e.StartUtc) - LEAD_MS && time <= ms(e.EndUtc || e.StartUtc) + 1000;
+              const current = time !== null && time >= ms(e.StartUtc) - EVENT_LEAD_MS && time <= ms(e.EndUtc || e.StartUtc) + 1000;
               return (
                 <li key={e.Id} className={'day-event-row' + (e.Acknowledged ? '' : ' is-unreviewed')}>
-                  <button type="button" className={'day-event' + (current ? ' active' : '')} aria-current={current || undefined} onClick={() => jump(ms(e.StartUtc) - LEAD_MS, true)}>
+                  <button type="button" className={'day-event' + (current ? ' active' : '')} aria-current={current || undefined} onClick={() => jump(ms(e.StartUtc) - EVENT_LEAD_MS, true)}>
                     {e.SnapshotUrl ? <img src={apiClient.mediaUrl(e.SnapshotUrl)} alt="" loading="lazy" /> : <span className="day-event-icon"><Icon name={e.EventType === 'CameraOffline' ? 'alert' : 'activity'} /></span>}
                     <span>
                       <strong>{formatTime(e.StartUtc, locale)}</strong>

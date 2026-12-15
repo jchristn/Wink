@@ -193,6 +193,11 @@ namespace Test.Shared
             Check.True(!String.IsNullOrEmpty(first.Settings.Security.EncryptionKey), "encryption key generated");
             Check.Equal(first.Settings.Security.EncryptionKey, new RelaySettingsManager(file, name => null).Settings.Security.EncryptionKey, "same key after a restart");
             Check.Equal(8900, first.Settings.Rest.Port, "default port");
+            string complete = File.ReadAllText(file);
+            File.WriteAllText(file, "{ \"Security\": { \"EncryptionKey\": \"" + first.Settings.Security.EncryptionKey + "\" }, \"Rest\": { \"Port\": 8911 } }");
+            Check.Equal(8911, new RelaySettingsManager(file, name => null).Settings.Rest.Port, "value from an older file");
+            string written = File.ReadAllText(file);
+            Check.True(written.Contains("8911") && written.Split('\n').Length == complete.Split('\n').Length, "missing settings written to an older file");
             if (!OperatingSystem.IsWindows()) Check.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(file), "file mode");
         }
 

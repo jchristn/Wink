@@ -29,6 +29,7 @@ namespace Wink.Core.Cameras
         private readonly MediaStorage _Storage;
         private readonly Func<WinkSettings> _Settings;
         private readonly LoggingModule _Logging;
+        private readonly OpenRecordings? _Open;
 
         #endregion
 
@@ -41,12 +42,14 @@ namespace Wink.Core.Cameras
         /// <param name="storage">Media directory.</param>
         /// <param name="settings">Current settings.</param>
         /// <param name="logging">Log.</param>
-        public RetentionService(DatabaseDriverBase database, MediaStorage storage, Func<WinkSettings> settings, LoggingModule logging)
+        /// <param name="open">Raw files kept for viewers, which are deleted with their recording.</param>
+        public RetentionService(DatabaseDriverBase database, MediaStorage storage, Func<WinkSettings> settings, LoggingModule logging, OpenRecordings? open = null)
         {
             _Database = database ?? throw new ArgumentNullException(nameof(database));
             _Storage = storage ?? throw new ArgumentNullException(nameof(storage));
             _Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _Logging = logging ?? throw new ArgumentNullException(nameof(logging));
+            _Open = open;
         }
 
         #endregion
@@ -123,6 +126,7 @@ namespace Wink.Core.Cameras
                     if (endedBeforeUtc != null && recording.EndUtc > endedBeforeUtc) continue;
                     if (!TryDeleteFile(recording.FilePath)) continue;
                     await _Database.Recordings.DeleteAsync(recording.Id, token).ConfigureAwait(false);
+                    _Open?.Forget(recording.Id);
                     freed += recording.SizeBytes;
                     removed++;
                 }

@@ -51,6 +51,7 @@ namespace Wink.Relay.Server
             }
 
             LoggingModule logging = BuildLogging(settings.Settings.Logging);
+            if (settings.LoadWarning != null) logging.Warn("[Bootstrapper] " + settings.LoadWarning);
             using (TelemetryHost telemetry = TelemetryHost.Start(settings.Settings.Telemetry))
             using (RelayServer server = new RelayServer(settings, logging))
             using (CancellationTokenSource stop = new CancellationTokenSource())

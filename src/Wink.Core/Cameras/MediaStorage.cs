@@ -30,6 +30,17 @@ namespace Wink.Core.Cameras
             }
         }
 
+        /// <summary>
+        /// Directory for raw recording files that somebody still plays after they were stored. Emptied at startup.
+        /// </summary>
+        public string KeptDirectory
+        {
+            get
+            {
+                return Path.Combine(Root, "kept");
+            }
+        }
+
         #endregion
 
         #region Constructors-and-Factories

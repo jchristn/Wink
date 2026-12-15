@@ -844,7 +844,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time.",
+            "description": "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time. The recording in progress can be played as far as it is written. With Follow, the playlist of a range that is still being recorded grows until the end of the range, at most 10 minutes from now, and Growing says so.",
             "url": {
               "raw": "{{base_url}}/api/v1/cameras/:id/playback",
               "host": [
@@ -867,7 +867,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"FromUtc\": \"2026-01-31T08:00:00Z\",\n  \"ToUtc\": \"2026-01-31T09:00:00Z\"\n}",
+              "raw": "{\n  \"FromUtc\": \"2026-01-31T08:00:00Z\",\n  \"ToUtc\": \"2026-01-31T09:00:00Z\",\n  \"Follow\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

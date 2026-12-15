@@ -40,6 +40,11 @@ namespace Wink.Core.Responses
         /// </summary>
         public List<PlaybackSpan> Spans { get; set; } = new List<PlaybackSpan>();
 
+        /// <summary>
+        /// True when the playlist still grows, because Follow was set and the range is still being recorded.
+        /// </summary>
+        public bool Growing { get; set; } = false;
+
         #endregion
     }
 }

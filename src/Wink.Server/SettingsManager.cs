@@ -18,7 +18,8 @@ namespace Wink.Server
 
     /// <summary>
     /// Loads, overrides, masks, validates, and persists settings. The effective settings are the file settings with
-    /// environment overrides applied; overrides are never written back to the file.
+    /// environment overrides applied; overrides are never written back to the file. After loading, the file is written back
+    /// with every setting, so that settings added by a new version appear in it with their defaults.
     /// Thread safety: safe for concurrent use. Readers get an immutable snapshot reference.
     /// </summary>
     public class SettingsManager
@@ -86,6 +87,11 @@ namespace Wink.Server
         /// </summary>
         public bool RestartRequired { get; private set; } = false;
 
+        /// <summary>
+        /// Why the file could not be written back after it was loaded, or null. The settings in use are not affected.
+        /// </summary>
+        public string? LoadWarning { get; private set; } = null;
+
         #endregion
 
         #region Private-Members
@@ -147,10 +153,22 @@ namespace Wink.Server
                 }
 
                 _File = parsed ?? new WinkSettings();
-                if (String.IsNullOrWhiteSpace(_File.Security.EncryptionKey) && Override("Security.EncryptionKey") == null)
+                bool newKey = String.IsNullOrWhiteSpace(_File.Security.EncryptionKey) && Override("Security.EncryptionKey") == null;
+                if (newKey) EnsureEncryptionKey(_File);
+
+                // Settings that an older file lacks have their defaults now. Writing them back shows every setting in the file.
+                string complete = WinkSerializer.Serialize(_File, true);
+                if (!String.Equals(json, complete, StringComparison.Ordinal))
                 {
-                    EnsureEncryptionKey(_File);
-                    WriteFile(SettingsFile, WinkSerializer.Serialize(_File, true));
+                    try
+                    {
+                        ReplaceFile(complete);
+                    }
+                    catch (Exception ex) when (!newKey && (ex is IOException || ex is UnauthorizedAccessException))
+                    {
+                        // The settings in use are right without the file. Only a new encryption key must not be lost.
+                        LoadWarning = "Settings file '" + SettingsFile + "' could not be updated with new settings: " + ex.Message;
+                    }
                 }
             }
             else
@@ -344,19 +362,7 @@ namespace Wink.Server
 
         private void Save(WinkSettings next)
         {
-            string json = WinkSerializer.Serialize(next, true);
-            string temp = SettingsFile + ".tmp";
-            WriteFile(temp, json);
-            try
-            {
-                File.Move(temp, SettingsFile, true);
-            }
-            catch (IOException)
-            {
-                // A bind-mounted single file (Docker) cannot be replaced by a rename; overwrite it in place.
-                File.Copy(temp, SettingsFile, true);
-                File.Delete(temp);
-            }
+            ReplaceFile(WinkSerializer.Serialize(next, true));
 
             _File = next;
             Volatile.Write(ref _Effective, ApplyOverrides(Clone(next)));
@@ -386,6 +392,22 @@ namespace Wink.Server
         private static void EnsureEncryptionKey(WinkSettings settings)
         {
             if (String.IsNullOrWhiteSpace(settings.Security.EncryptionKey)) settings.Security.EncryptionKey = SecretProtector.GenerateKey();
+        }
+
+        private void ReplaceFile(string json)
+        {
+            string temp = SettingsFile + ".tmp";
+            WriteFile(temp, json);
+            try
+            {
+                File.Move(temp, SettingsFile, true);
+            }
+            catch (IOException)
+            {
+                // A bind-mounted single file (Docker) cannot be replaced by a rename; overwrite it in place.
+                File.Copy(temp, SettingsFile, true);
+                File.Delete(temp);
+            }
         }
 
         private static void WriteFile(string path, string json)

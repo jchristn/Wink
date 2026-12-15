@@ -16,6 +16,7 @@ namespace Test.Shared
     using Wink.Core.Models;
     using Wink.Core.Requests;
     using Wink.Core.Responses;
+    using Wink.Core.Serialization;
     using Wink.Core.Settings;
 
     /// <summary>
@@ -38,6 +39,8 @@ namespace Test.Shared
                 new TestCaseDescriptor(_Id, "Burst", "Video that arrives all at once after a stall is kept in whole segments at their own times", ct => WithServerLogAsync(BurstAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "Review", "Recorded video has a timeline, plays across segments, becomes a clip, and can be deleted", ct => WithServerLogAsync(ReviewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "MotionOnly", "In motion mode a still picture is discarded once motion detection is watching", ct => WithServerLogAsync(MotionOnlyAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "MotionLeadIn", "In motion mode the video before and after motion is kept, and the rest is discarded", ct => WithServerLogAsync(MotionLeadInAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "Follow", "Video plays before its file is finished, and the same playlist grows across finished files", ct => WithServerLogAsync(FollowAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", ct => WithServerLogAsync(LiveViewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "GoesOffline", "A camera that stops answering is marked offline with an event, and deleting it removes its files", ct => WithServerLogAsync(GoesOfflineAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason)
             });
@@ -268,6 +271,91 @@ namespace Test.Shared
 
                 EnumerationResult<CameraEvent> quiet = await f.JsonAsync<EnumerationResult<CameraEvent>>(HttpMethod.Get, "/api/v1/events?eventType=Motion&cameraId=" + still.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.True(none.TotalRecords <= 2 && quiet.TotalRecords == 0, "still camera has " + none.TotalRecords + " recordings and " + quiet.TotalRecords + " events");
+            }
+        }
+
+        private static async Task MotionLeadInAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(s =>
+            {
+                Fast(s);
+                s.Recording.MotionPaddingSeconds = 10;
+            }, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/still.ts", RecordingModeEnum.Motion, ct).ConfigureAwait(false);
+                DatabaseDriverBase database = f.Server.Context.Database;
+
+                // Three still files are there, or are waiting to be discarded, when the motion starts.
+                await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 3, ct).ConfigureAwait(false);
+                DateTime motion = DateTime.UtcNow;
+                await database.Events.CreateAsync(new CameraEvent { CameraId = camera.Id, EventType = CameraEventTypeEnum.Motion, StartUtc = motion, EndUtc = motion.AddSeconds(1), Message = "Motion" }, ct).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromSeconds(40), ct).ConfigureAwait(false);
+
+                List<Recording> around = await database.Recordings.ReadRangeAsync(camera.Id, motion.AddSeconds(-10), motion.AddSeconds(10), 100, ct).ConfigureAwait(false);
+                Check.True(around.Count >= 4 && around[0].StartUtc <= motion.AddSeconds(-9) && around[around.Count - 1].EndUtc >= motion.AddSeconds(9), "10 seconds before and after, in " + around.Count + " files");
+                for (int i = 1; i < around.Count; i++) Check.True((around[i].StartUtc - around[i - 1].EndUtc).Duration() < TimeSpan.FromSeconds(1.5), "no gap before file " + i);
+                List<Recording> later = await database.Recordings.ReadRangeAsync(camera.Id, motion.AddSeconds(17), motion.AddSeconds(21), 100, ct).ConfigureAwait(false);
+                Check.Equal(0, later.Count, "still files after the motion");
+            }
+        }
+
+        private static async Task FollowAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(s =>
+            {
+                Fast(s);
+                s.Recording.SegmentSeconds = 12;
+            }, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await AddAsync(f, admin, source.BaseUrl + "/moving.ts", RecordingModeEnum.Continuous, ct).ConfigureAwait(false);
+                string path = "/api/v1/cameras/" + camera.Id + "/playback";
+                DateTime from = DateTime.UtcNow.AddSeconds(-5);
+                DateTime to = DateTime.UtcNow.AddSeconds(35);
+                PlaybackLink? link = null;
+                for (int i = 0; i < 100 && link == null; i++)
+                {
+                    await Task.Delay(200, ct).ConfigureAwait(false);
+                    using (HttpResponseMessage answer = await f.SendAsync(HttpMethod.Post, path, admin, new PlaybackRequest { FromUtc = from, ToUtc = to, Follow = true }, ct).ConfigureAwait(false))
+                    {
+                        if (answer.StatusCode == HttpStatusCode.OK) link = WinkSerializer.Deserialize<PlaybackLink>(await answer.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+                    }
+                }
+
+                Check.True(link != null && link.Growing && link.Spans.Count == 1 && link.Spans[0].DurationSeconds > 0.5 && link.Spans[0].DurationSeconds < 11, "video before the first file is finished");
+                EnumerationResult<Recording> finished = await f.JsonAsync<EnumerationResult<Recording>>(HttpMethod.Get, "/api/v1/recordings?cameraId=" + camera.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.Equal(0L, finished.TotalRecords, "finished files");
+
+                // Every answer must be the one before it with more at the end, also when files finish in between.
+                string previous = await f.ExpectAsync(HttpMethod.Get, link!.Url, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(previous.Contains("#EXT-X-PLAYLIST-TYPE:EVENT", StringComparison.Ordinal) && !previous.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal), "open playlist");
+                for (int i = 0; i < 80 && !previous.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal); i++)
+                {
+                    await Task.Delay(1000, ct).ConfigureAwait(false);
+                    string next = await f.ExpectAsync(HttpMethod.Get, link.Url, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                    Check.True(next.StartsWith(previous, StringComparison.Ordinal), "the playlist changed instead of growing:\n" + previous + "\n---\n" + next);
+                    previous = next;
+                }
+
+                Check.True(previous.EndsWith("#EXT-X-ENDLIST\n", StringComparison.Ordinal), "the playlist ends");
+                Check.True(previous.Split("#EXT-X-MAP").Length - 1 >= 3, "several files");
+                FfmpegResult played = await new FfmpegRunner("ffmpeg", "ffprobe", 60000).RunFfmpegCheckedAsync("play", new string[] { "-nostdin", "-v", "error", "-xerror", "-i", f.Server.BaseUrl + link.Url, "-f", "null", "-" }, ct).ConfigureAwait(false);
+                Check.Equal(String.Empty, played.StandardError.Trim(), "a player reads the playlist without errors");
+
+                // Somebody who starts now gets the finished files, and cannot open the files kept for the other player.
+                string part = previous.Split('\n').First(l => l.StartsWith("open-", StringComparison.Ordinal));
+                PlaybackLink late = await f.JsonAsync<PlaybackLink>(HttpMethod.Post, path, admin, new PlaybackRequest { FromUtc = from, ToUtc = from.AddSeconds(12) }, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                string closed = await f.ExpectAsync(HttpMethod.Get, late.Url, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(!late.Growing && closed.Contains("#EXT-X-PLAYLIST-TYPE:VOD", StringComparison.Ordinal) && !closed.Contains("open-", StringComparison.Ordinal), "finished files for a new player");
+                await f.ExpectAsync(HttpMethod.Get, link.Url.Replace("index.m3u8", part), null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, late.Url.Replace("index.m3u8", part), null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+
+                // Deleting the video also deletes the files kept for players.
+                await f.JsonAsync<DeleteResult>(HttpMethod.Delete, "/api/v1/recordings?cameraId=" + camera.Id + "&toUtc=" + to.ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, link.Url.Replace("index.m3u8", part), null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
             }
         }
 

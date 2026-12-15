@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, clockTime, dayKey, dayRange, isDayKey, timeOnDay } from './localDay';
-import { adjacentEvent, mergeRanges, nextVideo, playbackCovers, playbackLength, positionToTime, timeToPosition, videoPending, videoWithin } from './playback';
+import { adjacentEvent, eventRange, mergeRanges, nextVideo, playbackCovers, playbackLength, positionToTime, timeToPosition, videoPending, videoWithin } from './playback';
 
 const T = (clock) => '2026-05-01T' + clock + 'Z';
 const iso = (d) => (d ? d.toISOString().slice(11, 19) : null);
@@ -102,21 +102,28 @@ describe('days in local time', () => {
   });
 });
 
-describe('video still being saved', () => {
+describe('video of an event', () => {
   const at = (s) => new Date(Date.UTC(2026, 11, 15, 3, 22, s)).toISOString();
   const event = { StartUtc: at(39), EndUtc: at(43) };
+  const going = { StartUtc: at(39), EndUtc: null };
   const now = Date.UTC(2026, 11, 15, 3, 22, 50);
-  it('waits for an event that just ended, with no video or video that stops before its end', () => {
+  const video = (start, seconds, Growing) => ({ Spans: [{ StartUtc: at(start), DurationSeconds: seconds }], Growing });
+  it('starts 10 seconds before the event, and runs past the end or the longest event', () => {
+    expect(eventRange(event)).toEqual({ from: new Date(at(29)), to: new Date(at(48)) });
+    expect(eventRange(going)).toEqual({ from: new Date(at(29)), to: new Date(at(39 + 305)) });
+  });
+  it('waits for the end of the event when the playlist does not grow', () => {
     expect(videoPending(event, null, now)).toBe(true);
-    expect(videoPending(event, [{ StartUtc: at(-43), DurationSeconds: 60 }], now)).toBe(true);
+    expect(videoPending(event, video(-18, 60), now)).toBe(true);
+    expect(videoPending(event, video(17, 60), now)).toBe(false);
   });
-  it('stops waiting once the video reaches the end, or a few minutes after the event', () => {
-    expect(videoPending(event, [{ StartUtc: at(17), DurationSeconds: 60 }], now)).toBe(false);
+  it('plays a growing playlist from the start of the event on', () => {
+    expect(videoPending(event, video(-25, 60, true), now)).toBe(true);
+    expect(videoPending(event, video(-18, 60, true), now)).toBe(false);
+    expect(videoPending(going, video(-18, 60, true), now)).toBe(false);
+  });
+  it('stops waiting a few minutes after the event, but not while it is still going', () => {
     expect(videoPending(event, null, now + 6 * 60 * 1000)).toBe(false);
-  });
-  it('keeps waiting while the event is still going, until video reaches its start', () => {
-    const going = { StartUtc: at(39), EndUtc: null };
     expect(videoPending(going, null, now + 60 * 60 * 1000)).toBe(true);
-    expect(videoPending(going, [{ StartUtc: at(17), DurationSeconds: 60 }], now)).toBe(false);
   });
 });

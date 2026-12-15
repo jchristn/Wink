@@ -5,6 +5,7 @@ namespace Wink.Server.Routes
     using System.IO;
     using System.Linq;
     using System.Threading.Tasks;
+    using Wink.Core.Cameras;
     using Wink.Core.Enums;
     using Wink.Core.Models;
     using Wink.Server.Classes;
@@ -28,6 +29,11 @@ namespace Wink.Server.Routes
         /// File name of a playback playlist.
         /// </summary>
         public const string PlaybackPlaylist = "index.m3u8";
+
+        /// <summary>
+        /// Last part of the resource of a playback link whose playlist grows.
+        /// </summary>
+        public const string FollowMark = "f";
 
         #endregion
 
@@ -119,9 +125,21 @@ namespace Wink.Server.Routes
             string[] range = ticket.ResourceId.Split('-');
             DateTime fromUtc = new DateTime(Int64.Parse(range[0], CultureInfo.InvariantCulture), DateTimeKind.Utc);
             DateTime toUtc = new DateTime(Int64.Parse(range[1], CultureInfo.InvariantCulture), DateTimeKind.Utc);
+            string viewer = RouteHelpers.Param(context, "ticket") ?? String.Empty;
+            if (name.StartsWith(PlaybackService.OpenPrefix, StringComparison.Ordinal))
+            {
+                byte[]? part = await _Server.Playback.ReadOpenAsync(ticket.CameraId, name, viewer, context.Token).ConfigureAwait(false);
+                if (part == null) throw Gone();
+                context.Response.StatusCode = 200;
+                context.Response.ContentType = "video/mp4";
+                context.Response.Headers["Cache-Control"] = "private, max-age=3600";
+                await context.Response.Send(part, context.Token).ConfigureAwait(false);
+                return;
+            }
+
             if (name == PlaybackPlaylist)
             {
-                string? playlist = await _Server.Playback.PlaylistAsync(ticket.CameraId, fromUtc, toUtc, context.Token).ConfigureAwait(false);
+                string? playlist = await _Server.Playback.PlaylistAsync(ticket.CameraId, fromUtc, toUtc, viewer, range.Length > 2 && range[2] == FollowMark, context.Token).ConfigureAwait(false);
                 if (playlist == null) throw Gone();
                 context.Response.StatusCode = 200;
                 context.Response.ContentType = PlaylistType;

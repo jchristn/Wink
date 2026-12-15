@@ -33,7 +33,7 @@
     "Enable": true,
     "RetentionHours": 168,
     "SegmentSeconds": 60,
-    "MotionPaddingSeconds": 10,
+    "MotionPaddingSeconds": 30,
     "MaxStorageGigabytes": 0,
     "MinimumFreeGigabytes": 5
   },

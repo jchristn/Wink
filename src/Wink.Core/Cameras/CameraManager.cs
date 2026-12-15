@@ -35,6 +35,9 @@ namespace Wink.Core.Cameras
         public MediaStorage Storage { get; }
 
         /// <inheritdoc />
+        public OpenRecordings Open { get; }
+
+        /// <inheritdoc />
         public StreamInspector Inspector { get; }
 
         /// <inheritdoc />
@@ -98,6 +101,7 @@ namespace Wink.Core.Cameras
             _Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _Describer = describer ?? new PolyPromptImageDescriber(protector);
             Storage = new MediaStorage(settings().Media.StorageDirectory);
+            Open = new OpenRecordings(Storage);
             Inspector = new StreamInspector(settings);
             Live = new LiveStreamManager(this);
         }
@@ -367,6 +371,7 @@ namespace Wink.Core.Cameras
                 {
                     await Task.Delay(5000, token).ConfigureAwait(false);
                     await Live.SweepAsync().ConfigureAwait(false);
+                    Open.Sweep();
                 }
                 catch (OperationCanceledException)
                 {
@@ -374,7 +379,7 @@ namespace Wink.Core.Cameras
                 }
                 catch (Exception ex)
                 {
-                    Logging.Warn(_Header + "live view cleanup failed: " + ex.Message);
+                    Logging.Warn(_Header + "cleanup of live and kept files failed: " + ex.Message);
                 }
             }
         }

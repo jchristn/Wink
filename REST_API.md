@@ -74,7 +74,10 @@ A public link needs no sign-in and does not expire: it works until the clip is n
 `GET /api/v1/shared/{ShareToken}/clip.mp4` the video (add `?download=true` to save it).
 
 Gaps in a recording are skipped during playback. To turn the position of the player into a time, walk through `Spans` in the
-answer and add up `DurationSeconds`. The newest minute can be played when its segment is finished.
+answer and add up `DurationSeconds`. The recording in progress can be played as far
+as it is written. To play a range that is still being recorded, add `"Follow": true`: the playlist then grows until `ToUtc`,
+at most 10 minutes from now, and `Growing` in the answer is `true`. The timeline lists the newest minute when its file is
+finished.
 
 ## Motion and video without motion
 
@@ -624,14 +627,15 @@ Returns `200` with `CameraId`, `FromUtc`, `ToUtc`, `OldestUtc`, `NewestUtc`, `Si
 
 ### `POST /api/v1/cameras/{id}/playback`
 
-Play recorded video. Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time.
+Play recorded video. Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time. The recording in progress can be played as far as it is written. With Follow, the playlist of a range that is still being recorded grows until the end of the range, at most 10 minutes from now, and Growing says so.
 
 | Body field | Type |
 |---|---|
 | `FromUtc` | date-time |
 | `ToUtc` | date-time |
+| `Follow` | boolean |
 
-Returns `200` with `Url`, `ExpiresUtc`, `ContentType`, `FromUtc`, `ToUtc`, `Spans`.
+Returns `200` with `Url`, `ExpiresUtc`, `ContentType`, `FromUtc`, `ToUtc`, `Spans`, `Growing`.
 
 Errors: `400`, `404`.
 

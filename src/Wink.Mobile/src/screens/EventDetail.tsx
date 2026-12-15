@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { eventRange } from '@dashboard/shared/playback';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { EVENT_ICONS } from '@/components/app/badges';
@@ -18,9 +19,6 @@ import { formatDateTime, formatLength, joinIsolated } from '@/i18n/format';
 import { openFootage } from '@/navigation/openFootage';
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing } from '@/theme/typography';
-
-/** Footage opens this long before the event, to show what led up to it. */
-const LEAD_MS = 5000;
 
 /** One event: its picture, which plays its video when tapped, its description, and the review mark. */
 export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => void }) {
@@ -44,7 +42,7 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
       // Reviewed means seen: go back to the list or timeline it was opened from.
       if (done && router.canGoBack()) router.back();
     });
-  const watch = () => openFootage(event.CameraId, new Date(new Date(event.StartUtc).getTime() - LEAD_MS));
+  const watch = () => openFootage(event.CameraId, eventRange(event).from);
   const look = EVENT_ICONS[event.EventType] ?? EVENT_ICONS.Motion;
   const name = nameOf(event.CameraId);
   const length = event.EndUtc ? new Date(event.EndUtc).getTime() - new Date(event.StartUtc).getTime() : 0;

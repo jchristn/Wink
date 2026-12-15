@@ -118,7 +118,8 @@ is deleted this way, and saved clips are never touched. The storage estimate on 
 ## Look back, save, and delete
 
 Choose a camera, a day, and a time to watch what was recorded. The newest minute is missing, because Wink writes video in
-files of one minute.
+files of one minute. The video of an event does not wait for that: it starts 10 seconds before the motion, plays as soon as
+the motion was recorded, and goes on while the rest is being recorded.
 
 To keep something longer, save the range as a clip. Clips can be up to 60 minutes long and are kept for 30 days. They
 can be renamed and downloaded as MP4. A clip may start a few seconds early, because video can only be cut at certain

@@ -1,6 +1,6 @@
 // Positions in recorded video. A playback playlist joins the recorded pieces and leaves out the gaps between them, so
 // player seconds and the time of day differ after the first gap.
-import type { CameraEvent, PlaybackSpan, TimeRange } from './types';
+import type { CameraEvent, Playback, PlaybackSpan, TimeRange } from './types';
 
 /** Longest playlist that the server makes, in milliseconds. */
 export const MAX_PLAYBACK_MS = 2 * 3600 * 1000;
@@ -82,23 +82,37 @@ export function adjacentEvent(events: CameraEvent[], time: string | Date | numbe
   return sorted.reverse().find((e) => ms(e.StartUtc) < now - slackMs) || null;
 }
 
-/**
- * How long after an event its video may still be on its way. A recording file is listed only once it is finished, and
- * a file runs `Recording.SegmentSeconds` (60 by default), so an alert opened at once finds no video for up to a minute.
- */
+/** The video of an event starts this long before it, to show what led up to it. */
+export const EVENT_LEAD_MS = 10000;
+
+/** It runs this long after the event. */
+export const EVENT_TAIL_MS = 5000;
+
+/** Longest event that the server makes. An event still going can last this long. */
+const EVENT_MAX_MS = 5 * 60 * 1000;
+
+/** The stretch of video to play for an event. */
+export function eventRange(event: Pick<CameraEvent, 'StartUtc' | 'EndUtc'>): { from: Date; to: Date } {
+  const start = ms(event.StartUtc);
+  return { from: new Date(start - EVENT_LEAD_MS), to: new Date((event.EndUtc ? ms(event.EndUtc) : start + EVENT_MAX_MS) + EVENT_TAIL_MS) };
+}
+
+/** How long after an event its video may still be on its way, for example while a camera's connection recovers. */
 export const VIDEO_PENDING_MS = 5 * 60 * 1000;
 
-/** How often a player asks again for video that is still being saved. */
-export const VIDEO_RETRY_MS = 5000;
+/** How often a player asks again for video that has not arrived. */
+export const VIDEO_RETRY_MS = 2000;
 
 /**
- * True when an event's video may not be saved yet: the event is still going or ended less than VIDEO_PENDING_MS ago,
- * and the playlist (null when the server had no video at all) does not yet reach the event's end.
+ * True when an event's video cannot be played yet: the event is still going or ended less than VIDEO_PENDING_MS ago, and
+ * the playlist (null when the server had no video at all) does not reach the event. A playlist that grows plays from the
+ * start of the event on, and any other one waits for the event's end.
  */
-export function videoPending(event: Pick<CameraEvent, 'StartUtc' | 'EndUtc'>, spans: PlaybackSpan[] | null, now: number = Date.now()): boolean {
-  const end = ms(event.EndUtc ?? event.StartUtc);
-  if (event.EndUtc && now - end > VIDEO_PENDING_MS) return false;
-  if (!spans || spans.length === 0) return true;
+export function videoPending(event: Pick<CameraEvent, 'StartUtc' | 'EndUtc'>, playback: Pick<Playback, 'Spans' | 'Growing'> | null, now: number = Date.now()): boolean {
+  if (event.EndUtc && now - ms(event.EndUtc) > VIDEO_PENDING_MS) return false;
+  const spans = playback?.Spans ?? [];
+  if (spans.length === 0) return true;
   const last = spans[spans.length - 1];
-  return ms(last.StartUtc) + last.DurationSeconds * 1000 < end;
+  const needed = playback?.Growing ? event.StartUtc : (event.EndUtc ?? event.StartUtc);
+  return ms(last.StartUtc) + last.DurationSeconds * 1000 < ms(needed);
 }

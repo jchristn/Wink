@@ -7,10 +7,8 @@ import Modal from './Modal';
 import EventPlayer from './EventPlayer';
 import Icon from './Icon';
 import { footagePath } from '../routes';
+import { eventRange } from '../shared/playback';
 import { describeError } from '../utils/errors';
-
-// Start the video a little before the motion.
-const LEAD_MS = 5000;
 
 /** One event: its video (or picture), description, a link to the footage, and review. `onReview` may reject, and the reason is shown. */
 function EventModal({ event, cameraName, onClose, onReview }) {
@@ -42,7 +40,7 @@ function EventModal({ event, cameraName, onClose, onReview }) {
       footer={
         <>
           {event.EventType === 'Motion' ? (
-            <Link to={footagePath(event.CameraId, new Date(event.StartUtc).getTime() - LEAD_MS, event.Id)} className="button button-secondary" onClick={onClose}>
+            <Link to={footagePath(event.CameraId, eventRange(event).from.getTime(), event.Id)} className="button button-secondary" onClick={onClose}>
               <Icon name="play" />
               {t('events.watch')}
             </Link>

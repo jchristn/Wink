@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { clockTime, dayKey, dayRange, timeOnDay } from '@dashboard/shared/localDay';
-import { adjacentEvent } from '@dashboard/shared/playback';
+import { adjacentEvent, EVENT_LEAD_MS } from '@dashboard/shared/playback';
 import type { Camera, Clip } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
@@ -123,7 +123,7 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
   };
   const jump = () => (Platform.OS === 'android' ? openAndroidClock(time, (next) => void goTo(next)) : setJumping(true));
   const before = adjacentEvent(events, time, -1);
-  const after = adjacentEvent(events, time, 1);
+  const after = adjacentEvent(events, time + EVENT_LEAD_MS, 1);
   const name = cameras.find((c) => c.Id === cameraId)?.Name ?? '';
 
   return (
@@ -162,13 +162,13 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
       </View>
 
       <View style={styles.controls}>
-        <IconButton testID="event-previous" icon="play-skip-back" label={t('mobile.footage.previousEvent')} onPress={() => before && void goTo(new Date(before.StartUtc).getTime())} disabled={!before} />
+        <IconButton testID="event-previous" icon="play-skip-back" label={t('mobile.footage.previousEvent')} onPress={() => before && void goTo(new Date(before.StartUtc).getTime() - EVENT_LEAD_MS)} disabled={!before} />
         <SkipButton testID="back-10" forward={false} label={t('mobile.footage.back')} onPress={() => void goTo(time - 10000, playing)} />
         <Pressable testID="play" accessibilityRole="button" accessibilityLabel={t(playing ? 'mobile.footage.pause' : 'mobile.footage.play')} onPress={toggle} style={({ pressed }) => [styles.play, { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 }]}>
           <Icon name={playing ? 'pause' : 'play'} size={30} color="primaryText" />
         </Pressable>
         <SkipButton testID="forward-10" forward label={t('mobile.footage.forward')} onPress={() => void goTo(time + 10000, playing)} />
-        <IconButton testID="event-next" icon="play-skip-forward" label={t('mobile.footage.nextEvent')} onPress={() => after && void goTo(new Date(after.StartUtc).getTime())} disabled={!after} />
+        <IconButton testID="event-next" icon="play-skip-forward" label={t('mobile.footage.nextEvent')} onPress={() => after && void goTo(new Date(after.StartUtc).getTime() - EVENT_LEAD_MS)} disabled={!after} />
       </View>
 
       <Timeline

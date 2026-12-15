@@ -355,6 +355,12 @@ export class WinkClient {
     return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal });
   }
 
+  /** Like startPlayback, but the playlist grows while the range is still being recorded, at most 10 minutes from now. */
+  followPlayback(cameraId: string, from: Date, to: Date, signal?: AbortSignal): Promise<Playback> {
+    const body = { FromUtc: from.toISOString(), ToUtc: to.toISOString(), Follow: true };
+    return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal });
+  }
+
   linkRecording(id: string): Promise<MediaLink> {
     return this.request('POST', '/api/v1/recordings/' + encodeURIComponent(id) + '/link');
   }

@@ -207,12 +207,14 @@ namespace Wink.Core.Cameras
 
             // Many cameras send G.711 audio, which MP4 cannot hold, so audio is always converted to AAC.
             if (Camera.AudioEnabled) args.AddRange(new string[] { "-map", "0:a:0?", "-c:a", "aac", "-b:a", "64k" });
+            // flush_packets writes every part to the file as soon as it is complete, so it can be played at once.
+            string run = DateTime.UtcNow.ToString(_RunNameFormat, CultureInfo.InvariantCulture);
             args.AddRange(new string[]
             {
                 "-f", "segment", "-segment_time", _Host.Settings.Recording.SegmentSeconds.ToString(CultureInfo.InvariantCulture),
-                "-segment_format", "mp4", "-segment_format_options", "movflags=+frag_keyframe+empty_moov+default_base_moof",
+                "-segment_format", "mp4", "-segment_format_options", "movflags=+frag_keyframe+empty_moov+default_base_moof:flush_packets=1",
                 "-reset_timestamps", "1", "-segment_list", "pipe:1", "-segment_list_type", "csv",
-                Path.Combine(directory, DateTime.UtcNow.ToString(_RunNameFormat, CultureInfo.InvariantCulture) + "-%06d.mp4")
+                Path.Combine(directory, run + "-%06d.mp4")
             });
 
             using (MediaProcess process = MediaProcess.Start(_Host.Settings.Media.FfmpegPath, args, onUp))
@@ -220,6 +222,8 @@ namespace Wink.Core.Cameras
             {
                 Task watchdog = WatchAsync(process, token);
                 DateTime? streamZeroUtc = null;
+                int next = 0;
+                _Host.Open.Add(Camera.Id, SegmentPath(directory, run, next), null);
                 string? line;
                 while ((line = await process.OutputText.ReadLineAsync(CancellationToken.None).ConfigureAwait(false)) != null)
                 {
@@ -227,6 +231,7 @@ namespace Wink.Core.Cameras
                     string[] parts = line.Split(',');
                     if (parts[0].Length == 0) continue;
                     DateTime? start = null;
+                    DateTime? nextStart = null;
                     double from;
                     double to;
                     if (parts.Length >= 3
@@ -239,15 +244,26 @@ namespace Wink.Core.Cameras
                         if (streamZeroUtc == null || (streamZeroUtc.Value.AddSeconds(from) - byClock).Duration() > _MaxClockSkew)
                             streamZeroUtc = byClock.AddSeconds(-from);
                         start = streamZeroUtc.Value.AddSeconds(from);
+                        nextStart = streamZeroUtc.Value.AddSeconds(to);
                     }
+
+                    // ffmpeg already writes the next segment, which can be played from now on.
+                    next++;
+                    _Host.Open.Add(Camera.Id, SegmentPath(directory, run, next), nextStart);
 
                     await StoreSegmentAsync(Path.Combine(directory, Path.GetFileName(parts[0])), start).ConfigureAwait(false);
                 }
 
                 await process.WaitAsync(CancellationToken.None).ConfigureAwait(false);
                 await watchdog.ConfigureAwait(false);
+                _Host.Open.RemoveMissing(Camera.Id);
                 return process.LastError;
             }
+        }
+
+        private static string SegmentPath(string directory, string run, int index)
+        {
+            return Path.Combine(directory, run + "-" + index.ToString("000000", CultureInfo.InvariantCulture) + ".mp4");
         }
 
         private async Task<string> DetectMotionOnceAsync(Action onUp, CancellationToken token)
@@ -421,7 +437,7 @@ namespace Wink.Core.Cameras
                 {
                     _Host.Logging.Warn(_Header + "discarded a segment without video that started at " + start.ToString("u", CultureInfo.InvariantCulture));
                     if (File.Exists(target)) File.Delete(target);
-                    File.Delete(file);
+                    await _Host.Open.FinishAsync(file).ConfigureAwait(false);
                     return;
                 }
 
@@ -429,8 +445,12 @@ namespace Wink.Core.Cameras
                 recording.SizeBytes = new FileInfo(target).Length;
                 recording.HasMotion = await _Host.Database.Events.HasMotionAsync(Camera.Id, recording.StartUtc, recording.EndUtc, CancellationToken.None).ConfigureAwait(false);
                 recording.MotionWatched = MotionWasWatching(start);
+
+                // From here on, a playlist that does not show the raw file yet takes the finished recording.
+                OpenRecording? open = _Host.Open.FindFile(file);
+                if (open != null) open.RecordingId = recording.Id;
                 await _Host.Database.Recordings.CreateAsync(recording, CancellationToken.None).ConfigureAwait(false);
-                File.Delete(file);
+                await _Host.Open.FinishAsync(file).ConfigureAwait(false);
                 WinkMetrics.RecordRecording(recording.SizeBytes);
 
                 if (Camera.RecordingMode == RecordingModeEnum.Motion && !recording.HasMotion && recording.MotionWatched)

@@ -45,7 +45,7 @@ namespace Wink.Core.Settings
         }
 
         /// <summary>
-        /// Seconds of video to keep before and after motion, 0 to 600, for cameras that record on motion. Default 10.
+        /// Seconds of video to keep before and after motion, 0 to 600, for cameras that record on motion. Default 30.
         /// </summary>
         public int MotionPaddingSeconds
         {
@@ -95,7 +95,7 @@ namespace Wink.Core.Settings
 
         private int _RetentionHours = 168;
         private int _SegmentSeconds = 60;
-        private int _MotionPaddingSeconds = 10;
+        private int _MotionPaddingSeconds = 30;
         private int _MaxStorageGigabytes = 0;
         private int _MinimumFreeGigabytes = 5;
 

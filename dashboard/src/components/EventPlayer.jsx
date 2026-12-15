@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
-import { timeToPosition, videoPending, VIDEO_RETRY_MS } from '../shared/playback';
+import { eventRange, timeToPosition, videoPending, VIDEO_RETRY_MS } from '../shared/playback';
 import Icon from './Icon';
 import { LoadingState } from './States';
 
-// The video starts a little before the event and runs a little past it; an event still going shows a minute.
-const LEAD_MS = 5000;
-const TAIL_MS = 5000;
-const ONGOING_MS = 60000;
-
-/** The recorded video of an event, with the event's picture until it plays. The picture stays when there is no video. */
+/** The recorded video of an event, from a little before it to a little after, also while it is still being recorded, with the event's picture until it plays. The picture stays when there is no video. */
 function EventPlayer({ event, label, pictureLabel }) {
   const { t } = useLocale();
   const { apiClient } = useAuth();
@@ -18,6 +13,9 @@ function EventPlayer({ event, label, pictureLabel }) {
   const [state, setState] = useState('loading');
   // Bumped to ask again while the video is still being saved.
   const [attempt, setAttempt] = useState(0);
+  // An event that ends while its video plays must not start the video again.
+  const latest = useRef(event);
+  latest.current = event;
   const poster = event.SnapshotUrl ? apiClient.mediaUrl(event.SnapshotUrl) : undefined;
 
   useEffect(() => {
@@ -25,20 +23,19 @@ function EventPlayer({ event, label, pictureLabel }) {
     let hls = null;
     let retry = null;
     const element = video.current;
-    const start = new Date(event.StartUtc).getTime() - LEAD_MS;
-    const end = event.EndUtc ? new Date(event.EndUtc).getTime() + TAIL_MS : new Date(event.StartUtc).getTime() + ONGOING_MS;
+    const { from, to } = eventRange(latest.current);
     if (attempt === 0) setState('loading');
     (async () => {
       try {
         let playback = null;
         try {
-          playback = await apiClient.startPlayback(event.CameraId, new Date(start), new Date(Math.max(end, start + 10000)));
+          playback = await apiClient.followPlayback(latest.current.CameraId, from, to);
         } catch (err) {
           if (!err || err.status !== 404) throw err;
         }
         if (!live) return;
-        // An alert opened at once comes before the video file is finished: wait for it instead of saying there is none.
-        if (videoPending({ StartUtc: event.StartUtc, EndUtc: event.EndUtc }, playback ? playback.Spans : null)) {
+        // An alert opened at once can come before the first video: wait for it instead of saying there is none.
+        if (videoPending(latest.current, playback)) {
           setState('saving');
           retry = setTimeout(() => live && setAttempt((n) => n + 1), VIDEO_RETRY_MS);
           return;
@@ -47,7 +44,7 @@ function EventPlayer({ event, label, pictureLabel }) {
           setState('none');
           return;
         }
-        const position = timeToPosition(playback.Spans, start);
+        const position = timeToPosition(playback.Spans, from);
         if (position === null || !element) {
           setState('none');
           return;
@@ -84,7 +81,7 @@ function EventPlayer({ event, label, pictureLabel }) {
         element.removeAttribute('src');
       }
     };
-  }, [apiClient, event.CameraId, event.StartUtc, event.EndUtc, attempt]);
+  }, [apiClient, event.Id, event.CameraId, event.StartUtc, attempt]);
 
   if (state === 'none' || state === 'failed') {
     return (

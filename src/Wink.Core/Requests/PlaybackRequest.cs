@@ -19,6 +19,11 @@ namespace Wink.Core.Requests
         /// </summary>
         public DateTime? ToUtc { get; set; } = null;
 
+        /// <summary>
+        /// True to get a playlist that grows while the range is still being recorded, at most 10 minutes from now on.
+        /// </summary>
+        public bool Follow { get; set; } = false;
+
         #endregion
     }
 }

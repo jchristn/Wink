@@ -22,6 +22,11 @@ namespace Wink.Core.Cameras
         MediaStorage Storage { get; }
 
         /// <summary>
+        /// Recording files that are still being written.
+        /// </summary>
+        OpenRecordings Open { get; }
+
+        /// <summary>
         /// Short media operations.
         /// </summary>
         StreamInspector Inspector { get; }

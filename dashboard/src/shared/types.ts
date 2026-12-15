@@ -209,6 +209,8 @@ export interface Playback {
   FromUtc: string;
   ToUtc: string;
   Spans: PlaybackSpan[];
+  /** True when the playlist still grows. Missing from servers before 0.2.0. */
+  Growing?: boolean;
 }
 
 export interface Recording {

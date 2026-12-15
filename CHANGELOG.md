@@ -4,8 +4,15 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 
 ## v0.2.0 (alpha, not released)
 
-- An event opened as soon as its alert arrives says its video is still being saved, and plays it once the recording
-  file is finished, in the dashboard and the app. Before, it said no video was kept.
+- The video of an event plays within seconds of its alert, in the dashboard and the app, and goes on while the rest is
+  being recorded. Before, it waited for the recording file and for the end of the event, up to two minutes.
+  `POST /api/v1/cameras/{id}/playback` takes `Follow` for a playlist that grows and answers `Growing`; without it, the
+  playlist now includes the recording in progress as far as it is written.
+- Events play from 10 seconds before the motion instead of 5 (3 in the list of events on Footage), and
+  `Recording.MotionPaddingSeconds` is 30 by default instead of 10. A settings file that has the old value keeps it.
+- `wink.json` and the relay's `relay.json` are written back after they are loaded, so settings that a new version adds
+  appear in them with their defaults. Values from environment variables are still never written. Comments and unknown
+  settings in the file are removed by this.
 - Alerts. Motion, a camera going offline, and a camera coming back can send an alert to phones with the Wink app, to an
   ntfy topic, and to a webhook.
   - The server decides every alert. Each phone and channel chooses its cameras and whether it wants motion or offline

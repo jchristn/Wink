@@ -413,14 +413,18 @@ describe('footage', () => {
     await open('/event/evt_1');
     await press('watch-event');
     const player = await footage();
-    const start = NOW - 90 * MINUTE - 5000;
+    const start = NOW - 90 * MINUTE - 10000;
     expect(lastFrom()).toBe(start);
     await act(async () => player.emit('statusChange', { status: 'readyToPlay' }));
     await act(async () => player.emit('timeUpdate', { currentTime: 0 }));
     await press('forward-10');
     expect(player.currentTime).toBe(10);
+    await act(async () => player.emit('timeUpdate', { currentTime: 10 }));
+    await press('forward-10');
+    expect(player.currentTime).toBe(20);
+    // Back to the 10 seconds before the event.
     await press('event-previous');
-    expect(player.currentTime).toBe(5);
+    expect(player.currentTime).toBe(0);
     expect(sent('POST', '/api/v1/cameras/cam_1/playback')).toHaveLength(1);
   });
 
@@ -552,7 +556,7 @@ describe('event actions', () => {
     await press('event-play');
     await waitFor(() => expect(sent('POST', '/api/v1/cameras/cam_1/playback')).toHaveLength(1));
     const asked = sent('POST', '/api/v1/cameras/cam_1/playback')[0].body as { FromUtc: string; ToUtc: string };
-    expect(new Date(asked.FromUtc).getTime()).toBe(NOW - 90 * MINUTE - 5000);
+    expect(new Date(asked.FromUtc).getTime()).toBe(NOW - 90 * MINUTE - 10000);
     expect(new Date(asked.ToUtc).getTime()).toBe(NOW - 89 * MINUTE + 5000);
   });
 
