@@ -38,7 +38,9 @@ export function AlertsHint() {
       actionLabel={t('mobile.alerts.hintAction')}
       onAction={() => {
         hide();
-        router.push('/alerts');
+        // With the More page under Alerts, as when it is opened from More. Without it, the More tab's stack starts at
+        // Alerts with no way back, and on iOS the notification prompt then left the app unable to take a touch.
+        router.push('/alerts', { withAnchor: true });
       }}
       onDismiss={hide}
       dismissLabel={t('common.dismiss')}

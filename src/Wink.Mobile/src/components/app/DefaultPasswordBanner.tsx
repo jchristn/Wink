@@ -15,7 +15,7 @@ export function DefaultPasswordBanner() {
       title={t('mobile.defaultPassword.title')}
       message={t('mobile.defaultPassword.message')}
       actionLabel={t('account.change')}
-      onAction={() => router.push('/account')}
+      onAction={() => router.push('/account', { withAnchor: true })}
       onDismiss={closePasswordPrompt}
       dismissLabel={t('common.dismiss')}
     />

@@ -1,4 +1,5 @@
 import { Linking } from 'react-native';
+import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { Camera, Clip, NotificationDelivery, NotificationDevice, RelayStatus } from '@dashboard/shared/types';
 import i18n from '@/i18n';
@@ -813,6 +814,10 @@ describe('alerts', () => {
     await press('alerts-hint-action');
     await settle();
     expect(await screen.findByTestId('alerts-before-ask')).toBeTruthy();
+    // More sits under Alerts, as when Alerts is opened from More (without it the iPhone froze after the prompt).
+    await act(async () => router.back());
+    expect(await screen.findByTestId('more-alerts')).toBeTruthy();
+    expect(screen.queryByTestId('live')).toBeNull();
     expect(secure.__store.get('wink.alertsHint')).toBe('hidden');
     expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
   });
