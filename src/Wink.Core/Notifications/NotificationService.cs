@@ -507,8 +507,18 @@ namespace Wink.Core.Notifications
                 {
                     if (motion ? !device.MotionAlerts : !device.OfflineAlerts) continue;
                     NotificationTarget target = Target(device);
-                    if (device.PausedUntilUtc != null && device.PausedUntilUtc.Value > now) target.SkipReason = "Paused until " + device.PausedUntilUtc.Value.ToString("u", CultureInfo.InvariantCulture) + ".";
-                    else if (QuietHours.IsQuiet(device.QuietStartMinute, device.QuietEndMinute, now, zone)) target.SkipReason = "Quiet hours.";
+                    if (device.PausedUntilUtc != null && device.PausedUntilUtc.Value > now)
+                    {
+                        target.SkipReason = "Paused until " + device.PausedUntilUtc.Value.ToString("u", CultureInfo.InvariantCulture) + ".";
+                        target.SkipReasonCode = NotificationReasonEnum.Paused;
+                        target.SkipUntilUtc = device.PausedUntilUtc.Value;
+                    }
+                    else if (QuietHours.IsQuiet(device.QuietStartMinute, device.QuietEndMinute, now, zone))
+                    {
+                        target.SkipUntilUtc = QuietHours.EndUtc(device.QuietEndMinute!.Value, now, zone);
+                        target.SkipReason = "Quiet hours until " + target.SkipUntilUtc.Value.ToString("u", CultureInfo.InvariantCulture) + ".";
+                        target.SkipReasonCode = NotificationReasonEnum.QuietHours;
+                    }
                     targets.Add(target);
                 }
 
@@ -567,9 +577,10 @@ namespace Wink.Core.Notifications
             return target.Channel.Type == NotificationChannelTypeEnum.Webhook ? NotificationSenderTypeEnum.Webhook : NotificationSenderTypeEnum.Ntfy;
         }
 
-        private INotificationSender? ResolveSender(NotificationTarget target, WinkSettings settings, out string? reason)
+        private INotificationSender? ResolveSender(NotificationTarget target, WinkSettings settings, out string? reason, out NotificationReasonEnum? code)
         {
             reason = null;
+            code = null;
             NotificationSenderTypeEnum type = SenderType(target);
             if (type == NotificationSenderTypeEnum.Relay)
             {
@@ -578,6 +589,7 @@ namespace Wink.Core.Notifications
                 if (!settings.Notifications.Relay.Enable)
                 {
                     reason = "The relay is off. Turn it on in Settings to send alerts to the Wink app.";
+                    code = NotificationReasonEnum.RelayOff;
                     return null;
                 }
 
@@ -585,6 +597,7 @@ namespace Wink.Core.Notifications
                 if (!_Senders.TryGetValue(NotificationSenderTypeEnum.Relay, out relay) || relay == null)
                 {
                     reason = "The relay is not available in this build.";
+                    code = NotificationReasonEnum.SenderUnavailable;
                     return null;
                 }
 
@@ -594,6 +607,7 @@ namespace Wink.Core.Notifications
             INotificationSender? sender;
             if (_Senders.TryGetValue(type, out sender) && sender != null) return sender;
             reason = "No sender for " + type + ".";
+            code = NotificationReasonEnum.SenderUnavailable;
             return null;
         }
 
@@ -613,11 +627,14 @@ namespace Wink.Core.Notifications
             };
 
             string? reason = target.SkipReason;
-            INotificationSender? sender = reason == null ? ResolveSender(target, settings, out reason) : null;
+            NotificationReasonEnum? code = target.SkipReasonCode;
+            INotificationSender? sender = reason == null ? ResolveSender(target, settings, out reason, out code) : null;
             if (sender == null)
             {
                 delivery.Outcome = NotificationOutcomeEnum.Skipped;
                 delivery.Error = reason;
+                delivery.Reason = code ?? NotificationReasonEnum.Unexpected;
+                delivery.ReasonUntilUtc = target.SkipUntilUtc;
             }
             else
             {
@@ -632,7 +649,7 @@ namespace Wink.Core.Notifications
                     bool delivered = delivery.Outcome == NotificationOutcomeEnum.Delivered;
                     if (target.TargetType == NotificationTargetTypeEnum.Device)
                     {
-                        await _Database.NotificationDevices.SetResultAsync(target.Id, delivered, delivery.Error, delivery.CreatedUtc, token).ConfigureAwait(false);
+                        await _Database.NotificationDevices.SetResultAsync(target.Id, delivered, delivery.Error, delivery.Reason, delivery.CreatedUtc, token).ConfigureAwait(false);
                         if (delivery.Outcome == NotificationOutcomeEnum.Gone)
                         {
                             await _Database.NotificationDevices.SetInactiveAsync(target.Id, NotificationInactiveReasonEnum.TokenExpired, token).ConfigureAwait(false);
@@ -641,7 +658,7 @@ namespace Wink.Core.Notifications
                     }
                     else
                     {
-                        await _Database.NotificationChannels.SetResultAsync(target.Id, delivered, delivery.Error, delivery.CreatedUtc, token).ConfigureAwait(false);
+                        await _Database.NotificationChannels.SetResultAsync(target.Id, delivered, delivery.Error, delivery.Reason, delivery.CreatedUtc, token).ConfigureAwait(false);
                     }
                 }
             }
@@ -660,7 +677,7 @@ namespace Wink.Core.Notifications
         private async Task SendWithRetriesAsync(INotificationSender sender, NotificationMessage message, NotificationTarget target, NotificationSettings settings, NotificationDelivery delivery, CancellationToken token)
         {
             Stopwatch sw = Stopwatch.StartNew();
-            NotificationSendResult result = NotificationSendResult.Failed("Not sent.", null, false);
+            NotificationSendResult result = NotificationSendResult.Failed(NotificationReasonEnum.NotSent, "Not sent.", null, false);
             int attempts = settings.MaxAttempts;
             for (int attempt = 1; attempt <= attempts; attempt++)
             {
@@ -678,15 +695,15 @@ namespace Wink.Core.Notifications
                     }
                     catch (OperationCanceledException) when (!token.IsCancellationRequested)
                     {
-                        result = NotificationSendResult.Failed("No answer within " + settings.SendTimeoutMs + " ms.", null, true);
+                        result = NotificationSendResult.Failed(NotificationReasonEnum.Timeout, "No answer within " + settings.SendTimeoutMs + " ms.", null, true);
                     }
                     catch (HttpRequestException ex)
                     {
-                        result = NotificationSendResult.Failed(ex.Message, ex.StatusCode == null ? null : (int)ex.StatusCode.Value, true);
+                        result = NotificationSendResult.Failed(NotificationReasonEnum.Unreachable, ex.Message, ex.StatusCode == null ? null : (int)ex.StatusCode.Value, true);
                     }
                     catch (Exception ex) when (!(ex is OperationCanceledException))
                     {
-                        result = NotificationSendResult.Failed(ex.Message, null, false);
+                        result = NotificationSendResult.Failed(NotificationReasonEnum.Unexpected, ex.Message, null, false);
                     }
 
                     if (result.StatusCode != null) activity?.SetTag("http.response.status_code", result.StatusCode.Value);
@@ -702,7 +719,23 @@ namespace Wink.Core.Notifications
             delivery.Outcome = result.Outcome;
             delivery.StatusCode = result.StatusCode;
             delivery.Error = result.Outcome == NotificationOutcomeEnum.Delivered ? null : result.Error;
+            delivery.Reason = result.Outcome == NotificationOutcomeEnum.Delivered ? null : result.Reason ?? DefaultReason(result);
             delivery.DurationMs = (long)sw.Elapsed.TotalMilliseconds;
+        }
+
+        private static NotificationReasonEnum DefaultReason(NotificationSendResult result)
+        {
+            switch (result.Outcome)
+            {
+                case NotificationOutcomeEnum.Gone:
+                    return NotificationReasonEnum.TokenExpired;
+                case NotificationOutcomeEnum.RateLimited:
+                    return NotificationReasonEnum.RateLimited;
+                case NotificationOutcomeEnum.Skipped:
+                    return NotificationReasonEnum.NotSent;
+                default:
+                    return result.StatusCode != null ? NotificationReasonEnum.HttpStatus : NotificationReasonEnum.Unexpected;
+            }
         }
 
         private TimeSpan Delay(int attempt)

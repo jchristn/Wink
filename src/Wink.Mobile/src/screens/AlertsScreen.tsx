@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { reasonText } from '@dashboard/shared/alertReasons';
 import type { NotificationDelivery, NotificationDevice, NotificationOutcome } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { ClockTimeRow, formatMinute } from '@/components/app/ClockTimeRow';
@@ -276,12 +277,16 @@ function DeviceForm({ device }: { device: NotificationDevice }) {
   );
 }
 
-/** What happened to the test alert. */
+/**
+ * What happened to the test alert: why it did not arrive in the app language, or, for a reason this app does not know,
+ * the outcome and the server's English detail.
+ */
 function TestResult({ delivery }: { delivery: NotificationDelivery }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (delivery.Outcome === 'Delivered') return <Banner testID="alerts-test-result" tone="info" title={t('mobile.alerts.testSent')} message={t('mobile.alerts.testSentHelp')} />;
-  const reason = t(OUTCOMES[delivery.Outcome]);
-  return <Banner testID="alerts-test-result" tone="warning" title={t('mobile.alerts.testFailed')} message={[reason, delivery.Error].filter(Boolean).join(' ')} />;
+  const known = reasonText(delivery.Reason, delivery.ReasonUntilUtc, delivery.StatusCode, (d) => formatDateTime(d, i18n.language));
+  const message = known ? t('mobile.alerts.reasons.' + known.key, known.values) : [t(OUTCOMES[delivery.Outcome]), delivery.Error].filter(Boolean).join(' ');
+  return <Banner testID="alerts-test-result" tone="warning" title={t('mobile.alerts.testFailed')} message={message} />;
 }
 
 const styles = StyleSheet.create({

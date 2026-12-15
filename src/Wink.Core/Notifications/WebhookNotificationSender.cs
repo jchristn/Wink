@@ -68,7 +68,7 @@ namespace Wink.Core.Notifications
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
             if (target == null) throw new ArgumentNullException(nameof(target));
-            if (target.Channel == null) return NotificationSendResult.Failed("The target is not a webhook.", null, false);
+            if (target.Channel == null) return NotificationSendResult.Failed(NotificationReasonEnum.SenderUnavailable, "The target is not a webhook.", null, false);
 
             WebhookPayload payload = new WebhookPayload
             {

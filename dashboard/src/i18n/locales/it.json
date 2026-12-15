@@ -1396,6 +1396,28 @@
       "RateLimited": "Troppi invii",
       "Skipped": "Saltato"
     },
+    "reasons": {
+      "Paused": "In pausa fino a {{time}}.",
+      "QuietHours": "Ore di silenzio fino a {{time}}.",
+      "RelayOff": "Il relay è spento. Attivalo in Impostazioni per inviare avvisi all'app Wink.",
+      "RelayNotRegistered": "Questo server non è registrato sul relay. Registralo in Impostazioni, sotto Avvisi.",
+      "SenderUnavailable": "Questa copia di Wink non può inviare questo tipo di avviso.",
+      "TokenUnreadable": "Il token push del telefono non è leggibile. Apri l'app Wink sul telefono per registrarlo di nuovo.",
+      "TokenExpired": "Apple o Google non accetta più il token push di questo telefono. L'app si registra di nuovo quando viene aperta.",
+      "RelayUnknownPhone": "Il relay non conosce questo telefono. L'app si registra di nuovo quando viene aperta.",
+      "RelayRegistrationFailed": "Il relay non è riuscito a registrare questo telefono.",
+      "RelayRefused": "Il relay non è riuscito a inviare l'avviso.",
+      "RelayUnreachable": "Impossibile raggiungere il relay.",
+      "RelayNoAnswer": "Il relay non ha risposto per questo telefono.",
+      "RateLimited": "Troppi avvisi in poco tempo.",
+      "HttpStatus": "Il destinatario ha risposto con HTTP {{status}}.",
+      "HttpError": "Il destinatario ha rifiutato l'avviso.",
+      "Timeout": "Nessuna risposta in tempo.",
+      "Unreachable": "Impossibile raggiungere il destinatario.",
+      "NoTopic": "Il canale non ha un argomento ntfy.",
+      "NotSent": "L'avviso non è stato inviato.",
+      "Unexpected": "Si è verificato un problema durante l'invio dell'avviso."
+    },
     "eventTypes": {
       "Motion": "Movimento",
       "CameraOffline": "Telecamera offline",

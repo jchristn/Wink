@@ -4267,7 +4267,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret. It is encrypted and never returned.",
+            "description": "An ntfy topic or a webhook. Secret is the ntfy access token or the webhook signing secret, and a webhook may have none. It is encrypted and never returned. With AllCameras false, CameraIds must list at least one camera.",
             "url": {
               "raw": "{{base_url}}/api/v1/notifications/channels",
               "host": [
@@ -4576,7 +4576,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Name, cameras, motion and offline switches, quiet hours, pause, and language. CameraIds left out or null keeps the current list, and Locale left out keeps the current language.",
+            "description": "Name, cameras, motion and offline switches, quiet hours, pause, and language. With AllCameras false, CameraIds must list at least one camera; with AllCameras true, CameraIds left out or null keeps the current list. Locale left out keeps the current language.",
             "url": {
               "raw": "{{base_url}}/api/v1/notifications/devices/:id",
               "host": [
@@ -4643,7 +4643,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "description": "Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived.",
+            "description": "Sends at once, ignoring quiet hours, pause, and whether the phone is active. Returns the delivery, which says whether it arrived, and when it did not, why: Reason for apps and Error in English.",
             "url": {
               "raw": "{{base_url}}/api/v1/notifications/devices/:id/test",
               "host": [
@@ -4825,7 +4825,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. CameraIds left out or null keeps the current list.",
+            "description": "Replaces everything except Secret and CameraIds. Secret left out keeps it, null removes it, and text replaces it. The ntfy access token must be sent again when the ntfy server changes. With AllCameras false, CameraIds must list at least one camera; with AllCameras true, CameraIds left out or null keeps the current list.",
             "url": {
               "raw": "{{base_url}}/api/v1/notifications/channels/:id",
               "host": [
@@ -4892,7 +4892,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "description": "Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived.",
+            "description": "Sends at once, even when the channel is off. Returns the delivery, which says whether it arrived, and when it did not, why: Reason for apps and Error in English.",
             "url": {
               "raw": "{{base_url}}/api/v1/notifications/channels/:id/test",
               "host": [

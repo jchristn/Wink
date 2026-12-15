@@ -8,18 +8,19 @@ import AlertChannelModal from '../components/AlertChannelModal';
 import { CamerasCell } from '../components/AlertChoices';
 import useCameras from '../hooks/useCameras';
 import useAlertTest from '../hooks/useAlertTest';
-import { CHANNEL_TYPES, channelStatus } from '../utils/alerts';
+import { CHANNEL_TYPES, channelStatus, lastFailureReason } from '../utils/alerts';
 
 /** Whether a channel works: off, failing with the reason, or working. */
 export function ChannelStatus({ channel }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { state, tone } = channelStatus(channel);
+  const reason = state === 'failing' ? lastFailureReason(t, locale, channel) : '';
   return (
     <span className="alert-status">
       <StatusBadge tone={tone} label={t('alerts.status.' + state)} />
-      {state === 'failing' && channel.LastFailure ? (
-        <span className="alert-reason" title={channel.LastFailure}>
-          {channel.LastFailure}
+      {reason ? (
+        <span className="alert-reason" title={channel.LastFailure && channel.LastFailure !== reason ? channel.LastFailure : reason}>
+          {reason}
         </span>
       ) : null}
     </span>

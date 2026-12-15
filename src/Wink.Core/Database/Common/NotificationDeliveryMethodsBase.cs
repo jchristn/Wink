@@ -20,7 +20,7 @@ namespace Wink.Core.Database.Common
         private static readonly string[] _Columns = new string[]
         {
             "id", "eventid", "cameraid", "eventtype", "targettype", "targetid", "sender", "outcome", "statuscode", "error",
-            "attempts", "durationms", "createdutc", "lastupdateutc"
+            "reason", "reasonuntilutc", "attempts", "durationms", "createdutc", "lastupdateutc"
         };
 
         private static readonly string[] _SearchColumns = new string[] { "error" };
@@ -104,6 +104,8 @@ namespace Wink.Core.Database.Common
             spec.Add("@outcome", record.Outcome.ToString());
             spec.Add("@statuscode", record.StatusCode);
             spec.Add("@error", record.Error != null && record.Error.Length > 512 ? record.Error.Substring(0, 512) : record.Error);
+            spec.Add("@reason", record.Reason?.ToString());
+            spec.Add("@reasonuntilutc", Driver.ToDbDate(record.ReasonUntilUtc));
             spec.Add("@attempts", record.Attempts);
             spec.Add("@durationms", record.DurationMs);
             spec.Add("@createdutc", Driver.ToDbDate(record.CreatedUtc));
@@ -126,6 +128,8 @@ namespace Wink.Core.Database.Common
                 Outcome = RowReader.GetEnum<NotificationOutcomeEnum>(row, "outcome", NotificationOutcomeEnum.Failed),
                 StatusCode = status == null ? null : (int)status.Value,
                 Error = RowReader.GetString(row, "error"),
+                Reason = Reason(RowReader.GetString(row, "reason")),
+                ReasonUntilUtc = RowReader.GetDate(row, "reasonuntilutc"),
                 Attempts = (int)RowReader.GetInt64(row, "attempts"),
                 DurationMs = RowReader.GetInt64(row, "durationms"),
                 CreatedUtc = RowReader.GetDate(row, "createdutc") ?? DateTime.UtcNow,
@@ -141,6 +145,17 @@ namespace Wink.Core.Database.Common
             if (!String.IsNullOrWhiteSpace(query.TargetId)) where.Add("targetid = @f_targetid", "@f_targetid", query.TargetId);
             if (query.Outcome != null) where.Add("outcome = @f_outcome", "@f_outcome", query.Outcome.Value.ToString());
             if (query.EventType != null) where.Add("eventtype = @f_eventtype", "@f_eventtype", query.EventType.Value.ToString());
+        }
+
+        #endregion
+
+        #region Private-Methods
+
+        private static NotificationReasonEnum? Reason(string? value)
+        {
+            NotificationReasonEnum parsed;
+            if (String.IsNullOrEmpty(value) || !Enum.TryParse<NotificationReasonEnum>(value, true, out parsed)) return null;
+            return parsed;
         }
 
         #endregion

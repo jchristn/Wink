@@ -43,6 +43,11 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
   - New settings block `Notifications` (with `PublicUrl` for links in ntfy and webhook alerts, and `Relay` for the relay),
     the variables `WINK_RELAY_URL`, `WINK_RELAY_ACCESS_KEY`, and `WINK_RELAY_SECRET_KEY`, endpoints under
     `/api/v1/notifications`, schema migration 4, and the Grafana dashboard "Wink Alerts".
+  - Each delivery says why it did not arrive with `Reason`, a fixed word such as `QuietHours`, `RelayOff`, or
+    `HttpStatus`, and `ReasonUntilUtc` for the end of a pause or of quiet hours, beside the English `Error`; phones and
+    channels keep `LastFailureReason`. The dashboard (Recent alerts, Phones, Other ways, and the test alert) and the app's
+    test alert show the reason in the person's language, with times in the household time zone. A phone or channel with
+    `AllCameras` false and no camera in `CameraIds` is refused with `400`, since it could never get an alert.
   - The README explains alerts under "Alerts on your phone", `GETTING_STARTED.md` has a step for them, and `PRIVACY.md`
     says what the relay, Expo, Apple, and Google receive and how long the relay keeps it.
 - Finds ONVIF cameras on the network, reads their make and model, and shows which are online.

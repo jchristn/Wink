@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { channelStatus, deviceStatus, inputToMinutes, relayReady, isTopic, minutesToInput, nextMorning, pauseUntil, quietHoursError, randomSecret, randomTopic, sampleWebhookBody } from './alerts';
+import { channelStatus, deliveryReason, describeReason, deviceStatus, householdZone, knownZone, lastFailureReason, inputToMinutes, relayReady, isTopic, minutesToInput, nextMorning, pauseUntil, quietHoursError, randomSecret, randomTopic, sampleWebhookBody } from './alerts';
 import { isAllowedUrl, validateSettings } from './settingsSchema';
+import { REASON_KEYS, isNotificationReason, reasonText } from '../shared/alertReasons';
+import { DYNAMIC } from '../../scripts/check-i18n.mjs';
 
 const DEVICE = { Active: true, InactiveReason: null, PausedUntilUtc: null, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null };
 
@@ -97,5 +99,46 @@ describe('webhook sample', () => {
     const body = JSON.parse(sampleWebhookBody('Driveway'));
     expect(Object.keys(body)).toEqual(['EventId', 'EventType', 'CameraId', 'CameraName', 'StartUtc', 'Title', 'Body', 'DashboardUrl', 'SnapshotUrl']);
     expect(body.Body).toBe('Motion at Driveway');
+  });
+});
+
+describe('reasons', () => {
+  const t = (key, values = {}) => key + JSON.stringify(values);
+
+  it('turns a reason into a text key with its values', () => {
+    const fmt = (d) => d.toISOString();
+    expect(reasonText('Paused', '2026-12-15T00:40:55Z', null, fmt)).toEqual({ key: 'Paused', values: { time: '2026-12-15T00:40:55.000Z' } });
+    expect(reasonText('QuietHours', null, null, fmt)).toBeNull();
+    expect(reasonText('HttpStatus', null, 503, fmt)).toEqual({ key: 'HttpStatus', values: { status: 503 } });
+    expect(reasonText('HttpStatus', null, null, fmt)).toEqual({ key: 'HttpError', values: {} });
+    expect(reasonText('RelayOff', null, null, fmt)).toEqual({ key: 'RelayOff', values: {} });
+    expect(reasonText('FromTheFuture', null, null, fmt)).toBeNull();
+    expect(reasonText(null, null, null, fmt)).toBeNull();
+    expect(isNotificationReason('TokenExpired')).toBe(true);
+    expect(isNotificationReason('tokenexpired')).toBe(false);
+  });
+
+  it('has a catalog key for every reason', () => {
+    expect([...DYNAMIC['alerts.reasons']].sort()).toEqual([...REASON_KEYS].sort());
+  });
+
+  it('formats the end of a pause in the household time zone, and falls back to the English detail', () => {
+    const paused = { Reason: 'Paused', ReasonUntilUtc: '2026-12-15T00:40:55Z', StatusCode: null, Error: 'Paused until 2026-12-15 00:40:55Z.' };
+    expect(deliveryReason(t, 'en', paused, 'Asia/Tokyo')).toMatch(/^alerts\.reasons\.Paused\{"time":"12\/15\/26, 9:40\sAM"\}$/);
+    expect(deliveryReason(t, 'en', paused, 'UTC')).toMatch(/^alerts\.reasons\.Paused\{"time":"12\/15\/26, 12:40\sAM"\}$/);
+    expect(deliveryReason(t, 'en', { ...paused, Reason: 'Unheard' }, 'UTC')).toBe('Paused until 2026-12-15 00:40:55Z.');
+    expect(deliveryReason(t, 'en', { ...paused, Reason: null, Error: null }, 'UTC')).toBe('');
+    expect(deliveryReason(t, 'en', null, 'UTC')).toBe('');
+    expect(describeReason(t, 'en', { reason: 'Timeout', error: 'No answer within 10000 ms.' })).toBe('alerts.reasons.Timeout{}');
+    expect(lastFailureReason(t, 'en', { LastFailureReason: 'HttpStatus', LastFailure: 'HTTP 401' })).toBe('alerts.reasons.HttpError{}');
+    expect(lastFailureReason(t, 'en', { LastFailureReason: null, LastFailure: 'boom' })).toBe('boom');
+  });
+
+  it('only uses a time zone this browser knows', () => {
+    expect(knownZone('Asia/Tokyo')).toBe('Asia/Tokyo');
+    expect(knownZone('Not/AZone')).toBeUndefined();
+    expect(knownZone(null)).toBeUndefined();
+    expect(householdZone({ Settings: { Cameras: { TimeZone: 'Europe/Berlin' } } })).toBe('Europe/Berlin');
+    expect(householdZone(null)).toBeUndefined();
   });
 });

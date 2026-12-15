@@ -1396,6 +1396,28 @@
       "RateLimited": "Excesso de envios",
       "Skipped": "Ignorado"
     },
+    "reasons": {
+      "Paused": "Pausado até {{time}}.",
+      "QuietHours": "Horário de silêncio até {{time}}.",
+      "RelayOff": "O relay está desligado. Ative-o em Configurações para enviar alertas ao app Wink.",
+      "RelayNotRegistered": "Este servidor não está registrado no relay. Registre-o em Configurações, em Alertas.",
+      "SenderUnavailable": "Esta cópia do Wink não pode enviar este tipo de alerta.",
+      "TokenUnreadable": "Não é possível ler o token de push do telefone. Abra o app Wink no telefone para registrá-lo de novo.",
+      "TokenExpired": "A Apple ou o Google não aceita mais o token de push deste telefone. O app se registra de novo quando é aberto.",
+      "RelayUnknownPhone": "O relay não conhece este telefone. O app se registra de novo quando é aberto.",
+      "RelayRegistrationFailed": "O relay não conseguiu registrar este telefone.",
+      "RelayRefused": "O relay não conseguiu enviar o alerta.",
+      "RelayUnreachable": "Não foi possível contatar o relay.",
+      "RelayNoAnswer": "O relay não respondeu para este telefone.",
+      "RateLimited": "Alertas demais em pouco tempo.",
+      "HttpStatus": "O destinatário respondeu com HTTP {{status}}.",
+      "HttpError": "O destinatário recusou o alerta.",
+      "Timeout": "Sem resposta a tempo.",
+      "Unreachable": "Não foi possível contatar o destinatário.",
+      "NoTopic": "O canal não tem tópico do ntfy.",
+      "NotSent": "O alerta não foi enviado.",
+      "Unexpected": "Algo deu errado ao enviar o alerta."
+    },
     "eventTypes": {
       "Motion": "Movimento",
       "CameraOffline": "Câmera offline",

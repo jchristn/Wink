@@ -99,7 +99,7 @@ namespace Wink.Core.Database.Mysql.Queries
                     + "tokenlastfour VARCHAR(8) NULL, appversion VARCHAR(64) NULL, locale VARCHAR(35) NULL, allcameras BOOLEAN NOT NULL, motionalerts"
                     + " BOOLEAN NOT NULL, offlinealerts BOOLEAN NOT NULL, quietstartminute INT NULL, quietendminute INT NULL, pauseduntilutc "
                     + "DATETIME(6) NULL, relaydeviceid VARCHAR(64) NULL, lastdeliveredutc DATETIME(6) NULL, lastfailureutc DATETIME(6) NULL, "
-                    + "lastfailure VARCHAR(512) NULL, active BOOLEAN NOT NULL, inactivereason VARCHAR(32) NULL, createdutc DATETIME(6) NOT NULL, "
+                    + "lastfailure VARCHAR(512) NULL, lastfailurereason VARCHAR(32) NULL, active BOOLEAN NOT NULL, inactivereason VARCHAR(32) NULL, createdutc DATETIME(6) NOT NULL, "
                     + "lastupdateutc DATETIME(6) NOT NULL, UNIQUE INDEX uq_notificationdevices_pushtokenhash (pushtokenhash), INDEX "
                     + "idx_notificationdevices_userid (userid), INDEX idx_notificationdevices_name (name), INDEX idx_notificationdevices_createdutc "
                     + "(createdutc))",
@@ -108,14 +108,14 @@ namespace Wink.Core.Database.Mysql.Queries
                     "CREATE TABLE IF NOT EXISTS notificationchannels (id VARCHAR(64) NOT NULL PRIMARY KEY, name VARCHAR(128) NOT NULL, type "
                     + "VARCHAR(32) NOT NULL, url VARCHAR(2048) NOT NULL, topic VARCHAR(64) NULL, secretencrypted LONGTEXT NULL, secretlastfour "
                     + "VARCHAR(8) NULL, allcameras BOOLEAN NOT NULL, motionalerts BOOLEAN NOT NULL, offlinealerts BOOLEAN NOT NULL, attachsnapshot "
-                    + "BOOLEAN NOT NULL, lastdeliveredutc DATETIME(6) NULL, lastfailureutc DATETIME(6) NULL, lastfailure VARCHAR(512) NULL, active "
+                    + "BOOLEAN NOT NULL, lastdeliveredutc DATETIME(6) NULL, lastfailureutc DATETIME(6) NULL, lastfailure VARCHAR(512) NULL, lastfailurereason VARCHAR(32) NULL, active "
                     + "BOOLEAN NOT NULL, createdutc DATETIME(6) NOT NULL, lastupdateutc DATETIME(6) NOT NULL, INDEX idx_notificationchannels_name "
                     + "(name), INDEX idx_notificationchannels_createdutc (createdutc))",
                     "CREATE TABLE IF NOT EXISTS notificationchannelcameras (channelid VARCHAR(64) NOT NULL, cameraid VARCHAR(64) NOT NULL, PRIMARY "
                     + "KEY (channelid, cameraid), INDEX idx_notificationchannelcameras_cameraid (cameraid))",
                     "CREATE TABLE IF NOT EXISTS notificationdeliveries (id VARCHAR(64) NOT NULL PRIMARY KEY, eventid VARCHAR(64) NULL, cameraid "
                     + "VARCHAR(64) NULL, eventtype VARCHAR(32) NOT NULL, targettype VARCHAR(32) NOT NULL, targetid VARCHAR(64) NOT NULL, sender "
-                    + "VARCHAR(32) NOT NULL, outcome VARCHAR(32) NOT NULL, statuscode INT NULL, error VARCHAR(512) NULL, attempts INT NOT NULL, "
+                    + "VARCHAR(32) NOT NULL, outcome VARCHAR(32) NOT NULL, statuscode INT NULL, error VARCHAR(512) NULL, reason VARCHAR(32) NULL, reasonuntilutc DATETIME(6) NULL, attempts INT NOT NULL, "
                     + "durationms BIGINT NOT NULL, createdutc DATETIME(6) NOT NULL, lastupdateutc DATETIME(6) NOT NULL, INDEX "
                     + "idx_notificationdeliveries_createdutc (createdutc), INDEX idx_notificationdeliveries_eventid (eventid), INDEX "
                     + "idx_notificationdeliveries_cameraid (cameraid), INDEX idx_notificationdeliveries_targetid (targetid))"

@@ -142,9 +142,9 @@ namespace Wink.Core.Notifications
             if (message == null) throw new ArgumentNullException(nameof(message));
             if (target == null) throw new ArgumentNullException(nameof(target));
             if (target.Device == null || String.IsNullOrEmpty(target.PushToken))
-                return NotificationSendResult.Failed("The phone's push token cannot be read. Open the Wink app on the phone to register it again.", null, false);
+                return NotificationSendResult.Failed(NotificationReasonEnum.TokenUnreadable, "The phone's push token cannot be read. Open the Wink app on the phone to register it again.", null, false);
             if (!_Connector.Ready)
-                return new NotificationSendResult { Outcome = NotificationOutcomeEnum.Skipped, Error = "This server is not registered with the relay. Register it in Settings, Alerts." };
+                return new NotificationSendResult { Outcome = NotificationOutcomeEnum.Skipped, Reason = NotificationReasonEnum.RelayNotRegistered, Error = "This server is not registered with the relay. Register it in Settings, Alerts." };
 
             RelayPendingSend item = new RelayPendingSend(target);
             bool first = false;
@@ -203,18 +203,18 @@ namespace Wink.Core.Notifications
                     }
                     catch (OperationCanceledException)
                     {
-                        Complete(items, NotificationSendResult.Failed("The relay did not answer in time.", null, true));
+                        Complete(items, NotificationSendResult.Failed(NotificationReasonEnum.Timeout, "The relay did not answer in time.", null, true));
                     }
                 }
             }
             catch (Exception ex)
             {
                 _Logging.Warn(_Header + "could not send a batch of alerts: " + ex.Message);
-                if (items != null) Complete(items, NotificationSendResult.Failed("Could not send through the relay: " + ex.Message, null, false));
+                if (items != null) Complete(items, NotificationSendResult.Failed(NotificationReasonEnum.Unexpected, "Could not send through the relay: " + ex.Message, null, false));
             }
             finally
             {
-                if (items != null) Complete(items, NotificationSendResult.Failed("Not sent.", null, true));
+                if (items != null) Complete(items, NotificationSendResult.Failed(NotificationReasonEnum.NotSent, "Not sent.", null, true));
             }
         }
 
@@ -237,11 +237,11 @@ namespace Wink.Core.Notifications
                 }
                 catch (RelayException ex)
                 {
-                    item.Complete(FromException(ex, "The relay could not register this phone"));
+                    item.Complete(FromException(ex, "The relay could not register this phone", NotificationReasonEnum.RelayRegistrationFailed));
                 }
                 catch (InvalidOperationException ex)
                 {
-                    item.Complete(NotificationSendResult.Failed(ex.Message, null, false));
+                    item.Complete(NotificationSendResult.Failed(NotificationReasonEnum.RelayNotRegistered, ex.Message, null, false));
                 }
             }
 
@@ -300,7 +300,7 @@ namespace Wink.Core.Notifications
             }
             catch (RelayException ex)
             {
-                Complete(chunk, FromException(ex, "The alert did not go through the relay"));
+                Complete(chunk, FromException(ex, "The alert did not go through the relay", NotificationReasonEnum.RelayRefused));
                 return;
             }
 
@@ -322,7 +322,7 @@ namespace Wink.Core.Notifications
                 }
             }
 
-            Complete(chunk, NotificationSendResult.Failed("The relay did not answer for this phone.", 200, false));
+            Complete(chunk, NotificationSendResult.Failed(NotificationReasonEnum.RelayNoAnswer, "The relay did not answer for this phone.", 200, false));
         }
 
         private static NotificationSendResult Map(RelayResult result)
@@ -333,22 +333,22 @@ namespace Wink.Core.Notifications
                 case RelayOutcome.Accepted:
                     return NotificationSendResult.Delivered(200);
                 case RelayOutcome.Gone:
-                    return new NotificationSendResult { Outcome = NotificationOutcomeEnum.Gone, StatusCode = 200, Error = "The phone's push token is no longer valid" + reason + ". The app registers again when it opens." };
+                    return new NotificationSendResult { Outcome = NotificationOutcomeEnum.Gone, Reason = NotificationReasonEnum.TokenExpired, StatusCode = 200, Error = "The phone's push token is no longer valid" + reason + ". The app registers again when it opens." };
                 case RelayOutcome.NotFound:
-                    return new NotificationSendResult { Outcome = NotificationOutcomeEnum.Gone, StatusCode = 200, Error = "The relay does not know this phone. The app registers again when it opens." };
+                    return new NotificationSendResult { Outcome = NotificationOutcomeEnum.Gone, Reason = NotificationReasonEnum.RelayUnknownPhone, StatusCode = 200, Error = "The relay does not know this phone. The app registers again when it opens." };
                 case RelayOutcome.RateLimited:
-                    return new NotificationSendResult { Outcome = NotificationOutcomeEnum.RateLimited, StatusCode = 200, Error = "The relay limited alerts to this phone for now" + reason + ".", Temporary = true };
+                    return new NotificationSendResult { Outcome = NotificationOutcomeEnum.RateLimited, Reason = NotificationReasonEnum.RateLimited, StatusCode = 200, Error = "The relay limited alerts to this phone for now" + reason + ".", Temporary = true };
                 default:
-                    return NotificationSendResult.Failed("The relay could not send the alert" + reason + ".", 200, false);
+                    return NotificationSendResult.Failed(NotificationReasonEnum.RelayRefused, "The relay could not send the alert" + reason + ".", 200, false);
             }
         }
 
-        private static NotificationSendResult FromException(RelayException ex, string what)
+        private static NotificationSendResult FromException(RelayException ex, string what, NotificationReasonEnum reason)
         {
             int? status = ex.StatusCode == 0 ? null : ex.StatusCode;
             string error = what + ": " + RelayConnector.Describe(ex);
-            if (ex.StatusCode == 429) return new NotificationSendResult { Outcome = NotificationOutcomeEnum.RateLimited, StatusCode = 429, Error = error, Temporary = true };
-            return NotificationSendResult.Failed(error, status, RelayConnector.IsTemporary(ex));
+            if (ex.StatusCode == 429) return new NotificationSendResult { Outcome = NotificationOutcomeEnum.RateLimited, Reason = NotificationReasonEnum.RateLimited, StatusCode = 429, Error = error, Temporary = true };
+            return NotificationSendResult.Failed(RelayConnector.Reason(ex, reason), error, status, RelayConnector.IsTemporary(ex));
         }
 
         private static RelayEventType Map(NotificationEventTypeEnum type)

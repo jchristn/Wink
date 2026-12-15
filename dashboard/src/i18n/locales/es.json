@@ -1396,6 +1396,28 @@
       "RateLimited": "Demasiadas",
       "Skipped": "Omitida"
     },
+    "reasons": {
+      "Paused": "En pausa hasta {{time}}.",
+      "QuietHours": "Horas de silencio hasta {{time}}.",
+      "RelayOff": "El relé está apagado. Actívalo en Configuración para enviar alertas a la app Wink.",
+      "RelayNotRegistered": "Este servidor no está registrado en el relé. Regístralo en Configuración, en Alertas.",
+      "SenderUnavailable": "Esta copia de Wink no puede enviar este tipo de alerta.",
+      "TokenUnreadable": "No se puede leer el token de notificaciones del teléfono. Abre la app Wink en el teléfono para registrarlo de nuevo.",
+      "TokenExpired": "Apple o Google ya no aceptan el token de notificaciones de este teléfono. La app se registra de nuevo al abrirse.",
+      "RelayUnknownPhone": "El relé no conoce este teléfono. La app se registra de nuevo al abrirse.",
+      "RelayRegistrationFailed": "El relé no pudo registrar este teléfono.",
+      "RelayRefused": "El relé no pudo enviar la alerta.",
+      "RelayUnreachable": "No se pudo contactar con el relé.",
+      "RelayNoAnswer": "El relé no respondió para este teléfono.",
+      "RateLimited": "Demasiadas alertas en poco tiempo.",
+      "HttpStatus": "El receptor respondió con HTTP {{status}}.",
+      "HttpError": "El receptor rechazó la alerta.",
+      "Timeout": "No hubo respuesta a tiempo.",
+      "Unreachable": "No se pudo contactar con el receptor.",
+      "NoTopic": "El canal no tiene tema de ntfy.",
+      "NotSent": "La alerta no se envió.",
+      "Unexpected": "Algo salió mal al enviar la alerta."
+    },
     "eventTypes": {
       "Motion": "Movimiento",
       "CameraOffline": "Cámara desconectada",

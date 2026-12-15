@@ -56,6 +56,16 @@ namespace Wink.Core.Notifications
         /// </summary>
         public string? SkipReason { get; set; } = null;
 
+        /// <summary>
+        /// Why the alert is not sent, for apps, when SkipReason is set.
+        /// </summary>
+        public NotificationReasonEnum? SkipReasonCode { get; set; } = null;
+
+        /// <summary>
+        /// When the pause or quiet hours that skip the alert end, or null.
+        /// </summary>
+        public DateTime? SkipUntilUtc { get; set; } = null;
+
         #endregion
     }
 }

@@ -15,6 +15,30 @@ export type NotificationTargetType = 'Device' | 'Channel';
 /** What an alert is about. Test alerts come from "Send a test alert". */
 export type NotificationEventType = 'Motion' | 'CameraOffline' | 'CameraOnline' | 'Test';
 export type NotificationInactiveReason = 'TokenExpired' | 'SignedOut' | 'Removed';
+/**
+ * Why an alert was skipped or failed, for apps to show in the person's language. Error beside it is the English detail.
+ * Paused and QuietHours come with ReasonUntilUtc, and HttpStatus with StatusCode.
+ */
+export type NotificationReason =
+  | 'Paused'
+  | 'QuietHours'
+  | 'RelayOff'
+  | 'RelayNotRegistered'
+  | 'SenderUnavailable'
+  | 'TokenUnreadable'
+  | 'TokenExpired'
+  | 'RelayUnknownPhone'
+  | 'RelayRegistrationFailed'
+  | 'RelayRefused'
+  | 'RelayUnreachable'
+  | 'RelayNoAnswer'
+  | 'RateLimited'
+  | 'HttpStatus'
+  | 'Timeout'
+  | 'Unreachable'
+  | 'NoTopic'
+  | 'NotSent'
+  | 'Unexpected';
 
 /** Values that may go in a query string. Null, undefined, and empty values are left out. */
 export type Query = Record<string, string | number | boolean | Date | null | undefined>;
@@ -503,7 +527,10 @@ export interface NotificationDevice {
   RelayRegistered: boolean;
   LastDeliveredUtc: string | null;
   LastFailureUtc: string | null;
+  /** The English detail of the last failure. */
   LastFailure: string | null;
+  /** Why the last alert failed, to show in the person's language. A server newer than the app may send a reason it does not know. */
+  LastFailureReason: NotificationReason | string | null;
   Active: boolean;
   InactiveReason: NotificationInactiveReason | null;
   CreatedUtc: string;
@@ -561,7 +588,10 @@ export interface NotificationChannel {
   Active: boolean;
   LastDeliveredUtc: string | null;
   LastFailureUtc: string | null;
+  /** The English detail of the last failure. */
   LastFailure: string | null;
+  /** Why the last alert failed, to show in the person's language. A server newer than the app may send a reason it does not know. */
+  LastFailureReason: NotificationReason | string | null;
   CreatedUtc: string;
   LastUpdateUtc: string;
 }
@@ -595,7 +625,12 @@ export interface NotificationDelivery {
   Sender: NotificationSenderType;
   Outcome: NotificationOutcome;
   StatusCode: number | null;
+  /** The English detail of why it failed or was skipped, for logs. Apps show Reason instead. */
   Error: string | null;
+  /** Why it failed or was skipped. Null when delivered. A server newer than the app may send a reason it does not know. */
+  Reason: NotificationReason | string | null;
+  /** When the pause or quiet hours end, for Paused and QuietHours. */
+  ReasonUntilUtc: string | null;
   Attempts: number;
   DurationMs: number;
   CreatedUtc: string;

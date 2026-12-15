@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import i18n, { LOCALE_NAMES, pickLocale, type LocaleCode } from '@/i18n';
 import { mobile } from '@/i18n/mobile';
+import { REASON_KEYS } from '@dashboard/shared/alertReasons';
 
 const locales = Object.keys(LOCALE_NAMES) as LocaleCode[];
 
@@ -55,12 +56,13 @@ it('has a text for every value that the server can send', () => {
     'mobile.clipStatus': ['Processing', 'Ready', 'Failed'],
     'mobile.eventType': ['Motion', 'CameraOffline', 'CameraOnline', 'CameraDiscovered'],
     'enums.recordingMode': ['Off', 'Continuous', 'Motion'],
+    'mobile.alerts.reasons': [...REASON_KEYS],
   };
   for (const [group, names] of Object.entries(values)) for (const name of names) expect([group, name, typeof i18n.getResource('en', 'translation', group + '.' + name)]).toEqual([group, name, 'string']);
 });
 
 it('has no mobile text that nothing uses', () => {
-  const dynamic = /^(cameraStatus|clipStatus|eventType)\./;
+  const dynamic = /^(cameraStatus|clipStatus|eventType|alerts\.reasons)\./;
   expect([...new Set(Object.keys(english).map(base))].filter((key) => !dynamic.test(key) && !code.includes("'mobile." + key + "'"))).toEqual([]);
 });
 

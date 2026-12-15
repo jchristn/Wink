@@ -111,8 +111,21 @@ namespace Test.Shared
 
             update.CameraIds = null;
             update.Name = "Kitchen";
+            string noList = await f.ExpectAsync(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            Check.True(noList.Contains("at least one camera"), "chosen cameras without a list are refused: " + noList);
+            update.CameraIds = new List<string>();
+            string emptyList = await f.ExpectAsync(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            Check.True(emptyList.Contains("at least one camera"), "an empty camera list is refused");
+            update.CameraIds = new List<string> { " " };
+            await f.ExpectAsync(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            Check.Equal(1, (await f.JsonAsync<NotificationDevice>(HttpMethod.Get, _Devices + "/" + phone.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false)).CameraCount, "a refused change keeps the list");
+
+            update.CameraIds = null;
+            update.AllCameras = true;
             NotificationDevice kept = await f.JsonAsync<NotificationDevice>(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.OK, ct).ConfigureAwait(false);
-            Check.Equal(1, kept.CameraCount, "list kept when left out");
+            Check.True(kept.AllCameras && kept.CameraCount == 1, "list kept when left out with every camera");
+            update.AllCameras = false;
+            update.CameraIds = new List<string> { camera.Id };
 
             string raw = "{\"Name\":\"Kitchen\",\"AllCameras\":true,\"MotionAlerts\":true,\"OfflineAlerts\":true,\"QuietStartMinute\":null,\"QuietEndMinute\":null,\"PausedUntilUtc\":null,\"Locale\":null}";
             NotificationDevice cleared = await f.JsonAsync<NotificationDevice>(HttpMethod.Put, _Devices + "/" + phone.Id, admin, raw, HttpStatusCode.OK, ct).ConfigureAwait(false);
@@ -125,6 +138,7 @@ namespace Test.Shared
             await f.ExpectAsync(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
             update.QuietStartMinute = null;
             update.QuietEndMinute = null;
+            await f.ExpectAsync(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.OK, ct).ConfigureAwait(false);
             update.CameraIds = new List<string> { "cam_missing" };
             await f.ExpectAsync(HttpMethod.Put, _Devices + "/" + phone.Id, admin, update, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
 
@@ -173,6 +187,23 @@ namespace Test.Shared
                 await f.ExpectAsync(HttpMethod.Post, _Channels, admin, Ntfy(url, null), HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
             }
 
+            NotificationChannelSaveRequest chosen = Ntfy("https://ntfy.example.com", null);
+            chosen.AllCameras = false;
+            string noCameras = await f.ExpectAsync(HttpMethod.Post, _Channels, admin, chosen, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            Check.True(noCameras.Contains("at least one camera"), "a new channel with chosen cameras and no list is refused: " + noCameras);
+            chosen.CameraIds = new List<string>();
+            await f.ExpectAsync(HttpMethod.Post, _Channels, admin, chosen, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            string emptyUpdate = await f.ExpectAsync(HttpMethod.Put, _Channels + "/" + channel.Id, admin, chosen, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            Check.True(emptyUpdate.Contains("at least one camera"), "a channel changed to no cameras is refused");
+            chosen.CameraIds = null;
+            await f.ExpectAsync(HttpMethod.Put, _Channels + "/" + channel.Id, admin, chosen, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
+            Check.True((await f.JsonAsync<NotificationChannel>(HttpMethod.Get, _Channels + "/" + channel.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false)).AllCameras, "a refused change keeps every camera");
+
+            NotificationChannelSaveRequest open = new NotificationChannelSaveRequest { Name = "Unsigned hook", Type = NotificationChannelTypeEnum.Webhook, Url = "https://hooks.example.com/open", AllCameras = true, MotionAlerts = true, OfflineAlerts = true, Active = false };
+            string openText = await f.ExpectAsync(HttpMethod.Post, _Channels, admin, open, HttpStatusCode.Created, ct).ConfigureAwait(false);
+            Check.True(!SecretSet(openText), "a webhook without a secret is allowed");
+            await f.ExpectAsync(HttpMethod.Delete, _Channels + "/" + ReadChannel(openText).Id, admin, null, HttpStatusCode.NoContent, ct).ConfigureAwait(false);
+
             NotificationChannelSaveRequest badTopic = Ntfy("https://ntfy.example.com", null);
             badTopic.Topic = "has spaces/and slashes";
             await f.ExpectAsync(HttpMethod.Post, _Channels, admin, badTopic, HttpStatusCode.BadRequest, ct).ConfigureAwait(false);
@@ -204,15 +235,16 @@ namespace Test.Shared
                 hook.Answer(400);
                 NotificationDelivery failed = await f.JsonAsync<NotificationDelivery>(HttpMethod.Post, _Channels + "/" + channel.Id + "/test", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.True(failed.Outcome == NotificationOutcomeEnum.Failed && failed.StatusCode == 400, "failure is a 200 with the outcome");
+                Check.True(failed.Reason == NotificationReasonEnum.HttpStatus && failed.ReasonUntilUtc == null && failed.Error != null && failed.Error.Contains("400"), "reason beside the English detail");
                 NotificationChannel after = await f.JsonAsync<NotificationChannel>(HttpMethod.Get, _Channels + "/" + channel.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
-                Check.True(after.LastDeliveredUtc != null && after.LastFailure != null && after.LastFailure.Contains("400"), "results stored on the channel");
+                Check.True(after.LastDeliveredUtc != null && after.LastFailure != null && after.LastFailure.Contains("400") && after.LastFailureReason == NotificationReasonEnum.HttpStatus, "results stored on the channel");
 
                 EnumerationResult<NotificationDelivery> all = await f.JsonAsync<EnumerationResult<NotificationDelivery>>(HttpMethod.Get, _Deliveries + "?createdAfterUtc=" + Uri.EscapeDataString(before.ToString("o")), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.Equal(2, all.Objects.Count, "both listed");
                 Check.True(all.Objects.All(d => d.TargetName == "Home hook" && d.TargetId == channel.Id), "target name filled in");
                 Check.True(all.Objects[0].CreatedUtc >= all.Objects[1].CreatedUtc, "newest first");
                 EnumerationResult<NotificationDelivery> failures = await f.JsonAsync<EnumerationResult<NotificationDelivery>>(HttpMethod.Get, _Deliveries + "?outcome=Failed", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
-                Check.True(failures.Objects.Count == 1 && failures.Objects[0].Id == failed.Id, "outcome filter");
+                Check.True(failures.Objects.Count == 1 && failures.Objects[0].Id == failed.Id && failures.Objects[0].Reason == NotificationReasonEnum.HttpStatus, "outcome filter, with the stored reason");
                 EnumerationResult<NotificationDelivery> none = await f.JsonAsync<EnumerationResult<NotificationDelivery>>(HttpMethod.Get, _Deliveries + "?createdBeforeUtc=" + Uri.EscapeDataString(before.ToString("o")), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.Equal(0, none.Objects.Count, "created before filter");
                 EnumerationResult<NotificationDelivery> byCamera = await f.JsonAsync<EnumerationResult<NotificationDelivery>>(HttpMethod.Post, _Deliveries + "/enumerate", admin, new NotificationDeliveryQuery { CameraId = "cam_none" }, HttpStatusCode.OK, ct).ConfigureAwait(false);
@@ -222,6 +254,13 @@ namespace Test.Shared
                 NotificationDevice phone = await f.JsonAsync<NotificationDevice>(HttpMethod.Post, _Devices + "/register", admin, Register(Token(), "Phone", null), HttpStatusCode.Created, ct).ConfigureAwait(false);
                 NotificationDelivery skipped = await f.JsonAsync<NotificationDelivery>(HttpMethod.Post, _Devices + "/" + phone.Id + "/test", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.True(skipped.Outcome == NotificationOutcomeEnum.Skipped && skipped.Sender == NotificationSenderTypeEnum.Relay && skipped.TargetName == "Phone", "phones are skipped while the relay is off");
+                Check.True(skipped.Reason == NotificationReasonEnum.RelayOff, "the reason says the relay is off");
+                string raw = await f.ExpectAsync(HttpMethod.Get, _Deliveries + "/" + skipped.Id, admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                using (JsonDocument json = JsonDocument.Parse(raw))
+                {
+                    Check.Equal("RelayOff", json.RootElement.GetProperty("Reason").GetString(), "the reason is a string");
+                    Check.True(json.RootElement.GetProperty("ReasonUntilUtc").ValueKind == JsonValueKind.Null, "no end time");
+                }
             }
         }
 

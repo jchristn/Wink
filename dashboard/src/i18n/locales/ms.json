@@ -1376,6 +1376,28 @@
       "RateLimited": "Terlalu banyak",
       "Skipped": "Dilangkau"
     },
+    "reasons": {
+      "Paused": "Dijeda hingga {{time}}.",
+      "QuietHours": "Waktu senyap hingga {{time}}.",
+      "RelayOff": "Geganti dimatikan. Hidupkan dalam Tetapan untuk menghantar amaran ke aplikasi Wink.",
+      "RelayNotRegistered": "Pelayan ini belum mendaftar dengan geganti. Daftarkannya dalam Tetapan, di bawah Amaran.",
+      "SenderUnavailable": "Salinan Wink ini tidak dapat menghantar jenis amaran ini.",
+      "TokenUnreadable": "Token tolak telefon tidak dapat dibaca. Buka aplikasi Wink pada telefon untuk mendaftarkannya semula.",
+      "TokenExpired": "Apple atau Google tidak lagi menerima token tolak telefon ini. Aplikasi mendaftar semula apabila dibuka.",
+      "RelayUnknownPhone": "Geganti tidak mengenali telefon ini. Aplikasi mendaftar semula apabila dibuka.",
+      "RelayRegistrationFailed": "Geganti tidak dapat mendaftarkan telefon ini.",
+      "RelayRefused": "Geganti tidak dapat menghantar amaran.",
+      "RelayUnreachable": "Geganti tidak dapat dihubungi.",
+      "RelayNoAnswer": "Geganti tidak menjawab untuk telefon ini.",
+      "RateLimited": "Terlalu banyak amaran dalam masa yang singkat.",
+      "HttpStatus": "Penerima menjawab dengan HTTP {{status}}.",
+      "HttpError": "Penerima menolak amaran.",
+      "Timeout": "Tiada jawapan dalam masa.",
+      "Unreachable": "Penerima tidak dapat dihubungi.",
+      "NoTopic": "Saluran tiada topik ntfy.",
+      "NotSent": "Amaran tidak dihantar.",
+      "Unexpected": "Berlaku masalah semasa menghantar amaran."
+    },
     "eventTypes": {
       "Motion": "Pergerakan",
       "CameraOffline": "Kamera di luar talian",

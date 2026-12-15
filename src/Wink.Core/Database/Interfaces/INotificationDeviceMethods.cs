@@ -46,10 +46,11 @@ namespace Wink.Core.Database.Interfaces
         /// <param name="id">Phone identifier.</param>
         /// <param name="delivered">True when the alert reached the phone.</param>
         /// <param name="failure">Why it failed, when it did.</param>
+        /// <param name="reason">Why it failed, for apps, when it did.</param>
         /// <param name="whenUtc">Time of the result.</param>
         /// <param name="token">Cancellation token.</param>
         /// <returns>Task.</returns>
-        Task SetResultAsync(string id, bool delivered, string? failure, DateTime whenUtc, CancellationToken token = default);
+        Task SetResultAsync(string id, bool delivered, string? failure, NotificationReasonEnum? reason, DateTime whenUtc, CancellationToken token = default);
 
         /// <summary>
         /// Stop alerts to a phone.

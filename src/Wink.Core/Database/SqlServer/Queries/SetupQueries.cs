@@ -149,7 +149,7 @@ namespace Wink.Core.Database.SqlServer.Queries
                     + "NVARCHAR(MAX) NULL, pushtokenhash NVARCHAR(64) NOT NULL, tokenlastfour NVARCHAR(8) NULL, appversion NVARCHAR(64) NULL, locale "
                     + "NVARCHAR(35) NULL, allcameras BIT NOT NULL, motionalerts BIT NOT NULL, offlinealerts BIT NOT NULL, quietstartminute INT NULL, "
                     + "quietendminute INT NULL, pauseduntilutc DATETIME2(7) NULL, relaydeviceid NVARCHAR(64) NULL, lastdeliveredutc DATETIME2(7) "
-                    + "NULL, lastfailureutc DATETIME2(7) NULL, lastfailure NVARCHAR(512) NULL, active BIT NOT NULL, inactivereason NVARCHAR(32) NULL,"
+                    + "NULL, lastfailureutc DATETIME2(7) NULL, lastfailure NVARCHAR(512) NULL, lastfailurereason NVARCHAR(32) NULL, active BIT NOT NULL, inactivereason NVARCHAR(32) NULL,"
                     + " createdutc DATETIME2(7) NOT NULL, lastupdateutc DATETIME2(7) NOT NULL)",
                     "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'uq_notificationdevices_pushtokenhash') CREATE UNIQUE INDEX "
                     + "uq_notificationdevices_pushtokenhash ON dbo.notificationdevices (pushtokenhash)",
@@ -167,7 +167,7 @@ namespace Wink.Core.Database.SqlServer.Queries
                     + "PRIMARY KEY, name NVARCHAR(128) NOT NULL, type NVARCHAR(32) NOT NULL, url NVARCHAR(2048) NOT NULL, topic NVARCHAR(64) NULL, "
                     + "secretencrypted NVARCHAR(MAX) NULL, secretlastfour NVARCHAR(8) NULL, allcameras BIT NOT NULL, motionalerts BIT NOT NULL, "
                     + "offlinealerts BIT NOT NULL, attachsnapshot BIT NOT NULL, lastdeliveredutc DATETIME2(7) NULL, lastfailureutc DATETIME2(7) NULL,"
-                    + " lastfailure NVARCHAR(512) NULL, active BIT NOT NULL, createdutc DATETIME2(7) NOT NULL, lastupdateutc DATETIME2(7) NOT NULL)",
+                    + " lastfailure NVARCHAR(512) NULL, lastfailurereason NVARCHAR(32) NULL, active BIT NOT NULL, createdutc DATETIME2(7) NOT NULL, lastupdateutc DATETIME2(7) NOT NULL)",
                     "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationchannels_name') CREATE INDEX "
                     + "idx_notificationchannels_name ON dbo.notificationchannels (name)",
                     "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationchannels_createdutc') CREATE INDEX "
@@ -179,7 +179,7 @@ namespace Wink.Core.Database.SqlServer.Queries
                     "IF OBJECT_ID(N'dbo.notificationdeliveries', N'U') IS NULL CREATE TABLE dbo.notificationdeliveries (id NVARCHAR(64) NOT NULL "
                     + "PRIMARY KEY, eventid NVARCHAR(64) NULL, cameraid NVARCHAR(64) NULL, eventtype NVARCHAR(32) NOT NULL, targettype NVARCHAR(32) "
                     + "NOT NULL, targetid NVARCHAR(64) NOT NULL, sender NVARCHAR(32) NOT NULL, outcome NVARCHAR(32) NOT NULL, statuscode INT NULL, "
-                    + "error NVARCHAR(512) NULL, attempts INT NOT NULL, durationms BIGINT NOT NULL, createdutc DATETIME2(7) NOT NULL, lastupdateutc "
+                    + "error NVARCHAR(512) NULL, reason NVARCHAR(32) NULL, reasonuntilutc DATETIME2(7) NULL, attempts INT NOT NULL, durationms BIGINT NOT NULL, createdutc DATETIME2(7) NOT NULL, lastupdateutc "
                     + "DATETIME2(7) NOT NULL)",
                     "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_notificationdeliveries_createdutc') CREATE INDEX "
                     + "idx_notificationdeliveries_createdutc ON dbo.notificationdeliveries (createdutc)",

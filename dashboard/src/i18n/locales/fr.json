@@ -1396,6 +1396,28 @@
       "RateLimited": "Trop d'envois",
       "Skipped": "Ignorée"
     },
+    "reasons": {
+      "Paused": "En pause jusqu'à {{time}}.",
+      "QuietHours": "Heures calmes jusqu'à {{time}}.",
+      "RelayOff": "Le relais est désactivé. Activez-le dans Paramètres pour envoyer des alertes à l'app Wink.",
+      "RelayNotRegistered": "Ce serveur n'est pas enregistré auprès du relais. Enregistrez-le dans Paramètres, sous Alertes.",
+      "SenderUnavailable": "Cette copie de Wink ne peut pas envoyer ce type d'alerte.",
+      "TokenUnreadable": "Le jeton de notification du téléphone est illisible. Ouvrez l'app Wink sur le téléphone pour l'enregistrer à nouveau.",
+      "TokenExpired": "Apple ou Google n'accepte plus le jeton de notification de ce téléphone. L'app s'enregistre à nouveau à son ouverture.",
+      "RelayUnknownPhone": "Le relais ne connaît pas ce téléphone. L'app s'enregistre à nouveau à son ouverture.",
+      "RelayRegistrationFailed": "Le relais n'a pas pu enregistrer ce téléphone.",
+      "RelayRefused": "Le relais n'a pas pu envoyer l'alerte.",
+      "RelayUnreachable": "Le relais est injoignable.",
+      "RelayNoAnswer": "Le relais n'a pas répondu pour ce téléphone.",
+      "RateLimited": "Trop d'alertes en peu de temps.",
+      "HttpStatus": "Le destinataire a répondu HTTP {{status}}.",
+      "HttpError": "Le destinataire a refusé l'alerte.",
+      "Timeout": "Pas de réponse à temps.",
+      "Unreachable": "Le destinataire est injoignable.",
+      "NoTopic": "Le canal n'a pas de sujet ntfy.",
+      "NotSent": "L'alerte n'a pas été envoyée.",
+      "Unexpected": "Un problème est survenu lors de l'envoi de l'alerte."
+    },
     "eventTypes": {
       "Motion": "Mouvement",
       "CameraOffline": "Caméra déconnectée",
