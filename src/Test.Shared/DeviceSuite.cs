@@ -66,7 +66,17 @@ namespace Test.Shared
                 Check.Equal("CET-1CEST,M3.5.0,M10.5.0/3", berlin, "Berlin");
             }
             Check.Equal("GMT+05:30", PosixTimeZone.FromId(_Zone).Format(TimeZoneStyleEnum.Gmt), "half hours");
-            Check.Equal("STD3", PosixTimeZone.FromId("America/Sao_Paulo").Format(TimeZoneStyleEnum.Posix), "numeric names become letters");
+            string saoPaulo = PosixTimeZone.FromId("America/Sao_Paulo").Format(TimeZoneStyleEnum.Posix);
+            if (OperatingSystem.IsWindows())
+            {
+                // The zone file names it <-03>, which cameras do not read; Windows names it from "E. South America Standard Time".
+                PosixTimeZone? read = PosixTimeZone.Parse(saoPaulo);
+                Check.True(read != null && read.StandardOffset == TimeSpan.FromHours(-3) && !read.HasDaylightTime, "Sao Paulo: " + saoPaulo);
+            }
+            else
+            {
+                Check.Equal("STD3", saoPaulo, "numeric names become letters");
+            }
             PosixTimeZone? parsed = PosixTimeZone.Parse("EST5EDT");
             Check.True(parsed != null && parsed.StandardOffset == TimeSpan.FromHours(-5) && parsed.DaylightOffset == TimeSpan.FromHours(-4) && parsed.HasDaylightTime, "default rules");
             Check.True(PosixTimeZone.Parse("GMT-05:00 nonsense") == null && PosixTimeZone.Find("Mars/Olympus") == null && PosixTimeZone.Find("../etc/passwd") == null, "refused");
