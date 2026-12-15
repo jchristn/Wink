@@ -207,7 +207,7 @@ namespace Test.Shared
                     }
                 }
 
-                await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/" + shareKey.Substring(0, 31) + "x", null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
+                await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/" + shareKey.Substring(0, shareKey.Length - 1) + (shareKey.EndsWith('x') ? "y" : "x"), null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Get, "/api/v1/shared/short", null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
                 Clip unshared = await f.JsonAsync<Clip>(HttpMethod.Delete, "/api/v1/clips/" + clip.Id + "/share", admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 Check.True(unshared.ShareToken == null && unshared.SharedUtc == null, "unshared");
