@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
-import { timeToPosition } from '../shared/playback';
+import { timeToPosition, videoPending, VIDEO_RETRY_MS } from '../shared/playback';
 import Icon from './Icon';
 import { LoadingState } from './States';
 
@@ -16,20 +16,42 @@ function EventPlayer({ event, label, pictureLabel }) {
   const { apiClient } = useAuth();
   const video = useRef(null);
   const [state, setState] = useState('loading');
+  // Bumped to ask again while the video is still being saved.
+  const [attempt, setAttempt] = useState(0);
   const poster = event.SnapshotUrl ? apiClient.mediaUrl(event.SnapshotUrl) : undefined;
 
   useEffect(() => {
     let live = true;
     let hls = null;
+    let retry = null;
     const element = video.current;
     const start = new Date(event.StartUtc).getTime() - LEAD_MS;
     const end = event.EndUtc ? new Date(event.EndUtc).getTime() + TAIL_MS : new Date(event.StartUtc).getTime() + ONGOING_MS;
-    setState('loading');
+    if (attempt === 0) setState('loading');
     (async () => {
       try {
-        const playback = await apiClient.startPlayback(event.CameraId, new Date(start), new Date(Math.max(end, start + 10000)));
-        const position = timeToPosition(playback.Spans, start);
+        let playback = null;
+        try {
+          playback = await apiClient.startPlayback(event.CameraId, new Date(start), new Date(Math.max(end, start + 10000)));
+        } catch (err) {
+          if (!err || err.status !== 404) throw err;
+        }
         if (!live) return;
+        // An alert opened at once comes before the video file is finished: wait for it instead of saying there is none.
+        if (videoPending({ StartUtc: event.StartUtc, EndUtc: event.EndUtc }, playback ? playback.Spans : null)) {
+          setState('saving');
+          retry = setTimeout(() => live && setAttempt((n) => n + 1), VIDEO_RETRY_MS);
+          return;
+        }
+        if (!playback) {
+          setState('none');
+          return;
+        }
+        const position = timeToPosition(playback.Spans, start);
+        if (position === null || !element) {
+          setState('none');
+          return;
+        }
         if (position === null || !element) {
           setState('none');
           return;
@@ -55,13 +77,14 @@ function EventPlayer({ event, label, pictureLabel }) {
     })();
     return () => {
       live = false;
+      if (retry) clearTimeout(retry);
       if (hls) hls.destroy();
       if (element) {
         element.pause();
         element.removeAttribute('src');
       }
     };
-  }, [apiClient, event.CameraId, event.StartUtc, event.EndUtc]);
+  }, [apiClient, event.CameraId, event.StartUtc, event.EndUtc, attempt]);
 
   if (state === 'none' || state === 'failed') {
     return (
@@ -81,6 +104,11 @@ function EventPlayer({ event, label, pictureLabel }) {
         {state === 'loading' ? (
           <div className="video-overlay is-light">
             <LoadingState compact />
+          </div>
+        ) : null}
+        {state === 'saving' ? (
+          <div className="video-overlay is-light">
+            <LoadingState compact label={t('events.videoSaving')} />
           </div>
         ) : null}
       </div>

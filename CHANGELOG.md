@@ -4,6 +4,8 @@ All notable changes to Wink are recorded in this file. Wink follows [Semantic Ve
 
 ## v0.2.0 (alpha, not released)
 
+- An event opened as soon as its alert arrives says its video is still being saved, and plays it once the recording
+  file is finished, in the dashboard and the app. Before, it said no video was kept.
 - Alerts. Motion, a camera going offline, and a camera coming back can send an alert to phones with the Wink app, to an
   ntfy topic, and to a webhook.
   - The server decides every alert. Each phone and channel chooses its cameras and whether it wants motion or offline

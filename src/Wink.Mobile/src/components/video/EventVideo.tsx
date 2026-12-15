@@ -1,9 +1,9 @@
 import { useEvent, useEventListener } from 'expo';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { timeToPosition } from '@dashboard/shared/playback';
+import { timeToPosition, videoPending, VIDEO_RETRY_MS } from '@dashboard/shared/playback';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { Button } from '@/components/ui';
@@ -56,9 +56,18 @@ export function EventVideo({ event, label }: { event: CameraEvent; label: string
   const client = useClient();
   const start = new Date(event.StartUtc).getTime() - LEAD_MS;
   const end = event.EndUtc ? new Date(event.EndUtc).getTime() + TAIL_MS : new Date(event.StartUtc).getTime() + ONGOING_MS;
-  const { data, error, reload } = useQuery(useCallback(() => client.startPlayback(event.CameraId, new Date(start), new Date(Math.max(end, start + 10000))), [client, event.CameraId, start, end]));
+  const { data, error, reload, refresh } = useQuery(useCallback(() => client.startPlayback(event.CameraId, new Date(start), new Date(Math.max(end, start + 10000))), [client, event.CameraId, start, end]));
+  const missing = error !== null && (error as { status?: number }).status === 404;
+  // An alert opened at once comes before the video file is finished: wait for it instead of saying there is none.
+  const saving = (missing || data !== null) && videoPending(event, missing ? null : (data?.Spans ?? null));
+  useEffect(() => {
+    if (!saving) return undefined;
+    // Quietly, so the message stays on screen between tries.
+    const timer = setInterval(() => void refresh(), VIDEO_RETRY_MS);
+    return () => clearInterval(timer);
+  }, [saving, refresh]);
+  if (saving) return <VideoMessage busy text={t('events.videoSaving')} />;
   if (error) {
-    const missing = (error as { status?: number }).status === 404;
     return <VideoMessage icon="alert-circle-outline" text={t(missing ? 'events.noVideo' : 'mobile.video.failed')}>{missing ? null : <Button label={t('common.retry')} onPress={() => void reload()} />}</VideoMessage>;
   }
   if (!data) return <VideoMessage busy text={t('common.loading')} />;

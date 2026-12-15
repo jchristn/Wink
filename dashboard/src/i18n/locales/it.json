@@ -1021,6 +1021,7 @@
     "deleteHelp": "L'evento e la sua istantanea vengono eliminati. Le registrazioni restano.",
     "watch": "Guarda in Registrazioni",
     "noVideo": "Nessun video è stato conservato per questo evento.",
+    "videoSaving": "Il video è ancora in fase di salvataggio. Verrà riprodotto qui quando sarà pronto.",
     "layout": "Layout",
     "layouts": {
       "table": "Tabella",

@@ -1021,6 +1021,7 @@
     "deleteHelp": "L'événement et son instantané sont supprimés. Les enregistrements sont conservés.",
     "watch": "Voir dans Enregistrements",
     "noVideo": "Aucune vidéo n'a été conservée pour cet événement.",
+    "videoSaving": "La vidéo est en cours d'enregistrement. Elle sera lue ici dès qu'elle sera prête.",
     "layout": "Disposition",
     "layouts": {
       "table": "Tableau",

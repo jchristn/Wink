@@ -92,7 +92,7 @@ const device = (over: Partial<NotificationDevice>): NotificationDevice => ({
   QuietStartMinute: null, QuietEndMinute: null, PausedUntilUtc: null, RelayRegistered: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, LastFailureReason: null, Active: true, InactiveReason: null, CreatedUtc: iso(NOW), LastUpdateUtc: iso(NOW), ...over,
 });
 
-let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; needsNetwork: boolean; overview: Record<string, unknown>; alerts: AlertsServer };
+let server: { online: boolean; tokens: string[]; password: string; cameras: Camera[]; clips: Clip[]; event: typeof event; eventGone?: boolean; playbackMissing?: number; needsNetwork: boolean; overview: Record<string, unknown>; alerts: AlertsServer };
 const page = (items: unknown[]) => ({ Objects: items, TotalRecords: items.length, EndOfResults: true, ContinuationToken: null });
 
 function answer(call: Call): [number, unknown] {
@@ -136,6 +136,10 @@ function answer(call: Call): [number, unknown] {
     }
     if (one[2] === 'live') return [200, { Url: '/live/' + one[1] + '.m3u8', ContentType: 'x', ExpiresUtc: iso(NOW + 1e7) }];
     if (one[2] === 'timeline') return [200, { CameraId: one[1], FromUtc: iso(new Date(2026, 11, 12).getTime()), ToUtc: iso(new Date(2026, 11, 13).getTime()), OldestUtc: iso(NOW - 180 * MINUTE), NewestUtc: iso(NOW - MINUTE), SizeBytes: 1, Spans: [{ StartUtc: iso(NOW - 180 * MINUTE), EndUtc: iso(NOW - MINUTE) }], Events: [s.event] }];
+    if (one[2] === 'playback' && s.playbackMissing) {
+      s.playbackMissing -= 1;
+      return [404, { Message: 'No video in this range.' }];
+    }
     if (one[2] === 'playback') return [200, { Url: '/vod/' + body?.FromUtc, ContentType: 'x', ExpiresUtc: iso(NOW + 1e7), Spans: [{ StartUtc: body?.FromUtc, DurationSeconds: 600 }] }];
   }
   if (path === '/api/v1/notifications/devices/register') {
@@ -551,6 +555,22 @@ describe('event actions', () => {
     expect(new Date(asked.FromUtc).getTime()).toBe(NOW - 90 * MINUTE - 5000);
     expect(new Date(asked.ToUtc).getTime()).toBe(NOW - 89 * MINUTE + 5000);
   });
+
+  it('waits for the video of an event that just happened, and plays it once it is saved', async () => {
+    // An alert opened at once: the recording file with the motion is not finished, so the server has no video yet.
+    const now = Date.now();
+    server.event = { ...server.event, StartUtc: iso(now - 20000), EndUtc: iso(now - 16000) };
+    server.playbackMissing = 1;
+    await open('/event/evt_1');
+    await press('event-play');
+    const saving = 'The video is still being saved. It plays here when it is ready.';
+    expect(await screen.findByText(saving)).toBeTruthy();
+    expect(screen.queryByText('No video was kept for this event.')).toBeNull();
+    // It asks again on its own a few seconds later, and plays.
+    await waitFor(() => expect(screen.queryByText(saving)).toBeNull(), { timeout: 9000 });
+    expect(sent('POST', '/api/v1/cameras/cam_1/playback')).toHaveLength(2);
+    expect(screen.queryByText('No video was kept for this event.')).toBeNull();
+  }, 20000);
 });
 
 it('reviews an event and goes back, and can take the review back', async () => {

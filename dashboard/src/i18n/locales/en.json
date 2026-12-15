@@ -1019,6 +1019,7 @@
     "deleteHelp": "The event and its snapshot are deleted. Recordings stay.",
     "watch": "Watch in Footage",
     "noVideo": "No video was kept for this event.",
+    "videoSaving": "The video is still being saved. It plays here when it is ready.",
     "layout": "Layout",
     "layouts": {
       "table": "Table",

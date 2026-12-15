@@ -1021,6 +1021,7 @@
     "deleteHelp": "O evento e a captura dele são excluídos. As gravações permanecem.",
     "watch": "Ver em Gravações",
     "noVideo": "Nenhum vídeo foi mantido para este evento.",
+    "videoSaving": "O vídeo ainda está sendo salvo. Ele será reproduzido aqui quando estiver pronto.",
     "layout": "Layout",
     "layouts": {
       "table": "Tabela",

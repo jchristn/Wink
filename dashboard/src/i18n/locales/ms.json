@@ -1010,6 +1010,7 @@
     "deleteHelp": "Peristiwa dan syot kilatnya dipadam. Rakaman kekal.",
     "watch": "Tonton dalam Rakaman",
     "noVideo": "Tiada video disimpan untuk peristiwa ini.",
+    "videoSaving": "Video masih sedang disimpan. Ia akan dimainkan di sini apabila sudah sedia.",
     "layout": "Susun atur",
     "layouts": {
       "table": "Jadual",

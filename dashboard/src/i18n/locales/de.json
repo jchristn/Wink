@@ -1019,6 +1019,7 @@
     "deleteHelp": "Das Ereignis und sein Schnappschuss werden gelöscht. Aufnahmen bleiben erhalten.",
     "watch": "In Aufzeichnungen ansehen",
     "noVideo": "Für dieses Ereignis wurde kein Video aufbewahrt.",
+    "videoSaving": "Das Video wird noch gespeichert. Es wird hier abgespielt, sobald es fertig ist.",
     "layout": "Ansicht",
     "layouts": {
       "table": "Tabelle",

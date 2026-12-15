@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, clockTime, dayKey, dayRange, isDayKey, timeOnDay } from './localDay';
-import { adjacentEvent, mergeRanges, nextVideo, playbackCovers, playbackLength, positionToTime, timeToPosition, videoWithin } from './playback';
+import { adjacentEvent, mergeRanges, nextVideo, playbackCovers, playbackLength, positionToTime, timeToPosition, videoPending, videoWithin } from './playback';
 
 const T = (clock) => '2026-05-01T' + clock + 'Z';
 const iso = (d) => (d ? d.toISOString().slice(11, 19) : null);
@@ -99,5 +99,24 @@ describe('days in local time', () => {
     expect([timeOnDay('2026-06-01', '24:00'), timeOnDay('2026-06-01', 'noon'), timeOnDay('2026-02-30', '10:00')]).toEqual([null, null, null]);
     expect(isDayKey('2026-02-30')).toBe(false);
     expect(isDayKey('2026-02-28')).toBe(true);
+  });
+});
+
+describe('video still being saved', () => {
+  const at = (s) => new Date(Date.UTC(2026, 11, 15, 3, 22, s)).toISOString();
+  const event = { StartUtc: at(39), EndUtc: at(43) };
+  const now = Date.UTC(2026, 11, 15, 3, 22, 50);
+  it('waits for an event that just ended, with no video or video that stops before its end', () => {
+    expect(videoPending(event, null, now)).toBe(true);
+    expect(videoPending(event, [{ StartUtc: at(-43), DurationSeconds: 60 }], now)).toBe(true);
+  });
+  it('stops waiting once the video reaches the end, or a few minutes after the event', () => {
+    expect(videoPending(event, [{ StartUtc: at(17), DurationSeconds: 60 }], now)).toBe(false);
+    expect(videoPending(event, null, now + 6 * 60 * 1000)).toBe(false);
+  });
+  it('keeps waiting while the event is still going, until video reaches its start', () => {
+    const going = { StartUtc: at(39), EndUtc: null };
+    expect(videoPending(going, null, now + 60 * 60 * 1000)).toBe(true);
+    expect(videoPending(going, [{ StartUtc: at(17), DurationSeconds: 60 }], now)).toBe(false);
   });
 });

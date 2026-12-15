@@ -1010,6 +1010,7 @@
     "deleteHelp": "事件及其快照会被删除。录像会保留。",
     "watch": "在录像中查看",
     "noVideo": "此事件没有保留视频。",
+    "videoSaving": "视频仍在保存中。准备好后会在这里播放。",
     "layout": "布局",
     "layouts": {
       "table": "表格",

@@ -81,3 +81,24 @@ export function adjacentEvent(events: CameraEvent[], time: string | Date | numbe
   if (direction === 1) return sorted.find((e) => ms(e.StartUtc) > now + 500) || null;
   return sorted.reverse().find((e) => ms(e.StartUtc) < now - slackMs) || null;
 }
+
+/**
+ * How long after an event its video may still be on its way. A recording file is listed only once it is finished, and
+ * a file runs `Recording.SegmentSeconds` (60 by default), so an alert opened at once finds no video for up to a minute.
+ */
+export const VIDEO_PENDING_MS = 5 * 60 * 1000;
+
+/** How often a player asks again for video that is still being saved. */
+export const VIDEO_RETRY_MS = 5000;
+
+/**
+ * True when an event's video may not be saved yet: the event is still going or ended less than VIDEO_PENDING_MS ago,
+ * and the playlist (null when the server had no video at all) does not yet reach the event's end.
+ */
+export function videoPending(event: Pick<CameraEvent, 'StartUtc' | 'EndUtc'>, spans: PlaybackSpan[] | null, now: number = Date.now()): boolean {
+  const end = ms(event.EndUtc ?? event.StartUtc);
+  if (event.EndUtc && now - end > VIDEO_PENDING_MS) return false;
+  if (!spans || spans.length === 0) return true;
+  const last = spans[spans.length - 1];
+  return ms(last.StartUtc) + last.DurationSeconds * 1000 < end;
+}
