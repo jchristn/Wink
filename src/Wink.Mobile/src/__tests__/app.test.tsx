@@ -1,4 +1,4 @@
-import { Linking } from 'react-native';
+import { AppState, Linking, Platform, type AppStateStatus } from 'react-native';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { Camera, Clip, NotificationDelivery, NotificationDevice, RelayStatus } from '@dashboard/shared/types';
@@ -88,7 +88,7 @@ interface AlertsServer {
   test?: Partial<NotificationDelivery>;
 }
 const device = (over: Partial<NotificationDevice>): NotificationDevice => ({
-  Id: 'ntd_1', UserId: 'usr_1', UserName: 'admin@wink', Name: 'iPhone', Platform: 'Ios', TokenLastFour: 'ne-1', AppVersion: '0.2.0', Locale: 'en', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: true,
+  Id: 'ntd_1', UserId: 'usr_1', UserName: 'admin@wink', Name: 'iPhone', Platform: 'Ios', TokenLastFour: 'ne-1', AppVersion: '0.2.1', Locale: 'en', AllCameras: true, CameraCount: 0, MotionAlerts: true, OfflineAlerts: true,
   QuietStartMinute: null, QuietEndMinute: null, PausedUntilUtc: null, RelayRegistered: true, LastDeliveredUtc: null, LastFailureUtc: null, LastFailure: null, LastFailureReason: null, Active: true, InactiveReason: null, CreatedUtc: iso(NOW), LastUpdateUtc: iso(NOW), ...over,
 });
 
@@ -206,6 +206,15 @@ const open = async (initialUrl = '/') => {
   await renderRouter('./src/app', { initialUrl });
 };
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
+/** Follow the app state listeners, and return what moves the app to another state. */
+const appStates = () => {
+  const listeners = new Set<(state: AppStateStatus) => void>();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((name, listener) => {
+    if (name === 'change') listeners.add(listener);
+    return { remove: () => listeners.delete(listener) } as unknown as ReturnType<typeof AppState.addEventListener>;
+  });
+  return async (state: AppStateStatus) => act(async () => [...listeners].forEach((listener) => listener(state)));
+};
 const type = async (testID: string, text: string) => fireEvent.changeText(await screen.findByTestId(testID), text);
 
 describe('signing in', () => {
@@ -247,6 +256,71 @@ describe('signing in', () => {
     await renderRouter('./src/app', { initialUrl: '/event/evt_1' });
     expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
     expect(calls).toHaveLength(0);
+  });
+});
+
+// A saved password makes the system ask for the face first, which takes the app to inactive or the background and back.
+// Opening the cover then takes the focus from the password field, and the system has no field left to fill.
+describe('the cover while the app is not in front', () => {
+  it.each<[typeof Platform.OS, AppStateStatus]>([['ios', 'inactive'], ['android', 'background']])('stays away from sign-in on %s when the app is %s, so a saved password can be filled in', async (os, state) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const go = appStates();
+    await renderRouter('./src/app');
+    expect(await screen.findByTestId('sign-in-password')).toBeTruthy();
+    await go(state);
+    expect(screen.queryByTestId('cover')).toBeNull();
+    await go('active');
+    await type('sign-in-password', 'a-long-password');
+    expect(screen.getByTestId('sign-in-password').props.value).toBe('a-long-password');
+  });
+
+  it('hides sign-in on iOS in the background, where a shown password could be in the app switcher', async () => {
+    const go = appStates();
+    await renderRouter('./src/app');
+    expect(await screen.findByTestId('sign-in-password')).toBeTruthy();
+    await go('background');
+    expect(screen.getByTestId('cover')).toBeTruthy();
+    await go('active');
+    expect(screen.queryByTestId('cover')).toBeNull();
+  });
+
+  it.each<AppStateStatus>(['inactive', 'background'])('hides the cameras when the app is %s', async (state) => {
+    const go = appStates();
+    await open();
+    expect(await screen.findByText('Front door')).toBeTruthy();
+    expect(screen.queryByTestId('cover')).toBeNull();
+    await go(state);
+    expect(screen.getByTestId('cover')).toBeTruthy();
+    await go('active');
+    expect(screen.queryByTestId('cover')).toBeNull();
+  });
+
+  it('stays away from the change of password while the system asks for the face, but not from the other screens', async () => {
+    const go = appStates();
+    await open('/account');
+    expect(await screen.findByTestId('password-current')).toBeTruthy();
+    await go('inactive');
+    expect(screen.queryByTestId('cover')).toBeNull();
+    await go('background');
+    expect(screen.getByTestId('cover')).toBeTruthy();
+    await go('active');
+    await act(async () => router.navigate('/'));
+    await go('inactive');
+    expect(screen.getByTestId('cover')).toBeTruthy();
+  });
+
+  it('keeps the app locked after the background until the person is recognised', async () => {
+    const go = appStates();
+    secure.__store.set('wink.lock', 'on');
+    await open('/account');
+    expect(await screen.findByTestId('password-current')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('cover')).toBeNull());
+    auth.authenticateAsync.mockResolvedValueOnce({ success: false });
+    await go('background');
+    await go('active');
+    expect(await screen.findByTestId('unlock')).toBeTruthy();
+    await press('unlock');
+    await waitFor(() => expect(screen.queryByTestId('cover')).toBeNull());
   });
 });
 
@@ -678,7 +752,7 @@ describe('more', () => {
 
   it.each(['/more', '/'])('shows the version of the app at the bottom of %s', async (path) => {
     await open(path);
-    expect(await screen.findByTestId('app-version')).toHaveTextContent('Wink v0.2.0');
+    expect(await screen.findByTestId('app-version')).toHaveTextContent('Wink v0.2.1');
   });
 
   it('links to GitHub, Discord, and the privacy policy', async () => {

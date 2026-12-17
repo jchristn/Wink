@@ -157,6 +157,10 @@ The release with phone alerts:
 > Alerts on your phone. When a camera sees motion or goes offline, Wink can tell you within seconds, and a tap opens the
 > event. Choose the cameras, set quiet hours, pause alerts, and send a test alert under More, then Alerts.
 
+Version 0.2.1:
+
+> Saved passwords now fill in on the sign-in screen and when you change your password.
+
 ### 2.6 Review notes (App Store Connect "Notes"; Play Console "App access")
 
 ```
@@ -279,5 +283,5 @@ npx eas-cli build -p android --profile production
 npx eas-cli submit -p android --profile production --latest    # to Internal testing, as a draft
 ```
 
-Build numbers come from EAS (`appVersionSource` remote, `autoIncrement`). The version, `0.2.0`, follows the Wink release
-and changes only when the owner says so.
+Build numbers come from EAS (`appVersionSource` remote, `autoIncrement`). The version, `0.2.1`, follows the Wink release,
+except for a fix in the app alone, and changes only when the owner says so.

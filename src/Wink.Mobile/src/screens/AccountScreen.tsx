@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@dashboard/shared/client';
 import { useAuth } from '@/auth/AuthContext';
+import { usePasswordForm } from '@/auth/LockContext';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
 import { Banner, Button, FormActions, KeyValueRow, Screen, Section, TextField } from '@/components/ui';
 import { useAction } from '@/data/useAction';
@@ -13,6 +14,7 @@ const MIN_LENGTH = 8;
 
 /** Who is signed in, and a new password. */
 export function AccountScreen() {
+  usePasswordForm();
   const { t, i18n } = useTranslation();
   const { principal, changePassword } = useAuth();
   const { busy, error, run, clear } = useAction();

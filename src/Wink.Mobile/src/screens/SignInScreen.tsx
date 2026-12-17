@@ -3,6 +3,7 @@ import { Linking, StyleSheet, View, type TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ApiError, isServerUrl } from '@dashboard/shared/client';
 import { useAuth } from '@/auth/AuthContext';
+import { usePasswordForm } from '@/auth/LockContext';
 import { LocalePicker } from '@/components/app/LocalePicker';
 import { Logo } from '@/components/app/Logo';
 import { InsecureUrlWarning } from '@/components/app/NotEncrypted';
@@ -34,6 +35,7 @@ export function completeUrl(value: string): string {
 
 /** Server address, email, and password. */
 export function SignInScreen() {
+  usePasswordForm();
   const { t } = useTranslation();
   const { signIn, serverUrl, email: lastEmail, notice } = useAuth();
   const [url, setUrl] = useState(serverUrl);

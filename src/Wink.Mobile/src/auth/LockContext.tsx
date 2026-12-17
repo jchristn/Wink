@@ -1,6 +1,7 @@
 import * as LocalAuthentication from 'expo-local-authentication';
+import { useFocusEffect } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState, Modal, StyleSheet, View, type AppStateStatus } from 'react-native';
+import { AppState, Modal, Platform, StyleSheet, View, type AppStateStatus } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Glyph } from '@/components/app/Logo';
 import { AppText, Button } from '@/components/ui';
@@ -19,9 +20,17 @@ interface LockValue {
 }
 
 const LockContext = createContext<LockValue>({ enabled: false, available: false, setEnabled: async () => undefined });
+const PasswordFormContext = createContext<(open: boolean) => void>(() => undefined);
 
-/** True for the app states in which the system may take a picture of the screen for the app switcher. */
-export function hidesContent(state: AppStateStatus): boolean {
+/**
+ * True for the app states in which the system may take a picture of the screen for the app switcher.
+ *
+ * Filling in a saved password also takes the app out of the front, while the system asks for the face or finger: to
+ * `inactive` on iOS, and to `background` on Android. The cover would take the focus from the password field, and the
+ * system would then have no field to fill. A password form is therefore covered only in the background on iOS.
+ */
+export function hidesContent(state: AppStateStatus, passwordForm: boolean): boolean {
+  if (passwordForm) return Platform.OS === 'ios' && state === 'background';
   return state === 'inactive' || state === 'background';
 }
 
@@ -38,7 +47,9 @@ export function LockProvider({ active, children }: { active: boolean; children: 
   const [enabled, setEnabledState] = useState<boolean | null>(null);
   const [available, setAvailable] = useState(false);
   const [locked, setLocked] = useState(true);
-  const [hidden, setHidden] = useState(() => hidesContent(AppState.currentState));
+  const [appState, setAppState] = useState(AppState.currentState);
+  const [passwordForm, setPasswordForm] = useState(false);
+  const hidden = hidesContent(appState, passwordForm);
   const state = useRef({ locked: true, prompting: false, wentBackground: false });
 
   useEffect(() => {
@@ -49,7 +60,7 @@ export function LockProvider({ active, children }: { active: boolean; children: 
   }, []);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (next) => setHidden(hidesContent(next)));
+    const subscription = AppState.addEventListener('change', setAppState);
     return () => subscription.remove();
   }, []);
 
@@ -101,7 +112,7 @@ export function LockProvider({ active, children }: { active: boolean; children: 
   const value = useMemo(() => ({ enabled: enabled === true, available, setEnabled }), [enabled, available, setEnabled]);
   return (
     <LockContext.Provider value={value}>
-      {enabled === null ? null : children}
+      <PasswordFormContext.Provider value={setPasswordForm}>{enabled === null ? null : children}</PasswordFormContext.Provider>
       <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={hidden || (on && locked)} animationType="none" statusBarTranslucent onRequestClose={() => undefined}>
         <View testID="cover" style={[styles.fill, { backgroundColor: colors.background }]}>
           <Glyph size={96} />
@@ -121,6 +132,17 @@ export function LockProvider({ active, children }: { active: boolean; children: 
 
 export function useLock(): LockValue {
   return useContext(LockContext);
+}
+
+/** For a screen that asks for the person's password: keeps the cover away while the system fills in a saved one. */
+export function usePasswordForm(): void {
+  const setOpen = useContext(PasswordFormContext);
+  useFocusEffect(
+    useCallback(() => {
+      setOpen(true);
+      return () => setOpen(false);
+    }, [setOpen])
+  );
 }
 
 const styles = StyleSheet.create({ fill: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl } });

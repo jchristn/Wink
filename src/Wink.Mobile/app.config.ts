@@ -35,8 +35,9 @@ const LOCAL_GOOGLE_SERVICES = './secrets/google-services.json';
 const googleServicesFile = (projectRoot: string): string | undefined =>
   process.env.GOOGLE_SERVICES_JSON || (fs.existsSync(path.join(projectRoot, LOCAL_GOOGLE_SERVICES)) ? LOCAL_GOOGLE_SERVICES : undefined);
 
-// Kept in step with the Wink release. Build numbers come from EAS (appVersionSource remote, autoIncrement).
-const VERSION = '0.2.0';
+// Kept in step with the Wink release, except for a fix in the app alone, which raises only the patch
+// number. Build numbers come from EAS (appVersionSource remote, autoIncrement).
+const VERSION = '0.2.1';
 // Chalk and Ink from the brand guide.
 const CHALK = '#F4F6F2';
 const INK = '#1D2722';

@@ -2,6 +2,13 @@
 
 All notable changes to Wink are recorded in this file. Wink follows [Semantic Versioning](https://semver.org).
 
+## Mobile app v0.2.1 (alpha)
+
+Only the mobile app changed. The server, dashboard, and relay stay at v0.2.0.
+
+- A saved password is filled in again on the sign-in screen, and when changing the password. The cover that hides the app
+  while it is not in front opened during the face or finger check and took the focus from the password field.
+
 ## v0.2.0 (alpha, not released)
 
 - The video of an event plays within seconds of its alert, in the dashboard and the app, and goes on while the rest is
