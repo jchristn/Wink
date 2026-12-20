@@ -6,5 +6,6 @@
   "offlineGeneric": "Sebuah kamera di luar talian",
   "online": "{camera} dalam talian semula",
   "onlineGeneric": "Sebuah kamera dalam talian semula",
-  "test": "Amaran ujian daripada Wink. Amaran sampai ke sini."
+  "test": "Amaran ujian daripada Wink. Amaran sampai ke sini.",
+  "testApp": "Amaran ujian daripada Wink. Ketik di sini untuk membuka aplikasi."
 }

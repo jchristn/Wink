@@ -6,5 +6,6 @@
   "offlineGeneric": "有摄像头离线",
   "online": "{camera}已恢复在线",
   "onlineGeneric": "有摄像头恢复在线",
-  "test": "来自 Wink 的测试提醒。提醒会送达这里。"
+  "test": "来自 Wink 的测试提醒。提醒会送达这里。",
+  "testApp": "来自 Wink 的测试提醒。点按此处打开应用。"
 }

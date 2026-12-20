@@ -249,7 +249,7 @@ namespace Wink.Core.Notifications
             foreach (IGrouping<string, RelayPendingSend> group in ready.GroupBy(i => AlertText.Resolve(i.Target.Locale), StringComparer.Ordinal))
             {
                 string title = Limit(AlertText.Title(group.Key, message.EventType, message.CameraName, message.IncludeCameraNames), MaxTitleLength);
-                string body = Limit(AlertText.Body(group.Key, message.EventType, message.CameraName, message.IncludeCameraNames), MaxBodyLength);
+                string body = Limit(AlertText.AppBody(group.Key, message.EventType, message.CameraName, message.IncludeCameraNames), MaxBodyLength);
                 List<RelayPendingSend> members = group.ToList();
                 for (int i = 0; i < members.Count; i += _MaxBatch)
                 {

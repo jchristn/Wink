@@ -106,6 +106,21 @@ namespace Wink.Core.Notifications
         }
 
         /// <summary>
+        /// The body of an alert sent to the Wink app. The same as <see cref="Body"/>, except that a test alert tells the
+        /// person to tap it to open the app. ntfy and webhooks use <see cref="Body"/>, because they do not open the app.
+        /// </summary>
+        /// <param name="locale">Locale of the phone, or null.</param>
+        /// <param name="eventType">What the alert is about.</param>
+        /// <param name="cameraName">Camera name, or null.</param>
+        /// <param name="includeCameraNames">False for the sentence without the camera name.</param>
+        /// <returns>Body.</returns>
+        public static string AppBody(string? locale, NotificationEventTypeEnum eventType, string? cameraName, bool includeCameraNames)
+        {
+            if (eventType == NotificationEventTypeEnum.Test) return Get(locale, "testApp");
+            return Body(locale, eventType, cameraName, includeCameraNames);
+        }
+
+        /// <summary>
         /// One string, falling back to English when the language does not have it.
         /// </summary>
         /// <param name="locale">Locale, or null.</param>

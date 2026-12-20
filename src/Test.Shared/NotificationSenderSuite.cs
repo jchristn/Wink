@@ -19,7 +19,7 @@ namespace Test.Shared
     {
         private const string _Id = "NotificationSender";
         private const string _Secret = "whsec-test-signing-secret";
-        private static readonly string[] _Keys = new string[] { "appName", "motion", "motionGeneric", "offline", "offlineGeneric", "online", "onlineGeneric", "test" };
+        private static readonly string[] _Keys = new string[] { "appName", "motion", "motionGeneric", "offline", "offlineGeneric", "online", "onlineGeneric", "test", "testApp" };
 
         /// <summary>
         /// Build the suite.
@@ -91,6 +91,11 @@ namespace Test.Shared
 
             // ntfy and webhooks send the same test text as phones, so it must not say that it reached a phone.
             Check.Equal("Test alert from Wink. Alerts arrive here.", AlertText.Body("en", NotificationEventTypeEnum.Test, null, true), "test body for any channel");
+
+            // The Wink app opens when its alert is tapped, so its test alert says so.
+            Check.Equal("Test alert from Wink. Tap here to open the app.", AlertText.AppBody("en", NotificationEventTypeEnum.Test, null, true), "test body for the app");
+            Check.Equal(AlertText.Get("ja", "testApp"), AlertText.AppBody("ja", NotificationEventTypeEnum.Test, null, true), "app test body in Japanese");
+            Check.Equal(AlertText.Body("en", NotificationEventTypeEnum.Motion, "Driveway", true), AlertText.AppBody("en", NotificationEventTypeEnum.Motion, "Driveway", true), "app motion body");
             return Task.CompletedTask;
         }
 

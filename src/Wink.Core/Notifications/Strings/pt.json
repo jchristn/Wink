@@ -6,5 +6,6 @@
   "offlineGeneric": "Uma câmera ficou offline",
   "online": "{camera} está online de novo",
   "onlineGeneric": "Uma câmera está online de novo",
-  "test": "Alerta de teste do Wink. Os alertas chegam aqui."
+  "test": "Alerta de teste do Wink. Os alertas chegam aqui.",
+  "testApp": "Alerta de teste do Wink. Toque aqui para abrir o app."
 }
