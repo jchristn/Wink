@@ -120,7 +120,15 @@ interface SendOptions {
   headers?: Record<string, string>;
   signal?: AbortSignal;
   auth?: boolean;
+  /** Give up after this many milliseconds with a network error, so a player can try again. No limit when left out. */
+  timeoutMs?: number;
 }
+
+/** Longest wait for a link to recorded video or a clip. */
+const LINK_TIMEOUT_MS = 20000;
+
+/** Longest wait for a live link. The server may first have to reach the camera and wait for its first video. */
+const LIVE_TIMEOUT_MS = 45000;
 
 export interface RawRequest {
   method: string;
@@ -168,21 +176,47 @@ export class WinkClient {
     return headers;
   }
 
-  private async call(url: string, init: RequestInit): Promise<Response> {
+  private async call(url: string, init: RequestInit, timeoutMs?: number): Promise<Response> {
     const run = this.options.fetchImpl || fetch;
+    if (!timeoutMs) {
+      try {
+        return await run(url, init);
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') throw err;
+        throw new ApiError({ network: true, message: err instanceof Error ? err.message : 'Network error' });
+      }
+    }
+
+    // The caller's signal still cancels; the timer cancels too, and then it is a network error.
+    const controller = new AbortController();
+    const outer = init.signal;
+    const cancel = () => controller.abort();
+    if (outer) {
+      if (outer.aborted) controller.abort();
+      else outer.addEventListener('abort', cancel);
+    }
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
     try {
-      return await run(url, init);
+      return await run(url, { ...init, signal: controller.signal });
     } catch (err) {
+      if (timedOut) throw new ApiError({ network: true, message: 'The server did not answer in time.' });
       if (err instanceof Error && err.name === 'AbortError') throw err;
       throw new ApiError({ network: true, message: err instanceof Error ? err.message : 'Network error' });
+    } finally {
+      clearTimeout(timer);
+      if (outer) outer.removeEventListener('abort', cancel);
     }
   }
 
-  async request<T>(method: string, path: string, { query = null, body, headers = {}, signal, auth = true }: SendOptions = {}): Promise<T> {
+  async request<T>(method: string, path: string, { query = null, body, headers = {}, signal, auth = true, timeoutMs }: SendOptions = {}): Promise<T> {
     const hasBody = body !== undefined && body !== null;
     const all = { ...this.headers(hasBody), ...headers };
     if (!auth) delete all.Authorization;
-    const response = await this.call(this.url(path, query), { method, headers: all, signal, body: hasBody ? JSON.stringify(body) : undefined });
+    const response = await this.call(this.url(path, query), { method, headers: all, signal, body: hasBody ? JSON.stringify(body) : undefined }, timeoutMs);
     const text = await response.text().catch(() => '');
     let data: unknown = null;
     if (text) {
@@ -298,11 +332,11 @@ export class WinkClient {
 
   /** See a camera before it is set up. The user name and password are tried but not saved; empty ones use the stored ones. */
   previewCamera(cameraId: string, details: CameraSignIn = {}): Promise<MediaLink> {
-    return this.request('POST', cameraPath(cameraId) + '/preview', { body: { Username: details.Username, Password: details.Password } });
+    return this.request('POST', cameraPath(cameraId) + '/preview', { body: { Username: details.Username, Password: details.Password }, timeoutMs: LIVE_TIMEOUT_MS });
   }
 
   startLive(cameraId: string, quality: 'low' | 'high' = 'low'): Promise<MediaLink> {
-    return this.request('POST', cameraPath(cameraId) + '/live', { query: { quality } });
+    return this.request('POST', cameraPath(cameraId) + '/live', { query: { quality }, timeoutMs: LIVE_TIMEOUT_MS });
   }
 
   /** Address of a picture taken now. The request must carry the values from headers(). */
@@ -352,17 +386,17 @@ export class WinkClient {
   /** A playlist from a time on, one hour unless `to` says otherwise and at most two. Status 404 when there is no video. */
   startPlayback(cameraId: string, from: Date, to?: Date | null, signal?: AbortSignal): Promise<Playback> {
     const body = { FromUtc: from.toISOString(), ToUtc: to ? to.toISOString() : null };
-    return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal });
+    return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal, timeoutMs: LINK_TIMEOUT_MS });
   }
 
   /** Like startPlayback, but the playlist grows while the range is still being recorded, at most 10 minutes from now. */
   followPlayback(cameraId: string, from: Date, to: Date, signal?: AbortSignal): Promise<Playback> {
     const body = { FromUtc: from.toISOString(), ToUtc: to.toISOString(), Follow: true };
-    return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal });
+    return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal, timeoutMs: LINK_TIMEOUT_MS });
   }
 
   linkRecording(id: string): Promise<MediaLink> {
-    return this.request('POST', '/api/v1/recordings/' + encodeURIComponent(id) + '/link');
+    return this.request('POST', '/api/v1/recordings/' + encodeURIComponent(id) + '/link', { timeoutMs: LINK_TIMEOUT_MS });
   }
 
   /** Delete recorded video that touches a time range. Clips are kept. */
@@ -385,7 +419,7 @@ export class WinkClient {
   }
 
   linkClip(id: string): Promise<MediaLink> {
-    return this.request('POST', '/api/v1/clips/' + encodeURIComponent(id) + '/link');
+    return this.request('POST', '/api/v1/clips/' + encodeURIComponent(id) + '/link', { timeoutMs: LINK_TIMEOUT_MS });
   }
 
   /** Make a public link to a clip. A clip that is already shared keeps its link. */

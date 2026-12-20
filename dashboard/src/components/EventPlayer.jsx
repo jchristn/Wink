@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
-import { eventRange, timeToPosition, videoPending, VIDEO_RETRY_MS } from '../shared/playback';
+import { eventRange, positionToTime, timeToPosition, videoPending, VIDEO_RETRY_MS } from '../shared/playback';
+import { MAX_RELINKS, retryDelay } from '../shared/recovery';
+import { openStream } from '../utils/stream';
 import Icon from './Icon';
 import { LoadingState } from './States';
 
@@ -9,27 +11,59 @@ import { LoadingState } from './States';
 function EventPlayer({ event, label, pictureLabel }) {
   const { t } = useLocale();
   const { apiClient } = useAuth();
+  // A renewed session gives a new client; the video that plays must not start over for that.
+  const client = useRef(apiClient);
+  client.current = apiClient;
   const video = useRef(null);
   const [state, setState] = useState('loading');
-  // Bumped to ask again while the video is still being saved.
+  // Bumped to ask again while the video is still being saved, or after playing failed.
   const [attempt, setAttempt] = useState(0);
+  // Where to go on after a failure, as a time of day, and how many failures in a row.
+  const resume = useRef(null);
+  const failures = useRef(0);
+  const tries = useRef(0);
   // An event that ends while its video plays must not start the video again.
   const latest = useRef(event);
   latest.current = event;
   const poster = event.SnapshotUrl ? apiClient.mediaUrl(event.SnapshotUrl) : undefined;
 
   useEffect(() => {
+    resume.current = null;
+    failures.current = 0;
+    tries.current = 0;
+  }, [event.Id]);
+
+  useEffect(() => {
     let live = true;
-    let hls = null;
+    let stream = null;
     let retry = null;
     const element = video.current;
     const { from, to } = eventRange(latest.current);
     if (attempt === 0) setState('loading');
+    // The network is back: ask now instead of waiting.
+    const onOnline = () => {
+      if (!retry) return;
+      clearTimeout(retry);
+      retry = null;
+      setAttempt((n) => n + 1);
+    };
+    window.addEventListener('online', onOnline);
+    const onPlaying = () => {
+      if (!live) return;
+      failures.current = 0;
+      tries.current = 0;
+      setState('ready');
+    };
+    const onReady = () => live && setState('ready');
+    if (element) {
+      element.addEventListener('playing', onPlaying);
+      element.addEventListener('canplay', onReady);
+    }
     (async () => {
       try {
         let playback = null;
         try {
-          playback = await apiClient.followPlayback(latest.current.CameraId, from, to);
+          playback = await client.current.followPlayback(latest.current.CameraId, from, to);
         } catch (err) {
           if (!err || err.status !== 404) throw err;
         }
@@ -44,44 +78,63 @@ function EventPlayer({ event, label, pictureLabel }) {
           setState('none');
           return;
         }
-        const position = timeToPosition(playback.Spans, from);
+        const position = timeToPosition(playback.Spans, resume.current || from) ?? timeToPosition(playback.Spans, from);
         if (position === null || !element) {
           setState('none');
           return;
         }
-        if (position === null || !element) {
-          setState('none');
+        // Playing failed (the connection dropped, the link expired): ask for a new playlist and go on from there.
+        const onFatal = () => {
+          if (!live) return;
+          const at = positionToTime(playback.Spans, element.currentTime || position);
+          if (at) resume.current = at;
+          // Only failures while the network is up count towards telling the person.
+          const offline = navigator.onLine === false;
+          if (!offline && failures.current >= MAX_RELINKS) {
+            setState('failed');
+            return;
+          }
+          setState('loading');
+          retry = setTimeout(() => live && setAttempt((n) => n + 1), retryDelay(tries.current));
+          tries.current += 1;
+          if (!offline) failures.current += 1;
+        };
+        setState((now) => (now === 'saving' ? 'loading' : now));
+        stream = await openStream(element, client.current.mediaUrl(playback), { startPosition: position, onFatal });
+        if (!live) {
+          stream.destroy();
           return;
         }
-        const url = apiClient.mediaUrl(playback);
-        const { default: Hls } = await import('hls.js');
-        if (!live) return;
-        if (Hls.isSupported()) {
-          hls = new Hls({ startPosition: position, maxBufferLength: 30 });
-          hls.on(Hls.Events.ERROR, (_, data) => data.fatal && live && setState('failed'));
-          hls.loadSource(url);
-          hls.attachMedia(element);
-        } else {
-          element.addEventListener('loadedmetadata', () => (element.currentTime = position), { once: true });
-          element.addEventListener('error', () => live && setState('failed'), { once: true });
-          element.src = url;
-        }
-        setState('ready');
         element.play().catch(() => {});
       } catch (err) {
-        if (live) setState(err && err.status === 404 ? 'none' : 'failed');
+        if (!live) return;
+        // No answer, as while a phone changes networks: wait and ask again, however long it takes.
+        if (err && err.network) {
+          setState('loading');
+          retry = setTimeout(() => live && setAttempt((n) => n + 1), retryDelay(tries.current));
+          tries.current += 1;
+          return;
+        }
+        setState(err && err.status === 404 ? 'none' : 'failed');
       }
     })();
     return () => {
       live = false;
+      window.removeEventListener('online', onOnline);
       if (retry) clearTimeout(retry);
-      if (hls) hls.destroy();
       if (element) {
-        element.pause();
-        element.removeAttribute('src');
+        element.removeEventListener('playing', onPlaying);
+        element.removeEventListener('canplay', onReady);
       }
+      if (stream) stream.destroy();
     };
-  }, [apiClient, event.Id, event.CameraId, event.StartUtc, attempt]);
+  }, [event.Id, event.CameraId, event.StartUtc, attempt]);
+
+  const again = () => {
+    failures.current = 0;
+    setState('loading');
+    setAttempt((n) => n + 1);
+  };
 
   if (state === 'none' || state === 'failed') {
     return (
@@ -91,6 +144,11 @@ function EventPlayer({ event, label, pictureLabel }) {
           <Icon name="alert" size={14} />
           {state === 'none' ? t('events.noVideo') : t('footage.playFailed')}
         </p>
+        {state === 'failed' ? (
+          <button type="button" className="button button-secondary button-sm" onClick={again}>
+            {t('common.retry')}
+          </button>
+        ) : null}
       </div>
     );
   }

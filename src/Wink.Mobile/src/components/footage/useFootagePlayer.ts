@@ -2,11 +2,15 @@ import { useEventListener } from 'expo';
 import { useFocusEffect } from 'expo-router';
 import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { ApiError } from '@dashboard/shared/client';
 import { dayKey } from '@dashboard/shared/localDay';
 import { nextVideo, playbackCovers, positionToTime, timeToPosition } from '@dashboard/shared/playback';
+import { MAX_RELINKS, retryDelay } from '@dashboard/shared/recovery';
 import type { Playback, TimeRange } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
+import { useKeepPlaying } from '@/components/video/useKeepPlaying';
+import { useLatest } from '@/data/useLatest';
 
 /** `none`: no video at this time. `end`: the newest video has played. */
 export type FootageState = 'loading' | 'ready' | 'none' | 'end' | 'error';
@@ -35,7 +39,8 @@ export function videoFrom(spans: TimeRange[], when: number): number | null {
  * one when it ends, so the person sees one continuous recording.
  */
 export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
-  const client = useClient();
+  // A renewed session gives a new client; the video that plays must not start over for that.
+  const client = useLatest(useClient());
   const player = useVideoPlayer(null, (p) => {
     p.muted = true;
     p.timeUpdateEventInterval = 0.5;
@@ -47,7 +52,12 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
   const loaded = useRef<Playback | null>(null);
   const run = useRef(0);
   const wanted = useRef<{ position: number; until: number; play: boolean } | null>(null);
-  const recovered = useRef(false);
+  // New links asked for since the player last moved, and the pending wait before the next one.
+  const failures = useRef(0);
+  const tries = useRef(0);
+  const relink = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // True while the person wants video to play, so a player that stands still then is stuck.
+  const wantPlay = useRef(false);
   const spansRef = useRef(spans);
   useEffect(() => {
     spansRef.current = spans;
@@ -56,6 +66,7 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
   const start = useCallback(
     (position: number, play: boolean) => {
       wanted.current = { position, until: Date.now() + SEEK_MS, play };
+      wantPlay.current = play;
       seek(player, position);
       if (play) player.play();
       else player.pause();
@@ -63,11 +74,19 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
     [player]
   );
 
-  /** Go to a moment. Where nothing was recorded, the next video plays. */
+  // The latest goTo, for the timer that tries again.
+  const again = useRef<((when: number, play: boolean, fresh: boolean, retry: boolean) => Promise<void>) | null>(null);
+
+  /** Go to a moment. Where nothing was recorded, the next video plays. `retry` keeps the count of failures in a row. */
   const goTo = useCallback(
-    async (when: number, play = true, fresh = false) => {
+    async (when: number, play = true, fresh = false, retry = false) => {
       if (!cameraId) return;
       const mine = ++run.current;
+      if (relink.current) clearTimeout(relink.current);
+      if (!retry) {
+        failures.current = 0;
+        tries.current = 0;
+      }
       const target = videoFrom(spansRef.current, when) ?? when;
       setTime(target);
       const current = fresh ? null : loaded.current;
@@ -78,23 +97,55 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
         return;
       }
       loaded.current = null;
+      wantPlay.current = false;
       player.pause();
       setState('loading');
       try {
-        const next = await client.startPlayback(cameraId, new Date(target));
+        const next = await client.current.startPlayback(cameraId, new Date(target));
         if (mine !== run.current) return;
         const at = timeToPosition(next.Spans, target);
         if (at === null) return setState('none');
-        await player.replaceAsync({ uri: client.mediaUrl(next), contentType: 'hls' });
-        if (mine !== run.current) return;
+        // Known before the new source loads, so that its first events (ready, or an error) are not missed.
         loaded.current = next;
+        await player.replaceAsync({ uri: client.current.mediaUrl(next), contentType: 'hls' });
+        if (mine !== run.current) return;
         start(at, play);
       } catch (err) {
-        if (mine === run.current) setState(err instanceof ApiError && err.status === 404 ? 'none' : 'error');
+        if (mine !== run.current) return;
+        if (err instanceof ApiError && err.status === 404) return setState('none');
+        // No answer, as while the phone changes networks or has none: wait and ask again, however long it takes.
+        if (err instanceof ApiError && err.network) {
+          relink.current = setTimeout(() => void again.current?.(target, play, true, true), retryDelay(tries.current));
+          tries.current += 1;
+          return;
+        }
+        setState('error');
       }
     },
     [cameraId, client, player, start]
   );
+  useEffect(() => {
+    again.current = goTo;
+  }, [goTo]);
+
+  /** The player cannot go on (the link expired, the network was gone too long): ask for a new link from where it stood. */
+  const recover = useCallback(() => {
+    if (!loaded.current) return;
+    const at = positionToTime(loaded.current.Spans, player.currentTime)?.getTime() ?? time;
+    if (failures.current >= MAX_RELINKS) {
+      wantPlay.current = false;
+      return setState('error');
+    }
+    const play = wanted.current?.play ?? wantPlay.current;
+    loaded.current = null;
+    setState('loading');
+    if (relink.current) clearTimeout(relink.current);
+    relink.current = setTimeout(() => void goTo(at, play, true, true), retryDelay(tries.current));
+    tries.current += 1;
+    failures.current += 1;
+  }, [player, time, goTo]);
+
+  useKeepPlaying(player, { live: false, wanting: () => wantPlay.current && loaded.current !== null, onGiveUp: () => recover() });
 
   useEventListener(player, 'playingChange', ({ isPlaying }) => setPlaying(isPlaying));
   useEventListener(player, 'statusChange', ({ status }) => {
@@ -104,11 +155,6 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
       const w = wanted.current;
       if (w && Math.abs(player.currentTime - w.position) > 2) seek(player, w.position);
       setState('ready');
-    } else if (status === 'error') {
-      // Links expire. One new link is tried before the person is told.
-      if (recovered.current) return setState('error');
-      recovered.current = true;
-      void goTo(time, wanted.current?.play ?? true, true);
     }
   });
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
@@ -117,7 +163,10 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
     const w = wanted.current;
     if (w && Math.abs(currentTime - w.position) > 2 && Date.now() < w.until) return;
     wanted.current = null;
-    recovered.current = false;
+    if (wantPlay.current) {
+      failures.current = 0;
+      tries.current = 0;
+    }
     const at = positionToTime(spansNow, currentTime);
     if (at) setTime(at.getTime());
   });
@@ -125,13 +174,17 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
     const end = positionToTime(loaded.current?.Spans ?? [], Infinity)?.getTime();
     if (end === undefined) return;
     if (nextVideo(spansRef.current, end + 1000) || end < Date.now() - UNFINISHED_MS) void goTo(end + 1);
-    else setState('end');
+    else {
+      wantPlay.current = false;
+      setState('end');
+    }
   });
 
   // Nothing plays behind another tab.
   useFocusEffect(
     useCallback(
       () => () => {
+        wantPlay.current = false;
         try {
           player.pause();
         } catch {
@@ -142,10 +195,30 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
     )
   );
 
+  // The system pauses video when the app goes to the background; that is not a stall.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') wantPlay.current = false;
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (relink.current) clearTimeout(relink.current);
+    },
+    []
+  );
+
   const toggle = useCallback(() => {
-    if (player.playing) player.pause();
-    else if (state === 'end' || !loaded.current) void goTo(time);
-    else player.play();
+    if (player.playing) {
+      wantPlay.current = false;
+      player.pause();
+    } else if (state === 'end' || state === 'error' || !loaded.current) void goTo(time);
+    else {
+      wantPlay.current = true;
+      player.play();
+    }
   }, [player, state, goTo, time]);
 
   const toggleMuted = useCallback(() => {

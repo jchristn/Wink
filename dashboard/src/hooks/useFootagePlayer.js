@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { nextVideo, playbackCovers, positionToTime, timeToPosition } from '../shared/playback';
+import { MAX_RELINKS, retryDelay } from '../shared/recovery';
+import { openStream } from '../utils/stream';
 
 /**
  * Plays recorded video by time of day. The server makes a playlist for an hour or so at a time. This loads the playlist a
@@ -14,11 +16,16 @@ import { nextVideo, playbackCovers, positionToTime, timeToPosition } from '../sh
 export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
   const { apiClient } = useAuth();
   const video = useRef(null);
-  const hls = useRef(null);
+  const stream = useRef(null);
+  const relinkTimer = useRef(null);
   const playback = useRef(null);
   const request = useRef(0);
   const wanted = useRef(false);
-  const retried = useRef(false);
+  // Failures since the player last played while the network was up, which count towards telling the person; and all tries,
+  // which set the wait before the next one. A network that is down only waits, however long.
+  const failures = useRef(0);
+  const tries = useRef(0);
+  const pending = useRef(null);
   // False while a new playlist loads, when the position of the player means nothing yet.
   const settled = useRef(false);
   const latest = useRef({});
@@ -32,9 +39,22 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
   const [rate, setRateState] = useState(1);
   const rateRef = useRef(1);
 
+  // Try again after a wait that grows with each try, or at once when the network comes back.
+  const later = useCallback((action) => {
+    clearTimeout(relinkTimer.current);
+    pending.current = action;
+    relinkTimer.current = setTimeout(() => {
+      pending.current = null;
+      action();
+    }, retryDelay(tries.current));
+    tries.current += 1;
+  }, []);
+
   const release = useCallback(() => {
-    if (hls.current) hls.current.destroy();
-    hls.current = null;
+    clearTimeout(relinkTimer.current);
+    pending.current = null;
+    if (stream.current) stream.current.destroy();
+    stream.current = null;
     playback.current = null;
     if (video.current && video.current.hasAttribute('src')) {
       video.current.removeAttribute('src');
@@ -71,37 +91,43 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
           setState('none');
           return;
         }
-        const { default: Hls } = await import('hls.js');
         if (!current() || !video.current) return;
         release();
         settled.current = false;
         playback.current = next;
         const element = video.current;
         const url = apiClient.mediaUrl(next);
+        // Playing failed for good (the connection dropped too long, the link expired, a file was deleted): ask for a new
+        // playlist from where it stood, a few times with growing waits, before the person is told.
         const fail = () => {
           if (!current()) return;
-          // A link can expire or a file can be deleted while it plays, so ask for a new playlist once.
-          const at = positionToTime(next.Spans, element.currentTime || position);
-          playback.current = null;
-          if (!retried.current) {
-            retried.current = true;
-            load(at.getTime(), mine);
-          } else setState('failed');
+          const at = positionToTime(next.Spans, element.currentTime || position) || new Date(target);
+          // A player that was playing goes on playing after the new link.
+          if (!element.paused) wanted.current = true;
+          const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+          if (!offline && failures.current >= MAX_RELINKS) {
+            release();
+            setState('failed');
+            return;
+          }
+          if (!offline) failures.current += 1;
+          setState('loading');
+          later(() => current() && load(at.getTime(), mine));
         };
-        if (Hls.isSupported()) {
-          const player = new Hls({ startPosition: position, maxBufferLength: 30, backBufferLength: 60 });
-          hls.current = player;
-          player.on(Hls.Events.ERROR, (_, data) => data.fatal && fail());
-          player.loadSource(url);
-          player.attachMedia(element);
-        } else {
-          element.addEventListener('loadedmetadata', () => (element.currentTime = position), { once: true });
-          element.addEventListener('error', fail, { once: true });
-          element.src = url;
+        const opened = await openStream(element, url, { startPosition: position, onFatal: fail });
+        if (!current()) {
+          opened.destroy();
+          return;
         }
+        stream.current = opened;
         start();
       } catch (err) {
         if (!current()) return;
+        // No answer from the server, as while a phone changes networks: try again before saying so.
+        if (err && err.network) {
+          later(() => current() && load(target, mine));
+          return;
+        }
         if (err && err.status === 404) setState('none');
         else {
           setError(err);
@@ -109,14 +135,17 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
         }
       }
     },
-    [apiClient, cameraId, release, start]
+    [apiClient, cameraId, later, release, start]
   );
 
   /** Go to a moment, or to the next video after it. With `play`, also start playing. */
   const seek = useCallback(
     (moment, { play = wanted.current, spans: known = latest.current.spans } = {}) => {
       request.current += 1;
-      retried.current = false;
+      failures.current = 0;
+      tries.current = 0;
+      clearTimeout(relinkTimer.current);
+      pending.current = null;
       wanted.current = play;
       const target = nextVideo(known || [], moment);
       if (!target) {
@@ -126,7 +155,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
         return false;
       }
       setTime(target.getTime());
-      if (playback.current && playbackCovers(playback.current.Spans, target)) {
+      if (playback.current && video.current && playbackCovers(playback.current.Spans, target)) {
         video.current.currentTime = timeToPosition(playback.current.Spans, target);
         setState('ready');
         setError(null);
@@ -167,7 +196,8 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
       },
       playing: () => {
         settled.current = true;
-        retried.current = false;
+        failures.current = 0;
+        tries.current = 0;
         setState('ready');
         setWaiting(false);
         setPlaying(true);
@@ -182,6 +212,19 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
       for (const [name, handler] of Object.entries(handlers)) element.removeEventListener(name, handler);
     };
   }, [advance]);
+
+  // The network is back: try now instead of waiting.
+  useEffect(() => {
+    const onOnline = () => {
+      const action = pending.current;
+      if (!action) return;
+      clearTimeout(relinkTimer.current);
+      pending.current = null;
+      action();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
 
   // Another camera starts from nothing.
   useEffect(

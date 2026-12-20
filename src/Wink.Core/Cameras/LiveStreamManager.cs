@@ -227,9 +227,11 @@ namespace Wink.Core.Cameras
             if (test.VideoCodec == "h264") args.AddRange(new string[] { "-c:v", "copy" });
             else args.AddRange(new string[] { "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-pix_fmt", "yuv420p", "-vf", "scale='min(1280,iw)':-2", "-force_key_frames", "expr:gte(t,n_forced*" + seconds + ")" });
 
+            // The playlist keeps about 20 pieces, and pieces that left it stay a while longer, so a player on a slow or
+            // changing connection (a phone) that falls behind finds them instead of failing.
             args.AddRange(new string[]
             {
-                "-c:a", "aac", "-b:a", "64k", "-f", "hls", "-hls_time", seconds, "-hls_list_size", "8", "-hls_delete_threshold", "4",
+                "-c:a", "aac", "-b:a", "64k", "-f", "hls", "-hls_time", seconds, "-hls_list_size", "20", "-hls_delete_threshold", "10",
                 "-hls_flags", "delete_segments+omit_endlist+independent_segments+temp_file", "-hls_segment_filename", Path.Combine(directory, "seg%d.ts"), Path.Combine(directory, Playlist)
             });
             return args;
