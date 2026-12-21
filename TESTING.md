@@ -100,9 +100,9 @@ ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=15 -c:v libx264 -preset ultra
 Build the images under the names in `docker/compose.yaml`. Compose then uses them without pulling.
 
 ```bash
-docker build -t jchristn77/wink-server:v0.2.0 -f src/Wink.Server/Dockerfile .
-docker build -t jchristn77/wink-dashboard:v0.2.0 dashboard
-docker build -t jchristn77/wink-relay:v0.2.0 -f src/Wink.Relay.Server/Dockerfile .
+docker build -t jchristn77/wink-server:v0.3.0 -f src/Wink.Server/Dockerfile .
+docker build -t jchristn77/wink-dashboard:v0.3.0 dashboard
+docker build -t jchristn77/wink-relay:v0.3.0 -f src/Wink.Relay.Server/Dockerfile .
 cd docker
 docker compose up -d --pull never --wait
 curl -fsS http://127.0.0.1:8801/v1.0/api/health      # through nginx to the server
@@ -112,7 +112,7 @@ To publish, build both images on the cloud builder for amd64 and arm64, push the
 pull them back:
 
 ```bash
-./build-all.sh v0.2.0          # or build-all.bat on Windows; build-server, build-dashboard, and build-relay build one image
+./build-all.sh v0.3.0          # or build-all.bat on Windows; build-server, build-dashboard, and build-relay build one image
 ```
 
 Check the scripts and files with `shellcheck docker/*.sh docker/factory/*.sh src/Wink.Server/docker-entrypoint.sh`, `actionlint`,

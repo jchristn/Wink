@@ -11,7 +11,7 @@ setlocal
 set "HERE=%~dp0"
 set "HERE=%HERE:~0,-1%"
 for %%I in ("%HERE%\..") do set "ROOT=%%~fI"
-if "%WINK_RELAY_BENCH_IMAGE%"=="" set "WINK_RELAY_BENCH_IMAGE=jchristn77/wink-relay:v0.2.0"
+if "%WINK_RELAY_BENCH_IMAGE%"=="" set "WINK_RELAY_BENCH_IMAGE=jchristn77/wink-relay:v0.3.0"
 
 echo Building %WINK_RELAY_BENCH_IMAGE% from %ROOT%
 docker build -f "%ROOT%\src\Wink.Relay.Server\Dockerfile" -t "%WINK_RELAY_BENCH_IMAGE%" "%ROOT%"

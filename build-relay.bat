@@ -3,7 +3,7 @@ setlocal
 
 if "%~1"=="" (
     echo Usage: build-relay.bat ^<tag^>
-    echo Example: build-relay.bat v0.2.0
+    echo Example: build-relay.bat v0.3.0
     endlocal
     exit /b 1
 )

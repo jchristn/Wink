@@ -3,7 +3,7 @@
 This guide takes you from an empty box to cameras that record all day and that you can watch from home and, if you want,
 from anywhere. It takes about an hour, most of it running cables. The [README](README.md) has the details behind each step.
 
-> Wink is alpha software (v0.2.0). Do not rely on it as your only security system yet.
+> Wink is alpha software (v0.3.0). Do not rely on it as your only security system yet.
 
 ## 1. What you need
 

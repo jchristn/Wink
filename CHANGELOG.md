@@ -2,14 +2,9 @@
 
 All notable changes to Wink are recorded in this file. Wink follows [Semantic Versioning](https://semver.org).
 
-## Mobile app v0.2.1 (alpha)
+## v0.3.0 (alpha)
 
-Only the mobile app changed. The server, dashboard, and relay stay at v0.2.0.
-
-- A saved password is filled in again on the sign-in screen, and when changing the password. The cover that hides the app
-  while it is not in front opened during the face or finger check and took the focus from the password field.
-
-## v0.2.0 (alpha, not released)
+The server, dashboard, app, and relay share this version. Only the version of the relay changed.
 
 - Video holds up on weak and changing connections, such as a phone on cellular, in the dashboard and the app, for live,
   recorded, and event video. Players wait through short drops instead of failing, nudge video that stands still, ask for
@@ -30,6 +25,15 @@ Only the mobile app changed. The server, dashboard, and relay stay at v0.2.0.
   smaller stream is missing, the main one fills in.
 - Over the internet, `docker/compose.https.yaml` is recommended over a plain forwarded port for video: browsers open at
   most 6 connections to a plain HTTP address, and HTTPS lets them share one.
+
+## Mobile app v0.2.1 (alpha)
+
+Only the mobile app changed. The server, dashboard, and relay stay at v0.2.0.
+
+- A saved password is filled in again on the sign-in screen, and when changing the password. The cover that hides the app
+  while it is not in front opened during the face or finger check and took the focus from the password field.
+
+## v0.2.0 (alpha, not released)
 
 - The video of an event plays within seconds of its alert, in the dashboard and the app, and goes on while the rest is
   being recorded. Before, it waited for the recording file and for the end of the event, up to two minutes.

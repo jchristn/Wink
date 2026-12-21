@@ -161,6 +161,13 @@ Version 0.2.1:
 
 > Saved passwords now fill in on the sign-in screen and when you change your password.
 
+Version 0.3.0:
+
+> Video that keeps playing on weak and changing connections: it waits through short drops, picks up where it stopped, and
+> starts again by itself when the network is back. Pick the picture quality, Auto, High, or Low, for live and recorded
+> video. Auto switches to low while your connection is slow. (Low quality for recorded video needs a Wink server on
+> v0.3.0.)
+
 ### 2.6 Review notes (App Store Connect "Notes"; Play Console "App access")
 
 ```
@@ -283,5 +290,5 @@ npx eas-cli build -p android --profile production
 npx eas-cli submit -p android --profile production --latest    # to Internal testing, as a draft
 ```
 
-Build numbers come from EAS (`appVersionSource` remote, `autoIncrement`). The version, `0.2.1`, follows the Wink release,
+Build numbers come from EAS (`appVersionSource` remote, `autoIncrement`). The version, `0.3.0`, follows the Wink release,
 except for a fix in the app alone, and changes only when the owner says so.

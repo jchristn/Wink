@@ -41,7 +41,7 @@ services:
     hostname: wink-relay
     # The same image and tag as docker/relay/compose.yaml. start-bench-server builds it from this working tree first;
     # WINK_RELAY_BENCH_IMAGE points the stack at another build.
-    image: '${WINK_RELAY_BENCH_IMAGE:-jchristn77/wink-relay:v0.2.0}'
+    image: '${WINK_RELAY_BENCH_IMAGE:-jchristn77/wink-relay:v0.3.0}'
     # Running as the image's data owner skips the entrypoint's ownership fix, which the read-only settings file would refuse.
     user: "1000:1000"
     environment:

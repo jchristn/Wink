@@ -5,7 +5,7 @@ back at any of them from a browser or a phone. Video stays on your computer.
 
 Website: [usewink.net](https://usewink.net). Source: [github.com/jchristn/Wink](https://github.com/jchristn/Wink).
 
-This is an alpha release (v0.2.0).
+This is an alpha release (v0.3.0).
 
 ## Use it for
 

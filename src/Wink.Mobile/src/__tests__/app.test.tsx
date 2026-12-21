@@ -752,7 +752,7 @@ describe('more', () => {
 
   it.each(['/more', '/'])('shows the version of the app at the bottom of %s', async (path) => {
     await open(path);
-    expect(await screen.findByTestId('app-version')).toHaveTextContent('Wink v0.2.1');
+    expect(await screen.findByTestId('app-version')).toHaveTextContent('Wink v0.3.0');
   });
 
   it('links to GitHub, Discord, and the privacy policy', async () => {

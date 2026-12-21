@@ -5,12 +5,12 @@
   </picture>
 </p>
 
-<p align="center"><strong>v0.2.0</strong> · Alpha · <a href="https://usewink.net">usewink.net</a> · <a href="https://apps.apple.com/us/app/wink-base-station/id6846924989">App Store</a> · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
+<p align="center"><strong>v0.3.0</strong> · Alpha · <a href="https://usewink.net">usewink.net</a> · <a href="https://apps.apple.com/us/app/wink-base-station/id6846924989">App Store</a> · <a href="LICENSE.md">MIT License</a> · <a href="https://discord.gg/tRAN8HgvK5">Discord</a></p>
 
 Wink is a home security base station for PoE cameras. It runs on a computer you own, finds the cameras on your network,
 records them all day, and lets you look back at any of them from a browser or a phone. Video stays on your computer.
 
-> **Alpha (v0.2.0).** Settings and the API may change between versions. Do not rely on it as your only security system.
+> **Alpha (v0.3.0).** Settings and the API may change between versions. Do not rely on it as your only security system.
 
 ## What it does
 
@@ -158,7 +158,7 @@ the ones for retention and storage:
 | `Recording.RetentionHours` | Hours to keep recordings. 168 is 7 days. |
 | `Recording.MaxStorageGigabytes` | Most space for recordings. The oldest are deleted first. 0 means no limit. |
 | `Recording.MinimumFreeGigabytes` | Space to leave free on the disk. The oldest recordings are deleted to keep it. |
-| `Recording.LowQuality` | Also record each camera's smaller stream, so recorded video plays on a slow connection. On by default. It adds about a tenth to the space video takes, and is deleted with the main recording. |
+| `Recording.LowQuality` | Also record each camera's smaller stream, so recorded video plays on a slow connection. On by default. It usually adds less than a tenth to the space video takes, and is deleted with the main recording. |
 | `Clips.RetentionDays` | Days to keep clips. 0 keeps them until you delete them. |
 | `Media.StorageDirectory` | Folder for video inside the container. Normally left alone, see below. |
 
