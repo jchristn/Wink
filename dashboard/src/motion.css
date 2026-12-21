@@ -122,6 +122,7 @@
 }
 
 .heatmap-scroll {
+  position: relative;
   overflow-x: auto;
   padding-bottom: var(--space-1);
 }

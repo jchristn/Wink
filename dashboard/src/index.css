@@ -29,6 +29,8 @@
   --radius-lg: 12px;
   --control-h: 34px;
   --control-h-sm: 28px;
+  /* Smallest text in a field. See the touch screen rule below. */
+  --fs-field-min: 0px;
 
   --sidebar-w: 236px;
   --sidebar-w-collapsed: 60px;
@@ -41,6 +43,16 @@
 
   /* Colors come from the active palette (src/theme): every palette and mode is injected as
      :root[data-palette][data-theme] token blocks before the first render. */
+}
+
+/* Touch screens: Safari on iPhone zooms in when a field with text under 16px gets the focus, and the page stays zoomed
+   after that, also on the next page. Controls are taller too, to fit a finger. */
+@media (pointer: coarse) {
+  :root {
+    --fs-field-min: 16px;
+    --control-h: 40px;
+    --control-h-sm: 36px;
+  }
 }
 
 *,
@@ -126,7 +138,7 @@ input,
 select,
 textarea {
   font: inherit;
-  font-size: var(--fs-base);
+  font-size: max(var(--fs-base), var(--fs-field-min));
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -148,6 +160,18 @@ select {
 
 textarea {
   padding: 6px 10px;
+}
+
+/* Safari on iPhone gives date and time fields their own width and ignores the space they have, so they ran over each other
+   and the card. Without the native look the field takes the width it is given. */
+input:is([type='date'], [type='time'], [type='datetime-local']) {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: start;
 }
 
 select {
@@ -183,7 +207,7 @@ input[type='number'] {
 input.mono,
 textarea.mono {
   font-family: var(--font-mono);
-  font-size: var(--fs-code);
+  font-size: max(var(--fs-code), var(--fs-field-min));
 }
 
 textarea {
@@ -237,7 +261,7 @@ select.select-compact {
   line-height: calc(var(--control-h-sm) - 2px);
   padding-block: 0;
   padding-inline-start: 8px;
-  font-size: var(--fs-sm);
+  font-size: max(var(--fs-sm), var(--fs-field-min));
 }
 
 /* Buttons */

@@ -55,6 +55,9 @@ export function hlsConfig(live, startPosition = -1) {
  * `onWait(ms)` reports each time video stopped to wait for data while it should have played, once it plays again, or at
  * once when the wait is long; Auto quality uses it to drop to low. Waits right after a seek do not count.
  *
+ * Returns `seek(seconds)` and `position()` too: use them instead of `currentTime`, because Safari on iPhone cannot seek a
+ * player that has not played yet. The position waits here until it plays.
+ *
  * @param {{ live?: boolean, startPosition?: number, onFatal: (reason: string) => void, onWait?: (ms: number) => void }} options
  */
 export async function openStream(element, url, { live = false, startPosition = -1, onFatal, onWait }) {
@@ -67,7 +70,8 @@ export async function openStream(element, url, { live = false, startPosition = -
   let mediaRepairs = 0;
   let networkRepairs = 0;
   let repairTimer = null;
-  const openedAt = Date.now();
+  // Since when it should play but has not started. A paused player, as on an iPhone until Play is tapped, does not count.
+  let startWait = null;
   const watch = new StallWatch(live ? STALL_LIVE_MS : STALL_RECORDED_MS);
 
   const fail = (reason) => {
@@ -96,10 +100,17 @@ export async function openStream(element, url, { live = false, startPosition = -
   const onPause = () => {
     waitStart = null;
   };
+  // Where to go once it plays. Set while Safari on iPhone would drop the seek, or freeze on it.
+  let pendingSeek = null;
   const onPlaying = () => {
     started = true;
     nudged = false;
     endWait();
+    if (pendingSeek !== null) {
+      const target = pendingSeek;
+      pendingSeek = null;
+      element.currentTime = target;
+    }
   };
   const onProgress = () => {
     // Video arrived, so the network is back.
@@ -107,14 +118,18 @@ export async function openStream(element, url, { live = false, startPosition = -
   };
   const onNativeError = () => fail('media');
   const onMetadata = () => {
-    if (startPosition > 0) element.currentTime = startPosition;
+    if (pendingSeek === null || element.paused) return;
+    element.currentTime = pendingSeek;
+    pendingSeek = null;
   };
   element.addEventListener('playing', onPlaying);
   element.addEventListener('waiting', onWaiting);
   element.addEventListener('seeking', onSeeking);
   element.addEventListener('pause', onPause);
 
-  if (prefersNative(element, Hls.isSupported())) {
+  const native = prefersNative(element, Hls.isSupported());
+  if (native) {
+    if (startPosition > 0) pendingSeek = startPosition;
     element.addEventListener('error', onNativeError);
     element.addEventListener('loadedmetadata', onMetadata, { once: true });
     element.src = url;
@@ -177,7 +192,9 @@ export async function openStream(element, url, { live = false, startPosition = -
       onWait(Date.now() - waitStart);
     }
     if (!started) {
-      if (!element.paused && Date.now() - openedAt > START_LIMIT_MS) fail('start');
+      if (element.paused) startWait = null;
+      else if (startWait === null) startWait = Date.now();
+      else if (Date.now() - startWait > START_LIMIT_MS) fail('start');
       return;
     }
     // Hidden pages are slowed down by the browser and do not count.
@@ -206,5 +223,11 @@ export async function openStream(element, url, { live = false, startPosition = -
     element.load();
   };
 
-  return { destroy, hls };
+  const seek = (seconds) => {
+    if (native && !started) pendingSeek = seconds;
+    else element.currentTime = seconds;
+  };
+  const position = () => (pendingSeek !== null ? pendingSeek : element.currentTime);
+
+  return { destroy, hls, seek, position };
 }

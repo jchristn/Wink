@@ -110,7 +110,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd, quality
         // playlist from where it stood, a few times with growing waits, before the person is told.
         const fail = () => {
           if (!current()) return;
-          const at = positionToTime(next.Spans, element.currentTime || position) || new Date(target);
+          const at = positionToTime(next.Spans, (stream.current ? stream.current.position() : 0) || position) || new Date(target);
           // A player that was playing goes on playing after the new link.
           if (!element.paused) wanted.current = true;
           const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -169,7 +169,9 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd, quality
       }
       setTime(target.getTime());
       if (!fresh && playback.current && video.current && playbackCovers(playback.current.Spans, target)) {
-        video.current.currentTime = timeToPosition(playback.current.Spans, target);
+        const position = timeToPosition(playback.current.Spans, target);
+        if (stream.current) stream.current.seek(position);
+        else video.current.currentTime = position;
         setState('ready');
         setError(null);
         start();
@@ -191,7 +193,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd, quality
       const wantedQuality = streamQuality(choice.current);
       if ((now.Quality || 'high') === wantedQuality) return;
       if (wantedQuality === 'low' && !(now.Qualities || []).some((q) => q.Name === 'low')) return;
-      const at = positionToTime(now.Spans, element.currentTime);
+      const at = positionToTime(now.Spans, stream.current ? stream.current.position() : element.currentTime);
       if (at) seek(at.getTime(), { play: wanted.current || !element.paused, fresh: true });
     };
   }, [seek]);
@@ -227,7 +229,11 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd, quality
     if (!element) return undefined;
     const handlers = {
       timeupdate: () => {
-        if (playback.current && settled.current && !element.seeking) setTime(positionToTime(playback.current.Spans, element.currentTime).getTime());
+        if (playback.current && stream.current && settled.current && !element.seeking) setTime(positionToTime(playback.current.Spans, stream.current.position()).getTime());
+      },
+      loadedmetadata: () => {
+        // Safari on iPhone loads no picture until Play is tapped, so a paused player is as ready as it gets.
+        if (element.paused && !wanted.current) setState('ready');
       },
       loadeddata: () => {
         settled.current = true;

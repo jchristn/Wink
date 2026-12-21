@@ -30,6 +30,10 @@
   background: transparent;
 }
 
+.day-picker input::-webkit-date-and-time-value {
+  text-align: center;
+}
+
 .day-picker .icon-button {
   height: calc(var(--control-h) - 2px);
   border: 0;
@@ -53,6 +57,7 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
+  container-type: inline-size;
 }
 
 /* Keep the timeline in sight under the picture on ordinary laptop screens. */
@@ -77,7 +82,7 @@
 
 .footage-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: var(--space-3);
 }
@@ -137,8 +142,38 @@
   gap: var(--space-1);
 }
 
+/* Two rows when the clock, the buttons, and the choices do not fit side by side, and three on a phone. */
+@container (max-width: 800px) {
+  .footage-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .footage-tools {
+    grid-column: 2;
+  }
+  .transport {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+  }
+}
+
+@container (max-width: 480px) {
+  .footage-clock,
+  .footage-tools {
+    grid-column: 1 / -1;
+  }
+  .footage-tools {
+    grid-row: 3;
+    justify-content: space-between;
+  }
+  .transport {
+    justify-content: space-between;
+  }
+}
+
 .timeline-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -146,6 +181,7 @@
 
 .timeline-zoom {
   display: flex;
+  margin-inline-start: auto;
   gap: 2px;
 }
 
@@ -390,19 +426,6 @@
   min-width: 0;
 }
 
-/* Safari on iPhone gives a time field its own width and ignores the column, so the fields ran over each other and the
-   card. Without the native look the field takes the width of its column. */
-.range-fields input[type='time'] {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  max-width: 100%;
-}
-
-.range-fields input[type='time']::-webkit-date-and-time-value {
-  text-align: start;
-}
-
 .range-delete {
   margin-inline-start: auto;
 }
@@ -581,12 +604,13 @@
   flex: 1;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
+  font-size: max(var(--fs-sm), var(--fs-field-min));
 }
 
 /* The page that people open from a public link. */
 .shared-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -654,6 +678,9 @@
 }
 
 @media (max-width: 600px) {
+  .shared-logo {
+    height: 28px;
+  }
   .share-link-row {
     flex-wrap: wrap;
   }
@@ -684,22 +711,6 @@
   }
   .footage-size {
     display: none;
-  }
-  .footage-controls {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .footage-clock {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .footage-tools {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .transport {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: space-between;
   }
   .transport .icon-button {
     width: 44px;
@@ -733,6 +744,7 @@
     border-bottom: 0;
   }
   .data-table:is([data-table='clips'], [data-table='events']) td {
+    min-width: 0;
     padding: 0;
     border: 0;
     text-align: start;
@@ -753,7 +765,9 @@
     order: -2;
   }
   .data-table[data-table='events'] td[data-column='StartUtc'] {
-    flex: 1 1 40%;
+    /* The rest of the row beside the picture and the menu */
+    flex: 1 1 calc(100% - 172px);
+    white-space: normal;
     color: var(--text);
   }
   .data-table[data-table='events'] td[data-column='Acknowledged'] {

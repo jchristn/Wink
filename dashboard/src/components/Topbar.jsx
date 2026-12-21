@@ -56,7 +56,9 @@ function Topbar({ onToggleSidebar, health, healthError }) {
       </div>
       <div className="topbar-actions">
         <LanguageSelector compact />
-        <ProjectLinks />
+        <span className="topbar-links">
+          <ProjectLinks />
+        </span>
         <AppearanceMenu />
         <button
           type="button"

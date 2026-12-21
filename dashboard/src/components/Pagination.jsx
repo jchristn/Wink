@@ -65,21 +65,23 @@ function Pagination({ pageNumber, pageSize, totalCount, onPageChange, onPageSize
         <button type="button" className="icon-button" onClick={() => go(totalPages)} disabled={pageNumber >= totalPages || loading} aria-label={t('pagination.last')} title={t('pagination.last')}>
           <Icon name="last" />
         </button>
-        <label htmlFor={sizeId} className="pagination-size-label">
-          {t('pagination.pageSize')}
-        </label>
-        <select id={sizeId} className="select-compact" value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))}>
-          {pageSizes.map((s) => (
-            <option key={s} value={s}>
-              {formatNumber(s, locale)}
-            </option>
-          ))}
-        </select>
-        {onRefresh ? (
-          <button type="button" className="icon-button" onClick={onRefresh} disabled={loading} aria-label={t('common.refresh')} title={t('common.refresh')}>
-            <Icon name="refresh" className={loading ? 'spin' : ''} />
-          </button>
-        ) : null}
+        <div className="pagination-size">
+          <label htmlFor={sizeId} className="pagination-size-label">
+            {t('pagination.pageSize')}
+          </label>
+          <select id={sizeId} className="select-compact" value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))}>
+            {pageSizes.map((s) => (
+              <option key={s} value={s}>
+                {formatNumber(s, locale)}
+              </option>
+            ))}
+          </select>
+          {onRefresh ? (
+            <button type="button" className="icon-button" onClick={onRefresh} disabled={loading} aria-label={t('common.refresh')} title={t('common.refresh')}>
+              <Icon name="refresh" className={loading ? 'spin' : ''} />
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );

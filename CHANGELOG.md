@@ -23,6 +23,14 @@ The server, dashboard, app, and relay share this version. Only the version of th
   storage limits, and when video or a camera is deleted. They count towards `Recording.MaxStorageGigabytes`.
   `POST /api/v1/cameras/{id}/playback` takes `Quality` (`high` or `low`) and answers `Quality` and `Qualities`. Where the
   smaller stream is missing, the main one fills in.
+- The dashboard fits phones and tablets better. Safari on iPhone no longer stays zoomed in after sign-in, because fields
+  have text of 16 pixels on touch screens. From and To in Events, Audit Log, and Request History no longer run over each
+  other. Pages and windows use the height that Safari's bars leave free, the controls of Footage wrap instead of squeezing,
+  and small buttons are larger on touch screens. On phones, the links to GitHub and Discord are in the menu, and the
+  account button is in the top bar.
+- Recorded video in Safari on iPhone starts at the moment picked. Before, it could freeze when Play was tapped, or start
+  up to a minute early, because Safari cannot seek a video that has not played yet. It also no longer says "Loading..."
+  until Play is tapped.
 - Over the internet, `docker/compose.https.yaml` is recommended over a plain forwarded port for video: browsers open at
   most 6 connections to a plain HTTP address, and HTTPS lets them share one.
 

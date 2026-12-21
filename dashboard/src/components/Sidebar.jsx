@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { APP_VERSION, NAV_GROUPS, findWorkspace } from '../routes';
 import Brand from './Brand';
+import ProjectLinks from './ProjectLinks';
 import { useHealth } from './HealthContext';
 
 /** Grouped navigation with a scrollable list and a stable footer. */
@@ -43,6 +44,9 @@ function Sidebar({ collapsed, mobileOpen, onNavigate }) {
       <div className="sidebar-footer">
         <span className="sidebar-version">{t('app.versionLabel', { version: (health && health.Version) || APP_VERSION })}</span>
         <span className="badge badge-warning badge-xs">{t('app.alpha')}</span>
+        <span className="sidebar-links">
+          <ProjectLinks />
+        </span>
       </div>
     </aside>
   );

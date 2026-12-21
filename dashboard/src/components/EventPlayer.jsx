@@ -94,7 +94,7 @@ function EventPlayer({ event, label, pictureLabel }) {
         // Playing failed (the connection dropped, the link expired): ask for a new playlist and go on from there.
         const onFatal = () => {
           if (!live) return;
-          const at = positionToTime(playback.Spans, element.currentTime || position);
+          const at = positionToTime(playback.Spans, (stream ? stream.position() : 0) || position);
           if (at) resume.current = at;
           // Only failures while the network is up count towards telling the person.
           const offline = navigator.onLine === false;
@@ -119,6 +119,7 @@ function EventPlayer({ event, label, pictureLabel }) {
           stream.destroy();
           return;
         }
+        shown.current = { playback, element, stream };
         element.play().catch(() => {});
       } catch (err) {
         if (!live) return;
@@ -151,7 +152,7 @@ function EventPlayer({ event, label, pictureLabel }) {
     const wanted = streamQuality(choice.current);
     if ((now.playback.Quality || 'high') === wanted) return;
     if (wanted === 'low' && !(now.playback.Qualities || []).some((q) => q.Name === 'low')) return;
-    const at = positionToTime(now.playback.Spans, now.element.currentTime);
+    const at = positionToTime(now.playback.Spans, now.stream ? now.stream.position() : now.element.currentTime);
     if (at) resume.current = at;
     shown.current = null;
     setAttempt((n) => n + 1);
@@ -198,9 +199,6 @@ function EventPlayer({ event, label, pictureLabel }) {
     <div className="event-player">
       <div className="video-frame">
         <video ref={video} poster={poster} controls muted playsInline aria-label={label} />
-        <div className="event-player-quality">
-          <QualityPicker value={quality} onChange={setQuality} playing={playingQuality} />
-        </div>
         {state === 'loading' ? (
           <div className="video-overlay is-light">
             <LoadingState compact />
@@ -211,6 +209,9 @@ function EventPlayer({ event, label, pictureLabel }) {
             <LoadingState compact label={t('events.videoSaving')} />
           </div>
         ) : null}
+      </div>
+      <div className="event-player-quality">
+        <QualityPicker value={quality} onChange={setQuality} playing={playingQuality} />
       </div>
     </div>
   );

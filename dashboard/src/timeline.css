@@ -130,6 +130,10 @@
 }
 
 /* The video of an event, in its window */
+.event-player {
+  position: relative;
+}
+
 .event-player .video-frame video {
   width: 100%;
   height: 100%;
@@ -147,6 +151,17 @@
 .event-player-quality:hover,
 .event-player-quality:focus-within {
   opacity: 1;
+}
+
+/* On phones and tablets the video's own controls are in that corner too, so the choice goes below the video. */
+@media (pointer: coarse) {
+  .event-player-quality {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-2);
+    opacity: 1;
+  }
 }
 
 .event-player-note {
