@@ -1,4 +1,5 @@
 import { START_LIMIT_MS, STALL_LIVE_MS, STALL_RECORDED_MS, StallWatch, retryDelay } from '../shared/recovery';
+import { LONG_STALL_MS } from '../shared/quality';
 
 /** True on an iPhone or iPad, also an iPad that calls itself a Mac. */
 export function isAppleMobile(nav = typeof navigator === 'undefined' ? null : navigator) {
@@ -51,9 +52,12 @@ export function hlsConfig(live, startPosition = -1) {
  *
  * @param {HTMLVideoElement} element
  * @param {string} url
- * @param {{ live?: boolean, startPosition?: number, onFatal: (reason: string) => void }} options
+ * `onWait(ms)` reports each time video stopped to wait for data while it should have played, once it plays again, or at
+ * once when the wait is long; Auto quality uses it to drop to low. Waits right after a seek do not count.
+ *
+ * @param {{ live?: boolean, startPosition?: number, onFatal: (reason: string) => void, onWait?: (ms: number) => void }} options
  */
-export async function openStream(element, url, { live = false, startPosition = -1, onFatal }) {
+export async function openStream(element, url, { live = false, startPosition = -1, onFatal, onWait }) {
   const { default: Hls } = await import('hls.js');
   let closed = false;
   let failed = false;
@@ -72,9 +76,30 @@ export async function openStream(element, url, { live = false, startPosition = -
     onFatal(reason);
   };
 
+  // A wait for data that started while the player should play, and whether it was already reported as long.
+  let waitStart = null;
+  let waitReported = false;
+  let lastSeek = 0;
+  const endWait = () => {
+    if (waitStart !== null && !waitReported && onWait) onWait(Date.now() - waitStart);
+    waitStart = null;
+  };
+  const onWaiting = () => {
+    if (!started || element.paused || Date.now() - lastSeek < 1000) return;
+    waitStart = Date.now();
+    waitReported = false;
+  };
+  const onSeeking = () => {
+    lastSeek = Date.now();
+    waitStart = null;
+  };
+  const onPause = () => {
+    waitStart = null;
+  };
   const onPlaying = () => {
     started = true;
     nudged = false;
+    endWait();
   };
   const onProgress = () => {
     // Video arrived, so the network is back.
@@ -85,6 +110,9 @@ export async function openStream(element, url, { live = false, startPosition = -
     if (startPosition > 0) element.currentTime = startPosition;
   };
   element.addEventListener('playing', onPlaying);
+  element.addEventListener('waiting', onWaiting);
+  element.addEventListener('seeking', onSeeking);
+  element.addEventListener('pause', onPause);
 
   if (prefersNative(element, Hls.isSupported())) {
     element.addEventListener('error', onNativeError);
@@ -138,10 +166,15 @@ export async function openStream(element, url, { live = false, startPosition = -
   const tick = setInterval(() => {
     if (closed || failed) return;
     if (element.currentTime !== lastSeen) {
-      // It moves, so earlier repairs worked.
+      // It moves, so earlier repairs worked, and a wait is over.
       lastSeen = element.currentTime;
       nudged = false;
       mediaRepairs = 0;
+      if (waitStart !== null && Date.now() - waitStart > 500) endWait();
+    }
+    if (waitStart !== null && !waitReported && onWait && Date.now() - waitStart >= LONG_STALL_MS) {
+      waitReported = true;
+      onWait(Date.now() - waitStart);
     }
     if (!started) {
       if (!element.paused && Date.now() - openedAt > START_LIMIT_MS) fail('start');
@@ -163,6 +196,9 @@ export async function openStream(element, url, { live = false, startPosition = -
     clearInterval(tick);
     clearTimeout(repairTimer);
     element.removeEventListener('playing', onPlaying);
+    element.removeEventListener('waiting', onWaiting);
+    element.removeEventListener('seeking', onSeeking);
+    element.removeEventListener('pause', onPause);
     element.removeEventListener('error', onNativeError);
     element.removeEventListener('loadedmetadata', onMetadata);
     if (hls) hls.destroy();

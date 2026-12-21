@@ -3,18 +3,21 @@ import { useCallback, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { eventRange } from '@dashboard/shared/playback';
+import type { StreamQuality } from '@dashboard/shared/quality';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
 import { EVENT_ICONS } from '@/components/app/badges';
 import { ErrorBanner } from '@/components/app/ErrorBanner';
 import { AppText, Button, ErrorState, Icon, KeyValueRow, LoadingState, Screen, Section } from '@/components/ui';
 import { EventVideo } from '@/components/video/EventVideo';
+import { QualityControl } from '@/components/video/QualityControl';
 import { VideoFrame } from '@/components/video/VideoFrame';
 import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { useAction } from '@/data/useAction';
 import { useQuery } from '@/data/useQuery';
+import { useVideoQuality } from '@/data/videoQuality';
 import { formatDateTime, formatLength, joinIsolated } from '@/i18n/format';
 import { openFootage } from '@/navigation/openFootage';
 import { useTheme } from '@/theme/ThemeContext';
@@ -30,6 +33,8 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
   const action = useAction();
   const { colors } = useTheme();
   const [playing, setPlaying] = useState(false);
+  const [quality, setQuality] = useVideoQuality();
+  const [playingQuality, setPlayingQuality] = useState<StreamQuality | null>(null);
 
   if (!event) return <Screen>{error ? <ErrorState title={describeError(t, error)} retryLabel={t('common.retry')} onRetry={() => void reload()} /> : <LoadingState label={t('common.loading')} />}</Screen>;
 
@@ -53,7 +58,7 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
         <View style={styles.picture}>
           <VideoFrame testID="event-video">
             {playing ? (
-              <EventVideo event={event} label={t('footage.videoOf', { name })} />
+              <EventVideo event={event} label={t('footage.videoOf', { name })} onQuality={setPlayingQuality} />
             ) : (
               <Pressable testID="event-play" accessibilityRole="button" accessibilityLabel={t('mobile.events.play')} accessibilityHint={t('events.snapshotOf', { name })} onPress={() => setPlaying(true)} style={StyleSheet.absoluteFill}>
                 {event.SnapshotUrl ? <Image source={{ uri: client.mediaUrl(event.SnapshotUrl) }} style={StyleSheet.absoluteFill} resizeMode="contain" accessible={false} /> : null}
@@ -65,6 +70,7 @@ export function EventDetail({ id, onChanged }: { id: string; onChanged?: () => v
               </Pressable>
             )}
           </VideoFrame>
+          {playing ? <QualityControl value={quality} onChange={setQuality} playing={playingQuality} /> : null}
         </View>
       ) : event.SnapshotUrl ? (
         <View style={styles.picture}>

@@ -14,10 +14,11 @@ import { LivePlayer } from '../components/VideoPlayer';
 import { EmptyState, ErrorBanner, LoadingState, Notice } from '../components/States';
 import useCameraDialogs from '../hooks/useCameraDialogs';
 import { useAutoRefreshTick } from '../context/AutoRefreshContext';
-import usePersistedState from '../hooks/usePersistedState';
 import useRemote from '../hooks/useRemote';
 import { footagePath } from '../routes';
 import { makeAndModel } from '../utils/cameras';
+import { useConnectionHint, useVideoQuality } from '../components/QualityPicker';
+import { VIDEO_QUALITIES } from '../shared/quality';
 
 
 /** One camera: live video, what it is, what it recorded, and its settings. */
@@ -26,7 +27,9 @@ function CameraView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { apiClient } = useAuth();
-  const [quality, setQuality] = usePersistedState('wink.camera.quality', 'high');
+  const [quality, setQuality] = useVideoQuality('wink.camera.quality');
+  const [liveQuality, setLiveQuality] = useState(null);
+  useConnectionHint();
   const [version, setVersion] = useState(0);
   const { data: camera, error, reload } = useRemote(() => apiClient.get('cameras', id), [apiClient, id, version]);
   const { dialogs, menu, setUp, move, edit } = useCameraDialogs({ onChanged: () => setVersion((v) => v + 1), onDeleted: () => navigate('/dashboard/cameras') });
@@ -113,13 +116,20 @@ function CameraView() {
         <section className="live-stage" aria-label={t('live.videoOf', { name: camera.Name })}>
           {watchable ? (
             <>
-              <LivePlayer key={version + quality} cameraId={camera.Id} quality={quality} controls label={t('live.videoOf', { name: camera.Name })} />
+              <LivePlayer key={version + quality} cameraId={camera.Id} quality={quality} onQuality={setLiveQuality} controls label={t('live.videoOf', { name: camera.Name })} />
               <div className="live-stage-bar">
                 <span className="live-mark">{t('live.live')}</span>
                 <div className="segmented" role="group" aria-label={t('live.quality')}>
-                  {['high', 'low'].map((q) => (
-                    <button key={q} type="button" className={'segment' + (q === quality ? ' active' : '')} aria-pressed={q === quality} onClick={() => setQuality(q)}>
-                      {t('live.' + q)}
+                  {VIDEO_QUALITIES.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      className={'segment' + (q === quality ? ' active' : '')}
+                      aria-pressed={q === quality}
+                      title={q === 'auto' ? t('live.autoHelp') : undefined}
+                      onClick={() => setQuality(q)}
+                    >
+                      {q === 'auto' && quality === 'auto' && liveQuality ? t('live.auto') + ' (' + t('live.' + liveQuality) + ')' : t('live.' + q)}
                     </button>
                   ))}
                 </div>

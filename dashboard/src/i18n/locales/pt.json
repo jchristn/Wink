@@ -838,6 +838,8 @@
     "quality": "Qualidade da imagem",
     "high": "Alta",
     "low": "Baixa",
+    "auto": "Automática",
+    "autoHelp": "Automática começa em qualidade alta e muda para baixa enquanto a ligação estiver lenta.",
     "earlier": "Vídeo anterior de {{name}}",
     "fullScreen": "Tela cheia",
     "exitFullScreen": "Sair da tela cheia",

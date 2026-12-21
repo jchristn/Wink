@@ -15,6 +15,13 @@ namespace Wink.Core.Settings
         public bool Enable { get; set; } = true;
 
         /// <summary>
+        /// True to also record each camera's second, smaller stream when it has one, so that recorded video can be watched in
+        /// low quality on a slow connection, such as a phone network. It is kept as long as the main recording. Uses about 10 to
+        /// 25 percent more disk space. Default true.
+        /// </summary>
+        public bool LowQuality { get; set; } = true;
+
+        /// <summary>
         /// Hours that recorded video is kept before it is deleted. Saved clips have their own limit in Clips.RetentionDays. Between 1 and 87600.
         /// </summary>
         public int RetentionHours

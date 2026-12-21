@@ -135,6 +135,20 @@
   height: 100%;
 }
 
+/* Quality, in the top corner, out of the way of the video's own controls at the bottom */
+.event-player-quality {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 2;
+  opacity: 0.85;
+}
+
+.event-player-quality:hover,
+.event-player-quality:focus-within {
+  opacity: 1;
+}
+
 .event-player-note {
   display: flex;
   align-items: center;

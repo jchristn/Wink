@@ -829,6 +829,8 @@
     "quality": "画质",
     "high": "高",
     "low": "低",
+    "auto": "自动",
+    "autoHelp": "自动先用高画质，连接慢时切换到低画质。",
     "earlier": "{{name}} 之前的视频",
     "fullScreen": "全屏",
     "exitFullScreen": "退出全屏",

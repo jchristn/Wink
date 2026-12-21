@@ -30,6 +30,7 @@ namespace Wink.Core.Cameras
         private readonly Func<WinkSettings> _Settings;
         private readonly LoggingModule _Logging;
         private readonly OpenRecordings? _Open;
+        private readonly LowRecordings? _Low;
 
         #endregion
 
@@ -43,8 +44,10 @@ namespace Wink.Core.Cameras
         /// <param name="settings">Current settings.</param>
         /// <param name="logging">Log.</param>
         /// <param name="open">Raw files kept for viewers, which are deleted with their recording.</param>
-        public RetentionService(DatabaseDriverBase database, MediaStorage storage, Func<WinkSettings> settings, LoggingModule logging, OpenRecordings? open = null)
+        /// <param name="low">Recordings of the cameras' smaller streams, which are kept only while a main recording covers them.</param>
+        public RetentionService(DatabaseDriverBase database, MediaStorage storage, Func<WinkSettings> settings, LoggingModule logging, OpenRecordings? open = null, LowRecordings? low = null)
         {
+            _Low = low;
             _Database = database ?? throw new ArgumentNullException(nameof(database));
             _Storage = storage ?? throw new ArgumentNullException(nameof(storage));
             _Settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -73,6 +76,8 @@ namespace Wink.Core.Cameras
             int overLimit = 0;
             long excess = await ExcessBytesAsync(token).ConfigureAwait(false);
             if (excess > 0) overLimit = await RemoveRecordingsAsync(new RecordingQuery(), null, excess, token).ConfigureAwait(false);
+            int low = await SweepLowAsync(token).ConfigureAwait(false);
+            WinkMetrics.RecordPruned("low_quality", low);
 
             WinkMetrics.RecordPruned("retention", expired);
             WinkMetrics.RecordPruned("storage", overLimit);
@@ -80,6 +85,7 @@ namespace Wink.Core.Cameras
             WinkMetrics.RecordPruned("still", still);
             if (expired + overLimit + clips + still > 0)
                 _Logging.Info("[Retention] removed " + expired + " expired recording(s), " + still + " without motion, " + overLimit + " to free space, and " + clips + " expired clip(s)");
+            if (low > 0) _Logging.Debug("[Retention] removed " + low + " low quality file(s) without a main recording");
             return expired + overLimit + clips + still;
         }
 
@@ -89,10 +95,15 @@ namespace Wink.Core.Cameras
         /// <param name="query">Which video. Every segment that overlaps the range is deleted.</param>
         /// <param name="token">Cancellation token.</param>
         /// <returns>Number of segments deleted.</returns>
-        public Task<int> DeleteAsync(RecordingQuery query, CancellationToken token = default)
+        public async Task<int> DeleteAsync(RecordingQuery query, CancellationToken token = default)
         {
             if (query == null) throw new ArgumentNullException(nameof(query));
-            return RemoveRecordingsAsync(new RecordingQuery { CameraId = query.CameraId, FromUtc = query.FromUtc, ToUtc = query.ToUtc, HasMotion = query.HasMotion }, null, Int64.MaxValue, token);
+            int removed = await RemoveRecordingsAsync(new RecordingQuery { CameraId = query.CameraId, FromUtc = query.FromUtc, ToUtc = query.ToUtc, HasMotion = query.HasMotion }, null, Int64.MaxValue, token).ConfigureAwait(false);
+
+            // Deleted video must not stay watchable in low quality. With a motion filter, the sweep removes what no main
+            // recording covers any more.
+            if (_Low != null && query.HasMotion == null) _Low.DeleteRange(query.CameraId, query.FromUtc, query.ToUtc);
+            return removed;
         }
 
         #endregion
@@ -104,7 +115,7 @@ namespace Wink.Core.Cameras
             RecordingSettings limits = _Settings().Recording;
             long excess = 0;
             if (limits.MaxStorageGigabytes > 0)
-                excess = await _Database.Recordings.TotalBytesAsync(token).ConfigureAwait(false) - (limits.MaxStorageGigabytes * _Gigabyte);
+                excess = await _Database.Recordings.TotalBytesAsync(token).ConfigureAwait(false) + (_Low?.TotalBytes ?? 0) - (limits.MaxStorageGigabytes * _Gigabyte);
 
             long? free = _Storage.FreeBytes();
             if (limits.MinimumFreeGigabytes > 0 && free != null) excess = Math.Max(excess, (limits.MinimumFreeGigabytes * _Gigabyte) - free.Value);
@@ -136,6 +147,29 @@ namespace Wink.Core.Cameras
             }
 
             return removed;
+        }
+
+        private async Task<int> SweepLowAsync(CancellationToken token)
+        {
+            if (_Low == null) return 0;
+            RecordingSettings recording = _Settings().Recording;
+
+            // A file of the smaller stream can finish before the main recording of the same time is stored, and a recording
+            // without motion is only discarded after the motion padding.
+            TimeSpan grace = TimeSpan.FromSeconds(Math.Max(600, (2 * recording.SegmentSeconds) + recording.MotionPaddingSeconds + 60));
+            try
+            {
+                return await _Low.SweepAsync(async (cameraId, fromUtc, toUtc, t) =>
+                {
+                    List<Recording> main = await _Database.Recordings.ReadRangeAsync(cameraId, fromUtc, toUtc, 100000, t).ConfigureAwait(false);
+                    return main.Select(r => new TimeSpanRange { StartUtc = r.StartUtc, EndUtc = r.EndUtc }).ToList();
+                }, grace, token).ConfigureAwait(false);
+            }
+            catch (IOException ex)
+            {
+                _Logging.Warn("[Retention] could not sweep low quality recordings: " + ex.Message);
+                return 0;
+            }
         }
 
         private async Task<int> RemoveStillVideoAsync(CancellationToken token)

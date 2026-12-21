@@ -45,6 +45,18 @@ namespace Wink.Core.Responses
         /// </summary>
         public bool Growing { get; set; } = false;
 
+        /// <summary>
+        /// Quality of the playlist: "high" for the camera's main stream, "low" for its smaller stream. Low uses the main stream
+        /// where the smaller one was not recorded, so it never has less video than high.
+        /// </summary>
+        public string Quality { get; set; } = "high";
+
+        /// <summary>
+        /// Qualities that the range can be played in, with their bit rates. Low is missing when the smaller stream was not
+        /// recorded in the range.
+        /// </summary>
+        public List<PlaybackQuality> Qualities { get; set; } = new List<PlaybackQuality>();
+
         #endregion
     }
 }

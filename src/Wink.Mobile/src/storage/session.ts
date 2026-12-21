@@ -6,7 +6,7 @@ const OPTIONS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStor
 const KEYS = { url: 'wink.server', token: 'wink.token', email: 'wink.email' } as const;
 
 /** Settings that are not secret. */
-export const PREF_KEYS = { locale: 'wink.locale', theme: 'wink.theme', sidebar: 'wink.sidebar', lock: 'wink.lock', wallRows: 'wink.wallRows', wallColumns: 'wink.wallColumns', wallRotate: 'wink.wallRotate', autoRefresh: 'wink.autoRefresh', alertDevice: 'wink.alertDevice', alertsOff: 'wink.alertsOff', alertsHint: 'wink.alertsHint' } as const;
+export const PREF_KEYS = { locale: 'wink.locale', theme: 'wink.theme', sidebar: 'wink.sidebar', lock: 'wink.lock', wallRows: 'wink.wallRows', wallColumns: 'wink.wallColumns', wallRotate: 'wink.wallRotate', autoRefresh: 'wink.autoRefresh', alertDevice: 'wink.alertDevice', alertsOff: 'wink.alertsOff', alertsHint: 'wink.alertsHint', videoQuality: 'wink.videoQuality' } as const;
 
 async function read(key: string): Promise<string | null> {
   try {

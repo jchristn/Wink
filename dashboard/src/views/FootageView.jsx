@@ -9,6 +9,7 @@ import ActionMenu from '../components/ActionMenu';
 import ConfirmModal from '../components/ConfirmModal';
 import DayTimeline from '../components/DayTimeline';
 import Icon from '../components/Icon';
+import QualityPicker, { useVideoQuality } from '../components/QualityPicker';
 import RangePanel from '../components/RangePanel';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/States';
 import useCameras from '../hooks/useCameras';
@@ -115,7 +116,8 @@ function FootageView() {
     change({ day: addDays(key, 1) });
     return undefined;
   };
-  const player = useFootagePlayer({ cameraId, spans, refreshSpans, onEnd });
+  const [quality, setQuality] = useVideoQuality();
+  const player = useFootagePlayer({ cameraId, spans, refreshSpans, onEnd, quality });
   const { time, seek, state } = player;
 
   useEffect(() => {
@@ -335,6 +337,7 @@ function FootageView() {
               <span className="muted">{formatDate(day.from, locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
             </div>
             <div className="footage-tools">
+              <QualityPicker value={quality} onChange={setQuality} playing={player.playingQuality} />
               <select className="select-compact" value={player.rate} onChange={(e) => player.setRate(Number(e.target.value))} aria-label={t('footage.speed')} title={t('footage.speed')}>
                 {RATES.map((r) => (
                   <option key={r} value={r}>

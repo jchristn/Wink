@@ -152,8 +152,8 @@ namespace Wink.Server.Classes
             Authentication = new AuthenticationService(database, Protector, live, Audit);
             Tickets = new MediaTicketService(Protector, Authentication, live);
             Cameras = new CameraManager(database, Protector, live, logging, describer);
-            Retention = new RetentionService(database, Cameras.Storage, live, logging, Cameras.Open);
-            Playback = new PlaybackService(database, Cameras.Storage, Cameras.Open);
+            Retention = new RetentionService(database, Cameras.Storage, live, logging, Cameras.Open, Cameras.Low);
+            Playback = new PlaybackService(database, Cameras.Storage, Cameras.Open, Cameras.Low);
             Clips = new ClipService(database, Cameras.Storage, Cameras.Inspector, live, logging);
             Setup = new CameraSetup(Protector, live, discovery);
             Discovery = new DiscoveryService(database, Protector, live, logging, Cameras.ApplyAsync, discovery);

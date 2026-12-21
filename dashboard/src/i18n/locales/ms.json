@@ -829,6 +829,8 @@
     "quality": "Kualiti gambar",
     "high": "Tinggi",
     "low": "Rendah",
+    "auto": "Automatik",
+    "autoHelp": "Automatik bermula dengan kualiti tinggi dan bertukar kepada rendah selagi sambungan perlahan.",
     "earlier": "Video terdahulu dari {{name}}",
     "fullScreen": "Skrin penuh",
     "exitFullScreen": "Keluar skrin penuh",

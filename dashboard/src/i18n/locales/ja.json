@@ -829,6 +829,8 @@
     "quality": "画質",
     "high": "高",
     "low": "低",
+    "auto": "自動",
+    "autoHelp": "自動は高画質で始まり、回線が遅い間は低画質に切り替わります。",
     "earlier": "{{name}} の過去の映像",
     "fullScreen": "全画面",
     "exitFullScreen": "全画面を終了",

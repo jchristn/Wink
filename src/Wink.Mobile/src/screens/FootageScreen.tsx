@@ -16,11 +16,13 @@ import { openAndroidClock, TimeSheet } from '@/components/footage/TimeSheet';
 import { DEFAULT_ZOOM, ZOOMS } from '@/components/footage/timelineMath';
 import { useFootagePlayer, videoFrom } from '@/components/footage/useFootagePlayer';
 import { AppText, Banner, Button, EmptyState, ErrorState, Icon, IconButton, LoadingState, Screen, SelectField } from '@/components/ui';
+import { QualityControl } from '@/components/video/QualityControl';
 import { VideoFrame, VideoMessage } from '@/components/video/VideoFrame';
 import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { useQuery } from '@/data/useQuery';
+import { useVideoQuality } from '@/data/videoQuality';
 import { formatTime } from '@/i18n/format';
 import { useTheme } from '@/theme/ThemeContext';
 import { MIN_TOUCH, radius, spacing } from '@/theme/typography';
@@ -68,7 +70,8 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
   const spans = useMemo(() => current?.Spans ?? [], [current]);
   const events = useMemo(() => current?.Events ?? [], [current]);
 
-  const { player, time, state, playing, muted, goTo, toggle, toggleMuted } = useFootagePlayer(cameraId, spans);
+  const [quality, setQuality] = useVideoQuality();
+  const { player, time, state, playing, muted, goTo, toggle, toggleMuted, playingQuality } = useFootagePlayer(cameraId, spans, quality);
   const [scrub, setScrub] = useState<number | null>(null);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [jumping, setJumping] = useState(false);
@@ -170,6 +173,8 @@ function Footage({ cameras, initialCamera, at }: { cameras: Camera[]; initialCam
         <SkipButton testID="forward-10" forward label={t('mobile.footage.forward')} onPress={() => void goTo(time + 10000, playing)} />
         <IconButton testID="event-next" icon="play-skip-forward" label={t('mobile.footage.nextEvent')} onPress={() => after && void goTo(new Date(after.StartUtc).getTime() - EVENT_LEAD_MS)} disabled={!after} />
       </View>
+
+      <QualityControl value={quality} onChange={setQuality} playing={playingQuality} />
 
       <Timeline
         day={bounds}

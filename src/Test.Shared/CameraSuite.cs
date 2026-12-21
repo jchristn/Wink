@@ -2,6 +2,7 @@ namespace Test.Shared
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Net;
     using System.Net.Http;
@@ -42,6 +43,9 @@ namespace Test.Shared
                 new TestCaseDescriptor(_Id, "MotionLeadIn", "In motion mode the video before and after motion is kept, and the rest is discarded", ct => WithServerLogAsync(MotionLeadInAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "Follow", "Video plays before its file is finished, and the same playlist grows across finished files", ct => WithServerLogAsync(FollowAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
                 new TestCaseDescriptor(_Id, "LiveView", "Live view returns a playlist and segments, and links do not open other files", ct => WithServerLogAsync(LiveViewAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "LowQuality", "A camera's smaller stream is recorded too, plays as low quality, and goes when its video is deleted", ct => WithServerLogAsync(LowQualityAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason),
+                new TestCaseDescriptor(_Id, "LowFiles", "Low quality files are found by time, and swept once no main recording covers them", LowFilesAsync),
+                new TestCaseDescriptor(_Id, "LowMerge", "Low quality fills its gaps with the parts of the main stream that it does not cover", LowMergeAsync),
                 new TestCaseDescriptor(_Id, "GoesOffline", "A camera that stops answering is marked offline with an event, and deleting it removes its files", ct => WithServerLogAsync(GoesOfflineAsync, ct), new string[] { "ffmpeg" }, TestEnvironment.FfmpegSkipReason)
             });
         }
@@ -357,6 +361,109 @@ namespace Test.Shared
                 await f.JsonAsync<DeleteResult>(HttpMethod.Delete, "/api/v1/recordings?cameraId=" + camera.Id + "&toUtc=" + to.ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
                 await f.ExpectAsync(HttpMethod.Get, link.Url.Replace("index.m3u8", part), null, null, HttpStatusCode.NotFound, ct).ConfigureAwait(false);
             }
+        }
+
+        private static async Task LowQualityAsync(CancellationToken ct)
+        {
+            using (FakeCamera source = new FakeCamera())
+            using (ServerFixture f = await ServerFixture.StartAsync(Fast, new StubDescriber(), ct).ConfigureAwait(false))
+            {
+                string admin = await f.AdminAsync(ct).ConfigureAwait(false);
+                Camera camera = await f.JsonAsync<Camera>(HttpMethod.Post, "/api/v1/cameras", admin, new Camera
+                {
+                    Name = "Two streams", MainStreamUrl = source.BaseUrl + "/moving.ts", SubStreamUrl = source.BaseUrl + "/small.ts", RecordingMode = RecordingModeEnum.Continuous
+                }, HttpStatusCode.Created, ct).ConfigureAwait(false);
+                await UntilAsync<Recording>(f, admin, "/api/v1/recordings?cameraId=" + camera.Id, 3, ct).ConfigureAwait(false);
+                LowRecordings low = f.Server.Context.Cameras.Low;
+                DateTime from = DateTime.UtcNow.AddMinutes(-5);
+                for (int i = 0; i < 100 && low.ReadRange(camera.Id, from, DateTime.UtcNow).Count < 2; i++) await Task.Delay(250, ct).ConfigureAwait(false);
+                Check.True(low.ReadRange(camera.Id, from, DateTime.UtcNow).Count >= 2, "low quality files");
+
+                string path = "/api/v1/cameras/" + camera.Id + "/playback";
+                PlaybackLink high = await f.JsonAsync<PlaybackLink>(HttpMethod.Post, path, admin, new PlaybackRequest { FromUtc = from }, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                PlaybackLink small = await f.JsonAsync<PlaybackLink>(HttpMethod.Post, path, admin, new PlaybackRequest { FromUtc = from, Quality = "low" }, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.Equal("high", high.Quality, "default quality");
+                Check.Equal("low", small.Quality, "low quality");
+                PlaybackQuality? highRate = small.Qualities.FirstOrDefault(q => q.Name == "high");
+                PlaybackQuality? lowRate = small.Qualities.FirstOrDefault(q => q.Name == "low");
+                Check.True(highRate != null && lowRate != null && lowRate.BitsPerSecond > 0 && lowRate.BitsPerSecond < highRate.BitsPerSecond, "bit rates of both qualities");
+                Check.True(Math.Abs(small.Spans.Sum(x => x.DurationSeconds) - high.Spans.Sum(x => x.DurationSeconds)) < 15, "low has about as much video as high");
+
+                string playlist = await f.ExpectAsync(HttpMethod.Get, small.Url, null, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.True(playlist.Contains(LowRecordings.NamePrefix, StringComparison.Ordinal), "the playlist has low quality files");
+                FfmpegResult probe = await new FfmpegRunner("ffmpeg", "ffprobe", 60000).RunFfprobeCheckedAsync("size", new string[] { "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", f.Server.BaseUrl + small.Url }, ct).ConfigureAwait(false);
+                Check.Equal("320", probe.StandardOutput.Trim().Split('\n')[0].Trim(), "low quality is the smaller stream");
+                FfmpegResult played = await new FfmpegRunner("ffmpeg", "ffprobe", 60000).RunFfmpegCheckedAsync("play", new string[] { "-nostdin", "-v", "error", "-xerror", "-i", f.Server.BaseUrl + small.Url, "-f", "null", "-" }, ct).ConfigureAwait(false);
+                Check.Equal(String.Empty, played.StandardError.Trim(), "a player reads the low quality playlist without errors");
+
+                // Deleting the video deletes the low quality copy at once.
+                await f.JsonAsync<DeleteResult>(HttpMethod.Delete, "/api/v1/recordings?cameraId=" + camera.Id + "&toUtc=" + DateTime.UtcNow.AddMinutes(-1).ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                await f.JsonAsync<DeleteResult>(HttpMethod.Delete, "/api/v1/recordings?cameraId=" + camera.Id + "&fromUtc=" + from.ToString("O") + "&toUtc=" + DateTime.UtcNow.ToString("O"), admin, null, HttpStatusCode.OK, ct).ConfigureAwait(false);
+                Check.Equal(0, low.ReadRange(camera.Id, from, DateTime.UtcNow.AddSeconds(-30)).Count, "low quality files after deleting the video");
+            }
+        }
+
+        private static async Task LowFilesAsync(CancellationToken ct)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "wink-low-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                MediaStorage storage = new MediaStorage(root);
+                LowRecordings low = new LowRecordings(storage);
+                string day = Path.Combine(root, "low", "cam_a", "2026", "12", "01");
+                Directory.CreateDirectory(day);
+                foreach (string name in new string[] { "20261201T100000000-60000", "20261201T100100000-60000", "20261201T100200000-30000" })
+                    await File.WriteAllBytesAsync(Path.Combine(day, name + ".mp4"), new byte[100], ct).ConfigureAwait(false);
+                await File.WriteAllBytesAsync(Path.Combine(day, "not-a-recording.mp4"), new byte[10], ct).ConfigureAwait(false);
+
+                DateTime ten = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+                List<LowRecording> found = low.ReadRange("cam_a", ten.AddSeconds(30), ten.AddSeconds(90));
+                Check.Equal(2, found.Count, "files that overlap the range");
+                Check.Equal(ten.AddMinutes(1), found[1].StartUtc, "start from the name");
+                Check.Equal(ten.AddMinutes(2), found[1].EndUtc, "end from the name");
+                Check.True(low.Find("cam_a", "20261201T100200000-30000") != null && low.Find("cam_a", "../../x") == null && low.Find("cam_b", "20261201T100200000-30000") == null, "find by name, and nothing else");
+
+                // Only the first minute has a main recording, so the other two go.
+                int removed = await low.SweepAsync((camera, a, b, t) => Task.FromResult(new List<TimeSpanRange> { new TimeSpanRange { StartUtc = ten.AddSeconds(5), EndUtc = ten.AddSeconds(50) } }), TimeSpan.FromMinutes(10), ct).ConfigureAwait(false);
+                Check.Equal(2, removed, "files without a main recording");
+                Check.Equal(100L, low.TotalBytes, "bytes of the files that stay");
+                Check.Equal(1, low.ReadRange("cam_a", ten, ten.AddHours(1)).Count, "files that stay");
+
+                // Files that are not recordings are left alone; without them the empty folders go too.
+                Check.True(File.Exists(Path.Combine(day, "not-a-recording.mp4")), "other files stay");
+                File.Delete(Path.Combine(day, "not-a-recording.mp4"));
+                await low.SweepAsync((camera, a, b, t) => Task.FromResult(new List<TimeSpanRange>()), TimeSpan.FromMinutes(10), ct).ConfigureAwait(false);
+                Check.True(!Directory.Exists(Path.Combine(root, "low", "cam_a", "2026")), "empty folders are removed");
+                Check.True(Directory.Exists(root), "the storage folder stays");
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
+
+        private static Task LowMergeAsync(CancellationToken ct)
+        {
+            DateTime ten = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+            Func<int, int, List<RecordingFragment>> parts = (count, seconds) => Enumerable.Range(0, count).Select(i => new RecordingFragment(1000 + (i * 500), 500, i * seconds, seconds)).ToList();
+
+            // Main: 10:00:00 to 10:01:00 in 2-second parts. Low: 10:00:00 to 10:00:20, then 10:00:40 to 10:01:00.
+            Recording main = new Recording { Id = "rec_1", StartUtc = ten, EndUtc = ten.AddMinutes(1) };
+            List<PlaybackPiece> high = new List<PlaybackPiece> { new PlaybackPiece(ten, parts(30, 2), main, null, 900) };
+            List<PlaybackPiece> small = new List<PlaybackPiece>
+            {
+                new PlaybackPiece(ten, parts(5, 4), new Recording { Id = "a" }, null, 800, LowRecordings.NamePrefix),
+                new PlaybackPiece(ten.AddSeconds(40), parts(5, 4), new Recording { Id = "b" }, null, 800, LowRecordings.NamePrefix)
+            };
+            List<PlaybackPiece> merged = PlaybackService.Merge(small, high);
+            Check.Equal(3, merged.Count, "pieces");
+            Check.True(merged[0].Low && !merged[1].Low && merged[2].Low, "low, then main, then low");
+            Check.Equal(ten.AddSeconds(20), merged[1].StartUtc, "the main part starts where low stops");
+            Check.Equal(20.0, merged[1].DurationSeconds, "the main part fills the gap");
+            Check.Equal(0.0, merged[1].Fragments[0].StartSeconds, "times count from the first part");
+            Check.Equal(1000L + (10 * 500), merged[1].Fragments[0].Offset, "byte ranges stay where they are in the file");
+            Check.Equal(900L, merged[1].HeaderBytes, "the header of the main file");
+            return Task.CompletedTask;
         }
 
         private static async Task LiveViewAsync(CancellationToken ct)

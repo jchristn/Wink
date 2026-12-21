@@ -72,7 +72,7 @@ namespace Wink.Server.Routes
                     .WithParameter(OpenApiParameterMetadata.Query("toUtc", "End, at most 49 hours after the start.", true, OpenApiSchemaMetadata.String("date-time")))
                     .WithResponse(200, RouteRegistrar.Json("Timeline.", typeof(TimelineResponse))));
             routes.Add(HttpMethod.POST, BasePath + "/{id}/playback", RequestTypeEnum.Authenticated, PlaybackAsync,
-                Describe("startPlayback", "Play recorded video", "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time. The recording in progress can be played as far as it is written. With Follow, the playlist of a range that is still being recorded grows until the end of the range, at most 10 minutes from now, and Growing says so.", typeof(PlaybackRequest), 200, typeof(PlaybackLink))
+                Describe("startPlayback", "Play recorded video", "Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time. The recording in progress can be played as far as it is written. With Follow, the playlist of a range that is still being recorded grows until the end of the range, at most 10 minutes from now, and Growing says so. Quality low plays the camera's smaller stream, recorded when Recording.LowQuality is on, with the main stream where it is missing; Qualities lists what the range has, with bit rates.", typeof(PlaybackRequest), 200, typeof(PlaybackLink))
                     .WithResponse(404, RouteRegistrar.Error("Nothing was recorded in this range.")));
             routes.Add(HttpMethod.GET, BasePath + "/{id}/device", RequestTypeEnum.Authenticated, DeviceAsync,
                 RouteRegistrar.Meta("getCameraDevice", "Read the camera itself", Tag, "Asks the camera now, over ONVIF and its manufacturer's interface (Hikvision, Dahua, or Axis), for its details, the text on its picture, and its clock, and says what Wink can change.")
@@ -254,13 +254,23 @@ namespace Wink.Server.Routes
             DateTime fromUtc = request.FromUtc.ToUniversalTime();
             DateTime toUtc = request.ToUtc?.ToUniversalTime() ?? fromUtc.AddHours(1);
             if (request.Follow && toUtc > DateTime.UtcNow + PlaybackService.MaxFollow) toUtc = DateTime.UtcNow + PlaybackService.MaxFollow;
-            List<PlaybackSpan> spans = await Server.Playback.SpansAsync(camera.Id, fromUtc, toUtc, context.Token).ConfigureAwait(false);
+            string quality = (request.Quality ?? "high").Trim().ToLowerInvariant();
+            if (quality != "high" && quality != "low") throw new ArgumentException("Quality must be high or low.");
+            PlaybackPlan plan = await Server.Playback.PlanAsync(camera.Id, fromUtc, toUtc, quality == "low", context.Token).ConfigureAwait(false);
+            List<PlaybackSpan> spans = plan.Spans;
             if (spans.Count < 1) throw new ApiException(ApiErrorEnum.NotFound, 404, "Nothing was recorded in this range.");
             PlaybackSpan newest = spans[spans.Count - 1];
             bool growing = request.Follow && PlaybackService.IsGrowing(newest.StartUtc.AddSeconds(newest.DurationSeconds), toUtc);
-            string range = fromUtc.Ticks.ToString(CultureInfo.InvariantCulture) + "-" + toUtc.Ticks.ToString(CultureInfo.InvariantCulture) + (growing ? "-" + MediaRoutes.FollowMark : String.Empty);
+            string range = fromUtc.Ticks.ToString(CultureInfo.InvariantCulture) + "-" + toUtc.Ticks.ToString(CultureInfo.InvariantCulture)
+                + (growing ? "-" + MediaRoutes.FollowMark : String.Empty) + (plan.Low ? "-" + MediaRoutes.LowMark : String.Empty);
             MediaLink link = Server.Tickets.Create(RouteHelpers.Context(context), MediaTicketKindEnum.Playback, camera.Id, range, "/playback/" + MediaRoutes.PlaybackPlaylist, MediaRoutes.PlaylistType);
-            await RouteHelpers.JsonAsync(context, 200, new PlaybackLink { Url = link.Url, ExpiresUtc = link.ExpiresUtc, ContentType = MediaRoutes.PlaylistType, FromUtc = fromUtc, ToUtc = toUtc, Spans = spans, Growing = growing }).ConfigureAwait(false);
+            List<PlaybackQuality> qualities = new List<PlaybackQuality> { new PlaybackQuality { Name = "high", BitsPerSecond = plan.HighBitsPerSecond ?? 0 } };
+            if (plan.LowBitsPerSecond != null) qualities.Add(new PlaybackQuality { Name = "low", BitsPerSecond = plan.LowBitsPerSecond.Value });
+            await RouteHelpers.JsonAsync(context, 200, new PlaybackLink
+            {
+                Url = link.Url, ExpiresUtc = link.ExpiresUtc, ContentType = MediaRoutes.PlaylistType, FromUtc = fromUtc, ToUtc = toUtc, Spans = spans, Growing = growing,
+                Quality = plan.Low ? "low" : "high", Qualities = qualities
+            }).ConfigureAwait(false);
         }
 
         private void Apply(Camera body, Camera camera)

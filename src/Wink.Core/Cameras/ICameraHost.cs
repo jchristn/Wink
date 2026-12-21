@@ -27,6 +27,11 @@ namespace Wink.Core.Cameras
         OpenRecordings Open { get; }
 
         /// <summary>
+        /// Recordings of the cameras' smaller streams.
+        /// </summary>
+        LowRecordings Low { get; }
+
+        /// <summary>
         /// Short media operations.
         /// </summary>
         StreamInspector Inspector { get; }

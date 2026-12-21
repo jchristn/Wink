@@ -53,6 +53,7 @@ namespace Wink.Core.Cameras
         private readonly DatabaseDriverBase _Database;
         private readonly MediaStorage _Storage;
         private readonly OpenRecordings _Open;
+        private readonly LowRecordings? _Low;
 
         #endregion
 
@@ -64,8 +65,10 @@ namespace Wink.Core.Cameras
         /// <param name="database">Database.</param>
         /// <param name="storage">File storage.</param>
         /// <param name="open">Recording files that are being written.</param>
-        public PlaybackService(DatabaseDriverBase database, MediaStorage storage, OpenRecordings open)
+        /// <param name="low">Recordings of the cameras' smaller streams, or null without them.</param>
+        public PlaybackService(DatabaseDriverBase database, MediaStorage storage, OpenRecordings open, LowRecordings? low = null)
         {
+            _Low = low;
             _Database = database ?? throw new ArgumentNullException(nameof(database));
             _Storage = storage ?? throw new ArgumentNullException(nameof(storage));
             _Open = open ?? throw new ArgumentNullException(nameof(open));
@@ -123,9 +126,29 @@ namespace Wink.Core.Cameras
         /// <exception cref="ArgumentException">Thrown when the range is not valid.</exception>
         public async Task<List<PlaybackSpan>> SpansAsync(string cameraId, DateTime fromUtc, DateTime toUtc, CancellationToken token = default)
         {
+            return (await PlanAsync(cameraId, fromUtc, toUtc, false, token).ConfigureAwait(false)).Spans;
+        }
+
+        /// <summary>
+        /// Plan a playlist in high or low quality: its pieces, whether it is low, and the bit rates of both qualities.
+        /// </summary>
+        /// <param name="cameraId">Camera identifier.</param>
+        /// <param name="fromUtc">Start.</param>
+        /// <param name="toUtc">End, at most two hours later.</param>
+        /// <param name="low">True for low quality. The plan is high when the smaller stream was not recorded in the range.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Plan. Its spans are empty when there is no video in the range.</returns>
+        /// <exception cref="ArgumentException">Thrown when the range is not valid.</exception>
+        public async Task<PlaybackPlan> PlanAsync(string cameraId, DateTime fromUtc, DateTime toUtc, bool low, CancellationToken token = default)
+        {
             CheckRange(fromUtc, toUtc, MaxPlayback);
-            List<PlaybackPiece> pieces = await PiecesAsync(cameraId, fromUtc, toUtc, null, token).ConfigureAwait(false);
-            return pieces.Select(p => new PlaybackSpan { StartUtc = p.StartUtc, DurationSeconds = Math.Round(p.DurationSeconds, 3) }).ToList();
+            List<PlaybackPiece> main = await PiecesAsync(cameraId, fromUtc, toUtc, null, false, token).ConfigureAwait(false);
+            List<PlaybackPiece> small = _Low == null ? new List<PlaybackPiece>() : await PiecesAsync(LowRecordings.OpenKey(cameraId), fromUtc, toUtc, null, true, token).ConfigureAwait(false);
+            PlaybackPlan plan = new PlaybackPlan { HighBitsPerSecond = BitsPerSecond(main), LowBitsPerSecond = BitsPerSecond(small) };
+            plan.Low = low && small.Count > 0;
+            List<PlaybackPiece> chosen = plan.Low ? Merge(small, main) : main;
+            plan.Spans = chosen.Select(p => new PlaybackSpan { StartUtc = p.StartUtc, DurationSeconds = Math.Round(p.DurationSeconds, 3) }).ToList();
+            return plan;
         }
 
         /// <summary>
@@ -152,9 +175,31 @@ namespace Wink.Core.Cameras
         /// <returns>Playlist, or null when there is no video in the range.</returns>
         public async Task<string?> PlaylistAsync(string cameraId, DateTime fromUtc, DateTime toUtc, string viewer, bool follow = false, CancellationToken token = default)
         {
+            return await PlaylistAsync(cameraId, fromUtc, toUtc, viewer, follow, false, token).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Write an HLS playlist in high or low quality. Low has the smaller stream, and the main stream where that is missing.
+        /// </summary>
+        /// <param name="cameraId">Camera identifier.</param>
+        /// <param name="fromUtc">Start.</param>
+        /// <param name="toUtc">End, at most two hours later.</param>
+        /// <param name="viewer">Text that is the same each time one player asks, and different for every player.</param>
+        /// <param name="follow">True to leave the playlist open while video of the range still arrives.</param>
+        /// <param name="low">True for low quality.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Playlist, or null when there is no video in the range.</returns>
+        public async Task<string?> PlaylistAsync(string cameraId, DateTime fromUtc, DateTime toUtc, string viewer, bool follow, bool low, CancellationToken token = default)
+        {
             if (String.IsNullOrEmpty(viewer)) throw new ArgumentNullException(nameof(viewer));
             CheckRange(fromUtc, toUtc, MaxPlayback);
-            List<PlaybackPiece> pieces = await PiecesAsync(cameraId, fromUtc, toUtc, viewer, token).ConfigureAwait(false);
+            List<PlaybackPiece> pieces = await PiecesAsync(cameraId, fromUtc, toUtc, viewer, false, token).ConfigureAwait(false);
+            if (low && _Low != null)
+            {
+                List<PlaybackPiece> small = await PiecesAsync(LowRecordings.OpenKey(cameraId), fromUtc, toUtc, viewer, true, token).ConfigureAwait(false);
+                if (small.Count > 0) pieces = Merge(small, pieces);
+            }
+
             if (pieces.Count < 1) return null;
 
             StringBuilder body = new StringBuilder();
@@ -180,7 +225,7 @@ namespace Wink.Core.Cameras
                     continue;
                 }
 
-                string name = piece.Recording!.Id + ".mp4";
+                string name = piece.NamePrefix + piece.Recording!.Id + ".mp4";
                 body.Append("#EXT-X-MAP:URI=\"").Append(name).Append("\",BYTERANGE=\"").Append(Number(piece.HeaderBytes)).Append("@0\"\n").Append(time);
                 int i = 0;
                 while (i < piece.Fragments.Count)
@@ -228,7 +273,7 @@ namespace Wink.Core.Cameras
             if (name == null || !name.StartsWith(OpenPrefix, StringComparison.Ordinal) || !name.EndsWith(".mp4", StringComparison.Ordinal)) return null;
             string[] parts = name.Substring(OpenPrefix.Length, name.Length - OpenPrefix.Length - 4).Split('-');
             OpenRecording? open = parts.Length == 2 ? _Open.Find(parts[0]) : null;
-            if (open == null || open.CameraId != cameraId) return null;
+            if (open == null || (open.CameraId != cameraId && open.CameraId != LowRecordings.OpenKey(cameraId))) return null;
             if (parts[1] == "init") return open.ReadHeader(viewer);
             int number;
             return Int32.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out number) ? await open.ReadPartAsync(viewer, number, token).ConfigureAwait(false) : null;
@@ -238,17 +283,18 @@ namespace Wink.Core.Cameras
 
         #region Private-Methods
 
-        private async Task<List<PlaybackPiece>> PiecesAsync(string cameraId, DateTime fromUtc, DateTime toUtc, string? viewer, CancellationToken token)
+        // Pieces of a camera's main stream (key: the camera identifier) or of its smaller stream (LowRecordings.OpenKey).
+        private async Task<List<PlaybackPiece>> PiecesAsync(string key, DateTime fromUtc, DateTime toUtc, string? viewer, bool low, CancellationToken token)
         {
             for (int attempt = 0; ; attempt++)
             {
                 // A file can finish between the two reads. Then the recordings are read again.
                 bool last = attempt >= 3;
                 bool again = false;
-                List<Recording> recordings = await _Database.Recordings.ReadRangeAsync(cameraId, fromUtc, toUtc, _MaxSegments, token).ConfigureAwait(false);
+                List<Recording> recordings = low ? LowAsRecordings(key, fromUtc, toUtc) : await _Database.Recordings.ReadRangeAsync(key, fromUtc, toUtc, _MaxSegments, token).ConfigureAwait(false);
                 List<PlaybackPiece> pieces = new List<PlaybackPiece>();
                 HashSet<string> replaced = new HashSet<string>(StringComparer.Ordinal);
-                foreach (OpenRecording open in _Open.OfCamera(cameraId))
+                foreach (OpenRecording open in _Open.OfCamera(key))
                 {
                     // A player that started with the raw file keeps it. Everybody else gets the finished recording.
                     string? recordingId = open.RecordingId;
@@ -277,11 +323,89 @@ namespace Wink.Core.Cameras
                 foreach (Recording recording in recordings.Where(r => !replaced.Contains(r.Id)))
                 {
                     RecordingIndex? index = await IndexAsync(recording, token).ConfigureAwait(false);
-                    if (index != null) pieces.Add(new PlaybackPiece(recording.StartUtc, index.Fragments, recording, null, index.HeaderBytes));
+                    if (index != null) pieces.Add(new PlaybackPiece(recording.StartUtc, index.Fragments, recording, null, index.HeaderBytes, low ? LowRecordings.NamePrefix : String.Empty));
                 }
 
                 return pieces.OrderBy(p => p.StartUtc).ToList();
             }
+        }
+
+        // Files of the smaller stream, shaped as recordings so that they take the same path as the main ones. Their
+        // identifiers are the file names, without the prefix that playlists add.
+        private List<Recording> LowAsRecordings(string key, DateTime fromUtc, DateTime toUtc)
+        {
+            if (_Low == null) return new List<Recording>();
+            string cameraId = key.Substring(0, key.Length - "/low".Length);
+            return _Low.ReadRange(cameraId, fromUtc, toUtc).Select(l => new Recording
+            {
+                Id = l.Id,
+                CameraId = cameraId,
+                StartUtc = l.StartUtc,
+                EndUtc = l.EndUtc,
+                DurationMs = (long)(l.EndUtc - l.StartUtc).TotalMilliseconds,
+                SizeBytes = l.SizeBytes,
+                FilePath = l.FilePath
+            }).ToList();
+        }
+
+        /// <summary>
+        /// Join the pieces of the smaller stream with the parts of the main stream that it does not cover, so that low quality
+        /// never has less video than high. A finished main recording is cut at its parts; one that is being written is used
+        /// whole, or not at all when the smaller stream covers any of it.
+        /// </summary>
+        /// <param name="low">Pieces of the smaller stream.</param>
+        /// <param name="main">Pieces of the main stream.</param>
+        /// <returns>Pieces in order.</returns>
+        public static List<PlaybackPiece> Merge(List<PlaybackPiece> low, List<PlaybackPiece> main)
+        {
+            List<PlaybackPiece> result = new List<PlaybackPiece>(low);
+            Func<DateTime, DateTime, bool> covered = (start, end) => low.Any(l => l.StartUtc < end && l.EndUtc > start);
+            foreach (PlaybackPiece piece in main)
+            {
+                if (piece.Open != null)
+                {
+                    if (!covered(piece.StartUtc, piece.EndUtc)) result.Add(piece);
+                    continue;
+                }
+
+                List<RecordingFragment> run = new List<RecordingFragment>();
+                foreach (RecordingFragment fragment in piece.Fragments)
+                {
+                    DateTime start = piece.StartUtc.AddSeconds(fragment.StartSeconds);
+                    if (covered(start, start.AddSeconds(fragment.DurationSeconds)))
+                    {
+                        AddRun(result, piece, run);
+                        run = new List<RecordingFragment>();
+                    }
+                    else run.Add(fragment);
+                }
+
+                AddRun(result, piece, run);
+            }
+
+            return result.OrderBy(p => p.StartUtc).ToList();
+        }
+
+        private static void AddRun(List<PlaybackPiece> result, PlaybackPiece piece, List<RecordingFragment> run)
+        {
+            if (run.Count < 1) return;
+            if (run.Count == piece.Fragments.Count)
+            {
+                result.Add(piece);
+                return;
+            }
+
+            // The run starts later in the file: its times count from its first part.
+            double first = run[0].StartSeconds;
+            List<RecordingFragment> moved = run.Select(f => new RecordingFragment(f.Offset, f.Size, f.StartSeconds - first, f.DurationSeconds)).ToList();
+            result.Add(new PlaybackPiece(piece.StartUtc.AddSeconds(first), moved, piece.Recording, null, piece.HeaderBytes, piece.NamePrefix));
+        }
+
+        private static long? BitsPerSecond(List<PlaybackPiece> pieces)
+        {
+            double seconds = pieces.Sum(p => p.DurationSeconds);
+            long bytes = pieces.Sum(p => p.Fragments.Sum(f => f.Size));
+            return seconds < 1 ? null : (long)(bytes * 8 / seconds);
         }
 
         private static void AppendLength(StringBuilder body, double seconds)

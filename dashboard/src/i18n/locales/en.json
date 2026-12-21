@@ -837,6 +837,8 @@
     "quality": "Picture quality",
     "high": "High",
     "low": "Low",
+    "auto": "Auto",
+    "autoHelp": "Auto starts in high quality and switches to low while the connection is slow.",
     "earlier": "Earlier video from {{name}}",
     "fullScreen": "Full screen",
     "exitFullScreen": "Exit full screen",

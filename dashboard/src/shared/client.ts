@@ -38,6 +38,7 @@ import type {
   Timeline,
   TokenResponse
 } from './types';
+import type { StreamQuality } from './quality';
 
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:8800';
 
@@ -383,15 +384,18 @@ export class WinkClient {
     return this.request('GET', cameraPath(cameraId) + '/timeline', { query: { fromUtc: from, toUtc: to }, signal });
   }
 
-  /** A playlist from a time on, one hour unless `to` says otherwise and at most two. Status 404 when there is no video. */
-  startPlayback(cameraId: string, from: Date, to?: Date | null, signal?: AbortSignal): Promise<Playback> {
-    const body = { FromUtc: from.toISOString(), ToUtc: to ? to.toISOString() : null };
+  /**
+   * A playlist from a time on, one hour unless `to` says otherwise and at most two. Status 404 when there is no video. Low
+   * quality plays the camera's smaller stream where it was recorded.
+   */
+  startPlayback(cameraId: string, from: Date, to?: Date | null, signal?: AbortSignal, quality: StreamQuality = 'high'): Promise<Playback> {
+    const body = { FromUtc: from.toISOString(), ToUtc: to ? to.toISOString() : null, Quality: quality };
     return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal, timeoutMs: LINK_TIMEOUT_MS });
   }
 
   /** Like startPlayback, but the playlist grows while the range is still being recorded, at most 10 minutes from now. */
-  followPlayback(cameraId: string, from: Date, to: Date, signal?: AbortSignal): Promise<Playback> {
-    const body = { FromUtc: from.toISOString(), ToUtc: to.toISOString(), Follow: true };
+  followPlayback(cameraId: string, from: Date, to: Date, signal?: AbortSignal, quality: StreamQuality = 'high'): Promise<Playback> {
+    const body = { FromUtc: from.toISOString(), ToUtc: to.toISOString(), Follow: true, Quality: quality };
     return this.request('POST', cameraPath(cameraId) + '/playback', { body, signal, timeoutMs: LINK_TIMEOUT_MS });
   }
 

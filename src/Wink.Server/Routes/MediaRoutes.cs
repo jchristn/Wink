@@ -35,6 +35,11 @@ namespace Wink.Server.Routes
         /// </summary>
         public const string FollowMark = "f";
 
+        /// <summary>
+        /// Part of the resource of a playback link whose playlist is in low quality.
+        /// </summary>
+        public const string LowMark = "l";
+
         #endregion
 
         #region Private-Members
@@ -126,6 +131,8 @@ namespace Wink.Server.Routes
             DateTime fromUtc = new DateTime(Int64.Parse(range[0], CultureInfo.InvariantCulture), DateTimeKind.Utc);
             DateTime toUtc = new DateTime(Int64.Parse(range[1], CultureInfo.InvariantCulture), DateTimeKind.Utc);
             string viewer = RouteHelpers.Param(context, "ticket") ?? String.Empty;
+            bool follow = range.Skip(2).Contains(FollowMark);
+            bool low = range.Skip(2).Contains(LowMark);
             if (name.StartsWith(PlaybackService.OpenPrefix, StringComparison.Ordinal))
             {
                 byte[]? part = await _Server.Playback.ReadOpenAsync(ticket.CameraId, name, viewer, context.Token).ConfigureAwait(false);
@@ -139,12 +146,21 @@ namespace Wink.Server.Routes
 
             if (name == PlaybackPlaylist)
             {
-                string? playlist = await _Server.Playback.PlaylistAsync(ticket.CameraId, fromUtc, toUtc, viewer, range.Length > 2 && range[2] == FollowMark, context.Token).ConfigureAwait(false);
+                string? playlist = await _Server.Playback.PlaylistAsync(ticket.CameraId, fromUtc, toUtc, viewer, follow, low, context.Token).ConfigureAwait(false);
                 if (playlist == null) throw Gone();
                 context.Response.StatusCode = 200;
                 context.Response.ContentType = PlaylistType;
                 context.Response.Headers["Cache-Control"] = "no-store";
                 await context.Response.Send(playlist, context.Token).ConfigureAwait(false);
+                return;
+            }
+
+            if (name.StartsWith(LowRecordings.NamePrefix, StringComparison.Ordinal) && name.EndsWith(".mp4", StringComparison.Ordinal))
+            {
+                LowRecording? small = _Server.Cameras.Low.Find(ticket.CameraId, name.Substring(LowRecordings.NamePrefix.Length, name.Length - LowRecordings.NamePrefix.Length - 4));
+                string? smallFile = small == null || small.StartUtc >= toUtc || small.EndUtc <= fromUtc ? null : _Server.Cameras.Storage.Resolve(small.FilePath);
+                if (smallFile == null || !File.Exists(smallFile)) throw Gone();
+                await SendVideoAsync(context, smallFile, small!.Id).ConfigureAwait(false);
                 return;
             }
 

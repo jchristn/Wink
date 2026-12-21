@@ -158,6 +158,7 @@ the ones for retention and storage:
 | `Recording.RetentionHours` | Hours to keep recordings. 168 is 7 days. |
 | `Recording.MaxStorageGigabytes` | Most space for recordings. The oldest are deleted first. 0 means no limit. |
 | `Recording.MinimumFreeGigabytes` | Space to leave free on the disk. The oldest recordings are deleted to keep it. |
+| `Recording.LowQuality` | Also record each camera's smaller stream, so recorded video plays on a slow connection. On by default. It adds about a tenth to the space video takes, and is deleted with the main recording. |
 | `Clips.RetentionDays` | Days to keep clips. 0 keeps them until you delete them. |
 | `Media.StorageDirectory` | Folder for video inside the container. Normally left alone, see below. |
 
@@ -283,6 +284,10 @@ Anyone on the internet can try to sign in to an address that is open to the inte
 cameras and delete video. With a VPN, strangers do not even reach the sign-in page. If you can use one, do.
 
 Whichever you choose, **change the default password first**. Use a long one that you use nowhere else.
+
+Do not forward a port straight to 8801 without HTTPS. Besides sending your password in the clear, it makes video worse on
+a phone: browsers open at most 6 connections to a plain HTTP address, which video and the rest of the page then share,
+while over HTTPS they share one connection that carries everything at once.
 
 ### With a VPN
 

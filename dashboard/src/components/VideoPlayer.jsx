@@ -6,13 +6,16 @@ import Icon from './Icon';
 import { describeError } from '../utils/errors';
 import { openStream } from '../utils/stream';
 import { LIVE_RESUME_AFTER_MS, MAX_RELINKS, retryDelay } from '../shared/recovery';
+import { autoQuality, streamQuality } from '../shared/quality';
 
 /**
  * Live HLS player. It asks the server for a temporary link and plays it. Small faults are repaired in place; when that
  * cannot help (the link expired, the server stopped the stream, the network was gone) it asks for a new link after a wait
  * that grows with each failure, at once when the network comes back, and when the page is shown again after a while.
+ * `quality` is low, high, or auto: Auto switches to low while video keeps waiting, and back to high after a while.
+ * `onQuality(quality)` tells which stream plays.
  */
-export function LivePlayer({ cameraId, quality = 'low', controls = false, label }) {
+export function LivePlayer({ cameraId, quality = 'low', controls = false, label, onQuality }) {
   const { t } = useTranslation();
   const { apiClient } = useAuth();
   // A renewed session gives a new client; the stream that plays must not start over for that.
@@ -22,6 +25,8 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
   translate.current = t;
   const video = useRef(null);
   const failures = useRef(0);
+  const told = useRef(onQuality);
+  told.current = onQuality;
   const [state, setState] = useState('loading');
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -32,6 +37,8 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
     let timer = null;
     let hiddenAt = null;
     const element = video.current;
+    const asked = streamQuality(quality);
+    if (told.current) told.current(asked);
 
     const again = () => live && setAttempt((a) => a + 1);
     const fail = (message) => {
@@ -61,12 +68,20 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
     element.addEventListener('playing', onPlaying);
     window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onVisibility);
+    // Auto goes back to high after a while without trouble.
+    const recover = setInterval(() => {
+      if (quality === 'auto' && asked === 'low' && autoQuality.recover(Date.now())) now();
+    }, 15000);
 
     (async () => {
       try {
-        const link = await client.current.startLive(cameraId, quality);
+        const link = await client.current.startLive(cameraId, asked);
         if (!live) return;
-        stream = await openStream(element, client.current.mediaUrl(link), { live: true, onFatal: () => fail(null) });
+        // Auto drops to low when video keeps waiting for data.
+        const onWait = (ms) => {
+          if (live && quality === 'auto' && asked === 'high' && autoQuality.stall(ms, Date.now())) now();
+        };
+        stream = await openStream(element, client.current.mediaUrl(link), { live: true, onFatal: () => fail(null), onWait });
         if (!live) {
           stream.destroy();
           return;
@@ -80,6 +95,7 @@ export function LivePlayer({ cameraId, quality = 'low', controls = false, label 
     return () => {
       live = false;
       clearTimeout(timer);
+      clearInterval(recover);
       element.removeEventListener('playing', onPlaying);
       window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onVisibility);

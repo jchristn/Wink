@@ -37,6 +37,11 @@ namespace Wink.Core.Cameras
         /// <inheritdoc />
         public OpenRecordings Open { get; }
 
+        /// <summary>
+        /// Recordings of the cameras' smaller streams.
+        /// </summary>
+        public LowRecordings Low { get; }
+
         /// <inheritdoc />
         public StreamInspector Inspector { get; }
 
@@ -102,6 +107,7 @@ namespace Wink.Core.Cameras
             _Describer = describer ?? new PolyPromptImageDescriber(protector);
             Storage = new MediaStorage(settings().Media.StorageDirectory);
             Open = new OpenRecordings(Storage);
+            Low = new LowRecordings(Storage);
             Inspector = new StreamInspector(settings);
             Live = new LiveStreamManager(this);
         }

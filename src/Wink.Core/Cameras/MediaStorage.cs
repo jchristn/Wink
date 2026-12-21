@@ -127,6 +127,7 @@ namespace Wink.Core.Cameras
             if (String.IsNullOrWhiteSpace(cameraId)) throw new ArgumentNullException(nameof(cameraId));
             DeleteDirectory(Resolve("recordings/" + cameraId));
             DeleteDirectory(Resolve("snapshots/" + cameraId));
+            DeleteDirectory(Resolve(LowRecordings.Folder + "/" + cameraId));
             DeleteDirectory(IncomingDirectory(cameraId));
         }
 

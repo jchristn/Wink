@@ -127,8 +127,10 @@ describe('client', () => {
     const from = new Date('2026-03-08T05:00:00Z');
     await client.startPlayback('cam 1', from);
     await client.deleteVideo('cam_1', from, new Date('2026-03-08T06:00:00Z'));
+    await client.startPlayback('cam 1', from, null, undefined, 'low');
     expect(fetchImpl.mock.calls[0][0]).toBe('http://s/api/v1/cameras/cam%201/playback');
-    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ FromUtc: '2026-03-08T05:00:00.000Z', ToUtc: null });
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ FromUtc: '2026-03-08T05:00:00.000Z', ToUtc: null, Quality: 'high' });
+    expect(JSON.parse(fetchImpl.mock.calls[2][1].body).Quality).toBe('low');
     expect(fetchImpl.mock.calls[1][0]).toBe('http://s/api/v1/recordings?cameraId=cam_1&fromUtc=2026-03-08T05%3A00%3A00.000Z&toUtc=2026-03-08T06%3A00%3A00.000Z');
     expect(client.downloadUrl('/media/x/clip.mp4')).toBe('http://s/media/x/clip.mp4?download=true');
     expect(client.downloadUrl({ Url: '/media/x/clip.mp4?a=1' })).toBe('http://s/media/x/clip.mp4?a=1&download=true');

@@ -133,7 +133,7 @@ namespace Wink.Core.Cameras
         /// <param name="cameraId">Camera identifier.</param>
         public void ForgetCamera(string cameraId)
         {
-            foreach (OpenRecording open in OfCamera(cameraId)) Remove(open);
+            foreach (OpenRecording open in OfCamera(cameraId).Concat(OfCamera(LowRecordings.OpenKey(cameraId)))) Remove(open);
         }
 
         /// <summary>

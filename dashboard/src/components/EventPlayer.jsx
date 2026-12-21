@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n';
 import { eventRange, positionToTime, timeToPosition, videoPending, VIDEO_RETRY_MS } from '../shared/playback';
+import { autoQuality, streamQuality } from '../shared/quality';
 import { MAX_RELINKS, retryDelay } from '../shared/recovery';
+import QualityPicker, { useVideoQuality } from './QualityPicker';
 import { openStream } from '../utils/stream';
 import Icon from './Icon';
 import { LoadingState } from './States';
@@ -15,6 +17,12 @@ function EventPlayer({ event, label, pictureLabel }) {
   const client = useRef(apiClient);
   client.current = apiClient;
   const video = useRef(null);
+  const [quality, setQuality] = useVideoQuality();
+  const choice = useRef(quality);
+  choice.current = quality;
+  // The playlist that plays, to switch quality from where it stands.
+  const shown = useRef(null);
+  const [playingQuality, setPlayingQuality] = useState(null);
   const [state, setState] = useState('loading');
   // Bumped to ask again while the video is still being saved, or after playing failed.
   const [attempt, setAttempt] = useState(0);
@@ -63,7 +71,7 @@ function EventPlayer({ event, label, pictureLabel }) {
       try {
         let playback = null;
         try {
-          playback = await client.current.followPlayback(latest.current.CameraId, from, to);
+          playback = await client.current.followPlayback(latest.current.CameraId, from, to, undefined, streamQuality(choice.current));
         } catch (err) {
           if (!err || err.status !== 404) throw err;
         }
@@ -100,7 +108,13 @@ function EventPlayer({ event, label, pictureLabel }) {
           if (!offline) failures.current += 1;
         };
         setState((now) => (now === 'saving' ? 'loading' : now));
-        stream = await openStream(element, client.current.mediaUrl(playback), { startPosition: position, onFatal });
+        shown.current = { playback, element };
+        setPlayingQuality(playback.Quality || 'high');
+        // Auto drops to low when video keeps waiting for data.
+        const onWait = (ms) => {
+          if (live && choice.current === 'auto' && autoQuality.stall(ms, Date.now())) requalityRef.current();
+        };
+        stream = await openStream(element, client.current.mediaUrl(playback), { startPosition: position, onFatal, onWait });
         if (!live) {
           stream.destroy();
           return;
@@ -130,6 +144,34 @@ function EventPlayer({ event, label, pictureLabel }) {
     };
   }, [event.Id, event.CameraId, event.StartUtc, attempt]);
 
+  // Another quality: ask again from where the video stands. Nothing to do when the range has no such quality.
+  const requality = () => {
+    const now = shown.current;
+    if (!now) return;
+    const wanted = streamQuality(choice.current);
+    if ((now.playback.Quality || 'high') === wanted) return;
+    if (wanted === 'low' && !(now.playback.Qualities || []).some((q) => q.Name === 'low')) return;
+    const at = positionToTime(now.playback.Spans, now.element.currentTime);
+    if (at) resume.current = at;
+    shown.current = null;
+    setAttempt((n) => n + 1);
+  };
+  const requalityRef = useRef(requality);
+  requalityRef.current = requality;
+
+  useEffect(() => {
+    requalityRef.current();
+  }, [quality]);
+
+  // Auto goes back to high after a while without trouble.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = shown.current;
+      if (choice.current === 'auto' && now && now.playback.Quality === 'low' && autoQuality.recover(Date.now())) requalityRef.current();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, []);
+
   const again = () => {
     failures.current = 0;
     setState('loading');
@@ -156,6 +198,9 @@ function EventPlayer({ event, label, pictureLabel }) {
     <div className="event-player">
       <div className="video-frame">
         <video ref={video} poster={poster} controls muted playsInline aria-label={label} />
+        <div className="event-player-quality">
+          <QualityPicker value={quality} onChange={setQuality} playing={playingQuality} />
+        </div>
         {state === 'loading' ? (
           <div className="video-overlay is-light">
             <LoadingState compact />

@@ -11,6 +11,26 @@ Only the mobile app changed. The server, dashboard, and relay stay at v0.2.0.
 
 ## v0.2.0 (alpha, not released)
 
+- Video holds up on weak and changing connections, such as a phone on cellular, in the dashboard and the app, for live,
+  recorded, and event video. Players wait through short drops instead of failing, nudge video that stands still, ask for
+  a new link from where they stood when that does not help, and never give up while the network is down: they start
+  again as soon as it is back, still playing if they were. Live video reconnects when the page or app comes back after
+  20 seconds. A request for a link gives up after 20 seconds (45 for live video) instead of waiting forever. Safari on
+  iPhone and iPad plays with its own player, and the dashboard uses hls.js elsewhere with retries and the right buffer
+  for live and recorded video. Live playlists keep 20 parts instead of 8.
+- Picture quality for recorded and event video, as for live video: Auto, High, or Low, in the dashboard (Footage, events,
+  and the camera page) and the app (Footage, events, and the camera screen). Auto plays high, switches to low while the
+  video keeps waiting for data, and goes back to high after a few minutes without trouble. A change goes on from the same
+  moment. The choice is kept on each device.
+- The server also records each camera's smaller stream, for low-quality playback, when the camera has one.
+  `Recording.LowQuality` (on by default) turns this off. These files have no database rows: they sit in `low/` next to the
+  recordings and are deleted with the main recording that covers them, by retention, by `StillRetentionHours`, by the
+  storage limits, and when video or a camera is deleted. They count towards `Recording.MaxStorageGigabytes`.
+  `POST /api/v1/cameras/{id}/playback` takes `Quality` (`high` or `low`) and answers `Quality` and `Qualities`. Where the
+  smaller stream is missing, the main one fills in.
+- Over the internet, `docker/compose.https.yaml` is recommended over a plain forwarded port for video: browsers open at
+  most 6 connections to a plain HTTP address, and HTTPS lets them share one.
+
 - The video of an event plays within seconds of its alert, in the dashboard and the app, and goes on while the rest is
   being recorded. Before, it waited for the recording file and for the end of the event, up to two minutes.
   `POST /api/v1/cameras/{id}/playback` takes `Follow` for a playlist that grows and answers `Growing`; without it, the

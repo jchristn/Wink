@@ -2,6 +2,7 @@ import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import type { StreamQuality } from '@dashboard/shared/quality';
 import type { CameraEvent } from '@dashboard/shared/types';
 import { CameraBadge } from '@/components/app/badges';
 import { CameraDeviceSection } from '@/components/app/CameraDeviceSection';
@@ -9,11 +10,13 @@ import { CameraSheet, type CameraSheetMode } from '@/components/app/CameraSheet'
 import { EventRow } from '@/components/app/EventRow';
 import { AppText, Banner, Button, EmptyState, ErrorState, KeyValueRow, ListRow, LoadingState, Screen, Section } from '@/components/ui';
 import { LiveVideo } from '@/components/video/LiveVideo';
+import { QualityControl } from '@/components/video/QualityControl';
 import { VideoFrame, VideoMessage } from '@/components/video/VideoFrame';
 import { useAutoRefresh } from '@/data/AutoRefreshContext';
 import { describeError } from '@/data/errors';
 import { useHome } from '@/data/HomeContext';
 import { usePagedList } from '@/data/usePagedList';
+import { useVideoQuality } from '@/data/videoQuality';
 import { formatDateTime } from '@/i18n/format';
 import { openFootage } from '@/navigation/openFootage';
 import { spacing, useLargeText } from '@/theme/typography';
@@ -26,6 +29,8 @@ export function CameraScreen({ id }: { id: string }) {
   const camera = cameras.find((c) => c.Id === id);
   const [sheet, setSheet] = useState<CameraSheetMode | null>(null);
   const [focused, setFocused] = useState(true);
+  const [quality, setQuality] = useVideoQuality();
+  const [playingQuality, setPlayingQuality] = useState<StreamQuality | null>(null);
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
@@ -57,10 +62,11 @@ export function CameraScreen({ id }: { id: string }) {
           {camera.Status !== 'Online' ? (
             <VideoMessage icon={signIn ? 'key-outline' : 'videocam-off-outline'} text={t('mobile.cameraStatus.' + camera.Status)} />
           ) : focused ? (
-            <LiveVideo cameraId={camera.Id} quality="high" label={label} controls />
+            <LiveVideo cameraId={camera.Id} quality={quality} label={label} controls onQuality={setPlayingQuality} />
           ) : null}
         </VideoFrame>
       </View>
+      {camera.Status === 'Online' ? <QualityControl value={quality} onChange={setQuality} playing={playingQuality} /> : null}
       <View style={[styles.head, large ? styles.headStacked : null]}>
         <View style={large ? null : styles.fill}>
           <AppText variant="heading" accessibilityRole="header">

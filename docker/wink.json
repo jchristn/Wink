@@ -31,6 +31,7 @@
   },
   "Recording": {
     "Enable": true,
+    "LowQuality": true,
     "RetentionHours": 168,
     "SegmentSeconds": 60,
     "MotionPaddingSeconds": 30,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { nextVideo, playbackCovers, positionToTime, timeToPosition } from '../shared/playback';
+import { autoQuality, streamQuality } from '../shared/quality';
 import { MAX_RELINKS, retryDelay } from '../shared/recovery';
 import { openStream } from '../utils/stream';
 
@@ -9,12 +10,17 @@ import { openStream } from '../utils/stream';
  * moment needs, skips gaps, and goes on to the next playlist by itself.
  *
  * `spans` are the stretches with video on the day shown. `refreshSpans` loads them again and resolves to the new ones.
- * `onEnd(time)` runs when no more video follows on that day.
+ * `onEnd(time)` runs when no more video follows on that day. `quality` is auto, high, or low; a change loads the same moment
+ * in the new quality, and Auto switches by itself when the connection is slow and again when it is better.
  *
  * States: idle, loading, ready, none (no video there), failed (see `error`).
  */
-export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
+export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd, quality = 'auto' }) {
   const { apiClient } = useAuth();
+  const choice = useRef(quality);
+  choice.current = quality;
+  // Load the same moment again in the quality that is wanted now. Set below, once seek exists.
+  const requality = useRef(() => {});
   const video = useRef(null);
   const stream = useRef(null);
   const relinkTimer = useRef(null);
@@ -37,6 +43,8 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [rate, setRateState] = useState(1);
+  // Quality of the playlist that plays, as the server answered.
+  const [playingQuality, setPlayingQuality] = useState(null);
   const rateRef = useRef(1);
 
   // Try again after a wait that grows with each try, or at once when the network comes back.
@@ -84,7 +92,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
       setError(null);
       const current = () => mine === request.current;
       try {
-        const next = await apiClient.startPlayback(cameraId, new Date(target));
+        const next = await apiClient.startPlayback(cameraId, new Date(target), null, undefined, streamQuality(choice.current));
         if (!current()) return;
         const position = timeToPosition(next.Spans, target);
         if (position === null) {
@@ -95,6 +103,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
         release();
         settled.current = false;
         playback.current = next;
+        setPlayingQuality(next.Quality || 'high');
         const element = video.current;
         const url = apiClient.mediaUrl(next);
         // Playing failed for good (the connection dropped too long, the link expired, a file was deleted): ask for a new
@@ -114,7 +123,11 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
           setState('loading');
           later(() => current() && load(at.getTime(), mine));
         };
-        const opened = await openStream(element, url, { startPosition: position, onFatal: fail });
+        // Auto drops to low when video keeps waiting for data.
+        const onWait = (ms) => {
+          if (current() && choice.current === 'auto' && autoQuality.stall(ms, Date.now())) requality.current();
+        };
+        const opened = await openStream(element, url, { startPosition: position, onFatal: fail, onWait });
         if (!current()) {
           opened.destroy();
           return;
@@ -138,9 +151,9 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
     [apiClient, cameraId, later, release, start]
   );
 
-  /** Go to a moment, or to the next video after it. With `play`, also start playing. */
+  /** Go to a moment, or to the next video after it. With `play`, also start playing. `fresh` loads a new playlist. */
   const seek = useCallback(
-    (moment, { play = wanted.current, spans: known = latest.current.spans } = {}) => {
+    (moment, { play = wanted.current, spans: known = latest.current.spans, fresh = false } = {}) => {
       request.current += 1;
       failures.current = 0;
       tries.current = 0;
@@ -155,7 +168,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
         return false;
       }
       setTime(target.getTime());
-      if (playback.current && video.current && playbackCovers(playback.current.Spans, target)) {
+      if (!fresh && playback.current && video.current && playbackCovers(playback.current.Spans, target)) {
         video.current.currentTime = timeToPosition(playback.current.Spans, target);
         setState('ready');
         setError(null);
@@ -168,6 +181,32 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
     },
     [load, start]
   );
+
+  // Another quality: the same moment, in a new playlist. Nothing to do when the range has no such quality.
+  useEffect(() => {
+    requality.current = () => {
+      const now = playback.current;
+      const element = video.current;
+      if (!now || !element) return;
+      const wantedQuality = streamQuality(choice.current);
+      if ((now.Quality || 'high') === wantedQuality) return;
+      if (wantedQuality === 'low' && !(now.Qualities || []).some((q) => q.Name === 'low')) return;
+      const at = positionToTime(now.Spans, element.currentTime);
+      if (at) seek(at.getTime(), { play: wanted.current || !element.paused, fresh: true });
+    };
+  }, [seek]);
+
+  useEffect(() => {
+    requality.current();
+  }, [quality]);
+
+  // Auto goes back to high after a while without trouble.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (choice.current === 'auto' && playback.current && playback.current.Quality === 'low' && autoQuality.recover(Date.now())) requality.current();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, []);
 
   // The playlist ended: go on with the video that follows.
   const advance = useCallback(async () => {
@@ -255,7 +294,7 @@ export function useFootagePlayer({ cameraId, spans, refreshSpans, onEnd }) {
     if (video.current) video.current.playbackRate = value;
   };
 
-  return { video, state, error, time, playing, waiting, rate, seek, toggle, setRate };
+  return { video, state, error, time, playing, waiting, rate, seek, toggle, setRate, playingQuality };
 }
 
 export default useFootagePlayer;

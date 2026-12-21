@@ -211,6 +211,15 @@ export interface Playback {
   Spans: PlaybackSpan[];
   /** True when the playlist still grows. Missing from servers before 0.2.0. */
   Growing?: boolean;
+  /** Quality of the playlist. Missing from older servers, which only have high. */
+  Quality?: 'high' | 'low';
+  /** Qualities that the range can be played in, with their bit rates. Missing from older servers. */
+  Qualities?: PlaybackQuality[];
+}
+
+export interface PlaybackQuality {
+  Name: 'high' | 'low';
+  BitsPerSecond: number;
 }
 
 export interface Recording {

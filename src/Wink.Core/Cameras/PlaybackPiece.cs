@@ -38,6 +38,23 @@ namespace Wink.Core.Cameras
         public long HeaderBytes { get; }
 
         /// <summary>
+        /// Start of the playlist name of a finished recording: empty for a main recording, LowRecordings.NamePrefix for one of
+        /// the smaller stream.
+        /// </summary>
+        public string NamePrefix { get; }
+
+        /// <summary>
+        /// True for video of a camera's smaller stream.
+        /// </summary>
+        public bool Low
+        {
+            get
+            {
+                return NamePrefix.Length > 0 || (Open != null && Open.CameraId.EndsWith("/low", StringComparison.Ordinal));
+            }
+        }
+
+        /// <summary>
         /// Length in seconds.
         /// </summary>
         public double DurationSeconds
@@ -71,8 +88,10 @@ namespace Wink.Core.Cameras
         /// <param name="recording">Finished recording, or null.</param>
         /// <param name="open">Open file, or null.</param>
         /// <param name="headerBytes">Size of the header of a finished recording.</param>
-        public PlaybackPiece(DateTime startUtc, IReadOnlyList<RecordingFragment> fragments, Recording? recording, OpenRecording? open, long headerBytes = 0)
+        /// <param name="namePrefix">Start of the playlist name of a finished recording.</param>
+        public PlaybackPiece(DateTime startUtc, IReadOnlyList<RecordingFragment> fragments, Recording? recording, OpenRecording? open, long headerBytes = 0, string namePrefix = "")
         {
+            NamePrefix = namePrefix ?? String.Empty;
             StartUtc = startUtc;
             Fragments = fragments ?? throw new ArgumentNullException(nameof(fragments));
             Recording = recording;

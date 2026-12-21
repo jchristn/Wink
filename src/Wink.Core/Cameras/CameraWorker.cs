@@ -97,6 +97,9 @@ namespace Wink.Core.Cameras
 
             // One loop decides the status, so that two streams of the same camera cannot report opposite states.
             if (record) _Loops.Add(Task.Run(() => SuperviseAsync("record", true, RecordOnceAsync)));
+
+            // The smaller stream is recorded too, for watching on a slow connection. It never decides the status.
+            if (record && _Host.Settings.Recording.LowQuality && HasSecondStream(Camera)) _Loops.Add(Task.Run(() => SuperviseAsync("record_low", false, RecordLowOnceAsync)));
             if (motion) _Loops.Add(Task.Run(() => SuperviseAsync("motion", !record, DetectMotionOnceAsync)));
             if (!record && !motion) _Loops.Add(Task.Run(HealthLoopAsync));
         }
@@ -196,17 +199,41 @@ namespace Wink.Core.Cameras
             }
         }
 
-        private async Task<string> RecordOnceAsync(Action onUp, CancellationToken token)
+        private Task<string> RecordOnceAsync(Action onUp, CancellationToken token)
         {
             string directory = _Host.Storage.IncomingDirectory(Camera.Id);
-            Directory.CreateDirectory(directory);
-            await RecoverSegmentsAsync(directory).ConfigureAwait(false);
+            return RecordStreamAsync(CameraStreams.Main(Camera, _Host.Protector), directory, Camera.Id, StoreSegmentAsync, onUp, token);
+        }
 
-            List<string> args = StreamUrl.InputArguments(CameraStreams.Main(Camera, _Host.Protector));
+        private Task<string> RecordLowOnceAsync(Action onUp, CancellationToken token)
+        {
+            string directory = _Host.Low.IncomingDirectory(Camera.Id);
+            return RecordStreamAsync(CameraStreams.Sub(Camera, _Host.Protector), directory, LowRecordings.OpenKey(Camera.Id), StoreLowSegmentAsync, onUp, token);
+        }
+
+        /// <summary>
+        /// True when a camera has a second stream that differs from its main one.
+        /// </summary>
+        /// <param name="camera">Camera.</param>
+        /// <returns>True when it has.</returns>
+        internal static bool HasSecondStream(Camera camera)
+        {
+            return !String.IsNullOrWhiteSpace(camera.MainStreamUrl)
+                && !String.IsNullOrWhiteSpace(camera.SubStreamUrl)
+                && !String.Equals(camera.MainStreamUrl!.Trim(), camera.SubStreamUrl!.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private async Task<string> RecordStreamAsync(string url, string directory, string openKey, Func<string, DateTime?, Task> store, Action onUp, CancellationToken token)
+        {
+            Directory.CreateDirectory(directory);
+            await RecoverSegmentsAsync(directory, store).ConfigureAwait(false);
+
+            List<string> args = StreamUrl.InputArguments(url);
             args.AddRange(new string[] { "-map", "0:v:0", "-c:v", "copy" });
 
             // Many cameras send G.711 audio, which MP4 cannot hold, so audio is always converted to AAC.
             if (Camera.AudioEnabled) args.AddRange(new string[] { "-map", "0:a:0?", "-c:a", "aac", "-b:a", "64k" });
+
             // flush_packets writes every part to the file as soon as it is complete, so it can be played at once.
             string run = DateTime.UtcNow.ToString(_RunNameFormat, CultureInfo.InvariantCulture);
             args.AddRange(new string[]
@@ -223,7 +250,7 @@ namespace Wink.Core.Cameras
                 Task watchdog = WatchAsync(process, token);
                 DateTime? streamZeroUtc = null;
                 int next = 0;
-                _Host.Open.Add(Camera.Id, SegmentPath(directory, run, next), null);
+                _Host.Open.Add(openKey, SegmentPath(directory, run, next), null);
                 string? line;
                 while ((line = await process.OutputText.ReadLineAsync(CancellationToken.None).ConfigureAwait(false)) != null)
                 {
@@ -249,14 +276,14 @@ namespace Wink.Core.Cameras
 
                     // ffmpeg already writes the next segment, which can be played from now on.
                     next++;
-                    _Host.Open.Add(Camera.Id, SegmentPath(directory, run, next), nextStart);
+                    _Host.Open.Add(openKey, SegmentPath(directory, run, next), nextStart);
 
-                    await StoreSegmentAsync(Path.Combine(directory, Path.GetFileName(parts[0])), start).ConfigureAwait(false);
+                    await store(Path.Combine(directory, Path.GetFileName(parts[0])), start).ConfigureAwait(false);
                 }
 
                 await process.WaitAsync(CancellationToken.None).ConfigureAwait(false);
                 await watchdog.ConfigureAwait(false);
-                _Host.Open.RemoveMissing(Camera.Id);
+                _Host.Open.RemoveMissing(openKey);
                 return process.LastError;
             }
         }
@@ -397,11 +424,11 @@ namespace Wink.Core.Cameras
             }
         }
 
-        private async Task RecoverSegmentsAsync(string directory)
+        private static async Task RecoverSegmentsAsync(string directory, Func<string, DateTime?, Task> store)
         {
             foreach (string file in Directory.GetFiles(directory, "*.mp4").OrderBy(f => f, StringComparer.Ordinal))
             {
-                await StoreSegmentAsync(file, null).ConfigureAwait(false);
+                await store(file, null).ConfigureAwait(false);
             }
         }
 
@@ -460,6 +487,26 @@ namespace Wink.Core.Cameras
             {
                 // The raw file stays in place and is picked up the next time recording starts.
                 _Host.Logging.Error(_Header + "could not store a segment: " + ex.Message);
+            }
+        }
+
+        private async Task StoreLowSegmentAsync(string file, DateTime? knownStart)
+        {
+            try
+            {
+                if (!File.Exists(file)) return;
+                DateTime start = knownStart ?? StartFromName(file);
+                LowRecording? recording = await _Host.Low.StoreAsync(Camera.Id, file, start, _Host.Inspector, CancellationToken.None).ConfigureAwait(false);
+
+                // From here on, a playlist that does not show the raw file yet takes the finished recording.
+                OpenRecording? open = _Host.Open.FindFile(file);
+                if (open != null && recording != null) open.RecordingId = recording.Id;
+                await _Host.Open.FinishAsync(file).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is MediaProcessingException)
+            {
+                // The raw file stays in place and is picked up the next time recording starts.
+                _Host.Logging.Error(_Header + "could not store a low quality segment: " + ex.Message);
             }
         }
 

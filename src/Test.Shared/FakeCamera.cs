@@ -97,7 +97,7 @@ namespace Test.Shared
                 return;
             }
 
-            string? source = path == "/still.ts" ? "color=c=gray:size=640x360:rate=10" : path == "/moving.ts" || path == "/secure.ts" || path == "/burst.ts" ? "testsrc2=size=640x360:rate=10" : null;
+            string? source = path == "/still.ts" ? "color=c=gray:size=640x360:rate=10" : path == "/moving.ts" || path == "/secure.ts" || path == "/burst.ts" ? "testsrc2=size=640x360:rate=10" : path == "/small.ts" ? "testsrc2=size=320x180:rate=10" : null;
             if (source == null)
             {
                 context.Response.StatusCode = 404;

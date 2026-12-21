@@ -79,6 +79,13 @@ as it is written. To play a range that is still being recorded, add `"Follow": t
 at most 10 minutes from now, and `Growing` in the answer is `true`. The timeline lists the newest minute when its file is
 finished.
 
+Add `"Quality": "low"` to play the camera's smaller stream, which is recorded next to the main one while
+`Recording.LowQuality` is on and the camera has a second stream. Where the smaller stream is missing, as before it was
+turned on, the main stream fills in, so a low playlist never has less video than a high one. `Qualities` in the answer lists
+the qualities that the range has, with `BitsPerSecond`, and `Quality` the one the link plays. The dashboard and the app
+pick Auto by default: high, and low while the video keeps waiting for data, back to high after a few minutes without
+trouble.
+
 ## Motion and video without motion
 
 A camera watches the parts of the picture in `MotionZones`: 144 characters, one for each cell of a grid of 16 columns and 9
@@ -627,15 +634,16 @@ Returns `200` with `CameraId`, `FromUtc`, `ToUtc`, `OldestUtc`, `NewestUtc`, `Si
 
 ### `POST /api/v1/cameras/{id}/playback`
 
-Play recorded video. Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time. The recording in progress can be played as far as it is written. With Follow, the playlist of a range that is still being recorded grows until the end of the range, at most 10 minutes from now, and Growing says so.
+Play recorded video. Returns a temporary HLS link that plays the recordings of the range one after the other. The range is one hour when ToUtc is missing, and two hours at most. Use Spans to turn the position of the player into a time. The recording in progress can be played as far as it is written. With Follow, the playlist of a range that is still being recorded grows until the end of the range, at most 10 minutes from now, and Growing says so. Quality low plays the camera's smaller stream, recorded when Recording.LowQuality is on, with the main stream where it is missing; Qualities lists what the range has, with bit rates.
 
 | Body field | Type |
 |---|---|
 | `FromUtc` | date-time |
 | `ToUtc` | date-time |
 | `Follow` | boolean |
+| `Quality` | string |
 
-Returns `200` with `Url`, `ExpiresUtc`, `ContentType`, `FromUtc`, `ToUtc`, `Spans`, `Growing`.
+Returns `200` with `Url`, `ExpiresUtc`, `ContentType`, `FromUtc`, `ToUtc`, `Spans`, `Growing`, `Quality`, `Qualities`.
 
 Errors: `400`, `404`.
 

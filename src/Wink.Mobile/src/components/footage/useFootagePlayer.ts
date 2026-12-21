@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 import { ApiError } from '@dashboard/shared/client';
 import { dayKey } from '@dashboard/shared/localDay';
 import { nextVideo, playbackCovers, positionToTime, timeToPosition } from '@dashboard/shared/playback';
+import { autoQuality, streamQuality, type StreamQuality, type VideoQuality } from '@dashboard/shared/quality';
 import { MAX_RELINKS, retryDelay } from '@dashboard/shared/recovery';
 import type { Playback, TimeRange } from '@dashboard/shared/types';
 import { useClient } from '@/auth/AuthContext';
@@ -36,9 +37,10 @@ export function videoFrom(spans: TimeRange[], when: number): number | null {
 
 /**
  * Plays what a camera recorded, from any moment on. The server gives a playlist of an hour or so, and this loads the next
- * one when it ends, so the person sees one continuous recording.
+ * one when it ends, so the person sees one continuous recording. `quality` is auto, high, or low: a change loads the same
+ * moment in the new quality, and Auto switches by itself while the connection is slow and again when it is better.
  */
-export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
+export function useFootagePlayer(cameraId: string | null, spans: TimeRange[], quality: VideoQuality = 'auto') {
   // A renewed session gives a new client; the video that plays must not start over for that.
   const client = useLatest(useClient());
   const player = useVideoPlayer(null, (p) => {
@@ -49,6 +51,8 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
   const [state, setState] = useState<FootageState>('loading');
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [playingQuality, setPlayingQuality] = useState<StreamQuality | null>(null);
+  const choice = useLatest(quality);
   const loaded = useRef<Playback | null>(null);
   const run = useRef(0);
   const wanted = useRef<{ position: number; until: number; play: boolean } | null>(null);
@@ -101,12 +105,13 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
       player.pause();
       setState('loading');
       try {
-        const next = await client.current.startPlayback(cameraId, new Date(target));
+        const next = await client.current.startPlayback(cameraId, new Date(target), null, undefined, streamQuality(choice.current));
         if (mine !== run.current) return;
         const at = timeToPosition(next.Spans, target);
         if (at === null) return setState('none');
         // Known before the new source loads, so that its first events (ready, or an error) are not missed.
         loaded.current = next;
+        setPlayingQuality(next.Quality ?? 'high');
         await player.replaceAsync({ uri: client.current.mediaUrl(next), contentType: 'hls' });
         if (mine !== run.current) return;
         start(at, play);
@@ -122,7 +127,7 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
         setState('error');
       }
     },
-    [cameraId, client, player, start]
+    [cameraId, client, player, start, choice]
   );
   useEffect(() => {
     again.current = goTo;
@@ -145,7 +150,40 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
     failures.current += 1;
   }, [player, time, goTo]);
 
-  useKeepPlaying(player, { live: false, wanting: () => wantPlay.current && loaded.current !== null, onGiveUp: () => recover() });
+  /** Load the same moment in the quality that is wanted now. Nothing to do when the range has no such quality. */
+  const requality = useCallback(() => {
+    const now = loaded.current;
+    if (!now) return;
+    const want = streamQuality(choice.current);
+    if ((now.Quality ?? 'high') === want) return;
+    if (want === 'low' && !(now.Qualities ?? []).some((q) => q.Name === 'low')) return;
+    const at = positionToTime(now.Spans, player.currentTime)?.getTime();
+    if (at !== undefined) void goTo(at, wantPlay.current || player.playing, true);
+  }, [player, goTo, choice]);
+
+  // A new pick. The latest pick is known by then, because its effect runs first.
+  const requalityRef = useLatest(requality);
+  useEffect(() => {
+    requalityRef.current();
+  }, [quality, requalityRef]);
+
+  // Auto goes back to high after a while without trouble.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (choice.current === 'auto' && loaded.current?.Quality === 'low' && autoQuality.recover(Date.now())) requality();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [choice, requality]);
+
+  useKeepPlaying(player, {
+    live: false,
+    // Right after a seek the player loads; that is not a stall.
+    wanting: () => wantPlay.current && loaded.current !== null && !(wanted.current && Date.now() < wanted.current.until),
+    onGiveUp: () => recover(),
+    onWait: (ms) => {
+      if (choice.current === 'auto' && autoQuality.stall(ms, Date.now())) requality();
+    }
+  });
 
   useEventListener(player, 'playingChange', ({ isPlaying }) => setPlaying(isPlaying));
   useEventListener(player, 'statusChange', ({ status }) => {
@@ -227,5 +265,5 @@ export function useFootagePlayer(cameraId: string | null, spans: TimeRange[]) {
     setMuted(next);
   }, [player, muted]);
 
-  return { player, time, state, playing, muted, goTo, toggle, toggleMuted };
+  return { player, time, state, playing, muted, goTo, toggle, toggleMuted, playingQuality };
 }
